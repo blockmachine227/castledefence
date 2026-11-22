@@ -1,0 +1,61 @@
+import type { ActiveStatusEffect, DamageType, Vec2 } from './common';
+import type { PathBranchId } from './map';
+
+export type EnemyArchetype =
+  | 'normal'
+  | 'armored'
+  | 'magic_resist'
+  | 'flying'
+  | 'rusher'
+  | 'boss';
+
+export interface EnemyConfig {
+  id: string;
+  name: string;
+  shortLabel: string;
+  archetype: EnemyArchetype;
+  maxHp: number;
+  moveSpeed: number;
+  damage: number;
+  attackInterval: number;
+  damageType: DamageType;
+  armor: number; // physical reduction 0..0.95
+  magicResist: number; // magic reduction 0..0.95
+  isFlying: boolean;
+  goldReward: number;
+  livesCost: number;
+  radius: number;
+  color: string;
+  accentColor: string;
+}
+
+export interface EnemyInstance {
+  id: string;
+  configId: string;
+  waveNumber: number;
+  archetype: EnemyArchetype;
+  pathId: PathBranchId;
+  distanceTraveled: number;
+  totalPathLength: number;
+  position: Vec2;
+  hp: number;
+  maxHp: number;
+  moveSpeed: number;
+  damage: number;
+  attackInterval: number;
+  attackCooldown: number;
+  armor: number;
+  magicResist: number;
+  isFlying: boolean;
+  goldReward: number;
+  livesCost: number;
+  radius: number;
+  blockedById: string | null; // Soldier ID or 'hero'
+  blockedByKind: 'soldier' | 'hero' | null;
+  statusEffects: ActiveStatusEffect[];
+  hitFlashTimer: number;
+  attackSwingTimer: number;
+  bossSkillCooldown: number;
+  bossSkillWindup: number;
+  bossSkillMaxWindup: number;
+}

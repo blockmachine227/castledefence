@@ -1,0 +1,187 @@
+import type { DamageType, GamePhase, GameSpeed, Vec2 } from './common';
+import type { EnemyInstance } from './enemy';
+import type { HeroId, HeroInstance } from './hero';
+import type { InventoryState } from './item';
+import type { MapConfig } from './map';
+import type { SoldierInstance, TowerInstance } from './tower';
+import type { RogueliteCardConfig, WaveState } from './wave';
+
+export interface Projectile {
+  id: string;
+  kind: 'arrow' | 'bolt' | 'shell' | 'axe' | 'beam' | 'lightning' | 'missile' | 'hero_shot';
+  origin: Vec2;
+  position: Vec2;
+  targetPos: Vec2;
+  targetEnemyId: string | null;
+  speed: number;
+  damage: number;
+  damageType: DamageType;
+  splashRadius: number;
+  color: string;
+  arcHeight: number;
+  progress: number; // 0..1
+  duration: number;
+  elapsed: number;
+  sourceId: string;
+  armorPenetration?: number;
+  applyPoison?: boolean;
+  applyCurse?: boolean;
+  curseSplashRadius?: number;
+  applyMrShred?: boolean;
+  canExecuteNonBoss?: boolean;
+  isCrit?: boolean;
+  trail: Vec2[];
+}
+
+export interface Particle {
+  id: string;
+  position: Vec2;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  elapsed: number;
+  duration: number;
+  gravity: number;
+}
+
+export interface ScreenShakeState {
+  intensity: number;
+  remaining: number;
+  duration: number;
+}
+
+export interface GroundZone {
+  id: string;
+  kind: 'arrow_rain' | 'vines';
+  position: Vec2;
+  radius: number;
+  remaining: number;
+  duration: number;
+  tickTimer: number;
+  tickInterval: number;
+  damagePerTick: number;
+  damageType: DamageType;
+  slowRatio: number;
+  sourceId: string;
+}
+
+export interface VisualEffect {
+  id: string;
+  kind:
+    | 'ring'
+    | 'explosion'
+    | 'lightning_chain'
+    | 'slash'
+    | 'rally_ping'
+    | 'move_ping'
+    | 'heal'
+    | 'frost_burst'
+    | 'horn_wave'
+    | 'summon_burst'
+    | 'line_beam'
+    | 'dash_slash'
+    | 'teleport'
+    | 'meteor'
+    | 'vines'
+    | 'blade_dance'
+    | 'taunt_wave'
+    | 'stun_burst'
+    | 'quake_slam'
+    | 'void_portal';
+  position: Vec2;
+  endPosition?: Vec2;
+  points?: Vec2[];
+  radius: number;
+  color: string;
+  elapsed: number;
+  duration: number;
+}
+
+export interface FloatingText {
+  id: string;
+  text: string;
+  position: Vec2;
+  color: string;
+  elapsed: number;
+  duration: number;
+  fontSize?: number;
+  vx?: number;
+  vy?: number;
+  scalePop?: boolean;
+}
+
+export type ReinforcementBranch = 'archer' | 'tank';
+
+export interface ReinforcementState {
+  level: 1 | 2 | 3;
+  branch: ReinforcementBranch | null;
+  cooldownRemaining: number;
+  maxCooldown: number;
+}
+
+export type InteractionMode =
+  | { type: 'default' }
+  | { type: 'set_rally'; towerId: string }
+  | { type: 'move_hero' }
+  | { type: 'cast_skill'; skillSlot: 1 | 2 | 3 }
+  | { type: 'cast_reinforcement' }
+  | { type: 'use_consumable'; slotIndex: 0 | 1 | 2 };
+
+export type SelectionState =
+  | { kind: 'none' }
+  | { kind: 'node'; nodeId: string }
+  | { kind: 'tower'; towerId: string }
+  | { kind: 'hero' };
+
+export interface GlobalModifiers {
+  towerDamageMult: number;
+  towerAttackSpeedMult: number;
+  goldGainMult: number;
+  heroDamageMult: number;
+  archerRangeMult: number;
+  barracksRespawnMult: number;
+  t4EvolutionDiscount: number;
+  mageDamageMult: number;
+  artillerySplashMult: number;
+  goldenHornTimer: number;
+  appliedCards: Array<{ id: string; title: string; count: number }>;
+}
+
+export type OverlayModal = 'none' | 'inventory' | 'shop';
+
+export interface GameState {
+  phase: GamePhase;
+  activeOverlay: OverlayModal;
+  speed: GameSpeed;
+  elapsedTime: number;
+  gold: number;
+  lives: number;
+  maxLives: number;
+  totalKills: number;
+  score: number;
+  map: MapConfig;
+  selectedHeroId: HeroId;
+  hero: HeroInstance | null;
+  towers: TowerInstance[];
+  soldiers: SoldierInstance[];
+  enemies: EnemyInstance[];
+  projectiles: Projectile[];
+  zones: GroundZone[];
+  effects: VisualEffect[];
+  particles: Particle[];
+  floatingTexts: FloatingText[];
+  screenShake: ScreenShakeState;
+  bossAlertTimer: number;
+  bossAlertName: string | null;
+  wave: WaveState;
+  reinforcement: ReinforcementState;
+  inventory: InventoryState;
+  modifiers: GlobalModifiers;
+  selection: SelectionState;
+  interactionMode: InteractionMode;
+  hoveredWorldPos: Vec2 | null;
+  hoveredNodeId: string | null;
+  pendingRewardCards: RogueliteCardConfig[];
+  lastShopNotice: string | null;
+}

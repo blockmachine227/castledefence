@@ -1,0 +1,89 @@
+import type { ActiveStatusEffect, DamageType, TargetDomain, Vec2 } from './common';
+
+export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai';
+
+export type HeroClassRole = 'tank' | 'archer' | 'mage' | 'swordsman';
+
+export type SkillTargetMode = 'self' | 'point' | 'direction' | 'enemy_or_point';
+
+export interface HeroPassiveConfig {
+  id: string;
+  name: string;
+  description: string;
+  values: Record<string, number>;
+}
+
+export type HeroSkillSlot = 1 | 2 | 3;
+
+export interface HeroActiveSkillConfig {
+  id: string;
+  slot: HeroSkillSlot;
+  name: string;
+  description: string;
+  cooldown: number;
+  targetMode: SkillTargetMode;
+  range: number;
+  radius?: number;
+  damage?: number;
+  damageType?: DamageType;
+  duration?: number;
+  values?: Record<string, number>;
+}
+
+export interface HeroBaseStats {
+  maxHp: number;
+  damage: number;
+  damageType: DamageType;
+  attackInterval: number;
+  attackRange: number;
+  targetDomain: TargetDomain;
+  moveSpeed: number;
+  armor: number; // 0..0.95
+  magicResist: number; // 0..0.95
+  respawnTime: number;
+  hpRegenPerSec: number;
+  blockCapacity: number; // How many ground enemies this hero can block in melee
+  isMelee: boolean;
+  projectileSpeed?: number;
+}
+
+export interface HeroConfig {
+  id: HeroId;
+  name: string;
+  title: string;
+  role: HeroClassRole;
+  roleLabel: string;
+  color: string;
+  accentColor: string;
+  stats: HeroBaseStats;
+  passive: HeroPassiveConfig;
+  skills: [HeroActiveSkillConfig, HeroActiveSkillConfig, HeroActiveSkillConfig];
+}
+
+export interface HeroInstance {
+  configId: HeroId;
+  level: number;
+  xp: number;
+  xpToNext: number;
+  position: Vec2;
+  moveTarget: Vec2 | null;
+  hp: number;
+  maxHp: number;
+  isAlive: boolean;
+  respawnTimer: number;
+  attackCooldown: number;
+  outOfCombatTimer: number;
+  skillCooldowns: [number, number, number];
+  engagedEnemyIds: string[];
+  targetEnemyId: string | null;
+  consecutiveTargetId: string | null;
+  consecutiveHits: number;
+  passiveBuffTimer: number;
+  damageReductionTimer: number;
+  bladeDanceTimer: number;
+  bladeDanceTickTimer: number;
+  autoSkillTimer: number;
+  autoSkillNextSlot: HeroSkillSlot;
+  statusEffects: ActiveStatusEffect[];
+  equippedItemIds: [string | null, string | null, string | null, string | null];
+}

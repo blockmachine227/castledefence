@@ -1,0 +1,516 @@
+{
+  "barracks": {
+    "type": "barracks",
+    "name": "병영 (Barracks)",
+    "shortLabel": "병영",
+    "roleDescription": "길목에 병사 3명을 배치해 지상 적의 이동을 저지(Blocking)하고 근접전 수행",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "민병대 병영",
+        "shortLabel": "병영 I",
+        "cost": 70,
+        "damage": 7,
+        "attackInterval": 1.0,
+        "range": 175,
+        "rallyRange": 175,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "color": "#2563eb",
+        "accentColor": "#93c5fd",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 75,
+          "damage": 7,
+          "attackInterval": 1.0,
+          "armor": 0.1,
+          "respawnTime": 10,
+          "moveSpeed": 120,
+          "engageRadius": 75
+        }
+      },
+      {
+        "tier": 2,
+        "name": "보병대 병영",
+        "shortLabel": "병영 II",
+        "cost": 110,
+        "damage": 12,
+        "attackInterval": 0.95,
+        "range": 185,
+        "rallyRange": 185,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "color": "#1d4ed8",
+        "accentColor": "#bfdbfe",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 125,
+          "damage": 12,
+          "attackInterval": 0.95,
+          "armor": 0.25,
+          "respawnTime": 9.5,
+          "moveSpeed": 128,
+          "engageRadius": 80
+        }
+      },
+      {
+        "tier": 3,
+        "name": "기사단 병영",
+        "shortLabel": "병영 III",
+        "cost": 160,
+        "damage": 18,
+        "attackInterval": 0.9,
+        "range": 195,
+        "rallyRange": 195,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "color": "#1e40af",
+        "accentColor": "#dbeafe",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 190,
+          "damage": 18,
+          "attackInterval": 0.9,
+          "armor": 0.4,
+          "respawnTime": 9,
+          "moveSpeed": 135,
+          "engageRadius": 85
+        }
+      }
+    ],
+    "specializations": [
+      {
+        "tier": 4,
+        "id": "paladins",
+        "branch": "A",
+        "name": "성기사단 (Paladins)",
+        "shortLabel": "성기사",
+        "roleSummary": "높은 물리 방어력 + 주기적 자가 치유(Heal), 최강 탱킹 특화",
+        "cost": 240,
+        "damage": 24,
+        "attackInterval": 0.9,
+        "range": 205,
+        "rallyRange": 205,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "color": "#eab308",
+        "accentColor": "#fef08a",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 320,
+          "damage": 24,
+          "attackInterval": 0.9,
+          "armor": 0.65,
+          "respawnTime": 8.5,
+          "moveSpeed": 140,
+          "engageRadius": 90
+        },
+        "abilities": [
+          {
+            "id": "holy_light",
+            "name": "성스러운 치유",
+            "description": "6초마다 체력이 손실된 성기사가 최대 체력의 30%를 자가 치유",
+            "cooldown": 6,
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "tier": 4,
+        "id": "barbarians",
+        "branch": "B",
+        "name": "야만전사 (Barbarians)",
+        "shortLabel": "야만전사",
+        "roleSummary": "빠른 공격 속도와 치명타 + 투척 도끼로 공중 적 공격 가능",
+        "cost": 240,
+        "damage": 34,
+        "attackInterval": 0.68,
+        "range": 210,
+        "rallyRange": 210,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "color": "#dc2626",
+        "accentColor": "#fca5a5",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 250,
+          "damage": 34,
+          "attackInterval": 0.68,
+          "armor": 0.2,
+          "respawnTime": 8,
+          "moveSpeed": 152,
+          "engageRadius": 95,
+          "critChance": 0.25,
+          "critMultiplier": 1.8,
+          "canHitAir": true,
+          "rangedAttackRange": 160,
+          "rangedDamage": 28
+        },
+        "abilities": [
+          {
+            "id": "throwing_axes",
+            "name": "투척 도끼",
+            "description": "근접 전투 중이 아닐 때 공중/원거리 적에게 도끼를 투척",
+            "value": 28,
+            "radius": 160
+          }
+        ]
+      }
+    ],
+    "overclock": {
+      "baseCost": 160,
+      "costMultiplier": 1.24,
+      "damageBonusPerLevel": 0.28,
+      "hpBonusPerLevel": 0.3
+    }
+  },
+  "archer": {
+    "type": "archer",
+    "name": "궁수 (Archer)",
+    "shortLabel": "궁수",
+    "roleDescription": "빠른 공격 속도, 단일 대상 물리 데미지 (지상/공중 모두 공격)",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "궁수 초소",
+        "shortLabel": "궁수 I",
+        "cost": 70,
+        "damage": 11,
+        "attackInterval": 0.62,
+        "range": 170,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "projectileSpeed": 540,
+        "color": "#16a34a",
+        "accentColor": "#86efac"
+      },
+      {
+        "tier": 2,
+        "name": "명사수 탑",
+        "shortLabel": "궁수 II",
+        "cost": 110,
+        "damage": 19,
+        "attackInterval": 0.56,
+        "range": 190,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "projectileSpeed": 580,
+        "color": "#15803d",
+        "accentColor": "#bbf7d0"
+      },
+      {
+        "tier": 3,
+        "name": "정예 궁병대",
+        "shortLabel": "궁수 III",
+        "cost": 160,
+        "damage": 29,
+        "attackInterval": 0.5,
+        "range": 210,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "projectileSpeed": 620,
+        "color": "#166534",
+        "accentColor": "#dcfce7"
+      }
+    ],
+    "specializations": [
+      {
+        "tier": 4,
+        "id": "rangers",
+        "branch": "A",
+        "name": "레인저 (Rangers)",
+        "shortLabel": "레인저",
+        "roleSummary": "극한의 공속 + 중독(지속 피해) + 주기적 덩굴 속박(이동 불가)",
+        "cost": 230,
+        "damage": 30,
+        "attackInterval": 0.28,
+        "range": 225,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "projectileSpeed": 680,
+        "color": "#10b981",
+        "accentColor": "#a7f3d0",
+        "abilities": [
+          {
+            "id": "poison_arrows",
+            "name": "맹독 화살",
+            "description": "피격된 적에게 3초간 지속 중독 피해 부여",
+            "duration": 3,
+            "value": 12
+          },
+          {
+            "id": "wrath_of_forest",
+            "name": "덩굴 속박",
+            "description": "8초마다 주변 적들을 2.2초간 덩굴로 속박",
+            "cooldown": 8,
+            "duration": 2.2,
+            "radius": 110
+          }
+        ]
+      },
+      {
+        "tier": 4,
+        "id": "musketeers",
+        "branch": "B",
+        "name": "저격수 (Musketeers)",
+        "shortLabel": "저격수",
+        "roleSummary": "초장거리 사거리 + 강력한 한 방 + 방어 관통/즉사 헤드샷",
+        "cost": 240,
+        "damage": 92,
+        "attackInterval": 1.35,
+        "range": 305,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "projectileSpeed": 950,
+        "color": "#0d9488",
+        "accentColor": "#99f6e4",
+        "abilities": [
+          {
+            "id": "sniper_shot",
+            "name": "헤드샷",
+            "description": "20% 확률로 방어력 100% 관통 2.2배 치명 피해 (비보스 저체력 시 즉사)",
+            "chance": 0.2,
+            "value": 2.2
+          }
+        ]
+      }
+    ],
+    "overclock": {
+      "baseCost": 160,
+      "costMultiplier": 1.24,
+      "damageBonusPerLevel": 0.28,
+      "hpBonusPerLevel": 0
+    }
+  },
+  "mage": {
+    "type": "mage",
+    "name": "마법사 (Mage)",
+    "shortLabel": "마법사",
+    "roleDescription": "적의 물리 방어력을 무시하는 마법 데미지 (지상/공중 공격)",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "마법사 탑",
+        "shortLabel": "마법 I",
+        "cost": 100,
+        "damage": 24,
+        "attackInterval": 1.35,
+        "range": 165,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "projectileSpeed": 430,
+        "color": "#9333ea",
+        "accentColor": "#d8b4fe"
+      },
+      {
+        "tier": 2,
+        "name": "비전 마탑",
+        "shortLabel": "마법 II",
+        "cost": 150,
+        "damage": 42,
+        "attackInterval": 1.25,
+        "range": 185,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "projectileSpeed": 460,
+        "color": "#7e22ce",
+        "accentColor": "#e9d5ff"
+      },
+      {
+        "tier": 3,
+        "name": "대마법사 탑",
+        "shortLabel": "마법 III",
+        "cost": 200,
+        "damage": 66,
+        "attackInterval": 1.18,
+        "range": 205,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "projectileSpeed": 490,
+        "color": "#6b21a8",
+        "accentColor": "#f3e8ff"
+      }
+    ],
+    "specializations": [
+      {
+        "tier": 4,
+        "id": "arcane_wizard",
+        "branch": "A",
+        "name": "아케인 위자드 (Arcane)",
+        "shortLabel": "아케인",
+        "roleSummary": "단일 초고화력 빔 + 마법 저항 감소 + 적 후방 텔레포트",
+        "cost": 280,
+        "damage": 135,
+        "attackInterval": 1.45,
+        "range": 235,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "projectileSpeed": 900,
+        "color": "#c026d3",
+        "accentColor": "#f5d0fe",
+        "abilities": [
+          {
+            "id": "arcane_teleport",
+            "name": "차원 추방",
+            "description": "10초마다 적을 뒤쪽 웨이포인트로 텔레포트",
+            "cooldown": 10,
+            "value": 160
+          }
+        ]
+      },
+      {
+        "tier": 4,
+        "id": "sorcerer",
+        "branch": "B",
+        "name": "소서러 (Sorcerer)",
+        "shortLabel": "소서러",
+        "roleSummary": "광역 방어 감소 저주 + 지속 피해 + 길목 차단 골렘 1기 소환",
+        "cost": 280,
+        "damage": 84,
+        "attackInterval": 1.1,
+        "range": 215,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "projectileSpeed": 480,
+        "color": "#ea580c",
+        "accentColor": "#fed7aa",
+        "abilities": [
+          {
+            "id": "curse_of_weakness",
+            "name": "쇠약의 저주",
+            "description": "적의 물리 방어력 50% 감소 + 지속 마법 피해",
+            "duration": 4,
+            "value": 0.5
+          },
+          {
+            "id": "rock_golem",
+            "name": "바위 정령 소환",
+            "description": "길목을 막아주는 강력한 골렘 1기 소환",
+            "cooldown": 14,
+            "value": 450
+          }
+        ]
+      }
+    ],
+    "overclock": {
+      "baseCost": 180,
+      "costMultiplier": 1.25,
+      "damageBonusPerLevel": 0.28,
+      "hpBonusPerLevel": 0.25
+    }
+  },
+  "artillery": {
+    "type": "artillery",
+    "name": "포병 (Artillery)",
+    "shortLabel": "포병",
+    "roleDescription": "느린 공격 속도, 범위 스플래시 물리 데미지 (지상 전용)",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "드워프 포대",
+        "shortLabel": "포병 I",
+        "cost": 125,
+        "damage": 26,
+        "attackInterval": 2.35,
+        "range": 170,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "splashRadius": 62,
+        "projectileSpeed": 310,
+        "color": "#d97706",
+        "accentColor": "#fde68a"
+      },
+      {
+        "tier": 2,
+        "name": "박격포 진지",
+        "shortLabel": "포병 II",
+        "cost": 180,
+        "damage": 46,
+        "attackInterval": 2.25,
+        "range": 185,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "splashRadius": 70,
+        "projectileSpeed": 330,
+        "color": "#b45309",
+        "accentColor": "#fef3c7"
+      },
+      {
+        "tier": 3,
+        "name": "공성 곡사포",
+        "shortLabel": "포병 III",
+        "cost": 240,
+        "damage": 74,
+        "attackInterval": 2.15,
+        "range": 200,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "splashRadius": 80,
+        "projectileSpeed": 350,
+        "color": "#92400e",
+        "accentColor": "#ffedd5"
+      }
+    ],
+    "specializations": [
+      {
+        "tier": 4,
+        "id": "big_bertha",
+        "branch": "A",
+        "name": "빅 베르타 (Big Bertha)",
+        "shortLabel": "베르타",
+        "roleSummary": "초대형 포탄 광역 폭발 + 공중 타격 가능 유도 미사일 추가 발사",
+        "cost": 320,
+        "damage": 130,
+        "attackInterval": 2.4,
+        "range": 235,
+        "damageType": "physical",
+        "targetDomain": "ground",
+        "splashRadius": 108,
+        "projectileSpeed": 340,
+        "color": "#7c2d12",
+        "accentColor": "#fdba74",
+        "abilities": [
+          {
+            "id": "dragonbreath_missile",
+            "name": "유도 미사일",
+            "description": "5초마다 지상/공중 적을 추적하는 유도 미사일 추가 발사",
+            "cooldown": 5,
+            "value": 90
+          }
+        ]
+      },
+      {
+        "tier": 4,
+        "id": "tesla",
+        "branch": "B",
+        "name": "테슬라 (Tesla)",
+        "shortLabel": "테슬라",
+        "roleSummary": "주변 다수 적에게 연쇄 번개(Chain Lightning), 지상+공중 물량 섬멸",
+        "cost": 320,
+        "damage": 85,
+        "attackInterval": 1.45,
+        "range": 215,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "chainTargets": 5,
+        "projectileSpeed": 1200,
+        "color": "#0284c7",
+        "accentColor": "#7dd3fc",
+        "abilities": [
+          {
+            "id": "chain_lightning",
+            "name": "연쇄 번개",
+            "description": "최대 5명의 지상/공중 적에게 연쇄 전격 피해",
+            "maxTargets": 5
+          }
+        ]
+      }
+    ],
+    "overclock": {
+      "baseCost": 200,
+      "costMultiplier": 1.26,
+      "damageBonusPerLevel": 0.28,
+      "hpBonusPerLevel": 0
+    }
+  }
+}

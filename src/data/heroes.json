@@ -1,0 +1,288 @@
+[
+  {
+    "id": "baldur",
+    "name": "발더 (Baldur)",
+    "title": "방패수호자",
+    "role": "tank",
+    "roleLabel": "탱커",
+    "color": "#3b82f6",
+    "accentColor": "#dbeafe",
+    "stats": {
+      "maxHp": 690,
+      "damage": 28,
+      "damageType": "physical",
+      "attackInterval": 1.0,
+      "attackRange": 42,
+      "targetDomain": "ground",
+      "moveSpeed": 165,
+      "armor": 0.55,
+      "magicResist": 0.15,
+      "respawnTime": 14,
+      "hpRegenPerSec": 18,
+      "blockCapacity": 2,
+      "isMelee": true
+    },
+    "passive": {
+      "id": "aegis_aura",
+      "name": "수호의 맹세",
+      "description": "주변 아군 병영 병사들의 물리 방어력이 +15% 증가합니다.",
+      "values": { "radius": 150, "armorBonus": 0.15 }
+    },
+    "skills": [
+      {
+        "id": "shield_slam",
+        "slot": 1,
+        "name": "방패 강타",
+        "description": "전방 적들에게 물리 데미지 + 2초간 기절(Stun).",
+        "cooldown": 9,
+        "targetMode": "self",
+        "range": 95,
+        "radius": 95,
+        "damage": 65,
+        "damageType": "physical",
+        "duration": 2.0
+      },
+      {
+        "id": "unyielding_shout",
+        "slot": 2,
+        "name": "불굴의 외침",
+        "description": "주변 최대 5명의 적 강제 도발 + 5초간 받는 피해 50% 감소.",
+        "cooldown": 16,
+        "targetMode": "self",
+        "range": 140,
+        "radius": 140,
+        "duration": 5.0,
+        "values": { "maxTargets": 5, "damageReduction": 0.5 }
+      },
+      {
+        "id": "sacred_bastion",
+        "slot": 3,
+        "name": "신성한 결계",
+        "description": "반경 175 내 적들에게 신성 충격파(95 피해 + 2.5초 둔화) 및 범위 내 아군 체력 35% 회복.",
+        "cooldown": 22,
+        "targetMode": "self",
+        "range": 175,
+        "radius": 175,
+        "damage": 95,
+        "damageType": "physical",
+        "duration": 2.5,
+        "values": { "healRatio": 0.35, "slowRatio": 0.45 }
+      }
+    ]
+  },
+  {
+    "id": "sylvia",
+    "name": "실비아 (Sylvia)",
+    "title": "바람추적자",
+    "role": "archer",
+    "roleLabel": "궁수",
+    "color": "#22c55e",
+    "accentColor": "#dcfce7",
+    "stats": {
+      "maxHp": 400,
+      "damage": 36,
+      "damageType": "physical",
+      "attackInterval": 1.08,
+      "attackRange": 295,
+      "targetDomain": "both",
+      "moveSpeed": 215,
+      "armor": 0.22,
+      "magicResist": 0.22,
+      "respawnTime": 12,
+      "hpRegenPerSec": 14,
+      "blockCapacity": 1,
+      "isMelee": false,
+      "projectileSpeed": 740
+    },
+    "passive": {
+      "id": "wind_focus",
+      "name": "바람의 집중",
+      "description": "같은 대상을 연속 공격할 때마다 공속 +12%, 물리 방어 관통 +8% 증가(최대 5중첩: 공속+60%, 방관 40%).",
+      "values": { "speedPerStack": 0.12, "armorPenPerStack": 0.08, "maxStacks": 5 }
+    },
+    "skills": [
+      {
+        "id": "arrow_rain",
+        "slot": 1,
+        "name": "화살비",
+        "description": "지정 위치에 3.5초간 광역 지속 물리 데미지(초당 72) + 이동속도 45% 감소.",
+        "cooldown": 10,
+        "targetMode": "point",
+        "range": 340,
+        "radius": 115,
+        "damage": 72,
+        "damageType": "physical",
+        "duration": 3.5,
+        "values": { "slowRatio": 0.45 }
+      },
+      {
+        "id": "piercing_shot",
+        "slot": 2,
+        "name": "관통 사격",
+        "description": "즉시 발동: 가장 가까운 적 방향으로 일직선상의 모든 적을 꿰뚫는 방어 무시 치명타 화살(210) 발사.",
+        "cooldown": 12,
+        "targetMode": "self",
+        "range": 430,
+        "damage": 210,
+        "damageType": "true"
+      },
+      {
+        "id": "tempest_volley",
+        "slot": 3,
+        "name": "폭풍 일제사격",
+        "description": "사거리 380 내 공중·지상 적 최대 7명에게 방관 45% 치명타 독화살(145 피해 + 3초 중독) 일제 발사.",
+        "cooldown": 15,
+        "targetMode": "self",
+        "range": 380,
+        "damage": 145,
+        "damageType": "physical",
+        "duration": 3.0,
+        "values": { "maxTargets": 7, "poisonDps": 22, "armorPen": 0.45 }
+      }
+    ]
+  },
+  {
+    "id": "ignis",
+    "name": "이그니스 (Ignis)",
+    "title": "대마도사",
+    "role": "mage",
+    "roleLabel": "마법사",
+    "color": "#a855f7",
+    "accentColor": "#f3e8ff",
+    "stats": {
+      "maxHp": 380,
+      "damage": 34,
+      "damageType": "magic",
+      "attackInterval": 1.31,
+      "attackRange": 195,
+      "targetDomain": "both",
+      "moveSpeed": 180,
+      "armor": 0.1,
+      "magicResist": 0.4,
+      "respawnTime": 13,
+      "hpRegenPerSec": 12,
+      "blockCapacity": 1,
+      "isMelee": false,
+      "projectileSpeed": 520
+    },
+    "passive": {
+      "id": "arcane_surge",
+      "name": "마력 증폭 & 자동 시전",
+      "description": "20초마다 범위 내 적에게 보유 스킬을 자동 시전하며, 스킬 사용 시 3초간 마법 공격력이 35% 증가합니다.",
+      "values": { "duration": 3.0, "damageBonus": 0.35, "autoCastInterval": 20 }
+    },
+    "skills": [
+      {
+        "id": "hero_chain_lightning",
+        "slot": 1,
+        "name": "연쇄 번개",
+        "description": "최대 4명의 적에게 튕기는 마법 번개 발사.",
+        "cooldown": 10,
+        "targetMode": "enemy_or_point",
+        "range": 250,
+        "damage": 95,
+        "damageType": "magic",
+        "values": { "maxTargets": 4, "jumpRadius": 120 }
+      },
+      {
+        "id": "meteor_strike",
+        "slot": 2,
+        "name": "운석 낙하",
+        "description": "지정 위치에 거대한 메테오를 떨어뜨려 초강력 범위 마법 데미지 + 화상.",
+        "cooldown": 18,
+        "targetMode": "point",
+        "range": 320,
+        "radius": 105,
+        "damage": 190,
+        "damageType": "magic",
+        "duration": 4.0,
+        "values": { "burnDps": 22 }
+      },
+      {
+        "id": "arcane_nova",
+        "slot": 3,
+        "name": "시공 균열",
+        "description": "지정 위치 반경 135에 비전 폭발(150 마법 피해) + 3초 빙결 + 마법 저항 35% 감소.",
+        "cooldown": 20,
+        "targetMode": "point",
+        "range": 340,
+        "radius": 135,
+        "damage": 150,
+        "damageType": "magic",
+        "duration": 3.0,
+        "values": { "mrShred": 0.35 }
+      }
+    ]
+  },
+  {
+    "id": "kai",
+    "name": "카이 (Kai)",
+    "title": "검성",
+    "role": "swordsman",
+    "roleLabel": "검사",
+    "color": "#ef4444",
+    "accentColor": "#fee2e2",
+    "stats": {
+      "maxHp": 490,
+      "damage": 38,
+      "damageType": "physical",
+      "attackInterval": 0.62,
+      "attackRange": 46,
+      "targetDomain": "ground",
+      "moveSpeed": 220,
+      "armor": 0.3,
+      "magicResist": 0.2,
+      "respawnTime": 12,
+      "hpRegenPerSec": 15,
+      "blockCapacity": 1,
+      "isMelee": true
+    },
+    "passive": {
+      "id": "parry_counter",
+      "name": "간파 및 반격",
+      "description": "28% 확률로 적 공격을 회피하고 즉시 치명타 반격(1.75배)을 가합니다.",
+      "values": { "dodgeChance": 0.28, "counterMultiplier": 1.75 }
+    },
+    "skills": [
+      {
+        "id": "gale_slash",
+        "slot": 1,
+        "name": "질풍참",
+        "description": "즉시 발동: 가장 가까운 적을 향해 순간 돌진하며 경로상의 적들에게 치명타 물리 데미지.",
+        "cooldown": 8,
+        "targetMode": "self",
+        "range": 220,
+        "radius": 52,
+        "damage": 120,
+        "damageType": "physical"
+      },
+      {
+        "id": "blade_dance",
+        "slot": 2,
+        "name": "검무 (Blade Dance)",
+        "description": "3초간 무적 상태로 주변 적들을 연속 베기 시전.",
+        "cooldown": 16,
+        "targetMode": "self",
+        "range": 110,
+        "radius": 110,
+        "damage": 48,
+        "damageType": "physical",
+        "duration": 3.0,
+        "values": { "slashes": 6 }
+      },
+      {
+        "id": "crimson_crescent",
+        "slot": 3,
+        "name": "참격파",
+        "description": "즉시 발동: 가장 가까운 적을 향해 거대한 붉은 검기를 날려 방어 무시 치명타(185) + 1.5초 기절.",
+        "cooldown": 15,
+        "targetMode": "self",
+        "range": 320,
+        "radius": 64,
+        "damage": 185,
+        "damageType": "true",
+        "duration": 1.5
+      }
+    ]
+  }
+]

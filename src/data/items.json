@@ -1,0 +1,220 @@
+{
+  "shop": {
+    "randomEquipmentBoxCost": 220
+  },
+  "consumables": [
+    {
+      "id": "healing_potion",
+      "name": "치유의 물약",
+      "shortLabel": "치유 물약",
+      "icon": "🧪",
+      "description": "즉시 발동: 영웅과 주변 반경 260 내 모든 아군(병사/용병) 체력 50% 회복.",
+      "shopCost": 90,
+      "maxStack": 5,
+      "cooldown": 8,
+      "targetMode": "instant",
+      "radius": 260,
+      "color": "#22c55e",
+      "values": { "healRatio": 0.5 }
+    },
+    {
+      "id": "frost_bomb",
+      "name": "빙결 폭탄",
+      "shortLabel": "빙결 폭탄",
+      "icon": "❄️",
+      "description": "위치 지정: 반경 130 내 모든 적을 4초간 빙결(이동·공격 완전 정지).",
+      "shopCost": 110,
+      "maxStack": 5,
+      "cooldown": 10,
+      "targetMode": "point",
+      "radius": 130,
+      "duration": 4.0,
+      "color": "#38bdf8",
+      "values": {}
+    },
+    {
+      "id": "golden_horn",
+      "name": "황금의 나팔",
+      "shortLabel": "황금 나팔",
+      "icon": "🎺",
+      "description": "즉시 발동: 10초 동안 모든 타워 공속 +30%, 적 처치 골드 획득량 2배.",
+      "shopCost": 140,
+      "maxStack": 3,
+      "cooldown": 18,
+      "targetMode": "instant",
+      "duration": 10.0,
+      "color": "#f59e0b",
+      "values": { "attackSpeedBonus": 0.3, "goldMultiplier": 2.0 }
+    },
+    {
+      "id": "thunder_scroll",
+      "name": "천둥 심판서",
+      "shortLabel": "천둥 심판",
+      "icon": "⚡",
+      "description": "위치 지정: 반경 155 내 모든 적에게 벼락 마법 피해(220)를 입히고 2.5초 기절.",
+      "shopCost": 130,
+      "maxStack": 5,
+      "cooldown": 11,
+      "targetMode": "point",
+      "radius": 155,
+      "duration": 2.5,
+      "color": "#facc15",
+      "values": { "damage": 220 }
+    },
+    {
+      "id": "meteor_flask",
+      "name": "화염 폭격병",
+      "shortLabel": "화염 폭격",
+      "icon": "☄️",
+      "description": "위치 지정: 반경 145 내 화염 폭발(180 피해) + 5초간 초당 35 화상 피해.",
+      "shopCost": 125,
+      "maxStack": 5,
+      "cooldown": 11,
+      "targetMode": "point",
+      "radius": 145,
+      "duration": 5.0,
+      "color": "#fb923c",
+      "values": { "damage": 180, "burnDps": 35 }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "berserker_axe",
+      "name": "광전사의 도끼",
+      "shortLabel": "광전사 도끼",
+      "icon": "🪓",
+      "description": "영웅 공격력 +25%, 공격 속도 +15%.",
+      "shopCost": 220,
+      "color": "#f97316",
+      "bonuses": {
+        "damagePct": 0.25,
+        "attackSpeedPct": 0.15
+      }
+    },
+    {
+      "id": "guardian_cuirass",
+      "name": "수호자의 흉갑",
+      "shortLabel": "수호자 흉갑",
+      "icon": "🛡️",
+      "description": "영웅 최대 체력 +40%, 물리 방어력 +15%, 초당 체력 재생 +12.",
+      "shopCost": 220,
+      "color": "#60a5fa",
+      "bonuses": {
+        "maxHpPct": 0.4,
+        "armorBonus": 0.15,
+        "hpRegenPerSec": 12
+      }
+    },
+    {
+      "id": "archmage_orb",
+      "name": "대마법사의 오브",
+      "shortLabel": "대마법사 오브",
+      "icon": "🔮",
+      "description": "영웅 스킬 쿨타임 20% 감소, 스킬 데미지 +25%.",
+      "shopCost": 240,
+      "color": "#c084fc",
+      "bonuses": {
+        "skillCooldownReductionPct": 0.2,
+        "skillDamagePct": 0.25
+      }
+    },
+    {
+      "id": "ring_of_greed",
+      "name": "탐욕의 반지",
+      "shortLabel": "탐욕의 반지",
+      "icon": "💍",
+      "description": "영웅 주변 반경 210 내에서 적이 처치될 때마다 추가 골드 +6G 획득.",
+      "shopCost": 200,
+      "color": "#facc15",
+      "bonuses": {
+        "auraGoldBonus": 6,
+        "auraGoldRadius": 210
+      }
+    },
+    {
+      "id": "vampiric_fang",
+      "name": "흡혈의 송곳니",
+      "shortLabel": "흡혈 송곳니",
+      "icon": "🦇",
+      "description": "영웅 공격력 +18%, 공격 피해의 22%만큼 생명력 흡수.",
+      "shopCost": 250,
+      "color": "#f43f5e",
+      "bonuses": {
+        "damagePct": 0.18,
+        "lifestealPct": 0.22
+      }
+    },
+    {
+      "id": "winged_boots",
+      "name": "바람의 장화",
+      "shortLabel": "바람 장화",
+      "icon": "🪽",
+      "description": "영웅 이동 속도 +38%, 공격 속도 +20%, 스킬 쿨타임 10% 감소.",
+      "shopCost": 230,
+      "color": "#38bdf8",
+      "bonuses": {
+        "moveSpeedPct": 0.38,
+        "attackSpeedPct": 0.2,
+        "skillCooldownReductionPct": 0.1
+      }
+    },
+    {
+      "id": "runic_mantle",
+      "name": "룬 수호 망토",
+      "shortLabel": "룬 망토",
+      "icon": "🧥",
+      "description": "최대 체력 +25%, 물리 방어 +10%, 마법 저항 +30%, 초당 재생 +8.",
+      "shopCost": 240,
+      "color": "#818cf8",
+      "bonuses": {
+        "maxHpPct": 0.25,
+        "armorBonus": 0.1,
+        "magicResistBonus": 0.3,
+        "hpRegenPerSec": 8
+      }
+    },
+    {
+      "id": "assassin_dagger",
+      "name": "암살자의 비수",
+      "shortLabel": "암살 비수",
+      "icon": "🗡️",
+      "description": "공격력 +20%, 공격 속도 +12%, 치명타 확률 +25% (2배 피해).",
+      "shopCost": 260,
+      "color": "#fb7185",
+      "bonuses": {
+        "damagePct": 0.2,
+        "attackSpeedPct": 0.12,
+        "critChanceBonus": 0.25
+      }
+    },
+    {
+      "id": "titan_gauntlet",
+      "name": "거인의 건틀릿",
+      "shortLabel": "거인 건틀릿",
+      "icon": "🥊",
+      "description": "최대 체력 +30%, 공격력 +32%, 물리 방어 +8%.",
+      "shopCost": 270,
+      "color": "#d97706",
+      "bonuses": {
+        "maxHpPct": 0.3,
+        "damagePct": 0.32,
+        "armorBonus": 0.08
+      }
+    },
+    {
+      "id": "phoenix_pendant",
+      "name": "불사조의 펜던트",
+      "shortLabel": "불사조 목걸이",
+      "icon": "🔥",
+      "description": "최대 체력 +20%, 초당 체력 재생 +28, 스킬 데미지 +20%, 마법 저항 +15%.",
+      "shopCost": 280,
+      "color": "#ef4444",
+      "bonuses": {
+        "maxHpPct": 0.2,
+        "hpRegenPerSec": 28,
+        "skillDamagePct": 0.2,
+        "magicResistBonus": 0.15
+      }
+    }
+  ]
+}
