@@ -100,16 +100,96 @@ export class VFXSystem {
     this.slashArcs.push({
       position: { x: attackerPos.x, y: attackerPos.y - 4 },
       angle,
-      radius: isHero ? 30 : 20,
+      radius: isHero ? 36 : 20,
       color,
       elapsed: 0,
-      duration: 0.2,
+      duration: isHero ? 0.24 : 0.2,
       flip: Math.random() > 0.5 ? 1 : -1,
     });
   }
 
-  addExplosionJuice(position: Vec2, radius: number, isMeteor = false): void {
-    this.addCrater(position, radius, isMeteor);
+  addRangedCastBurst(
+    attackerPos: Vec2,
+    targetPos: Vec2,
+    color: string,
+    isMagic: boolean,
+  ): void {
+    const angle = Math.atan2(targetPos.y - attackerPos.y, targetPos.x - attackerPos.x);
+    const origin = {
+      x: attackerPos.x + Math.cos(angle) * 18,
+      y: attackerPos.y - 20 + Math.sin(angle) * 14,
+    };
+    this.shockwaves.push({
+      position: origin,
+      maxRadius: isMagic ? 30 : 22,
+      color,
+      elapsed: 0,
+      duration: 0.22,
+      lineWidth: isMagic ? 3.2 : 2.4,
+    });
+    const count = isMagic ? 8 : 5;
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * (isMagic ? 1.1 : 0.65);
+      const sp = 70 + Math.random() * 115;
+      this.pushParticle({
+        x: origin.x,
+        y: origin.y,
+        vx: Math.cos(angle + spread) * sp,
+        vy: Math.sin(angle + spread) * sp,
+        size: isMagic ? 3.2 + Math.random() * 2.5 : 2.2 + Math.random() * 2,
+        color: i % 2 === 0 ? color : '#fef08a',
+        elapsed: 0,
+        duration: 0.24 + Math.random() * 0.14,
+        gravity: isMagic ? -25 : 40,
+        kind: 'spark',
+      });
+    }
+  }
+
+  addSkillCastAura(heroPos: Vec2, color: string, slot: 1 | 2 | 3): void {
+    const isUlt = slot === 3;
+    // Inner vivid cast ring
+    this.shockwaves.push({
+      position: { x: heroPos.x, y: heroPos.y - 6 },
+      maxRadius: isUlt ? 64 : 46,
+      color: '#fef08a',
+      elapsed: 0,
+      duration: isUlt ? 0.44 : 0.34,
+      lineWidth: isUlt ? 4.8 : 3.4,
+    });
+    // Outer theme-color skill burst shockwave
+    this.shockwaves.push({
+      position: { x: heroPos.x, y: heroPos.y + 4 },
+      maxRadius: isUlt ? 98 : 70,
+      color,
+      elapsed: 0,
+      duration: isUlt ? 0.56 : 0.42,
+      lineWidth: isUlt ? 5.6 : 4.0,
+    });
+
+    const sparkCount = isUlt ? 22 : 14;
+    for (let i = 0; i < sparkCount; i++) {
+      const a = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const sp = (isUlt ? 115 : 85) + Math.random() * 95;
+      this.pushParticle({
+        x: heroPos.x + Math.cos(a) * 10,
+        y: heroPos.y - 14 + Math.sin(a) * 6,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp * 0.65 - (isUlt ? 75 : 50),
+        size: (isUlt ? 3.8 : 2.8) + Math.random() * 2.6,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? color : '#fde047',
+        elapsed: 0,
+        duration: (isUlt ? 0.45 : 0.34) + Math.random() * 0.18,
+        gravity: -40,
+        kind: 'spark',
+      });
+    }
+  }
+
+  addExplosionJuice(position: Vec2, radius: number, isMeteor = false, isAirburst = false): void {
+    if (!isAirburst) {
+      this.addCrater(position, radius, isMeteor);
+    }
 
     // Dual expanding shockwave rings
     this.shockwaves.push({

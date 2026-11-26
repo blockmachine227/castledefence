@@ -14,10 +14,12 @@ export type StatusEffectType =
   | 'stun'
   | 'burn'
   | 'curse'
+  | 'armor_shred'
   | 'mr_shred'
   | 'freeze'
   | 'taunt'
-  | 'invulnerable';
+  | 'invulnerable'
+  | 'spore';
 
 export interface ActiveStatusEffect {
   type: StatusEffectType;

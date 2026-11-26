@@ -27,6 +27,11 @@ export interface UnitAnimState {
   lungeY: number;
   swingTimer: number;
   swingAngle: number;
+  skillCastTimer: number;
+  skillCastDuration: number;
+  skillCastSlot: 0 | 1 | 2 | 3;
+  passivePoseTimer: number;
+  passivePoseDuration: number;
 }
 
 /**
@@ -75,6 +80,11 @@ export class AnimationController {
         lungeY: 0,
         swingTimer: 0,
         swingAngle: 0,
+        skillCastTimer: 0,
+        skillCastDuration: 0.84,
+        skillCastSlot: 0,
+        passivePoseTimer: 0,
+        passivePoseDuration: 0.62,
       };
       this.units.set(unitId, st);
     }
@@ -96,19 +106,68 @@ export class AnimationController {
     };
   }
 
-  onMeleeAttack(attackerId: string, attackerPos: Vec2, targetPos: Vec2): void {
+  onMeleeAttack(attackerId: string, attackerPos: Vec2, targetPos: Vec2, isBoss = false): void {
     const st = this.getUnitAnim(attackerId, attackerPos);
     const dx = targetPos.x - attackerPos.x;
     const dy = targetPos.y - attackerPos.y;
     const len = Math.hypot(dx, dy) || 1;
     st.facingLeft = dx < -1;
-    st.lungeX = (dx / len) * 10;
-    st.lungeY = (dy / len) * 10;
-    st.swingTimer = 0.22;
+    st.lungeX = (dx / len) * (isBoss ? 14 : 12);
+    st.lungeY = (dy / len) * (isBoss ? 9 : 11);
+    st.swingTimer = isBoss ? 0.48 : attackerId === 'hero' ? 0.28 : 0.22;
     st.swingAngle = Math.atan2(dy, dx);
-    // Energetic stretch during attack lunge
-    st.scaleX = 1.22;
-    st.scaleY = 0.84;
+    // Energetic stretch during attack lunge (weightier & grounded for giant bosses)
+    st.scaleX = isBoss ? 1.12 : 1.24;
+    st.scaleY = isBoss ? 0.92 : 0.84;
+  }
+
+  onRangedAttack(attackerId: string, attackerPos: Vec2, targetPos: Vec2): void {
+    const st = this.getUnitAnim(attackerId, attackerPos);
+    const dx = targetPos.x - attackerPos.x;
+    const dy = targetPos.y - attackerPos.y;
+    const len = Math.hypot(dx, dy) || 1;
+    st.facingLeft = dx < -1;
+    // Crisp recoil kick backward from bow/staff release
+    st.lungeX = -(dx / len) * 6;
+    st.lungeY = -(dy / len) * 4.5;
+    st.swingTimer = attackerId === 'hero' ? 0.30 : 0.24;
+    st.swingAngle = Math.atan2(dy, dx);
+    st.scaleX = 1.18;
+    st.scaleY = 0.88;
+  }
+
+  onHeroSkillCast(heroPos: Vec2, targetPos: Vec2 | undefined, slot: 1 | 2 | 3): void {
+    const st = this.getUnitAnim('hero', heroPos);
+    if (targetPos) {
+      const dx = targetPos.x - heroPos.x;
+      const dy = targetPos.y - heroPos.y;
+      const len = Math.hypot(dx, dy) || 1;
+      if (Math.abs(dx) > 2) {
+        st.facingLeft = dx < 0;
+      }
+      st.lungeX = (dx / len) * 8;
+      st.lungeY = (dy / len) * 6;
+    }
+    const dur = slot === 3 ? 1.04 : 0.84;
+    st.skillCastDuration = dur;
+    st.skillCastTimer = dur;
+    st.skillCastSlot = slot;
+    st.scaleX = 1.24;
+    st.scaleY = 1.16;
+    st.scaleVelX = 1.2;
+    st.scaleVelY = 1.0;
+  }
+
+  onHeroPassiveProc(heroPos: Vec2, targetPos?: Vec2, duration = 0.62): void {
+    const st = this.getUnitAnim('hero', heroPos);
+    if (targetPos) {
+      const dx = targetPos.x - heroPos.x;
+      if (Math.abs(dx) > 2) {
+        st.facingLeft = dx < 0;
+      }
+    }
+    st.passivePoseDuration = duration;
+    st.passivePoseTimer = Math.max(st.passivePoseTimer, duration);
   }
 
   onEnemyHit(enemyId: string, enemyPos: Vec2, fromPos: Vec2, isCrit: boolean): void {
@@ -239,10 +298,15 @@ export class AnimationController {
     st.knockX += st.knockVelX * dt;
     st.knockY += st.knockVelY * dt;
 
-    // Exponential decay on melee lunge & swing arc
+    // Exponential decay on melee lunge, swing arc & skill cast pose
     const lungeDecay = Math.exp(-16 * dt);
     st.lungeX *= lungeDecay;
     st.lungeY *= lungeDecay;
     st.swingTimer = Math.max(0, st.swingTimer - dt);
+    st.skillCastTimer = Math.max(0, st.skillCastTimer - dt);
+    st.passivePoseTimer = Math.max(0, st.passivePoseTimer - dt);
+    if (st.skillCastTimer <= 0) {
+      st.skillCastSlot = 0;
+    }
   }
 }

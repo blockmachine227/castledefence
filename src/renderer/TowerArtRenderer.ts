@@ -1,21 +1,50 @@
 import type { TowerInstance } from '../types';
 import type { TowerAnimState } from './AnimationController';
 
-const INK = '#1a1410';
+const INK = '#14110f';
+
+const TOWER_SPRITE_PATHS: Record<string, string> = {
+  barracks: 'assets/towers/tower_barracks.png',
+  archer: 'assets/towers/tower_archer.png',
+  mage: 'assets/towers/tower_mage.png',
+  artillery: 'assets/towers/tower_artillery.png',
+  paladins: 'assets/towers/tower_paladins.png',
+  barbarians: 'assets/towers/tower_barbarians.png',
+  rangers: 'assets/towers/tower_rangers.png',
+  musketeers: 'assets/towers/tower_musketeers.png',
+  arcane_wizard: 'assets/towers/tower_arcane.png',
+  sorcerer: 'assets/towers/tower_sorcerer.png',
+  big_bertha: 'assets/towers/tower_big_bertha.png',
+  tesla: 'assets/towers/tower_tesla.png',
+};
 
 /**
- * High-craft procedural architectural vector renderer for all 4 tower families
- * (progressive Tier 1 -> 2 -> 3 height, stonework & banners) and all 8 iconic
- * Tier 4 specialization masterpieces.
+ * Hand-painted, bold-inked cel-shaded dark-fantasy architectural renderer
+ * for all 4 tower families (progressive Tier 1 -> 2 -> 3 stonework, ironwork & banners)
+ * and all 8 iconic Tier 4 gothic/arcane/steampunk specialization masterpieces.
  */
 export class TowerArtRenderer {
+  private readonly spriteCache = new Map<string, HTMLImageElement>();
+
+  private getTowerSprite(tower: TowerInstance): HTMLImageElement | null {
+    const key = tower.specializationId ?? tower.type;
+    const path = TOWER_SPRITE_PATHS[key];
+    if (!path) return null;
+    let img = this.spriteCache.get(key);
+    if (!img) {
+      img = new Image();
+      img.src = path;
+      this.spriteCache.set(key, img);
+    }
+    return img.complete && img.naturalWidth > 0 ? img : null;
+  }
   drawTower(
     ctx: CanvasRenderingContext2D,
     tower: TowerInstance,
     anim: TowerAnimState,
     isSelected: boolean,
     time: number,
-    shortLabel: string,
+    _shortLabel: string,
     accentColor: string,
   ): void {
     const { x, y } = tower.position;
@@ -24,34 +53,104 @@ export class TowerArtRenderer {
 
     if (isSelected) {
       ctx.beginPath();
-      ctx.ellipse(0, 8, 34, 21, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 8, 37, 22, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 3.2;
       ctx.stroke();
     }
 
-    // Deep cast ground drop shadow
-    ctx.fillStyle = 'rgba(14, 26, 6, 0.48)';
-    ctx.beginPath();
-    ctx.ellipse(5, 12, 30, 15.5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const sprite = this.getTowerSprite(tower);
 
-    // 3D Stone Foundation Plinth (grows wider/sturdier with tier)
-    const plinthW = tower.tier === 4 ? 28 : 23 + tower.tier * 1.4;
-    const plinthGrad = ctx.createLinearGradient(-plinthW, 3, plinthW, 12);
-    plinthGrad.addColorStop(0, '#a8a29e');
-    plinthGrad.addColorStop(0.55, '#78716c');
-    plinthGrad.addColorStop(1, '#44403c');
-    ctx.fillStyle = plinthGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.ellipse(0, 8, plinthW, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Subtle shadow only for procedural fallback (sprites already have grounded isometric bases without a protruding oval spot)
+    if (!sprite) {
+      ctx.fillStyle = 'rgba(8, 12, 10, 0.56)';
+      ctx.beginPath();
+      ctx.ellipse(4, 16, 30, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Render specific architectural family / Tier 4 specialization
-    if (tower.type === 'barracks') {
+    // Chiseled stone plinth is only needed for procedural fallback towers (not sprites)
+    if (!sprite) {
+      const plinthW = tower.tier === 4 ? 26 : 22 + tower.tier * 1.1;
+      const plinthGrad = ctx.createLinearGradient(-plinthW, 2, plinthW, 14);
+      plinthGrad.addColorStop(0, '#6e747e');
+      plinthGrad.addColorStop(0.5, '#464b54');
+      plinthGrad.addColorStop(1, '#23262c');
+      ctx.fillStyle = plinthGrad;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 9, plinthW, 13.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#8b929e';
+      ctx.beginPath();
+      ctx.ellipse(-1, 6.5, plinthW * 0.88, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // 1.5x larger imposing scale (1.08 * 1.5 = 1.62x)
+    let renderedSpriteH = 0;
+
+    ctx.save();
+    const towerScale = 1.62 * 0.7; // 70% of previous 1.62x scale
+    ctx.scale(towerScale, towerScale);
+    if (sprite) {
+      const isTallSniper = tower.specializationId === 'musketeers';
+      let drawW: number;
+      let drawH: number;
+      if (isTallSniper) {
+        // Evolved Tier 3 watchtower proportions (170/143 wider for sniper barrels)
+        drawW = (130 * (170 / 143)) / 1.62;
+        drawH = 160 / 1.62;
+      } else {
+        // Tier 4 max: 130x160 (scaled by 0.7 via towerScale); each lower tier is 10% smaller
+        const tierScale = Math.pow(0.9, Math.max(0, 4 - tower.tier));
+        drawW = (130 * tierScale) / 1.62;
+        drawH = (160 * tierScale) / 1.62;
+      }
+      renderedSpriteH = drawH * towerScale;
+
+      // Subtle firing recoil squash-and-stretch
+      const recoil = Math.min(1, Math.max(0, anim.recoil));
+      const sx = 1 + recoil * 0.06;
+      const sy = 1 - recoil * 0.07;
+
+      ctx.save();
+      ctx.translate(0, 28);
+      ctx.scale(sx, sy);
+
+      // Subtle ambient magic/holy glow behind arcane/sorcerer/tesla/paladins spires
+      if (
+        tower.type === 'mage' ||
+        tower.specializationId === 'tesla' ||
+        tower.specializationId === 'paladins'
+      ) {
+        const pulse = 0.65 + Math.sin(time * 4.5) * 0.35;
+        const glowColor =
+          tower.specializationId === 'sorcerer'
+            ? `rgba(249, 115, 22, ${0.22 * pulse})`
+            : tower.specializationId === 'tesla'
+              ? `rgba(56, 189, 248, ${0.24 * pulse})`
+              : tower.specializationId === 'paladins'
+                ? `rgba(250, 204, 21, ${0.2 * pulse})`
+                : `rgba(192, 132, 252, ${0.24 * pulse})`;
+        const g = ctx.createRadialGradient(0, -drawH * 0.55, 4, 0, -drawH * 0.55, drawH * 0.62);
+        g.addColorStop(0, glowColor);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, -drawH * 0.55, drawH * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.drawImage(sprite, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    } else if (tower.type === 'barracks') {
       if (tower.specializationId === 'paladins') {
         this.drawPaladinsFortress(ctx, time);
       } else if (tower.specializationId === 'barbarians') {
@@ -77,19 +176,25 @@ export class TowerArtRenderer {
       }
     } else {
       if (tower.specializationId === 'big_bertha') {
-        this.drawBigBertha(ctx, anim);
+        this.drawBigBertha(ctx, anim, time);
       } else if (tower.specializationId === 'tesla') {
         this.drawTeslaCoil(ctx, anim, time);
       } else {
         this.drawArtilleryBase(ctx, tower.tier, anim);
       }
     }
+    ctx.restore();
 
     // Tier Stars / T4 Overclock Crown Banner
-    const topBadgeY = tower.tier === 4 ? -48 : -34 - tower.tier * 4;
+    const topBadgeY =
+      renderedSpriteH > 0
+        ? Math.min(-46, 2 - renderedSpriteH)
+        : tower.tier === 4
+          ? -56
+          : -38 - tower.tier * 4.5;
     ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.94)';
+    ctx.lineWidth = 3.4;
     if (tower.tier < 4) {
       ctx.font = 'bold 11px system-ui, sans-serif';
       const stars = '★'.repeat(tower.tier);
@@ -105,28 +210,22 @@ export class TowerArtRenderer {
       ctx.fillText(txt, 0, topBadgeY);
     }
 
-    // Readable Nameplate
-    ctx.font = 'bold 10.5px system-ui, sans-serif';
-    ctx.strokeText(shortLabel, 0, 31);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(shortLabel, 0, 31);
-
     ctx.restore();
   }
 
   // =========================================================================
-  // 1. BARRACKS FAMILY (T1-T3, PALADINS, BARBARIANS)
+  // 1. BARRACKS FAMILY (GOTHIC GUARDHOUSE, PALADIN CATHEDRAL, BARBARIAN HALL)
   // =========================================================================
 
   private drawBarracksBase(ctx: CanvasRenderingContext2D, tier: number, time: number): void {
-    const h = 18 + tier * 5;
-    const w = 34 + tier * 2;
+    const h = 19 + tier * 5;
+    const w = 35 + tier * 2;
 
-    // Stone masonry walls with shaded right side
+    // Chiseled Dark-Slate Gothic Guardhouse Walls
     const wallGrad = ctx.createLinearGradient(-w / 2, -h, w / 2, 8);
-    wallGrad.addColorStop(0, tier >= 3 ? '#f1f5f9' : '#d6d3d1');
-    wallGrad.addColorStop(0.6, '#94a3b8');
-    wallGrad.addColorStop(1, '#475569');
+    wallGrad.addColorStop(0, tier >= 3 ? '#b4bcc8' : '#969da8');
+    wallGrad.addColorStop(0.52, '#5c6370');
+    wallGrad.addColorStop(1, '#2b303a');
     ctx.fillStyle = wallGrad;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
@@ -135,8 +234,10 @@ export class TowerArtRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Stone brick course lines
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.32)';
+    // Inked stone block courses & sunlit left quoin stones
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+    ctx.fillRect(-w / 2 + 2, 9 - h, 6, h - 4);
+    ctx.strokeStyle = 'rgba(20, 17, 15, 0.45)';
     ctx.lineWidth = 1.2;
     for (let y = 7 - h + 6; y < 5; y += 6) {
       ctx.beginPath();
@@ -145,219 +246,298 @@ export class TowerArtRenderer {
       ctx.stroke();
     }
 
-    // Tier 2+: Crenellated side battlements
+    // Tier 2+: Twin Iron-Capped Corner Battlements
     if (tier >= 2) {
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#7c8491';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
-      for (const bx of [-w / 2 - 3, w / 2 - 5]) {
-        ctx.fillRect(bx, 4 - h, 8, 9);
-        ctx.strokeRect(bx, 4 - h, 8, 9);
+      ctx.lineWidth = 1.9;
+      for (const bx of [-w / 2 - 3.5, w / 2 - 4.5]) {
+        ctx.fillRect(bx, 3 - h, 8, 10);
+        ctx.strokeRect(bx, 3 - h, 8, 10);
+        ctx.fillStyle = '#ca8a04';
+        ctx.fillRect(bx, 3 - h, 8, 2.2);
+        ctx.fillStyle = '#7c8491';
       }
     }
 
-    // Arched troop deployment gateway
-    ctx.fillStyle = '#291a10';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    // Arched Iron-Bound Oak Garrison Gateway with Warm Amber Lantern Glow
+    ctx.fillStyle = '#24150c';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(0, 7, 8, Math.PI, 0);
+    ctx.arc(0, 7, 8.5, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Wooden double doors slightly ajar
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(0, -1);
-    ctx.lineTo(0, 7);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Sloped Royal Blue Shingled Roof (steeper & richer at higher tiers)
-    const roofPeak = -10 - h * 0.72;
-    const roofGrad = ctx.createLinearGradient(-w / 2 - 5, roofPeak, w / 2 + 5, 8 - h);
-    roofGrad.addColorStop(0, tier === 3 ? '#60a5fa' : '#3b82f6');
-    roofGrad.addColorStop(0.5, '#1d4ed8');
-    roofGrad.addColorStop(1, '#1e3a8a');
+    // Warm torch sconce glow beside doorway
+    const flicker = Math.sin(time * 14) * 1.1;
+    const tGlow = ctx.createRadialGradient(-11, 0, 1, -11, 0, 7 + flicker);
+    tGlow.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+    tGlow.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+    tGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = tGlow;
+    ctx.beginPath();
+    ctx.arc(-11, 0, 7 + flicker, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Royal-Cobalt Shingled Gothic Pitched Roof with Antique-Gold Ridge
+    const roofPeak = -12 - h * 0.72;
+    const roofGrad = ctx.createLinearGradient(-w / 2 - 6, roofPeak, w / 2 + 6, 8 - h);
+    roofGrad.addColorStop(0, tier === 3 ? '#3b82f6' : '#2563eb');
+    roofGrad.addColorStop(0.52, '#1d4ed8');
+    roofGrad.addColorStop(1, '#172554');
     ctx.fillStyle = roofGrad;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-w / 2 - 5, 9 - h);
+    ctx.moveTo(-w / 2 - 6, 9 - h);
     ctx.lineTo(0, roofPeak);
-    ctx.lineTo(w / 2 + 5, 9 - h);
+    ctx.lineTo(w / 2 + 6, 9 - h);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Shield crest over doorway at T3
+    // Gold eave trim & T3 Heraldic Shield Crest
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 - 4, 8 - h);
+    ctx.lineTo(w / 2 + 4, 8 - h);
+    ctx.stroke();
+
     if (tier >= 3) {
-      ctx.fillStyle = '#facc15';
+      ctx.fillStyle = '#eab308';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(-5, -h + 10);
-      ctx.lineTo(5, -h + 10);
-      ctx.lineTo(4, -h + 17);
-      ctx.lineTo(0, -h + 20);
-      ctx.lineTo(-4, -h + 17);
+      ctx.moveTo(-5.5, -h + 8);
+      ctx.lineTo(5.5, -h + 8);
+      ctx.lineTo(4.5, -h + 16);
+      ctx.lineTo(0, -h + 19.5);
+      ctx.lineTo(-4.5, -h + 16);
       ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-1.5, -h + 10, 3, 7);
+    }
+
+    this.drawWavingFlag(ctx, 0, roofPeak, '#2563eb', '#facc15', time);
+  }
+
+  private drawPaladinsFortress(ctx: CanvasRenderingContext2D, time: number): void {
+    // Gothic Ivory-Marble & Burnished-Gold Paladin Sanctuary (matches Baldur's armor!)
+    const marbleGrad = ctx.createLinearGradient(-23, -30, 23, 8);
+    marbleGrad.addColorStop(0, '#f8fafc');
+    marbleGrad.addColorStop(0.45, '#cbd5e1');
+    marbleGrad.addColorStop(1, '#64748b');
+
+    ctx.fillStyle = marbleGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-22, -26, 44, 33, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin Gothic Buttress Spires with Cobalt Mini-Roofs & Gold Finials
+    for (const dir of [-1, 1]) {
+      const px = dir * 18;
+      ctx.fillStyle = marbleGrad;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.1;
+      ctx.fillRect(px - 4.5, -28, 9, 34);
+      ctx.strokeRect(px - 4.5, -28, 9, 34);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(px - 6, -28);
+      ctx.lineTo(px, -39);
+      ctx.lineTo(px + 6, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(px, -39, 2.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Fluttering Banner Flag
-    this.drawWavingFlag(ctx, 0, roofPeak, '#38bdf8', time);
-  }
-
-  private drawPaladinsFortress(ctx: CanvasRenderingContext2D, time: number): void {
-    // Gleaming White Marble & Golden Cathedral Fortress!
-    const marbleGrad = ctx.createLinearGradient(-22, -28, 22, 8);
-    marbleGrad.addColorStop(0, '#ffffff');
-    marbleGrad.addColorStop(0.55, '#f1f5f9');
-    marbleGrad.addColorStop(1, '#cbd5e1');
-
-    ctx.fillStyle = marbleGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.roundRect(-22, -24, 44, 31, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // Twin fluted marble pillars flanking the holy archway
-    for (const px of [-17, 11]) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px, -22, 6, 28);
-      ctx.strokeRect(px, -22, 6, 28);
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(px - 1, -24, 8, 3);
-    }
-
-    // Golden-rimmed Cathedral Doorway
-    ctx.fillStyle = '#1e293b';
+    // Golden-Trimmed Sanctuary Archway + Glowing Rose Window Above
+    ctx.fillStyle = '#172033';
     ctx.strokeStyle = '#eab308';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0, 7, 9, Math.PI, 0);
+    ctx.arc(0, 7, 9.5, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Gleaming Golden Dome / Stepped Cathedral Roof
-    const goldGrad = ctx.createLinearGradient(-26, -42, 26, -22);
+    // Glowing Royal-Blue & Gold Stained-Glass Rose Window
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -14, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gleaming Royal-Gold Ribbed Cathedral Dome
+    const goldGrad = ctx.createLinearGradient(-24, -44, 24, -22);
     goldGrad.addColorStop(0, '#fef08a');
     goldGrad.addColorStop(0.45, '#eab308');
-    goldGrad.addColorStop(1, '#a16207');
+    goldGrad.addColorStop(0.82, '#a16207');
+    goldGrad.addColorStop(1, '#713f12');
     ctx.fillStyle = goldGrad;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-26, -22);
-    ctx.quadraticCurveTo(-12, -38, 0, -41);
-    ctx.quadraticCurveTo(12, -38, 26, -22);
+    ctx.moveTo(-22, -24);
+    ctx.bezierCurveTo(-18, -39, -6, -44, 0, -45);
+    ctx.bezierCurveTo(6, -44, 18, -39, 22, -24);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Radiant Glowing Golden Cross / Holy Chalice Emblem at Peak!
-    const glow = 0.7 + Math.sin(time * 5) * 0.3;
-    ctx.save();
-    ctx.fillStyle = `rgba(254, 240, 138, ${0.42 * glow})`;
+    // Dome filigree ribs
+    ctx.strokeStyle = 'rgba(113, 63, 18, 0.55)';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(0, -45, 13, 0, Math.PI * 2);
+    ctx.moveTo(0, -44);
+    ctx.lineTo(0, -24);
+    ctx.moveTo(-10, -24);
+    ctx.quadraticCurveTo(-7, -36, 0, -44);
+    ctx.moveTo(10, -24);
+    ctx.quadraticCurveTo(7, -36, 0, -44);
+    ctx.stroke();
+
+    // Radiant Sun-Cross Holy Beacon at Peak!
+    const glow = 0.72 + Math.sin(time * 5) * 0.28;
+    ctx.save();
+    const hGlow = ctx.createRadialGradient(0, -49, 2, 0, -49, 17);
+    hGlow.addColorStop(0, `rgba(254, 249, 195, ${0.75 * glow})`);
+    hGlow.addColorStop(0.5, `rgba(250, 204, 21, ${0.38 * glow})`);
+    hGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = hGlow;
+    ctx.beginPath();
+    ctx.arc(0, -49, 17, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#fef08a';
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(-2.5, -54, 5, 17);
-    ctx.strokeRect(-2.5, -54, 5, 17);
-    ctx.fillRect(-8, -49, 16, 4.5);
-    ctx.strokeRect(-8, -49, 16, 4.5);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+    ctx.fillRect(-2.6, -58, 5.2, 18);
+    ctx.strokeRect(-2.6, -58, 5.2, 18);
+    ctx.fillRect(-8.5, -52.5, 17, 4.8);
+    ctx.strokeRect(-8.5, -52.5, 17, 4.8);
     ctx.restore();
   }
 
   private drawBarbariansOutpost(ctx: CanvasRenderingContext2D, time: number): void {
-    // Sharpened Log Palisades flanking the war hall!
-    ctx.fillStyle = '#78350f';
+    // Charred Iron-Tipped Timber Palisades
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    for (const sx of [-24, -19, 15, 20]) {
+    ctx.lineWidth = 1.9;
+    for (const sx of [-25, -20, 15, 20]) {
+      ctx.fillStyle = '#5c3416';
       ctx.beginPath();
       ctx.moveTo(sx, 7);
       ctx.lineTo(sx, -14);
-      ctx.lineTo(sx + 2.5, -20);
+      ctx.lineTo(sx + 2.5, -22);
       ctx.lineTo(sx + 5, -14);
       ctx.lineTo(sx + 5, 7);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(sx + 0.5, -15);
+      ctx.lineTo(sx + 2.5, -22);
+      ctx.lineTo(sx + 4.5, -15);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    // Timber Mead Hall Body
-    const woodGrad = ctx.createLinearGradient(-18, -22, 18, 8);
-    woodGrad.addColorStop(0, '#92400e');
-    woodGrad.addColorStop(0.6, '#713f12');
-    woodGrad.addColorStop(1, '#451a03');
+    // Iron-Strapped Dark Timber War Hall
+    const woodGrad = ctx.createLinearGradient(-19, -24, 19, 8);
+    woodGrad.addColorStop(0, '#7c451d');
+    woodGrad.addColorStop(0.55, '#542c11');
+    woodGrad.addColorStop(1, '#2b1407');
     ctx.fillStyle = woodGrad;
-    ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
-    ctx.fillRect(-18, -22, 36, 29);
-    ctx.strokeRect(-18, -22, 36, 29);
+    ctx.fillRect(-19, -23, 38, 30);
+    ctx.strokeRect(-19, -23, 38, 30);
 
-    // Dark Fur-Draped Entrance
-    ctx.fillStyle = '#1c1008';
+    // Iron horizontal straps & rivets
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-19, -15, 38, 3.5);
+    ctx.strokeRect(-19, -15, 38, 3.5);
+
+    // Dark Fur-Lined Entrance with Flickering Hearth Glow Inside
+    const hearth = 0.7 + Math.sin(time * 13) * 0.3;
+    const hGrad = ctx.createRadialGradient(0, 4, 1, 0, 3, 10);
+    hGrad.addColorStop(0, `rgba(249, 115, 22, ${0.65 * hearth})`);
+    hGrad.addColorStop(1, '#120a05');
+    ctx.fillStyle = hGrad;
     ctx.beginPath();
-    ctx.arc(0, 7, 9, Math.PI, 0);
+    ctx.arc(0, 7, 9.5, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Jagged Crimson War-Tent / Spiked Timber Roof
-    const roofGrad = ctx.createLinearGradient(-24, -40, 24, -20);
-    roofGrad.addColorStop(0, '#ef4444');
-    roofGrad.addColorStop(0.6, '#b91c1c');
-    roofGrad.addColorStop(1, '#7f1d1d');
+    // Jagged Crimson War-Hide Roof with Crossed Timber Gable Beams
+    const roofGrad = ctx.createLinearGradient(-25, -42, 25, -18);
+    roofGrad.addColorStop(0, '#dc2626');
+    roofGrad.addColorStop(0.55, '#991b1b');
+    roofGrad.addColorStop(1, '#450a0a');
     ctx.fillStyle = roofGrad;
     ctx.beginPath();
-    ctx.moveTo(-24, -19);
-    ctx.lineTo(0, -40);
-    ctx.lineTo(24, -19);
-    ctx.lineTo(14, -22);
+    ctx.moveTo(-25, -19);
+    ctx.lineTo(0, -43);
+    ctx.lineTo(25, -19);
+    ctx.lineTo(14, -22.5);
     ctx.lineTo(0, -18);
-    ctx.lineTo(-14, -22);
+    ctx.lineTo(-14, -22.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Giant Curved Ivory Bull Horns Mounted Above Entrance!
-    ctx.fillStyle = '#fef3c7';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    // Massive Swept-Ivory Bull Horns Mounted on Iron War-Skull Crest!
+    ctx.fillStyle = '#f5ebd6';
+    ctx.lineWidth = 2.1;
     for (const dir of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(dir * 5, -24);
-      ctx.bezierCurveTo(dir * 18, -24, dir * 24, -33, dir * 16, -42);
-      ctx.bezierCurveTo(dir * 18, -33, dir * 12, -29, dir * 5, -29);
+      ctx.bezierCurveTo(dir * 20, -24, dir * 26, -34, dir * 18, -45);
+      ctx.bezierCurveTo(dir * 20, -34, dir * 13, -30, dir * 5, -30);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
     }
 
-    // Center Iron Skull Plate + Fluttering Crimson War Flags
+    // Iron-Bound Skull Medallion & Twin Crimson War Banners
     ctx.fillStyle = '#475569';
     ctx.beginPath();
-    ctx.arc(0, -26, 5.5, 0, Math.PI * 2);
+    ctx.arc(0, -27, 6.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(0, -27.5, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#14110f';
+    ctx.fillRect(-2.2, -28.5, 1.5, 1.5);
+    ctx.fillRect(0.8, -28.5, 1.5, 1.5);
 
-    this.drawWavingFlag(ctx, -18, -20, '#ef4444', time);
-    this.drawWavingFlag(ctx, 18, -20, '#dc2626', time + 1.5);
+    this.drawWavingFlag(ctx, -19, -20, '#b91c1c', '#facc15', time);
+    this.drawWavingFlag(ctx, 19, -20, '#991b1b', '#facc15', time + 1.5);
   }
 
   // =========================================================================
-  // 2. ARCHER FAMILY (T1-T3 + 2 ARCHERS, RANGERS TREEHOUSE, MUSKETEERS BASTION)
+  // 2. ARCHER FAMILY (GOTHIC WATCHTOWER, ANCIENT OAK RANGERS, MUSKETEER BASTION)
   // =========================================================================
 
   private drawArcherBase(
@@ -366,20 +546,20 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     _time: number,
   ): void {
-    const h = 22 + tier * 6;
-    const baseW = 16 + tier;
-    const topW = 13 + tier;
+    const h = 23 + tier * 6;
+    const baseW = 17 + tier;
+    const topW = 13.5 + tier;
 
-    // Tapered Timber / Stone Watchtower Shaft
+    // Tapered Iron-Braced Timber / Dark-Slate Watchtower
     const grad = ctx.createLinearGradient(-baseW, -h, baseW, 8);
     if (tier >= 3) {
-      grad.addColorStop(0, '#e2e8f0');
-      grad.addColorStop(0.55, '#94a3b8');
-      grad.addColorStop(1, '#475569');
+      grad.addColorStop(0, '#9aa2b0');
+      grad.addColorStop(0.5, '#59616e');
+      grad.addColorStop(1, '#2a2f38');
     } else {
-      grad.addColorStop(0, '#c28848');
-      grad.addColorStop(0.55, '#8c5a2b');
-      grad.addColorStop(1, '#573618');
+      grad.addColorStop(0, '#9e6b3b');
+      grad.addColorStop(0.55, '#6b421f');
+      grad.addColorStop(1, '#3b210d');
     }
     ctx.fillStyle = grad;
     ctx.strokeStyle = INK;
@@ -393,29 +573,39 @@ export class TowerArtRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Timber cross-bracing beams
+    // Heavy Timber Cross-Bracing or Stone Arrow Slit
     if (tier <= 2) {
-      ctx.strokeStyle = '#4a2b10';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#2d1809';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-baseW + 3, 5);
       ctx.lineTo(topW - 2, 10 - h);
       ctx.moveTo(baseW - 3, 5);
       ctx.lineTo(-topW + 2, 10 - h);
       ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-2, 7 - h * 0.55, 4, 11);
     }
 
-    // Elevated Wooden Crenellated Balcony
+    // Crenellated Emerald-Trimmed Archer Parapet Balcony
     const balY = 7 - h;
-    ctx.fillStyle = tier >= 3 ? '#166534' : '#b47b44';
+    const balGrad = ctx.createLinearGradient(-topW - 5, balY - 8, topW + 5, balY + 2);
+    balGrad.addColorStop(0, tier >= 3 ? '#1e462a' : '#8c5a2b');
+    balGrad.addColorStop(1, tier >= 3 ? '#0f2918' : '#4a2b10');
+    ctx.fillStyle = balGrad;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
-    ctx.fillRect(-topW - 5, balY - 7, (topW + 5) * 2, 9);
-    ctx.strokeRect(-topW - 5, balY - 7, (topW + 5) * 2, 9);
+    ctx.fillRect(-topW - 5, balY - 8, (topW + 5) * 2, 10);
+    ctx.strokeRect(-topW - 5, balY - 8, (topW + 5) * 2, 10);
 
-    // 2 Tiny Hooded Archers on Top Aiming Toward Target!
-    this.drawMiniShooter(ctx, -7, balY - 12, anim, '#22c55e', '#15803d', false);
-    this.drawMiniShooter(ctx, 7, balY - 12, anim, '#4ade80', '#166534', false);
+    // Antique gold trim strip
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(-topW - 4, balY - 7, (topW + 4) * 2, 2.2);
+
+    // 2 Hooded Dark-Fantasy Archers Aiming Toward Target!
+    this.drawMiniShooter(ctx, -7.5, balY - 13, anim, '#22c55e', '#14532d', false);
+    this.drawMiniShooter(ctx, 7.5, balY - 13, anim, '#4ade80', '#166534', false);
   }
 
   private drawRangersTreehouse(
@@ -423,70 +613,80 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    // Ancient Gnarled Oak Trunk with Spreading Roots (Bezier)
-    const barkGrad = ctx.createLinearGradient(-18, -32, 18, 9);
-    barkGrad.addColorStop(0, '#925c2e');
-    barkGrad.addColorStop(0.55, '#6b3e19');
-    barkGrad.addColorStop(1, '#3f220c');
+    // Ancient Gnarled Dark-Oak Trunk with Spreading Inked Roots
+    const barkGrad = ctx.createLinearGradient(-20, -32, 20, 9);
+    barkGrad.addColorStop(0, '#784c27');
+    barkGrad.addColorStop(0.5, '#4f2e14');
+    barkGrad.addColorStop(1, '#261408');
     ctx.fillStyle = barkGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-21, 9);
-    ctx.bezierCurveTo(-13, 2, -13, -16, -15, -26);
-    ctx.lineTo(15, -26);
-    ctx.bezierCurveTo(13, -16, 13, 2, 21, 9);
-    ctx.quadraticCurveTo(0, 6, -21, 9);
+    ctx.moveTo(-22, 9);
+    ctx.bezierCurveTo(-13, 2, -13, -16, -16, -27);
+    ctx.lineTo(16, -27);
+    ctx.bezierCurveTo(13, -16, 13, 2, 22, 9);
+    ctx.quadraticCurveTo(0, 6, -22, 9);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Winding Green Vines Wrapping the Trunk!
-    ctx.strokeStyle = '#22c55e';
-    ctx.lineWidth = 2.8;
+    // Inked bark grain & luminous emerald rune vines coiling around trunk!
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4.2;
     ctx.beginPath();
-    ctx.moveTo(-13, 5);
-    ctx.bezierCurveTo(-4, -2, 12, -5, 11, -15);
-    ctx.bezierCurveTo(9, -21, -8, -22, -12, -27);
+    ctx.moveTo(-14, 5);
+    ctx.bezierCurveTo(-4, -2, 13, -5, 11, -16);
+    ctx.bezierCurveTo(9, -22, -8, -23, -12, -28);
+    ctx.stroke();
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Lush Multi-Crown Forest Canopy Supporting the Treehouse Deck!
-    const sway = Math.sin(time * 3) * 1.5;
+    // Layered Dark-Fantasy Cel-Shaded Oak Canopy Supporting Treehouse
+    const sway = Math.sin(time * 2.8) * 1.6;
     ctx.save();
     ctx.translate(sway, 0);
     const puffs = [
-      { ox: -18, oy: -25, r: 11 },
-      { ox: 18, oy: -25, r: 11 },
-      { ox: -9, oy: -21, r: 10 },
-      { ox: 9, oy: -21, r: 10 },
+      { ox: -19, oy: -25, r: 12 },
+      { ox: 19, oy: -25, r: 12 },
+      { ox: -10, oy: -21, r: 10.5 },
+      { ox: 10, oy: -21, r: 10.5 },
     ];
-    ctx.fillStyle = '#14532d';
+    ctx.fillStyle = '#142b19';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.4;
     for (const p of puffs) {
       ctx.beginPath();
       ctx.arc(p.ox, p.oy, p.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#2d5c2b';
     for (const p of puffs) {
       ctx.beginPath();
-      ctx.arc(p.ox - 1.5, p.oy - 2, p.r * 0.72, 0, Math.PI * 2);
+      ctx.arc(p.ox - 1.5, p.oy - 2, p.r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#65a30d';
+    for (const p of puffs) {
+      ctx.beginPath();
+      ctx.arc(p.ox - 3, p.oy - 4, p.r * 0.42, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
 
-    // Wooden Treetop Archer Deck
-    ctx.fillStyle = '#a16207';
+    // Elven Gold-Trimmed Treetop Deck
+    ctx.fillStyle = '#6b421f';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-19, -32, 38, 8);
-    ctx.strokeRect(-19, -32, 38, 8);
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-20, -33, 40, 8.5);
+    ctx.strokeRect(-20, -33, 40, 8.5);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(-19, -32, 38, 2.2);
 
-    // 2 Green-Hooded Elven Rangers Drawing Bows!
-    this.drawMiniShooter(ctx, -8, -37, anim, '#4ade80', '#15803d', false);
-    this.drawMiniShooter(ctx, 8, -37, anim, '#86efac', '#166534', false);
+    this.drawMiniShooter(ctx, -8.5, -38, anim, '#4ade80', '#14532d', false);
+    this.drawMiniShooter(ctx, 8.5, -38, anim, '#86efac', '#166534', false);
   }
 
   private drawMusketeersBastion(
@@ -494,40 +694,39 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    // Red-Brick Steampunk Fortified Bastion Tower!
-    const brickGrad = ctx.createLinearGradient(-18, -34, 18, 8);
-    brickGrad.addColorStop(0, '#b91c1c');
-    brickGrad.addColorStop(0.55, '#991b1b');
-    brickGrad.addColorStop(1, '#5c1414');
+    // Gothic Crimson-Brick & Iron-Quoined Clockwork Sniper Bastion
+    const brickGrad = ctx.createLinearGradient(-19, -34, 19, 8);
+    brickGrad.addColorStop(0, '#9f2323');
+    brickGrad.addColorStop(0.5, '#731818');
+    brickGrad.addColorStop(1, '#3b0c0c');
     ctx.fillStyle = brickGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(-18, -30, 36, 37, 3);
+    ctx.roundRect(-19, -31, 38, 38, 3);
     ctx.fill();
     ctx.stroke();
 
-    // Brick course mortar lines
-    ctx.strokeStyle = 'rgba(254, 226, 226, 0.25)';
-    ctx.lineWidth = 1.1;
-    for (let y = -24; y <= 2; y += 6) {
-      ctx.beginPath();
-      ctx.moveTo(-16, y);
-      ctx.lineTo(16, y);
-      ctx.stroke();
+    // Dark iron corner quoins & masonry lines
+    ctx.fillStyle = '#475569';
+    for (let y = -28; y <= 0; y += 8) {
+      ctx.fillRect(-19, y, 4.5, 4);
+      ctx.strokeRect(-19, y, 4.5, 4);
+      ctx.fillRect(14.5, y, 4.5, 4);
+      ctx.strokeRect(14.5, y, 4.5, 4);
     }
 
-    // Rotating Brass Steampunk Gear on Tower Facade!
+    // Rotating Burnished-Brass Clockwork Gear on Facade
     ctx.save();
-    ctx.translate(-9, -12);
+    ctx.translate(-7, -12);
     ctx.rotate(time * 1.4);
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = '#d97706';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     for (let i = 0; i < 16; i++) {
       const a = (i * Math.PI * 2) / 16;
-      const r = i % 2 === 0 ? 7.5 : 5.2;
+      const r = i % 2 === 0 ? 8.2 : 5.6;
       const px = Math.cos(a) * r;
       const py = Math.sin(a) * r;
       if (i === 0) ctx.moveTo(px, py);
@@ -536,35 +735,37 @@ export class TowerArtRenderer {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#451a03';
+    ctx.fillStyle = '#fde047';
     ctx.beginPath();
-    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
 
-    // Mounted Brass Sniper Telescope on Right Side!
+    // Mounted Brass Sniper Telescope
     ctx.save();
     ctx.translate(15, -24);
     ctx.rotate(anim.aimAngle * 0.3);
     ctx.fillStyle = '#eab308';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(-3, -2.5, 13, 5);
-    ctx.strokeRect(-3, -2.5, 13, 5);
+    ctx.lineWidth = 1.7;
+    ctx.fillRect(-3, -2.8, 14, 5.6);
+    ctx.strokeRect(-3, -2.8, 14, 5.6);
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(8, -2, 2.5, 4);
+    ctx.fillRect(8.5, -2, 2.8, 4);
     ctx.restore();
 
-    // Iron-Trimmed Sniper Parapet
+    // Iron-and-Gold Sniper Parapet
     ctx.fillStyle = '#334155';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    ctx.fillRect(-21, -35, 42, 8);
-    ctx.strokeRect(-21, -35, 42, 8);
+    ctx.lineWidth = 2.4;
+    ctx.fillRect(-22, -36, 44, 8.5);
+    ctx.strokeRect(-22, -36, 44, 8.5);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(-21, -35, 42, 2);
 
-    // 2 Tricorn-Hatted Musketeers aiming long rifles + White Gunpowder Smoke on fire!
-    this.drawMiniShooter(ctx, -7, -40, anim, '#0f766e', '#1e293b', true);
-    this.drawMiniShooter(ctx, 7, -40, anim, '#115e59', '#0f172a', true);
+    this.drawMiniShooter(ctx, -8, -41, anim, '#1d4ed8', '#1e293b', true);
+    this.drawMiniShooter(ctx, 8, -41, anim, '#1e40af', '#0f172a', true);
   }
 
   private drawMiniShooter(
@@ -588,76 +789,75 @@ export class TowerArtRenderer {
     ctx.scale(facingLeft ? -1 : 1, 1);
     ctx.fillStyle = bodyColor;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(0, 1, 4.8, 0, Math.PI * 2);
+    ctx.arc(0, 1, 5.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     if (isMusketeer) {
-      // Tricorn Hat with gold trim!
+      // Dark-steel Cavalier / Morion Hat with gold band
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
-      ctx.moveTo(-7, -2);
-      ctx.lineTo(0, -8);
-      ctx.lineTo(7, -2);
+      ctx.moveTo(-7.5, -2);
+      ctx.quadraticCurveTo(0, -10, 7.5, -2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-6, -2);
-      ctx.lineTo(6, -2);
+      ctx.moveTo(-6.5, -2);
+      ctx.lineTo(6.5, -2);
       ctx.stroke();
     } else {
-      // Pointed Archer Hood
       ctx.fillStyle = hoodColor;
       ctx.beginPath();
-      ctx.moveTo(-5.5, -1);
-      ctx.lineTo(0, -8.5);
-      ctx.lineTo(5.5, -1);
+      ctx.moveTo(-6, -1);
+      ctx.lineTo(0, -9);
+      ctx.lineTo(6, -1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
     }
     ctx.restore();
 
-    // Rotating Weapon
     ctx.rotate(aim);
     if (isMusketeer) {
       ctx.fillStyle = '#78350f';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.4;
-      ctx.fillRect(-2, -1.5, 7, 3);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(4, -1.8, 17, 3.6);
-      ctx.strokeRect(4, -1.8, 17, 3.6);
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-2, -1.6, 7, 3.2);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(4, -2, 18, 4);
+      ctx.strokeRect(4, -2, 18, 4);
 
-      // White Gunpowder Smoke Cloud + Muzzle Flash on fire!
       if (anim.muzzleFlashTimer > 0) {
         const f = anim.muzzleFlashTimer / 0.14;
         ctx.fillStyle = `rgba(248, 250, 252, ${0.85 * f})`;
         ctx.beginPath();
-        ctx.arc(24 + (1 - f) * 7, -2, 6 + (1 - f) * 5, 0, Math.PI * 2);
-        ctx.arc(22 + (1 - f) * 5, 3, 4.5 + (1 - f) * 4, 0, Math.PI * 2);
+        ctx.arc(25 + (1 - f) * 7, -2, 6.5 + (1 - f) * 5, 0, Math.PI * 2);
+        ctx.arc(23 + (1 - f) * 5, 3, 4.8 + (1 - f) * 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.arc(22, 0, 5.5 * f, 0, Math.PI * 2);
+        ctx.arc(23, 0, 5.8 * f, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
-      ctx.arc(3, 0, 7.5, -Math.PI * 0.44, Math.PI * 0.44);
+      ctx.arc(3, 0, 7.8, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 2.0;
       ctx.stroke();
       ctx.strokeStyle = '#fef3c7';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(3, 0);
-      ctx.lineTo(12, 0);
+      ctx.lineTo(13, 0);
       ctx.stroke();
     }
 
@@ -665,7 +865,7 @@ export class TowerArtRenderer {
   }
 
   // =========================================================================
-  // 3. MAGE FAMILY (T1-T3 SPIRES, ARCANE WIZARD, SORCERER)
+  // 3. MAGE FAMILY (GOTHIC WIZARD SPIRE, OBSIDIAN ARCANE, CURSED SORCERER)
   // =========================================================================
 
   private drawMageBase(
@@ -674,18 +874,18 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    const h = 24 + tier * 6;
-    const baseW = 16 + tier;
-    const topW = 10 + tier * 0.6;
+    const h = 25 + tier * 6;
+    const baseW = 17 + tier;
+    const topW = 10.5 + tier * 0.6;
 
-    // Tapered Stone Wizard Spire
+    // Tapered Chiseled Dark-Slate Wizard Spire with Stepped Buttresses
     const stoneGrad = ctx.createLinearGradient(-baseW, -h, baseW, 8);
-    stoneGrad.addColorStop(0, '#e2e8f0');
-    stoneGrad.addColorStop(0.55, '#94a3b8');
-    stoneGrad.addColorStop(1, '#475569');
+    stoneGrad.addColorStop(0, '#9ba3b2');
+    stoneGrad.addColorStop(0.5, '#596170');
+    stoneGrad.addColorStop(1, '#262b36');
     ctx.fillStyle = stoneGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(-baseW, 7);
     ctx.lineTo(-topW, 7 - h);
@@ -695,36 +895,45 @@ export class TowerArtRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Glowing Violet Gothic Arched Window
+    // Antique gold collar & crown prongs
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(-topW - 2, 5 - h, (topW + 2) * 2, 3.8);
+    ctx.strokeRect(-topW - 2, 5 - h, (topW + 2) * 2, 3.8);
+
+    // Glowing Stained-Glass Gothic Lancet Window
     ctx.fillStyle = '#c084fc';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(0, 7 - h * 0.45, 3.8, Math.PI, 0);
-    ctx.lineTo(3.8, 7 - h * 0.25);
-    ctx.lineTo(-3.8, 7 - h * 0.25);
+    ctx.arc(0, 7 - h * 0.48, 4, Math.PI, 0);
+    ctx.lineTo(4, 7 - h * 0.24);
+    ctx.lineTo(-4, 7 - h * 0.24);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Conical Wizard Cap Roof at Tier 1-2 / Open Orb Cradle at Tier 3
-    const orbY = 7 - h - 10 + Math.sin(time * 4.5) * 3 - anim.recoil * 4;
+    // Floating Radiant Arcane Orb Cradled by Iron Prongs
+    const orbY = 7 - h - 11 + Math.sin(time * 4.5) * 3 - anim.recoil * 4;
     const flare = anim.muzzleFlashTimer > 0 ? 1.4 : 1;
 
-    const glow = ctx.createRadialGradient(0, orbY, 2, 0, orbY, 14 * flare);
-    glow.addColorStop(0, '#f5d0fe');
-    glow.addColorStop(0.5, 'rgba(168, 85, 247, 0.7)');
+    const glow = ctx.createRadialGradient(0, orbY, 2, 0, orbY, 15 * flare);
+    glow.addColorStop(0, '#fdf4ff');
+    glow.addColorStop(0.48, 'rgba(168, 85, 247, 0.78)');
     glow.addColorStop(1, 'rgba(168, 85, 247, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(0, orbY, 14 * flare, 0, Math.PI * 2);
+    ctx.arc(0, orbY, 15 * flare, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = anim.muzzleFlashTimer > 0 ? '#ffffff' : '#a855f7';
+    const orbGrad = ctx.createRadialGradient(-2, orbY - 2, 1, 0, orbY, (6.5 + tier) * flare);
+    orbGrad.addColorStop(0, '#ffffff');
+    orbGrad.addColorStop(0.45, '#c084fc');
+    orbGrad.addColorStop(1, '#581c87');
+    ctx.fillStyle = anim.muzzleFlashTimer > 0 ? '#ffffff' : orbGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, orbY, (6 + tier) * flare, 0, Math.PI * 2);
+    ctx.arc(0, orbY, (6.2 + tier) * flare, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
@@ -734,81 +943,94 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    // Dark Faceted Obsidian Spire!
-    const obsGrad = ctx.createLinearGradient(-19, -38, 19, 8);
+    // Jagged Obsidian-and-Gold Gothic Rift Monolith
+    const obsGrad = ctx.createLinearGradient(-20, -40, 20, 8);
     obsGrad.addColorStop(0, '#581c87');
-    obsGrad.addColorStop(0.45, '#2e1065');
+    obsGrad.addColorStop(0.42, '#2a0f59');
     obsGrad.addColorStop(1, '#090414');
     ctx.fillStyle = obsGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-19, 8);
-    ctx.lineTo(-11, -28);
-    ctx.lineTo(-15, -34);
-    ctx.lineTo(-7, -30);
-    ctx.lineTo(7, -30);
-    ctx.lineTo(15, -34);
-    ctx.lineTo(11, -28);
-    ctx.lineTo(19, 8);
+    ctx.moveTo(-20, 8);
+    ctx.lineTo(-12, -29);
+    ctx.lineTo(-17, -37);
+    ctx.lineTo(-7, -32);
+    ctx.lineTo(7, -32);
+    ctx.lineTo(17, -37);
+    ctx.lineTo(12, -29);
+    ctx.lineTo(20, 8);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Glowing Magenta Rune Veins on Obsidian Walls
-    ctx.strokeStyle = '#e879f9';
-    ctx.lineWidth = 1.8;
+    // Antique gold filigree border & glowing magenta rune conduit
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(0, 3);
-    ctx.lineTo(0, -24);
-    ctx.moveTo(-5, -10);
-    ctx.lineTo(0, -16);
-    ctx.lineTo(5, -10);
+    ctx.moveTo(-12, -28);
+    ctx.lineTo(12, -28);
     ctx.stroke();
 
-    // Tilted Orbiting Arcane Rune Ring around the Floating Crystal!
+    ctx.strokeStyle = '#f0abfc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(0, -25);
+    ctx.moveTo(-6, -10);
+    ctx.lineTo(0, -17);
+    ctx.lineTo(6, -10);
+    ctx.stroke();
+
+    // Orbiting Dual Arcane Astrolabe Ring
     const floatY = Math.sin(time * 4.2) * 3.5 - anim.recoil * 5;
-    const cy = -41 + floatY;
+    const cy = -44 + floatY;
 
     ctx.save();
     ctx.translate(0, cy);
     ctx.scale(1, 0.42);
-    ctx.rotate(time * 2.2);
-    ctx.strokeStyle = '#d946ef';
-    ctx.lineWidth = 2.6;
-    ctx.setLineDash([7, 5]);
+    ctx.rotate(time * 2.4);
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#e879f9';
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Levitating Rotating Faceted Purple Crystal!
-    const flare = anim.muzzleFlashTimer > 0 ? 1.35 : 1;
-    const glow = ctx.createRadialGradient(0, cy, 2, 0, cy, 18 * flare);
+    // Radiant Spinning Faceted Void Diamond Crystal
+    const flare = anim.muzzleFlashTimer > 0 ? 1.38 : 1;
+    const glow = ctx.createRadialGradient(0, cy, 2, 0, cy, 20 * flare);
     glow.addColorStop(0, '#ffffff');
-    glow.addColorStop(0.45, 'rgba(217, 70, 239, 0.75)');
+    glow.addColorStop(0.45, 'rgba(217, 70, 239, 0.82)');
     glow.addColorStop(1, 'rgba(192, 38, 211, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(0, cy, 18 * flare, 0, Math.PI * 2);
+    ctx.arc(0, cy, 20 * flare, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
     ctx.translate(0, cy);
-    ctx.scale(Math.cos(time * 2.5) * 0.35 + 0.85, 1);
-    const crysGrad = ctx.createLinearGradient(-8, -11, 8, 11);
-    crysGrad.addColorStop(0, '#f5d0fe');
-    crysGrad.addColorStop(0.5, '#c026d3');
+    ctx.scale(Math.cos(time * 2.5) * 0.32 + 0.86, 1);
+    const crysGrad = ctx.createLinearGradient(-9, -13, 9, 13);
+    crysGrad.addColorStop(0, '#fdf4ff');
+    crysGrad.addColorStop(0.45, '#d946ef');
     crysGrad.addColorStop(1, '#581c87');
     ctx.fillStyle = anim.muzzleFlashTimer > 0 ? '#ffffff' : crysGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(0, -12 * flare);
-    ctx.lineTo(8 * flare, 0);
-    ctx.lineTo(0, 12 * flare);
-    ctx.lineTo(-8 * flare, 0);
+    ctx.moveTo(0, -13 * flare);
+    ctx.lineTo(8.5 * flare, 0);
+    ctx.lineTo(0, 13 * flare);
+    ctx.lineTo(-8.5 * flare, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -820,90 +1042,114 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    // Dark Cursed Warlock Tower with Bone Skull & Green/Orange Flame Braziers!
-    const bodyGrad = ctx.createLinearGradient(-19, -34, 19, 8);
+    // Dark Basalt Warlock Sanctum with Horned Bone Skull & Twin Cursefire Braziers
+    const bodyGrad = ctx.createLinearGradient(-20, -36, 20, 8);
     bodyGrad.addColorStop(0, '#57534e');
-    bodyGrad.addColorStop(0.55, '#292524');
-    bodyGrad.addColorStop(1, '#14110f');
+    bodyGrad.addColorStop(0.5, '#292524');
+    bodyGrad.addColorStop(1, '#120f0d');
     ctx.fillStyle = bodyGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-20, 8);
-    ctx.lineTo(-14, -30);
-    ctx.lineTo(14, -30);
-    ctx.lineTo(20, 8);
+    ctx.moveTo(-21, 8);
+    ctx.lineTo(-15, -32);
+    ctx.lineTo(15, -32);
+    ctx.lineTo(21, 8);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Twin Flickering Flame Braziers (Left: Emerald Curse Fire, Right: Orange Brimstone!)
-    const f1 = Math.sin(time * 13) * 2.2;
-    const f2 = Math.cos(time * 14) * 2.2;
+    // Glowing orange magma cracks along basalt sanctum
+    ctx.strokeStyle = 'rgba(249, 115, 22, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-11, 2);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(-10, -18);
+    ctx.moveTo(10, 3);
+    ctx.lineTo(6, -10);
+    ctx.stroke();
+
+    // Twin Wrought-Iron Braziers (Emerald Cursefire & Molten Brimstone!)
+    const f1 = Math.sin(time * 13) * 2.4;
+    const f2 = Math.cos(time * 14) * 2.4;
     const braziers = [
-      { bx: -15, outer: '#22c55e', inner: '#bbf7d0', f: f1 },
-      { bx: 15, outer: '#f97316', inner: '#fef08a', f: f2 },
+      { bx: -16, outer: '#22c55e', inner: '#dcfce7', f: f1 },
+      { bx: 16, outer: '#f97316', inner: '#fef08a', f: f2 },
     ];
     for (const b of braziers) {
-      ctx.fillStyle = '#44403c';
+      ctx.fillStyle = '#334155';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(b.bx, -29, 5.5, 0, Math.PI);
+      ctx.arc(b.bx, -31, 6, 0, Math.PI);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = b.outer;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(b.bx - 5, -30);
-      ctx.quadraticCurveTo(b.bx + b.f, -43, b.bx, -45 - Math.abs(b.f));
-      ctx.quadraticCurveTo(b.bx + 5, -38, b.bx + 5, -30);
+      ctx.moveTo(b.bx - 5.5, -32);
+      ctx.quadraticCurveTo(b.bx + b.f, -45, b.bx, -48 - Math.abs(b.f));
+      ctx.quadraticCurveTo(b.bx + 5.5, -40, b.bx + 5.5, -32);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
       ctx.fillStyle = b.inner;
       ctx.beginPath();
-      ctx.arc(b.bx, -33, 2.8, 0, Math.PI * 2);
+      ctx.arc(b.bx, -35, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Center Carved Bone Skull Ornament with Glowing Curse Eyes!
-    const skullY = -20;
-    ctx.fillStyle = '#f5f5f4';
+    // Center Horned Bone Skull Reliquary with Blazing Curse Eyes!
+    const skullY = -21;
+    ctx.fillStyle = '#e7e5e4';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.1;
+    // Skull horns
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(dir * 7, skullY - 5);
+      ctx.quadraticCurveTo(dir * 13, skullY - 12, dir * 10, skullY - 18);
+      ctx.quadraticCurveTo(dir * 8, skullY - 11, dir * 4, skullY - 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.arc(0, skullY, 9.5, 0, Math.PI * 2);
+    ctx.arc(0, skullY, 9.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillRect(-5, skullY + 5, 10, 5);
-    ctx.strokeRect(-5, skullY + 5, 10, 5);
-    // Glowing green/orange eyes
+    ctx.fillRect(-5.2, skullY + 5, 10.4, 5.5);
+    ctx.strokeRect(-5.2, skullY + 5, 10.4, 5.5);
+
     ctx.fillStyle = anim.muzzleFlashTimer > 0 ? '#ffffff' : '#4ade80';
     ctx.beginPath();
-    ctx.arc(-3.5, skullY - 1, 2.4, 0, Math.PI * 2);
-    ctx.arc(3.5, skullY - 1, 2.4, 0, Math.PI * 2);
+    ctx.arc(-3.5, skullY - 1, 2.6, 0, Math.PI * 2);
+    ctx.arc(3.5, skullY - 1, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Small Rock Golem Totem Sitting Right Beside Tower Base!
+    // Rune-Carved Mini Rock Golem Sentinel Totem beside base
     ctx.save();
-    ctx.translate(21, 5);
-    ctx.fillStyle = '#78716c';
+    ctx.translate(22, 5);
+    ctx.fillStyle = '#57534e';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(-6, -8, 12, 11, 3);
+    ctx.roundRect(-6.5, -9, 13, 12, 3);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fb923c';
-    ctx.fillRect(-3, -5, 2, 2);
-    ctx.fillRect(1, -5, 2, 2);
+    ctx.fillRect(-3.5, -5.5, 2.4, 2.4);
+    ctx.fillRect(1.2, -5.5, 2.4, 2.4);
     ctx.restore();
   }
 
   // =========================================================================
-  // 4. ARTILLERY FAMILY (T1-T3, BIG BERTHA, TESLA)
+  // 4. ARTILLERY FAMILY (DWARVEN MORTAR, BIG BERTHA DREADNOUGHT, TESLA SPIRE)
   // =========================================================================
 
   private drawArtilleryBase(
@@ -911,155 +1157,179 @@ export class TowerArtRenderer {
     tier: number,
     anim: TowerAnimState,
   ): void {
-    const h = 16 + tier * 3.5;
-    const w = 36 + tier * 2;
+    const h = 17 + tier * 3.5;
+    const w = 37 + tier * 2;
 
-    // Heavy Stone & Iron Dwarven Emplacement Bunker
+    // Riveted Iron & Dark-Slate Dwarven Siege Emplacement
     const bunkGrad = ctx.createLinearGradient(-w / 2, -h, w / 2, 8);
-    bunkGrad.addColorStop(0, '#a8a29e');
-    bunkGrad.addColorStop(0.5, '#78716c');
-    bunkGrad.addColorStop(1, '#44403c');
+    bunkGrad.addColorStop(0, '#858b96');
+    bunkGrad.addColorStop(0.5, '#4e545e');
+    bunkGrad.addColorStop(1, '#242830');
     ctx.fillStyle = bunkGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.roundRect(-w / 2, 8 - h, w, h, 5);
     ctx.fill();
     ctx.stroke();
 
-    // Brass Armor Band + Rivets
+    // Burnished Antique-Bronze Armor Band & Glowing Furnace Vents
     ctx.fillStyle = '#b45309';
-    ctx.fillRect(-w / 2 + 2, 3 - h * 0.45, w - 4, 4);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-w / 2 + 2, 2.5 - h * 0.45, w - 4, 4.5);
+    ctx.strokeRect(-w / 2 + 2, 2.5 - h * 0.45, w - 4, 4.5);
     ctx.fillStyle = '#fde047';
     for (const rx of [-12, 0, 12]) {
       ctx.beginPath();
-      ctx.arc(rx, 5 - h * 0.45, 1.8, 0, Math.PI * 2);
+      ctx.arc(rx, 4.8 - h * 0.45, 1.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Rotating Recoiling Siege Cannon Barrel
+    // Heavy Rotating Cast-Iron Siege Cannon
     ctx.save();
     ctx.translate(0, 6 - h);
     ctx.rotate(anim.aimAngle);
     ctx.translate(-anim.recoil * 8, 0);
 
-    ctx.fillStyle = '#334155';
+    const domeGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 10 + tier);
+    domeGrad.addColorStop(0, '#94a3b8');
+    domeGrad.addColorStop(0.55, '#334155');
+    domeGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = domeGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
-    ctx.arc(0, 0, 9.5 + tier, 0, Math.PI * 2);
+    ctx.arc(0, 0, 10 + tier, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    const bLen = 17 + tier * 2.5;
-    const bH = 8.5 + tier * 1.2;
+    const bLen = 18 + tier * 2.5;
+    const bH = 9 + tier * 1.2;
     const barrelGrad = ctx.createLinearGradient(0, -bH / 2, 0, bH / 2);
     barrelGrad.addColorStop(0, '#64748b');
-    barrelGrad.addColorStop(0.5, '#1e293b');
-    barrelGrad.addColorStop(1, '#0f172a');
+    barrelGrad.addColorStop(0.45, '#1e293b');
+    barrelGrad.addColorStop(1, '#09090b');
     ctx.fillStyle = barrelGrad;
     ctx.beginPath();
     ctx.roundRect(1, -bH / 2, bLen, bH, 3);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(bLen - 3, -bH / 2 - 1, 5, bH + 2);
-    ctx.strokeRect(bLen - 3, -bH / 2 - 1, 5, bH + 2);
-
-    if (anim.muzzleFlashTimer > 0) {
-      const f = Math.min(1, anim.muzzleFlashTimer / 0.14);
-      ctx.fillStyle = 'rgba(249, 115, 22, 0.88)';
-      ctx.beginPath();
-      ctx.arc(bLen + 6, 0, 13 * f, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(bLen + 4, 0, 7 * f, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  private drawBigBertha(ctx: CanvasRenderingContext2D, anim: TowerAnimState): void {
-    // Colossal Burnished-Brass & Steel Heavy Siege Fortress!
-    const brassGrad = ctx.createLinearGradient(-24, -24, 24, 10);
-    brassGrad.addColorStop(0, '#fcd34d');
-    brassGrad.addColorStop(0.45, '#b45309');
-    brassGrad.addColorStop(1, '#451a03');
-    ctx.fillStyle = brassGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.roundRect(-24, -18, 48, 26, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing furnace exhaust vents on front armor plate
-    ctx.fillStyle = '#f97316';
-    for (const vx of [-8, 0, 8]) {
-      ctx.fillRect(vx - 2, -6, 4, 9);
-      ctx.strokeRect(vx - 2, -6, 4, 9);
-    }
-
-    // Twin Side-Mounted Homing Missile Pods!
-    for (const dir of [-1, 1]) {
-      ctx.save();
-      ctx.translate(dir * 23, -15);
-      ctx.fillStyle = '#334155';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-5, -10, 10, 16, 3);
-      ctx.fill();
-      ctx.stroke();
-      // Red missile nosecones peeking out!
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(-2, -10, 2.5, Math.PI, 0);
-      ctx.arc(2, -10, 2.5, Math.PI, 0);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Giant Recoiling Heavy Siege Cannon Turret!
-    ctx.save();
-    ctx.translate(0, -19);
-    ctx.rotate(anim.aimAngle);
-    ctx.translate(-anim.recoil * 11, 0);
-
-    // Armored Turret Dome
-    const domeGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 15);
-    domeGrad.addColorStop(0, '#94a3b8');
-    domeGrad.addColorStop(0.6, '#334155');
-    domeGrad.addColorStop(1, '#0f172a');
-    ctx.fillStyle = domeGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Massive Heavy Barrel + Reinforced Brass Collar
-    ctx.fillStyle = '#1c1917';
-    ctx.beginPath();
-    ctx.roundRect(2, -8, 26, 16, 3);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(22, -9.5, 7, 19);
-    ctx.strokeRect(22, -9.5, 7, 19);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(bLen - 3, -bH / 2 - 1.2, 5.5, bH + 2.4);
+    ctx.strokeRect(bLen - 3, -bH / 2 - 1.2, 5.5, bH + 2.4);
 
     if (anim.muzzleFlashTimer > 0) {
       const f = Math.min(1, anim.muzzleFlashTimer / 0.14);
       ctx.fillStyle = 'rgba(249, 115, 22, 0.9)';
       ctx.beginPath();
-      ctx.arc(34, 0, 19 * f, 0, Math.PI * 2);
+      ctx.arc(bLen + 6, 0, 14 * f, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
-      ctx.arc(31, 0, 11 * f, 0, Math.PI * 2);
+      ctx.arc(bLen + 4, 0, 7.5 * f, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  private drawBigBertha(
+    ctx: CanvasRenderingContext2D,
+    anim: TowerAnimState,
+    time: number,
+  ): void {
+    // Colossal Burnished-Bronze & Dark-Steel Dreadnought Fortress!
+    const brassGrad = ctx.createLinearGradient(-25, -24, 25, 10);
+    brassGrad.addColorStop(0, '#f59e0b');
+    brassGrad.addColorStop(0.42, '#9a3412');
+    brassGrad.addColorStop(0.75, '#5c240c');
+    brassGrad.addColorStop(1, '#291007');
+    ctx.fillStyle = brassGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.roundRect(-25, -19, 50, 27, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy iron corner armor brackets & pulsing molten furnace vents
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-25, -19, 8, 27);
+    ctx.strokeRect(-25, -19, 8, 27);
+    ctx.fillRect(17, -19, 8, 27);
+    ctx.strokeRect(17, -19, 8, 27);
+
+    const glowP = 0.72 + Math.sin(time * 9) * 0.28;
+    for (const vx of [-8, 0, 8]) {
+      ctx.fillStyle = `rgba(249, 115, 22, ${glowP})`;
+      ctx.fillRect(vx - 2.3, -7, 4.6, 10);
+      ctx.strokeRect(vx - 2.3, -7, 4.6, 10);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(vx - 1.1, -4, 2.2, 5);
+    }
+
+    // Twin Armored Side Homing-Missile Pods!
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dir * 24, -16);
+      ctx.fillStyle = '#27303f';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.roundRect(-5.5, -11, 11, 17, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(-2.2, -11, 2.8, Math.PI, 0);
+      ctx.arc(2.2, -11, 2.8, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Colossal Recoiling Heavy Siege Turret
+    ctx.save();
+    ctx.translate(0, -20);
+    ctx.rotate(anim.aimAngle);
+    ctx.translate(-anim.recoil * 11, 0);
+
+    const domeGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 15.5);
+    domeGrad.addColorStop(0, '#cbd5e1');
+    domeGrad.addColorStop(0.5, '#475569');
+    domeGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = domeGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy Gunmetal Barrel + Reinforced Gold Muzzle Collar
+    const bGrad = ctx.createLinearGradient(0, -8.5, 0, 8.5);
+    bGrad.addColorStop(0, '#64748b');
+    bGrad.addColorStop(0.45, '#1e293b');
+    bGrad.addColorStop(1, '#09090b');
+    ctx.fillStyle = bGrad;
+    ctx.beginPath();
+    ctx.roundRect(2, -8.5, 27, 17, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(22.5, -10, 7.5, 20);
+    ctx.strokeRect(22.5, -10, 7.5, 20);
+
+    if (anim.muzzleFlashTimer > 0) {
+      const f = Math.min(1, anim.muzzleFlashTimer / 0.14);
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.92)';
+      ctx.beginPath();
+      ctx.arc(35, 0, 20 * f, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(32, 0, 11.5 * f, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1070,88 +1340,105 @@ export class TowerArtRenderer {
     anim: TowerAnimState,
     time: number,
   ): void {
-    // Riveted Steel Generator Base
-    const baseGrad = ctx.createLinearGradient(-20, -16, 20, 8);
-    baseGrad.addColorStop(0, '#94a3b8');
-    baseGrad.addColorStop(0.5, '#475569');
-    baseGrad.addColorStop(1, '#1e293b');
+    // Riveted Gothic Iron-and-Brass Dynamo Base with Glowing Cyan Core
+    const baseGrad = ctx.createLinearGradient(-21, -16, 21, 8);
+    baseGrad.addColorStop(0, '#7c8594');
+    baseGrad.addColorStop(0.5, '#3b4352');
+    baseGrad.addColorStop(1, '#161b24');
     ctx.fillStyle = baseGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(-20, -14, 40, 22, 4);
+    ctx.roundRect(-21, -15, 42, 23, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Central Iron Lightning Rod Mast
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-5, -40, 10, 28);
-    ctx.strokeRect(-5, -40, 10, 28);
+    // Glowing cyan dynamo window
+    const corePulse = 0.72 + Math.sin(time * 8) * 0.28;
+    ctx.fillStyle = `rgba(56, 189, 248, ${corePulse})`;
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-8, -9, 16, 10, 3);
+    ctx.fill();
+    ctx.stroke();
 
-    // Multi-Layer Copper Wound Coils (4 gleaming rings!)
+    // Central Iron Lightning Mast
+    ctx.fillStyle = '#27303f';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-5.5, -42, 11, 29);
+    ctx.strokeRect(-5.5, -42, 11, 29);
+
+    // 4 Gleaming Hand-Shaded Copper & Gold Induction Coils
     for (let i = 0; i < 4; i++) {
-      const cy = -18 - i * 5.5;
-      const cw = 26 - i * 3;
+      const cy = -19 - i * 5.8;
+      const cw = 27 - i * 3;
       const copperGrad = ctx.createLinearGradient(-cw / 2, cy, cw / 2, cy);
-      copperGrad.addColorStop(0, '#fb923c');
-      copperGrad.addColorStop(0.5, '#ea580c');
-      copperGrad.addColorStop(1, '#7c2d12');
+      copperGrad.addColorStop(0, '#fcd34d');
+      copperGrad.addColorStop(0.35, '#ea580c');
+      copperGrad.addColorStop(0.8, '#9a3412');
+      copperGrad.addColorStop(1, '#431407');
       ctx.fillStyle = copperGrad;
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.roundRect(-cw / 2, cy - 2.5, cw, 5, 2.5);
+      ctx.roundRect(-cw / 2, cy - 2.6, cw, 5.2, 2.6);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Twin Top Metallic Electrodes + Central Conductor Sphere
+    // 3 Glowing Chrome-Cyan Conductor Electrodes
     const spheres = [
-      { sx: -13, sy: -38, r: 5 },
-      { sx: 13, sy: -38, r: 5 },
-      { sx: 0, sy: -44, r: 7.5 },
+      { sx: -14, sy: -40, r: 5.5 },
+      { sx: 14, sy: -40, r: 5.5 },
+      { sx: 0, sy: -46, r: 8.2 },
     ];
     for (const sp of spheres) {
       const spGrad = ctx.createRadialGradient(sp.sx - 2, sp.sy - 2, 1, sp.sx, sp.sy, sp.r);
       spGrad.addColorStop(0, '#ffffff');
-      spGrad.addColorStop(0.5, '#38bdf8');
-      spGrad.addColorStop(1, '#0369a1');
+      spGrad.addColorStop(0.45, '#38bdf8');
+      spGrad.addColorStop(1, '#075985');
       ctx.fillStyle = spGrad;
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(sp.sx, sp.sy, sp.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Constant Live Crackling Electric Arcs Snapping Between the 3 Spheres!
-    const flare = anim.muzzleFlashTimer > 0 ? 1.6 : 1;
+    // Live Crackling Multi-Forked Electric Arcs!
+    const flare = anim.muzzleFlashTimer > 0 ? 1.65 : 1;
     ctx.save();
-    ctx.fillStyle = `rgba(56, 189, 248, ${0.26 * flare})`;
+    const eGlow = ctx.createRadialGradient(0, -44, 2, 0, -44, 21 * flare);
+    eGlow.addColorStop(0, `rgba(224, 242, 254, ${0.42 * flare})`);
+    eGlow.addColorStop(0.55, `rgba(56, 189, 248, ${0.28 * flare})`);
+    eGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = eGlow;
     ctx.beginPath();
-    ctx.arc(0, -42, 18 * flare, 0, Math.PI * 2);
+    ctx.arc(0, -44, 21 * flare, 0, Math.PI * 2);
     ctx.fill();
 
     const drawArc = (x1: number, y1: number, x2: number, y2: number, seed: number) => {
-      const mx = (x1 + x2) / 2 + Math.sin(time * 42 + seed) * 5;
-      const my = (y1 + y2) / 2 + Math.cos(time * 38 + seed) * 5;
+      const mx = (x1 + x2) / 2 + Math.sin(time * 42 + seed) * 5.5;
+      const my = (y1 + y2) / 2 + Math.cos(time * 38 + seed) * 5.5;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(mx, my);
       ctx.lineTo(x2, y2);
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3.8;
+      ctx.lineWidth = 4;
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     };
 
-    drawArc(-13, -38, 0, -44, 1);
-    drawArc(0, -44, 13, -38, 2.7);
+    drawArc(-14, -40, 0, -46, 1);
+    drawArc(0, -46, 14, -40, 2.7);
     if (Math.sin(time * 25) > 0.1 || anim.muzzleFlashTimer > 0) {
-      drawArc(-13, -38, 13, -38, 5.1);
+      drawArc(-14, -40, 14, -40, 5.1);
     }
     ctx.restore();
   }
@@ -1161,23 +1448,24 @@ export class TowerArtRenderer {
     x: number,
     y: number,
     color: string,
+    trimColor: string,
     time: number,
   ): void {
     const wave = Math.sin(time * 7) * 2.8;
     ctx.save();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x, y - 16);
+    ctx.lineTo(x, y - 17);
     ctx.stroke();
 
     ctx.fillStyle = color;
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = trimColor;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(x, y - 16);
-    ctx.quadraticCurveTo(x + 7, y - 14 + wave, x + 13, y - 12 + wave);
+    ctx.moveTo(x, y - 17);
+    ctx.quadraticCurveTo(x + 7, y - 15 + wave, x + 14, y - 12.5 + wave);
     ctx.quadraticCurveTo(x + 7, y - 10 + wave * 0.5, x, y - 8);
     ctx.closePath();
     ctx.fill();

@@ -8,7 +8,7 @@ import type { RogueliteCardConfig, WaveState } from './wave';
 
 export interface Projectile {
   id: string;
-  kind: 'arrow' | 'bolt' | 'shell' | 'axe' | 'beam' | 'lightning' | 'missile' | 'hero_shot';
+  kind: 'arrow' | 'bullet' | 'bolt' | 'shell' | 'axe' | 'beam' | 'lightning' | 'missile' | 'hero_shot' | 'boulder';
   origin: Vec2;
   position: Vec2;
   targetPos: Vec2;
@@ -25,11 +25,26 @@ export interface Projectile {
   sourceId: string;
   armorPenetration?: number;
   applyPoison?: boolean;
+  poisonDuration?: number;
+  poisonDps?: number;
   applyCurse?: boolean;
   curseSplashRadius?: number;
   applyMrShred?: boolean;
   canExecuteNonBoss?: boolean;
   isCrit?: boolean;
+  isHeroBasicAttack?: boolean;
+  bouncesRemaining?: number;
+  bounceDecay?: number;
+  hitEnemyIds?: string[];
+  pierceRemaining?: number;
+  sizeScale?: number;
+  isHeadshot?: boolean;
+  boulderStunDuration?: number;
+  boulderZoneDuration?: number;
+  boulderZoneDps?: number;
+  boulderSlowRatio?: number;
+  slowOnHitRatio?: number;
+  slowOnHitDuration?: number;
   trail: Vec2[];
 }
 
@@ -53,7 +68,7 @@ export interface ScreenShakeState {
 
 export interface GroundZone {
   id: string;
-  kind: 'arrow_rain' | 'vines';
+  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone';
   position: Vec2;
   radius: number;
   remaining: number;
@@ -64,6 +79,16 @@ export interface GroundZone {
   damageType: DamageType;
   slowRatio: number;
   sourceId: string;
+  wallStart?: Vec2;
+  wallEnd?: Vec2;
+  wallHalfThickness?: number;
+  startRadius?: number;
+  endRadius?: number;
+  bloomSnapTime?: number;
+  bloomSnapped?: boolean;
+  burstDamage?: number;
+  mrShred?: number;
+  executeThreshold?: number;
 }
 
 export interface VisualEffect {
@@ -88,6 +113,23 @@ export interface VisualEffect {
     | 'taunt_wave'
     | 'stun_burst'
     | 'quake_slam'
+    | 'hammer_shockwave'
+    | 'leaf_storm'
+    | 'great_arrow'
+    | 'slash_wave'
+    | 'acid_flask_throw'
+    | 'vitality_aura'
+    | 'transmutation_blast'
+    | 'frog_transform'
+    | 'dark_magic_orb'
+    | 'lava_eruption'
+    | 'supernova_meteor'
+    | 'mjolnir_boomerang'
+    | 'sky_lightning'
+    | 'thunder_slam'
+    | 'scythe_whirl'
+    | 'hellgate_portal'
+    | 'boulder_shatter'
     | 'void_portal';
   position: Vec2;
   endPosition?: Vec2;

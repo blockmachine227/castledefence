@@ -195,8 +195,8 @@ export function getReinforcementStats(
 
 export const HERO_LEVELING_CONFIG = {
   maxLevel: 100,
-  /** XP required to advance from level i (1-indexed) to i+1 (2x previous curve = half leveling speed) */
-  xpTable: [0, 140, 240, 380, 560, 780, 1040, 1360, 1760, 2240],
+  /** XP required to advance from level i (1-indexed) to i+1 (2x faster leveling across Lv.1~100) */
+  xpTable: [0, 70, 120, 190, 280, 390, 520, 680, 880, 1120],
   hpPctPerLevel: 0.16,
   damagePctPerLevel: 0.16,
   skillDamagePctPerLevel: 0.14,
@@ -218,7 +218,7 @@ export function getHeroXpToNext(level: number): number {
     return HERO_LEVELING_CONFIG.xpTable[level];
   }
   const extra = level - 9;
-  return Math.round(2240 + extra * 360 + extra * extra * 8);
+  return Math.round(1120 + extra * 180 + extra * extra * 4);
 }
 
 export const CONSUMABLE_LIST: ConsumableConfig[] =

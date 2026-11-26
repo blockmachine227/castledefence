@@ -113,6 +113,12 @@ export interface SoldierInstance {
   isBarbarian: boolean;
   isArcherUnit?: boolean;
   isGolem?: boolean;
+  isBarricade?: boolean;
+  auraArmorBonus?: number;
+  auraRadius?: number;
+  blockCapacity?: number;
+  blockedEnemyIds?: string[];
+  berserkerTimer?: number;
   isTemporary?: boolean;
   remainingLifetime?: number;
   maxLifetime?: number;

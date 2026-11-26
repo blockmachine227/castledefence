@@ -105,10 +105,12 @@ export function generateLaneWaveSpawns(
   }
 
   // Alternate special unit archetypes across even/odd waves so total spawn count is genuinely halved
-  // Even waves (2, 4, 6...): Armored Dark Knight + (W4+) Bomb Goblin Rusher
+  // Even waves (2, 4, 6...): Armored Dark Knight + Shadow Crossbowman + (W4+) Bomb Goblin Rusher
   if (w >= 2 && w % 2 === 0) {
     const armoredCount = Math.max(1, Math.round((1.5 + w * 0.32) * 0.24));
     pushGroup('orc_knight', primaryRoute, armoredCount, 2.8, 2.0);
+    const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * 0.24));
+    pushGroup('shadow_crossbowman', secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
       const rusherCount = Math.max(1, Math.round((1 + w * 0.3) * 0.24));
       pushGroup('bomb_goblin', secondaryRoute, rusherCount, 2.4, 1.0);

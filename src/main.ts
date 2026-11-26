@@ -30,8 +30,19 @@ engine.onJuice((ev) => {
       anim.onTowerFire(ev.towerId, ev.towerPos, ev.targetPos, ev.isHeavy);
       break;
     case 'melee_attack':
-      anim.onMeleeAttack(ev.attackerId, ev.attackerPos, ev.targetPos);
-      vfx.addSlashArc(ev.attackerPos, ev.targetPos, ev.color, ev.isHero);
+      anim.onMeleeAttack(ev.attackerId, ev.attackerPos, ev.targetPos, ev.isBoss);
+      vfx.addSlashArc(ev.attackerPos, ev.targetPos, ev.color, ev.isHero || !!ev.isBoss);
+      break;
+    case 'ranged_attack':
+      anim.onRangedAttack(ev.attackerId, ev.attackerPos, ev.targetPos);
+      vfx.addRangedCastBurst(ev.attackerPos, ev.targetPos, ev.color, ev.isMagic);
+      break;
+    case 'hero_skill_cast':
+      anim.onHeroSkillCast(ev.heroPos, ev.targetPos, ev.slot);
+      vfx.addSkillCastAura(ev.heroPos, ev.color, ev.slot);
+      break;
+    case 'hero_passive_proc':
+      anim.onHeroPassiveProc(ev.heroPos, ev.targetPos, ev.duration);
       break;
     case 'enemy_hit':
       anim.onEnemyHit(ev.enemyId, ev.enemyPos, ev.fromPos, ev.isCrit);
@@ -41,7 +52,10 @@ engine.onJuice((ev) => {
       vfx.addBattleMark(ev.position, ev.color, ev.isBoss);
       break;
     case 'explosion':
-      vfx.addExplosionJuice(ev.position, ev.radius, ev.isMeteor);
+      vfx.addExplosionJuice(ev.position, ev.radius, ev.isMeteor, ev.isAirburst);
+      break;
+    case 'ground_scorch':
+      vfx.addCrater(ev.position, ev.radius, true);
       break;
     case 'camera_impulse':
       camera.addShake(ev.intensity, ev.zoomPulse, ev.focusPos);
@@ -127,17 +141,19 @@ window.addEventListener('keydown', (e) => {
     engine.activateHeroSkill(2);
   } else if (e.key === '4') {
     engine.activateHeroSkill(3);
-  } else if (e.key.toLowerCase() === 'q') {
+  } else if (e.key === '5') {
     engine.activateQuickSlot(0);
-  } else if (e.key.toLowerCase() === 'w') {
+  } else if (e.key === '6') {
     engine.activateQuickSlot(1);
-  } else if (e.key.toLowerCase() === 'e') {
+  } else if (e.key === '7') {
     engine.activateQuickSlot(2);
-  } else if (e.key.toLowerCase() === 'r') {
+  } else if (e.key === '8') {
     engine.activateReinforcement();
-  } else if (e.key.toLowerCase() === 'i') {
+  } else if (e.key === '9') {
+    ui.toggleReinforceUpgrade();
+  } else if (e.key.toLowerCase() === 'q') {
     engine.openOverlay('inventory');
-  } else if (e.key.toLowerCase() === 'b') {
+  } else if (e.key.toLowerCase() === 'w') {
     engine.openOverlay('shop');
   } else if (e.key.toLowerCase() === 'm') {
     sound.toggleMute();

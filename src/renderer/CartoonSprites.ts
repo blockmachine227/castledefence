@@ -21,20 +21,20 @@ export function drawCartoonBuildPlot(
   ctx.save();
   ctx.translate(x, y);
 
-  ctx.fillStyle = '#3e6115';
+  ctx.fillStyle = '#253219';
   ctx.beginPath();
   ctx.ellipse(0, 5, 25, 16, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = isSelected ? '#fde68a' : isHovered ? '#e8ca82' : '#d2b26a';
-  ctx.strokeStyle = isSelected ? '#facc15' : '#4a3519';
-  ctx.lineWidth = isSelected ? 2.8 : 2;
+  ctx.fillStyle = isSelected ? '#e8c87a' : isHovered ? '#b89f6b' : '#8f7d5b';
+  ctx.strokeStyle = isSelected ? '#facc15' : '#181410';
+  ctx.lineWidth = isSelected ? 2.8 : 2.2;
   ctx.beginPath();
   ctx.ellipse(0, 4, 22, 13, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(255, 246, 214, 0.42)';
+  ctx.fillStyle = 'rgba(240, 225, 185, 0.28)';
   ctx.beginPath();
   ctx.ellipse(-3, 2, 13, 7, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -685,61 +685,127 @@ export function drawCartoonSoldier(
   ctx.scale((anim.facingLeft ? -1 : 1) * anim.scaleX, anim.scaleY);
 
   if (soldier.isGolem) {
-    ctx.fillStyle = '#78716c';
+    // Inked Runic Basalt Rock Golem with Glowing Molten Core & Mossy Shoulders!
+    const rockGrad = ctx.createLinearGradient(-16, -18, 16, 10);
+    rockGrad.addColorStop(0, '#858b96');
+    rockGrad.addColorStop(0.5, '#52575e');
+    rockGrad.addColorStop(1, '#272a30');
+    ctx.fillStyle = rockGrad;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.roundRect(-13, -12, 26, 20, 6);
+    ctx.roundRect(-15, -16, 30, 23, 6);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#65a30d';
-    ctx.fillRect(-11, -12, 22, 4);
-    ctx.fillStyle = '#fb923c';
-    ctx.fillRect(-6, -5, 4, 3.5);
-    ctx.fillRect(2, -5, 4, 3.5);
+    // Massive boulder fists
+    ctx.beginPath();
+    ctx.arc(-16, -2, 6.5, 0, Math.PI * 2);
+    ctx.arc(16, -2, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Highland moss cap
+    ctx.fillStyle = '#4d6b28';
+    ctx.beginPath();
+    ctx.roundRect(-13, -17, 26, 5.5, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Glowing molten rune cracks & eyes
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, 2);
+    ctx.moveTo(-6, -4);
+    ctx.lineTo(6, -4);
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-7, -9, 4.5, 3.2);
+    ctx.fillRect(2.5, -9, 4.5, 3.2);
     ctx.restore();
     return;
   }
 
-  const bodyColor = soldier.isArcherUnit
-    ? '#16a34a'
-    : soldier.isTemporary && soldier.isPaladin
-      ? '#eab308'
-      : soldier.isTemporary
-        ? '#8b5cf6'
-        : soldier.isPaladin
-          ? '#f8fafc'
-          : soldier.isBarbarian
-            ? '#b91c1c'
-            : '#3b82f6';
-
-  ctx.fillStyle = bodyColor;
+  // Subtle scale boost (1.2x) for bold-inked dark-fantasy allied soldiers & reinforcements
+  ctx.scale(1.2, 1.2);
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 1.9;
+
+  // Flowing class cape behind soldier
+  ctx.fillStyle = soldier.isArcherUnit
+    ? '#14532d'
+    : soldier.isPaladin
+      ? '#1d4ed8'
+      : soldier.isBarbarian
+        ? '#7f1d1d'
+        : soldier.isTemporary
+          ? '#4c1d95'
+          : '#1e3a8a';
   ctx.beginPath();
-  ctx.roundRect(-6.5, -3.5, 13, 10.5, 3);
+  ctx.moveTo(-6, -4);
+  ctx.lineTo(-10, 8);
+  ctx.lineTo(4, 7);
+  ctx.lineTo(5, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const bodyGrad = ctx.createLinearGradient(-7, -4, 7, 8);
+  if (soldier.isArcherUnit) {
+    bodyGrad.addColorStop(0, '#22c55e');
+    bodyGrad.addColorStop(1, '#14532d');
+  } else if (soldier.isTemporary && soldier.isPaladin) {
+    bodyGrad.addColorStop(0, '#fde047');
+    bodyGrad.addColorStop(1, '#a16207');
+  } else if (soldier.isTemporary) {
+    bodyGrad.addColorStop(0, '#a78bfa');
+    bodyGrad.addColorStop(1, '#4c1d95');
+  } else if (soldier.isPaladin) {
+    bodyGrad.addColorStop(0, '#f8fafc');
+    bodyGrad.addColorStop(1, '#64748b');
+  } else if (soldier.isBarbarian) {
+    bodyGrad.addColorStop(0, '#dc2626');
+    bodyGrad.addColorStop(1, '#7f1d1d');
+  } else {
+    bodyGrad.addColorStop(0, '#60a5fa');
+    bodyGrad.addColorStop(1, '#1e3a8a');
+  }
+
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.roundRect(-6.8, -3.8, 13.6, 11, 3);
   ctx.fill();
   ctx.stroke();
 
   if (soldier.isPaladin) {
-    // Golden breastplate cross
+    // Golden breastplate cross & gold belt
     ctx.fillStyle = soldier.isTemporary ? '#fef08a' : '#eab308';
-    ctx.fillRect(-1, -2, 2, 7);
-    ctx.fillRect(-3.5, 0.5, 7, 2);
+    ctx.fillRect(-1.1, -2.5, 2.2, 7.5);
+    ctx.fillRect(-3.8, 0.2, 7.6, 2.2);
   }
 
-  // Helmeted head (Ranger green hood for Archer Reinforcements, Golden Helm for Paladins/Tanks!)
-  ctx.fillStyle = soldier.isArcherUnit
-    ? '#15803d'
-    : soldier.isPaladin
-      ? '#facc15'
-      : soldier.isBarbarian
-        ? '#94a3b8'
-        : '#e2e8f0';
+  // Helmeted head (Ranger hood / Winged Gold Paladin Helm / Horned Barbarian Helm / Steel Militia Helm)
+  const helmGrad = ctx.createRadialGradient(-2, -9.5, 1, 0, -8, 6.5);
+  if (soldier.isArcherUnit) {
+    helmGrad.addColorStop(0, '#4ade80');
+    helmGrad.addColorStop(1, '#14532d');
+  } else if (soldier.isPaladin) {
+    helmGrad.addColorStop(0, '#fef08a');
+    helmGrad.addColorStop(1, '#b45309');
+  } else if (soldier.isBarbarian) {
+    helmGrad.addColorStop(0, '#cbd5e1');
+    helmGrad.addColorStop(1, '#334155');
+  } else {
+    helmGrad.addColorStop(0, '#f1f5f9');
+    helmGrad.addColorStop(1, '#475569');
+  }
+  ctx.fillStyle = helmGrad;
   ctx.beginPath();
-  ctx.arc(0, -7.5, 5.5, 0, Math.PI * 2);
+  ctx.arc(0, -8, 5.8, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  // Dark helmet visor slit
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-1.5, -8.8, 5.5, 2.0);
 
   if (soldier.isPaladin) {
     // Golden helm plume wings

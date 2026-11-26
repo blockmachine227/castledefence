@@ -5,6 +5,7 @@ export type EnemyArchetype =
   | 'normal'
   | 'armored'
   | 'magic_resist'
+  | 'ranged'
   | 'flying'
   | 'rusher'
   | 'boss';
@@ -18,6 +19,7 @@ export interface EnemyConfig {
   moveSpeed: number;
   damage: number;
   attackInterval: number;
+  attackRange?: number;
   damageType: DamageType;
   armor: number; // physical reduction 0..0.95
   magicResist: number; // magic reduction 0..0.95
@@ -58,4 +60,9 @@ export interface EnemyInstance {
   bossSkillCooldown: number;
   bossSkillWindup: number;
   bossSkillMaxWindup: number;
+  hellgateTarget?: Vec2;
+  hellgateStartPos?: Vec2;
+  hellgateTimer?: number;
+  hellgateDuration?: number;
+  isFrog?: boolean;
 }

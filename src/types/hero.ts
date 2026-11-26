@@ -1,8 +1,18 @@
 import type { ActiveStatusEffect, DamageType, TargetDomain, Vec2 } from './common';
 
-export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai';
+export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai' | 'vulcan' | 'thor' | 'mordred' | 'terrak' | 'warlock' | 'alchemist';
 
-export type HeroClassRole = 'tank' | 'archer' | 'mage' | 'swordsman';
+export type HeroClassRole =
+  | 'tank'
+  | 'archer'
+  | 'mage'
+  | 'swordsman'
+  | 'pyromancer'
+  | 'thunderer'
+  | 'deathknight'
+  | 'golem'
+  | 'warlock'
+  | 'alchemist';
 
 export type SkillTargetMode = 'self' | 'point' | 'direction' | 'enemy_or_point';
 
@@ -22,6 +32,7 @@ export interface HeroActiveSkillConfig {
   description: string;
   cooldown: number;
   targetMode: SkillTargetMode;
+  targetDomain?: TargetDomain;
   range: number;
   radius?: number;
   damage?: number;
@@ -76,12 +87,24 @@ export interface HeroInstance {
   skillCooldowns: [number, number, number];
   engagedEnemyIds: string[];
   targetEnemyId: string | null;
+  retaliateEnemyId?: string | null;
   consecutiveTargetId: string | null;
   consecutiveHits: number;
   passiveBuffTimer: number;
   damageReductionTimer: number;
   bladeDanceTimer: number;
   bladeDanceTickTimer: number;
+  berserkerTimer: number;
+  compassCharge: number;
+  rewindHistory: Array<{ time: number; pos: Vec2; hp: number }>;
+  rewindSampleTimer: number;
+  rewindUsedThisWave: boolean;
+  tyrantStacks: number;
+  eclipseDarkForm: boolean;
+  adaptiveResistType: 'physical' | 'magic' | null;
+  terrakBonusDamage: number;
+  terrakBonusSkillPct: number;
+  terrakWallTimer: number;
   autoSkillTimer: number;
   autoSkillNextSlot: HeroSkillSlot;
   statusEffects: ActiveStatusEffect[];

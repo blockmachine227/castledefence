@@ -16,11 +16,9 @@ import type {
   Vec2,
 } from '../types';
 import type { AnimationController } from './AnimationController';
+import { BossRigRenderer } from './BossRigRenderer';
 import type { Camera } from './Camera';
-import {
-  drawCartoonBuildPlot,
-  drawCartoonSoldier,
-} from './CartoonSprites';
+import { drawCartoonBuildPlot } from './CartoonSprites';
 import { EnemyArtRenderer } from './EnemyArtRenderer';
 import { HeroArtRenderer } from './HeroArtRenderer';
 import {
@@ -29,6 +27,7 @@ import {
   drawBakedProp25D,
   drawFortress25D,
 } from './MapArtBaker';
+import { SoldierArtRenderer } from './SoldierArtRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
 
@@ -47,9 +46,23 @@ export class CanvasRenderer {
   private readonly towerArt = new TowerArtRenderer();
   private readonly heroArt = new HeroArtRenderer();
   private readonly enemyArt = new EnemyArtRenderer();
+  private readonly soldierArt = new SoldierArtRenderer();
+  private readonly bossRig = new BossRigRenderer();
+  private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
   private bakedMapId: string | null = null;
+  private thornCrownImg: HTMLImageElement | null = null;
+
+  private getThornCrownSprite(): HTMLImageElement | null {
+    if (!this.thornCrownImg) {
+      this.thornCrownImg = new Image();
+      this.thornCrownImg.src = 'assets/vfx/thorn_crown_ring.svg';
+    }
+    return this.thornCrownImg.complete && this.thornCrownImg.naturalWidth > 0
+      ? this.thornCrownImg
+      : null;
+  }
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -59,6 +72,13 @@ export class CanvasRenderer {
     anim: AnimationController,
     vfx: VFXSystem,
   ) {
+    // Supersample main battlefield canvas at 2x HiDPI so forest foliage, heroes & terrain stay razor-sharp!
+    this.renderScale = Math.min(2, Math.max(window.devicePixelRatio || 1, 1.5));
+    const baseW = canvas.width || 1040;
+    const baseH = canvas.height || 680;
+    canvas.width = Math.round(baseW * this.renderScale);
+    canvas.height = Math.round(baseH * this.renderScale);
+
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('2D Canvas context not available');
@@ -69,6 +89,17 @@ export class CanvasRenderer {
     this.camera = camera;
     this.anim = anim;
     this.vfx = vfx;
+
+    // Rebake terrain automatically if Chromium GPU context is ever lost and restored
+    canvas.addEventListener('contextlost', (e) => {
+      e.preventDefault();
+      this.bakedArt = null;
+      this.bakedMapId = null;
+    });
+    canvas.addEventListener('contextrestored', () => {
+      this.bakedArt = null;
+      this.bakedMapId = null;
+    });
   }
 
   private ensureBakedTerrain(state: GameState): void {
@@ -82,12 +113,25 @@ export class CanvasRenderer {
     const ctx = this.ctx;
     const baked = this.bakedArt!;
 
+    // 0. Hard-reset Canvas state to HiDPI supersampled scale & clear full framebuffer every frame
+    ctx.setTransform(this.renderScale, 0, 0, this.renderScale, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#dfaa49';
+    ctx.fillRect(0, 0, state.map.width, state.map.height);
+
     ctx.save();
     // 1. Dynamic Spring Camera Transform (Damped Harmonic Screen Shake + Zoom Pulse)
     this.camera.applyTransform(ctx);
 
-    // 2. Ground Plane (3D Beveled Terrain, Animated Water, Persistent Decals, Build Plots, Telegraphs)
-    ctx.drawImage(baked.groundCanvas, 0, 0);
+    // 2. Ground Plane (2x supersampled GPU-eviction-proof PNG Image snapshot; fallback to offscreen canvas)
+    if (baked.groundImage.complete && baked.groundImage.naturalWidth > 0) {
+      ctx.drawImage(baked.groundImage, 0, 0, state.map.width, state.map.height);
+    } else {
+      ctx.drawImage(baked.groundCanvas, 0, 0, state.map.width, state.map.height);
+    }
     this.drawAnimatedRiverSparkles(state);
     this.vfx.renderGroundDecals(ctx);
     this.drawPathFlowArrows(state);
@@ -113,6 +157,7 @@ export class CanvasRenderer {
     this.vfx.renderForegroundVfx(ctx);
     this.drawParticles(state);
     this.drawFloatingTexts(state);
+    this.drawDriftingClouds(state);
     ctx.restore();
 
     // 5. Unshaken Boss Vignette, Portal 10s Wave Warning Medallions & Mode Banner
@@ -137,13 +182,42 @@ export class CanvasRenderer {
 
     // Medieval Citadel Castle at exit
     const exit = state.map.exitPoint;
+    const hasLocalCastle = this.assets.getSource('castle') === 'local';
     queue.push({
-      sortY: exit.y + 38,
+      sortY: hasLocalCastle ? exit.y + 38 : exit.y + 38,
       draw: (c) => {
-        if (this.assets.getSource('castle') === 'local') {
+        if (hasLocalCastle) {
           const sprite = this.assets.getSprite('castle');
-          if (sprite) {
-            c.drawImage(sprite, exit.x - 32, exit.y - 40, 64, 80);
+          if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
+            const drawH = 243;
+            const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
+            const cx = Math.min(exit.x, state.map.width - drawW / 2 - 6);
+            const baseY = exit.y + 38;
+
+            c.save();
+            // Soft sunlit ground contact shadow beneath the castle base
+            c.fillStyle = 'rgba(46, 26, 10, 0.34)';
+            c.beginPath();
+            c.ellipse(cx, baseY - 5, drawW * 0.48, 19, 0, 0, Math.PI * 2);
+            c.fill();
+
+            c.imageSmoothingEnabled = true;
+            c.imageSmoothingQuality = 'high';
+            c.drawImage(sprite, cx - drawW / 2, baseY - drawH, drawW, drawH);
+
+            // Lives counter gothic plaque beneath the gate
+            c.fillStyle = 'rgba(18, 16, 20, 0.92)';
+            c.strokeStyle = '#eab308';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.roundRect(cx - 26, baseY + 5, 52, 23, 6);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#fca5a5';
+            c.font = 'bold 12.5px system-ui, sans-serif';
+            c.textAlign = 'center';
+            c.fillText(`♥ ${state.lives}`, cx, baseY + 21);
+            c.restore();
             return;
           }
         }
@@ -207,41 +281,138 @@ export class CanvasRenderer {
       });
     }
 
-    // Allied Soldiers, Mercenaries, & Sorcerer Rock Golem
+    // Allied Soldiers, Paladins, Barbarians, Reinforcements & Sorcerer Rock Golem
     for (const soldier of state.soldiers) {
       if (!soldier.isAlive) continue;
       const sAnim = this.anim.getUnitAnim(soldier.id, soldier.position);
       const key: SpriteKey = soldier.isGolem ? 'unit_golem' : 'unit_soldier';
       queue.push({
-        sortY: soldier.position.y + 7,
+        sortY: soldier.position.y + 11,
         draw: (c) => {
-          if (this.assets.getSource(key) === 'local') {
+          let drawX = soldier.position.x + sAnim.lungeX;
+          let topY = soldier.position.y + sAnim.lungeY - (soldier.isGolem ? 48 : 28);
+          let bottomY = soldier.position.y + sAnim.lungeY + 14;
+
+          if (soldier.isBarricade) {
+            const auraR = soldier.auraRadius ?? 110;
+            const pulse = 0.65 + Math.sin(time * 4.5) * 0.25;
+            c.save();
+            // Ally +20% armor aura ring
+            const auraG = c.createRadialGradient(
+              soldier.position.x,
+              soldier.position.y,
+              10,
+              soldier.position.x,
+              soldier.position.y,
+              auraR,
+            );
+            auraG.addColorStop(0, `rgba(96, 165, 250, ${0.18 * pulse})`);
+            auraG.addColorStop(1, 'rgba(96, 165, 250, 0)');
+            c.fillStyle = auraG;
+            c.beginPath();
+            c.arc(soldier.position.x, soldier.position.y, auraR, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = `rgba(147, 197, 253, ${0.52 * pulse})`;
+            c.lineWidth = 1.8;
+            c.setLineDash([7, 5]);
+            c.stroke();
+            c.setLineDash([]);
+
+            // Fortified stone & iron Guardian Barricade
+            const bx = soldier.position.x;
+            const by = soldier.position.y;
+            c.fillStyle = 'rgba(15, 23, 42, 0.45)';
+            c.beginPath();
+            c.ellipse(bx, by + 11, 26, 9, 0, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#475569';
+            c.strokeStyle = '#0f172a';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.roundRect(bx - 22, by - 14, 44, 24, 5);
+            c.fill();
+            c.stroke();
+
+            // Battlement merlons
+            for (const mx of [-18, -5, 8]) {
+              c.fillStyle = '#64748b';
+              c.fillRect(bx + mx, by - 21, 10, 8);
+              c.strokeRect(bx + mx, by - 21, 10, 8);
+            }
+
+            // Central steel shield crest
+            c.fillStyle = '#2563eb';
+            c.strokeStyle = '#e0f2fe';
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.moveTo(bx, by - 10);
+            c.lineTo(bx + 9, by - 6);
+            c.lineTo(bx + 7, by + 5);
+            c.lineTo(bx, by + 9);
+            c.lineTo(bx - 7, by + 5);
+            c.lineTo(bx - 9, by - 6);
+            c.closePath();
+            c.fill();
+            c.stroke();
+            c.restore();
+
+            drawX = bx;
+            topY = by - 24;
+            bottomY = by + 14;
+          } else if (this.assets.getSource(key) === 'local') {
             const img = this.assets.getSprite(key);
             if (img) {
-              const sz = soldier.isGolem ? 32 : 22;
+              const sz = soldier.isGolem ? 36 : 28;
               c.drawImage(img, soldier.position.x - sz / 2, soldier.position.y - sz / 2, sz, sz);
             }
           } else {
-            drawCartoonSoldier(c, soldier, sAnim);
+            const bounds = this.soldierArt.drawSoldier(c, soldier, sAnim, time);
+            drawX = bounds.drawX;
+            topY = bounds.topY;
+            bottomY = bounds.bottomY;
           }
 
+          if ((soldier.berserkerTimer ?? 0) > 0) {
+            c.save();
+            c.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.ellipse(soldier.position.x, soldier.position.y + 8, 16, 7, 0, 0, Math.PI * 2);
+            c.stroke();
+            c.restore();
+          }
+
+          const hpBarColor = soldier.isBarricade
+            ? '#38bdf8'
+            : soldier.isGolem
+              ? '#fb923c'
+              : soldier.isPaladin
+                ? '#facc15'
+                : soldier.isBarbarian
+                  ? '#f87171'
+                  : soldier.isArcherUnit
+                    ? '#4ade80'
+                    : soldier.isTemporary
+                      ? '#c084fc'
+                      : '#60a5fa';
           this.drawHealthBar(
-            soldier.position.x + sAnim.lungeX,
-            soldier.position.y + sAnim.lungeY - (soldier.isGolem ? 21 : 17),
-            soldier.isGolem ? 32 : 22,
+            drawX,
+            topY - 6,
+            soldier.isBarricade ? 44 : soldier.isGolem ? 34 : 26,
             4,
             soldier.hp / soldier.maxHp,
-            soldier.isGolem ? '#fb923c' : '#4ade80',
+            hpBarColor,
           );
 
           if (soldier.isTemporary && soldier.remainingLifetime !== undefined && soldier.maxLifetime) {
             this.drawHealthBar(
-              soldier.position.x + sAnim.lungeX,
-              soldier.position.y + sAnim.lungeY + 11,
-              22,
+              drawX,
+              bottomY + 2,
+              soldier.isBarricade ? 44 : 26,
               2.8,
               soldier.remainingLifetime / soldier.maxLifetime,
-              '#c4b5fd',
+              soldier.isBarricade ? '#93c5fd' : '#c4b5fd',
             );
           }
         },
@@ -359,10 +530,10 @@ export class CanvasRenderer {
         if (idx === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       });
-      ctx.setLineDash([14, 24]);
-      ctx.lineDashOffset = -(state.elapsedTime * 28);
-      ctx.strokeStyle = 'rgba(224, 242, 254, 0.58)';
-      ctx.lineWidth = 3;
+      ctx.setLineDash([16, 26]);
+      ctx.lineDashOffset = -(state.elapsedTime * 34);
+      ctx.strokeStyle = 'rgba(218, 255, 253, 0.56)';
+      ctx.lineWidth = 2.8;
       ctx.lineCap = 'round';
       ctx.stroke();
       ctx.restore();
@@ -374,11 +545,13 @@ export class CanvasRenderer {
       ctx.rotate(bridge.angleRad);
       const halfL = bridge.length / 2;
       const halfW = bridge.width / 2;
-      ctx.fillStyle = '#b0a89b';
+      ctx.fillStyle = '#c4863c';
       ctx.fillRect(-halfL + 2, -halfW + 1, bridge.length - 4, bridge.width - 2);
-      ctx.strokeStyle = '#6b645c';
+      ctx.fillStyle = '#e2ab5c';
+      ctx.fillRect(-halfL + 4, -halfW + 4, bridge.length - 8, bridge.width - 8);
+      ctx.strokeStyle = '#5c3714';
       ctx.lineWidth = 1.6;
-      for (let x = -halfL + 10; x < halfL - 2; x += 13) {
+      for (let x = -halfL + 10; x < halfL - 2; x += 11) {
         ctx.beginPath();
         ctx.moveTo(x, -halfW + 3);
         ctx.lineTo(x, halfW - 3);
@@ -386,6 +559,52 @@ export class CanvasRenderer {
       }
       ctx.restore();
     }
+  }
+
+  private drawDriftingClouds(state: GameState): void {
+    const ctx = this.ctx;
+    const t = state.elapsedTime;
+
+    // Soft translucent sunlit white clouds framing the island edges & corners (matching reference!)
+    const mw = state.map.width;
+    const clouds: Array<{
+      baseX: number;
+      baseY: number;
+      scale: number;
+      alpha: number;
+    }> = [
+      { baseX: 70, baseY: 295, scale: 1.05, alpha: 0.44 },
+      { baseX: 520, baseY: 26, scale: 1.15, alpha: 0.48 },
+      { baseX: mw - 65, baseY: 48, scale: 1.04, alpha: 0.4 },
+      { baseX: mw - 95, baseY: 560, scale: 1.0, alpha: 0.38 },
+      { baseX: 90, baseY: 745, scale: 1.1, alpha: 0.44 },
+      { baseX: mw - 75, baseY: 745, scale: 1.05, alpha: 0.42 },
+    ];
+
+    ctx.save();
+    for (const cl of clouds) {
+      const cx = cl.baseX + Math.sin(t * 0.14 + cl.baseX * 0.01) * 34;
+      const cy = cl.baseY + Math.cos(t * 0.16 + cl.baseY * 0.01) * 10;
+      const s = cl.scale;
+      const puffs: Array<[number, number, number]> = [
+        [0, 0, 56 * s],
+        [-42 * s, 10 * s, 40 * s],
+        [44 * s, 8 * s, 42 * s],
+        [-18 * s, -22 * s, 36 * s],
+        [24 * s, -18 * s, 34 * s],
+      ];
+      for (const [ox, oy, r] of puffs) {
+        const g = ctx.createRadialGradient(cx + ox, cy + oy, 4, cx + ox, cy + oy, r);
+        g.addColorStop(0, `rgba(255, 255, 255, ${cl.alpha})`);
+        g.addColorStop(0.55, `rgba(248, 252, 255, ${cl.alpha * 0.58})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx + ox, cy + oy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   private drawPathFlowArrows(state: GameState): void {
@@ -405,7 +624,7 @@ export class CanvasRenderer {
         ctx.save();
         ctx.translate(midX, midY);
         ctx.rotate(angle);
-        ctx.strokeStyle = 'rgba(92, 62, 24, 0.36)';
+        ctx.strokeStyle = 'rgba(92, 54, 18, 0.45)';
         ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -574,7 +793,13 @@ export class CanvasRenderer {
     if (!slot || !slot.itemId) return;
     const cfg = CONSUMABLE_MAP[slot.itemId];
     const radius = cfg.radius ?? 100;
-    const pos = state.hoveredWorldPos;
+    let pos = state.hoveredWorldPos;
+    if (slot.itemId === 'guardian_barricade') {
+      const proj = this.pathSystem.projectToNearestPath(pos);
+      if (proj.distanceFromQuery <= 75) {
+        pos = proj.point;
+      }
+    }
 
     const ctx = this.ctx;
     ctx.save();
@@ -585,7 +810,15 @@ export class CanvasRenderer {
         ? 'rgba(56, 189, 248, 0.28)'
         : slot.itemId === 'thunder_scroll'
           ? 'rgba(250, 204, 21, 0.24)'
-          : 'rgba(251, 146, 60, 0.26)';
+          : slot.itemId === 'guardian_barricade'
+            ? 'rgba(96, 165, 250, 0.24)'
+            : slot.itemId === 'corrosive_poison'
+              ? 'rgba(132, 204, 22, 0.26)'
+              : slot.itemId === 'gravity_singularity'
+                ? 'rgba(139, 92, 246, 0.28)'
+                : slot.itemId === 'gale_scroll'
+                  ? 'rgba(45, 212, 191, 0.26)'
+                  : 'rgba(251, 146, 60, 0.26)';
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = cfg.color;
@@ -715,17 +948,44 @@ export class CanvasRenderer {
       ctx.strokeStyle = '#fca5a5';
       ctx.lineWidth = 2.5;
       ctx.stroke();
+    } else if (skill.id === 'bramble_wall') {
+      const wallLen = skill.values?.wallLength ?? 124;
+      const wallThick = skill.values?.wallThickness ?? 36;
+      const ang = Math.atan2(dy, dx) + Math.PI / 2;
+      ctx.save();
+      ctx.translate(clampedTarget.x, clampedTarget.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.roundRect(-wallLen * 0.5, -wallThick * 0.5, wallLen, wallThick, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     } else {
       const r = skill.radius ?? 90;
       ctx.beginPath();
       ctx.arc(clampedTarget.x, clampedTarget.y, r, 0, Math.PI * 2);
-      // Meteor displays pulsing crimson danger telegraph circle!
       ctx.fillStyle =
         skill.id === 'meteor_strike'
           ? 'rgba(239, 68, 68, 0.28)'
-          : 'rgba(249, 115, 22, 0.22)';
+          : skill.id === 'carnivorous_bloom'
+            ? 'rgba(217, 70, 239, 0.22)'
+            : skill.id === 'razor_leaf_storm'
+              ? 'rgba(34, 197, 94, 0.24)'
+              : 'rgba(249, 115, 22, 0.22)';
       ctx.fill();
-      ctx.strokeStyle = skill.id === 'meteor_strike' ? '#ef4444' : cfg.accentColor;
+      ctx.strokeStyle =
+        skill.id === 'meteor_strike'
+          ? '#ef4444'
+          : skill.id === 'carnivorous_bloom'
+            ? '#e879f9'
+            : skill.id === 'razor_leaf_storm'
+              ? '#4ade80'
+              : cfg.accentColor;
       ctx.lineWidth = 2.6;
       ctx.setLineDash([6, 4]);
       ctx.stroke();
@@ -747,40 +1007,1000 @@ export class CanvasRenderer {
     for (const zone of state.zones) {
       ctx.save();
       const ratio = Math.max(0, zone.remaining / zone.duration);
+
+      if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
+        // Intricate 2.5D Living Ancient Briar Barricade (Staggered Eruption, Braided Trunks, Curved Thorns & Shaded Leaves!)
+        const sx = zone.wallStart.x;
+        const sy = zone.wallStart.y;
+        const ex = zone.wallEnd.x;
+        const ey = zone.wallEnd.y;
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const len = Math.hypot(dx, dy) || 1;
+        const ang = Math.atan2(dy, dx);
+        const halfT = zone.wallHalfThickness ?? 18;
+        const elapsed = Math.max(0, zone.duration - zone.remaining);
+        const tNow = state.elapsedTime;
+        const wither = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+
+        const easeOutBack = (v: number): number => {
+          const c = Math.max(0, Math.min(1, v));
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+        };
+
+        ctx.translate((sx + ex) * 0.5, (sy + ey) * 0.5);
+        ctx.rotate(ang);
+        ctx.globalAlpha = Math.min(1, wither * 1.15);
+
+        const wallGrow = Math.min(1, elapsed / 0.35);
+
+        // 1. Cracked Earth Root-Fissure Trench & Glowing Emerald Nature Mana Seam
+        ctx.fillStyle = 'rgba(14, 18, 10, 0.56)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, len * 0.54 * wallGrow, halfT * 1.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const fissurePulse = 0.5 + Math.sin(tNow * 5.2) * 0.25;
+        ctx.strokeStyle = `rgba(74, 222, 128, ${fissurePulse * 0.55})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.48 * wallGrow, 0);
+        for (let s = 1; s <= 10; s++) {
+          const fx = -len * 0.48 * wallGrow + (s / 10) * len * 0.96 * wallGrow;
+          const fy = Math.sin(s * 2.3) * 4.5;
+          ctx.lineTo(fx, fy);
+        }
+        ctx.stroke();
+
+        // 2. Three Intertwined Braided Briar Boughs (Sinusoidal 3D Woven Woody Vines)
+        const drawBraidedVine = (
+          phase: number,
+          amp: number,
+          thick: number,
+          outerCol: string,
+          innerCol: string,
+          highlightCol: string,
+        ) => {
+          const segs = 22;
+          const drawPath = () => {
+            ctx.beginPath();
+            for (let i = 0; i <= segs; i++) {
+              const frac = i / segs;
+              const x = (-0.49 + frac * 0.98) * len * wallGrow;
+              const breathe = Math.sin(tNow * 3.8 + frac * 7 + phase) * 1.6;
+              const y = Math.sin(frac * Math.PI * 3.5 + phase) * amp + breathe;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+          };
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          drawPath();
+          ctx.strokeStyle = outerCol;
+          ctx.lineWidth = thick + 3.6;
+          ctx.stroke();
+
+          drawPath();
+          ctx.strokeStyle = innerCol;
+          ctx.lineWidth = thick;
+          ctx.stroke();
+
+          drawPath();
+          ctx.strokeStyle = highlightCol;
+          ctx.lineWidth = Math.max(1.4, thick * 0.32);
+          ctx.stroke();
+        };
+
+        drawBraidedVine(0.0, halfT * 0.34, halfT * 0.52, '#140f0a', '#4a2c15', '#7c4d27');
+        drawBraidedVine(2.1, halfT * 0.38, halfT * 0.44, '#0c160c', '#2e4a1f', '#4d7c30');
+        drawBraidedVine(4.2, halfT * 0.26, halfT * 0.38, '#140f0a', '#5c381a', '#926032');
+
+        // Rangers Treehouse carved amber-gold trunk runes pulsing along the oak boughs
+        const rangersRunes = ['ᛟ', 'ᚱ', 'ᛉ', 'ᛏ', 'ᚦ'];
+        ctx.save();
+        ctx.font = 'bold 12px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let ri = 0; ri < 5; ri++) {
+          const rx = (-0.36 + ri * 0.18) * len * wallGrow;
+          const ry = Math.sin(ri * 1.9 + tNow * 2.5) * 3.5;
+          const rGlow = 0.55 + Math.sin(tNow * 5 + ri * 1.3) * 0.35;
+          ctx.fillStyle = `rgba(253, 224, 71, ${rGlow})`;
+          ctx.strokeStyle = 'rgba(20, 17, 15, 0.85)';
+          ctx.lineWidth = 2.2;
+          ctx.strokeText(rangersRunes[ri], rx, ry);
+          ctx.fillText(rangersRunes[ri], rx, ry);
+        }
+        ctx.restore();
+
+        // 3. Curling Whip-Tendrils Extending from Both Barricade Ends
+        for (const endDir of [-1, 1]) {
+          const tipX = endDir * len * 0.48 * wallGrow;
+          for (const side of [-1, 1]) {
+            const whip = Math.sin(tNow * 5.2 + endDir + side * 1.5) * 4.5;
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(tipX, side * 3);
+            ctx.quadraticCurveTo(
+              tipX + endDir * 12,
+              side * (11 + whip * 0.4),
+              tipX + endDir * 19,
+              side * (6 + whip),
+            );
+            ctx.stroke();
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+
+        // 4. Sculpted Curved Briar Spikes + Shaded Botanical Leaves + Crimson Wild Buds (Staggered Center-Out Eruption!)
+        const nodes = 13;
+        for (let i = 0; i <= nodes; i++) {
+          const frac = i / nodes;
+          const x = (-0.47 + frac * 0.94) * len;
+          const centerDist = Math.abs(frac - 0.5) * 2; // 0 at center, 1 at ends
+          const nodeGrow = easeOutBack((elapsed - centerDist * 0.16) / 0.28) * wither;
+          if (nodeGrow <= 0.04) continue;
+
+          const sway = Math.sin(tNow * 4.6 + i * 1.15) * 2.2;
+
+          // Curved razor sickle-thorns jutting fiercely on both sides of the barricade
+          for (const dir of [-1, 1]) {
+            const thornLen = (halfT * (1.02 + (i % 3) * 0.18)) * nodeGrow;
+            const curveLean = (i % 2 === 0 ? 1 : -1) * 5.5 + sway * 0.5;
+            ctx.save();
+            ctx.translate(x, dir * (halfT * 0.24));
+            ctx.beginPath();
+            ctx.moveTo(-4.2 * nodeGrow, 0);
+            ctx.quadraticCurveTo(-1.5, dir * thornLen * 0.55, curveLean, dir * thornLen);
+            ctx.quadraticCurveTo(3.2, dir * thornLen * 0.48, 4.2 * nodeGrow, 0);
+            ctx.closePath();
+            const thGrad = ctx.createLinearGradient(0, 0, curveLean, dir * thornLen);
+            thGrad.addColorStop(0, '#3f230e');
+            thGrad.addColorStop(0.65, '#653a17');
+            thGrad.addColorStop(1, '#d9f99d'); // Venom-gleaming razor tip!
+            ctx.fillStyle = thGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#120d08';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Botanical pointed double-shaded leaves sprouting along the ridge
+          for (let lf = 0; lf < 2; lf++) {
+            const lfAng = (lf === 0 ? -0.75 : 0.85) + (i % 3 - 1) * 0.28 + Math.sin(tNow * 4.2 + i + lf) * 0.12;
+            const lfLen = (11 + (i % 3) * 2.4) * nodeGrow;
+            const lfWid = (4.2 + (lf % 2) * 0.8) * nodeGrow;
+            const lfY = (i % 2 === 0 ? -4 : 4) + (lf === 0 ? -3 : 3);
+            ctx.save();
+            ctx.translate(x, lfY);
+            ctx.rotate(lfAng);
+            ctx.beginPath();
+            ctx.moveTo(-lfLen * 0.3, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, -lfWid, lfLen * 0.85, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, lfWid, -lfLen * 0.3, 0);
+            ctx.closePath();
+            ctx.fillStyle = lf === 0 ? '#15803d' : '#16a34a';
+            ctx.fill();
+            // Sunlit upper blade half
+            ctx.beginPath();
+            ctx.moveTo(-lfLen * 0.28, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, -lfWid * 0.88, lfLen * 0.82, 0);
+            ctx.closePath();
+            ctx.fillStyle = lf === 0 ? '#4ade80' : '#86efac';
+            ctx.fill();
+            // Dark outline & leaf vein
+            ctx.beginPath();
+            ctx.moveTo(-lfLen * 0.3, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, -lfWid, lfLen * 0.85, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, lfWid, -lfLen * 0.3, 0);
+            ctx.closePath();
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.strokeStyle = '#ecfccb';
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(-lfLen * 0.2, 0);
+            ctx.lineTo(lfLen * 0.65, 0);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Wild glowing crimson-gold briar blossoms on every 3rd node
+          if (i % 3 === 1) {
+            const budR = 3.8 * nodeGrow;
+            const budY = (i % 2 === 0 ? -5 : 4) + sway * 0.25;
+            ctx.fillStyle = '#e11d48';
+            ctx.strokeStyle = '#140c10';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(x, budY, budR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(x - 0.6, budY - 0.6, budR * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 5. Rising Luminous Emerald Thorn-Spores Along the Barricade
+        for (let sp = 0; sp < 8; sp++) {
+          const spCycle = (tNow * 1.15 + sp * 0.19) % 1;
+          const spX = (-0.44 + (sp / 7) * 0.88) * len + Math.sin(tNow * 3 + sp) * 5;
+          const spY = (sp % 2 === 0 ? -1 : 1) * halfT * 0.4 - spCycle * 22;
+          ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.85 * wither;
+          ctx.fillStyle = sp % 2 === 0 ? '#bef264' : '#86efac';
+          ctx.beginPath();
+          ctx.arc(spX, spY, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 6. Sleek Remaining Duration Gauge Along Wall Base
+        ctx.fillStyle = 'rgba(10, 14, 10, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(-len * 0.36, halfT + 6, len * 0.72, 4.5, 2.5);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.roundRect(-len * 0.36, halfT + 6, len * 0.72 * ratio, 4.5, 2.5);
+        ctx.fill();
+
+        ctx.restore();
+        continue;
+      }
+
+      if (zone.kind === 'carnivorous_bloom') {
+        // Giant 2.5D Animated Man-Eating Rafflesia / Flytrap (4-Stage Eruption -> Suction Maw -> Snap Chomp -> Digesting Bulb!)
+        const elapsed = Math.max(0, zone.duration - zone.remaining);
+        const snapTime = zone.bloomSnapTime ?? 1.25;
+        const isSnapped = elapsed >= snapTime;
+        const postSnap = isSnapped ? elapsed - snapTime : 0;
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const wilt = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+
+        const easeOutBack = (v: number): number => {
+          const c = Math.max(0, Math.min(1, v));
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+        };
+        const bloomGrow = easeOutBack(elapsed / 0.34) * wilt;
+
+        // 1. Rich Ground Nectar & Digestive Miasma Aura
+        const auraGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+        if (isSnapped) {
+          auraGrad.addColorStop(0, `rgba(217, 70, 239, ${0.46 * wilt})`);
+          auraGrad.addColorStop(0.5, `rgba(134, 25, 143, ${0.24 * wilt})`);
+          auraGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+        } else {
+          auraGrad.addColorStop(0, `rgba(244, 114, 182, ${0.38 * wilt})`);
+          auraGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.28 * wilt})`);
+          auraGrad.addColorStop(1, 'rgba(22, 163, 74, 0)');
+        }
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rangers Treehouse Carved-Oak & Golden-Rune Ritual Ring around Bloom Perimeter
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tNow * 0.45);
+        ctx.strokeStyle = `rgba(120, 53, 15, ${0.72 * wilt})`;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${0.65 * wilt})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([9, 8]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (let k = 0; k < 8; k++) {
+          const ka = (k / 8) * Math.PI * 2;
+          ctx.fillStyle = k % 2 === 0 ? `rgba(34, 197, 94, ${0.88 * wilt})` : `rgba(245, 158, 11, ${0.88 * wilt})`;
+          ctx.strokeStyle = `rgba(20, 17, 15, ${0.9 * wilt})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(ka) * r * 0.92, Math.sin(ka) * r * 0.92, 6.5, 3.2, ka, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Phase 1 Luring Nectar Suction Streams & Swirling Scent Pollen Pulling Prey Inward!
+        if (!isSnapped) {
+          // 6 curved aromatic pink-emerald suction ribbons spiraling into the open maw
+          for (let s = 0; s < 6; s++) {
+            const baseAng = (s / 6) * Math.PI * 2 + tNow * 1.15;
+            const streamPhase = (tNow * 1.35 + s * 0.17) % 1;
+            const rOuter = r * (0.98 - streamPhase * 0.35);
+            const rMid = r * (0.62 - streamPhase * 0.25);
+            const rInner = Math.max(18, r * (0.28 - streamPhase * 0.15));
+            const alpha = Math.sin(streamPhase * Math.PI) * 0.78 * wilt;
+            ctx.strokeStyle = s % 2 === 0 ? `rgba(244, 114, 182, ${alpha})` : `rgba(134, 239, 172, ${alpha})`;
+            ctx.lineWidth = 2.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(baseAng) * rOuter, cy + Math.sin(baseAng) * rOuter);
+            ctx.quadraticCurveTo(
+              cx + Math.cos(baseAng + 0.55) * rMid,
+              cy + Math.sin(baseAng + 0.55) * rMid,
+              cx + Math.cos(baseAng + 1.05) * rInner,
+              cy + Math.sin(baseAng + 1.05) * rInner,
+            );
+            ctx.stroke();
+          }
+
+          // 16 nectar motes getting vacuumed straight into the throat
+          for (let p = 0; p < 16; p++) {
+            const pCycle = (tNow * 1.45 + p * 0.13) % 1;
+            const pR = r * (0.96 - pCycle * 0.82);
+            const pAng = p * 2.1 + pCycle * 1.9 + tNow * 0.6;
+            const px = cx + Math.cos(pAng) * pR;
+            const py = cy + Math.sin(pAng) * pR;
+            ctx.fillStyle = p % 2 === 0 ? '#fbcfe8' : '#bbf7d0';
+            ctx.globalAlpha = Math.sin(pCycle * Math.PI) * 0.92 * wilt;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.4 + (1 - pCycle) * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 3. 8 Writhing Grasping Ground Tendril-Vines Coiling Outward & Pulling In!
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let v = 0; v < 8; v++) {
+          const vAng = (v / 8) * Math.PI * 2 + 0.18;
+          const reach = isSnapped
+            ? r * (0.48 + Math.sin(tNow * 7 + v) * 0.04) * wilt
+            : r * (0.76 + Math.sin(tNow * 5 + v * 1.4) * 0.08) * Math.min(1, bloomGrow);
+          const wiggle = Math.sin(tNow * 6.5 + v * 1.9) * (isSnapped ? 8 : 15);
+          ctx.save();
+          ctx.rotate(vAng);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(16, 0);
+          ctx.bezierCurveTo(reach * 0.36, wiggle, reach * 0.68, -wiggle * 0.85, reach, wiggle * 0.45);
+          ctx.strokeStyle = '#09150a';
+          ctx.lineWidth = 6.2;
+          ctx.stroke();
+          ctx.strokeStyle = v % 2 === 0 ? '#15803d' : '#166534';
+          ctx.lineWidth = 3.6;
+          ctx.stroke();
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          // Tiny glowing magenta lure-bud at tendril tip
+          ctx.fillStyle = isSnapped ? '#a855f7' : '#f472b6';
+          ctx.beginPath();
+          ctx.arc(reach, wiggle * 0.45, 2.8 * wilt, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Ground shadow under giant plant body
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 52 * bloomGrow, 32 * bloomGrow, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. 8 Sculpted Botanical Jungle Calyx Leaves Anchoring the Maw (with shaded halves & midribs!)
+        ctx.scale(bloomGrow, bloomGrow);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + 0.12;
+          const flex = Math.sin(tNow * 4.5 + i * 0.9) * 0.07;
+          ctx.save();
+          ctx.rotate(a + flex);
+          // Full leaf silhouette
+          ctx.beginPath();
+          ctx.moveTo(4, 0);
+          ctx.quadraticCurveTo(26, -18, 56, 0);
+          ctx.quadraticCurveTo(26, 18, 4, 0);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? '#14532d' : '#166534';
+          ctx.fill();
+          // Upper sunlit blade half
+          ctx.beginPath();
+          ctx.moveTo(6, 0);
+          ctx.quadraticCurveTo(26, -16, 53, 0);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? '#22c55e' : '#16a34a';
+          ctx.fill();
+          // Dark outline & crisp midrib vein
+          ctx.beginPath();
+          ctx.moveTo(4, 0);
+          ctx.quadraticCurveTo(26, -18, 56, 0);
+          ctx.quadraticCurveTo(26, 18, 4, 0);
+          ctx.closePath();
+          ctx.strokeStyle = '#08140a';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(46, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (!isSnapped) {
+          // PHASE 1: WIDE-OPEN LURING RAFFLESIA MAW (6 Velvet Crimson-Magenta Petals + Rim Fangs + Bubbling Acid Throat!)
+          const timeToSnap = snapTime - elapsed;
+          const preSnapJitter = timeToSnap < 0.28 ? Math.sin(tNow * 65) * (1 - timeToSnap / 0.28) * 3.2 : 0;
+          const openPulse = 1 + Math.sin(tNow * 8) * 0.055 + (timeToSnap < 0.28 ? 0.08 : 0);
+
+          ctx.save();
+          ctx.translate(preSnapJitter, 0);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2 + tNow * 0.35;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.scale(openPulse, openPulse);
+
+            const pGrad = ctx.createLinearGradient(8, 0, 50, 0);
+            pGrad.addColorStop(0, '#500724');
+            pGrad.addColorStop(0.45, '#be185d');
+            pGrad.addColorStop(0.85, '#db2777');
+            pGrad.addColorStop(1, '#f472b6');
+
+            ctx.fillStyle = pGrad;
+            ctx.strokeStyle = '#180612';
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.bezierCurveTo(20, -22, 40, -20, 49, 0);
+            ctx.bezierCurveTo(40, 20, 20, 22, 8, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Delicate dark crimson petal veins
+            ctx.strokeStyle = 'rgba(80, 7, 36, 0.5)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(12, 0);
+            ctx.lineTo(42, 0);
+            ctx.moveTo(20, 0);
+            ctx.quadraticCurveTo(28, -8, 36, -9);
+            ctx.moveTo(20, 0);
+            ctx.quadraticCurveTo(28, 8, 36, 9);
+            ctx.stroke();
+
+            // Glossy spotted pink-white lure nectar warts
+            ctx.fillStyle = '#fbcfe8';
+            ctx.beginPath();
+            ctx.ellipse(26, -6, 3.6, 2.3, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(34, 5, 2.8, 1.9, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(21, 7, 2.1, 1.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Curved bone-white serrated fangs lining both edges of each petal!
+            ctx.fillStyle = '#fefce8';
+            ctx.strokeStyle = '#1c1015';
+            ctx.lineWidth = 1.0;
+            for (const dir of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(35, dir * 11);
+              ctx.quadraticCurveTo(42, dir * 16, 45, dir * 12);
+              ctx.lineTo(41, dir * 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Deep Acid-Emerald Throat with Bubbling Digestive Broth & Flickering Stamen Tongue!
+          const throatG = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+          throatG.addColorStop(0, '#bef264');
+          throatG.addColorStop(0.38, '#22c55e');
+          throatG.addColorStop(0.75, '#14532d');
+          throatG.addColorStop(1, '#052e16');
+          ctx.fillStyle = throatG;
+          ctx.strokeStyle = '#180612';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner ring of tiny white throat teeth pointing inward
+          ctx.fillStyle = '#fefce8';
+          for (let th = 0; th < 10; th++) {
+            const ta = (th / 10) * Math.PI * 2 + tNow * 0.6;
+            ctx.save();
+            ctx.rotate(ta);
+            ctx.beginPath();
+            ctx.moveTo(20, -2.2);
+            ctx.lineTo(13, 0);
+            ctx.lineTo(20, 2.2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Popping acid bubbles inside throat
+          for (let b = 0; b < 4; b++) {
+            const bPhase = (tNow * 2.4 + b * 0.27) % 1;
+            const ba = b * 1.7 + tNow;
+            const br = 4 + b * 2.2;
+            ctx.fillStyle = `rgba(217, 249, 157, ${(1 - bPhase) * 0.92})`;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ba) * br, Math.sin(ba) * br, 2.0 + bPhase * 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          // PHASE 2: VIOLENT SNAP-SHUT & CHOMPING 3D RIBBED PITCHER BULB!
+          const snapImpact = postSnap < 0.22 ? Math.sin((postSnap / 0.22) * Math.PI) : 0;
+          const chew = Math.sin(tNow * 14);
+          const sxScale = 1 + chew * 0.085 + snapImpact * 0.24;
+          const syScale = 1 - chew * 0.075 - snapImpact * 0.16;
+
+          // Brief radial snap-burst nectar flash right when jaws slam shut!
+          if (postSnap < 0.32) {
+            const spAlpha = (1 - postSnap / 0.32) * 0.85;
+            ctx.strokeStyle = `rgba(240, 171, 252, ${spAlpha})`;
+            ctx.lineWidth = 4.5 * (1 - postSnap / 0.32);
+            ctx.beginPath();
+            ctx.arc(0, 0, 36 + postSnap * 145, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.scale(sxScale, syScale);
+
+          // Main 3D sculpted crimson-plum chomping bulb
+          const bulbG = ctx.createRadialGradient(-12, -12, 4, 0, 0, 42);
+          bulbG.addColorStop(0, '#f472b6');
+          bulbG.addColorStop(0.32, '#be185d');
+          bulbG.addColorStop(0.72, '#701a75');
+          bulbG.addColorStop(1, '#2e0642');
+          ctx.fillStyle = bulbG;
+          ctx.strokeStyle = '#14051a';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 40, 36, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Vertical organic petal rib seams curving over the 3D pod
+          ctx.strokeStyle = 'rgba(46, 6, 66, 0.65)';
+          ctx.lineWidth = 2.0;
+          for (const rx of [-22, -10, 10, 22]) {
+            ctx.beginPath();
+            ctx.moveTo(rx * 0.65, -34);
+            ctx.quadraticCurveTo(rx * 1.25, 0, rx * 0.65, 34);
+            ctx.stroke();
+          }
+
+          // Glossy specular sheen & fuchsia nectar spots on closed petals
+          ctx.fillStyle = 'rgba(253, 242, 248, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(-13, -15, 13, 6.5, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f9a8d4';
+          ctx.beginPath();
+          ctx.arc(-18, -14, 3.6, 0, Math.PI * 2);
+          ctx.arc(17, -15, 3.0, 0, Math.PI * 2);
+          ctx.arc(14, 16, 3.4, 0, Math.PI * 2);
+          ctx.arc(-16, 15, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Menacing curved jaw seam with 14 interlocking bone-white curved fangs grinding!
+          const jawSpread = Math.max(0, chew * 2.4);
+          ctx.strokeStyle = '#14051a';
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(-34, -2);
+          ctx.quadraticCurveTo(0, 6, 34, -2);
+          ctx.stroke();
+
+          // Glowing acid-green drool peeking between clenched jaws
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 1.8 + jawSpread * 0.4;
+          ctx.beginPath();
+          ctx.moveTo(-28, -1);
+          ctx.quadraticCurveTo(0, 5, 28, -1);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fefce8';
+          ctx.strokeStyle = '#14051a';
+          ctx.lineWidth = 1.2;
+          for (let j = -26; j <= 26; j += 8.5) {
+            const curveY = (1 - (j / 34) * (j / 34)) * 3.5;
+            // Upper fang pointing down
+            ctx.beginPath();
+            ctx.moveTo(j - 3.6, curveY - 2 - jawSpread);
+            ctx.lineTo(j, curveY + 9.5 - jawSpread * 0.3);
+            ctx.lineTo(j + 3.6, curveY - 2 - jawSpread);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Lower fang interlocking upward
+            ctx.beginPath();
+            ctx.moveTo(j + 0.6, curveY + 2 + jawSpread);
+            ctx.lineTo(j + 4.2, curveY - 9 + jawSpread * 0.3);
+            ctx.lineTo(j + 7.8, curveY + 2 + jawSpread);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Rising bubbling digestive acid droplets & violet-emerald toxic spores
+          for (let sp = 0; sp < 10; sp++) {
+            const spCycle = (tNow * 1.45 + sp * 0.17) % 1;
+            const spAng = sp * 1.9 + tNow * 1.2;
+            const spR = 14 + (sp % 4) * 11;
+            const sx = Math.cos(spAng) * spR;
+            const sy = Math.sin(spAng) * spR * 0.55 - spCycle * 44;
+            ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.9 * wilt;
+            ctx.fillStyle = sp % 2 === 0 ? '#86efac' : '#f0abfc';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.4 + (sp % 2) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+
+        // Remaining duration circular ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.strokeStyle = isSnapped ? '#f0abfc' : '#4ade80';
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+
+        ctx.restore();
+        continue;
+      }
+
+      if (zone.kind === 'crystal_zone') {
+        // Glowing Amethyst Crystal Field (Expanding Crystal Surge & Arcane Boulder slowing crystal zone!)
+        const pulse = 0.75 + Math.sin(state.elapsedTime * 5.2) * 0.25;
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const isExpanding =
+          zone.startRadius !== undefined &&
+          zone.endRadius !== undefined &&
+          zone.endRadius > zone.startRadius;
+
+        const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
+        grad.addColorStop(0, `rgba(216, 180, 254, ${0.44 * pulse})`);
+        grad.addColorStop(0.55, `rgba(147, 51, 234, ${0.3 * pulse})`);
+        grad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isExpanding) {
+          // Animated outer crystal spread wave ring
+          ctx.strokeStyle = `rgba(240, 171, 252, ${0.65 * pulse})`;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Faceted amethyst crystal clusters erupting outward as the zone expands!
+          const shardCount = r >= 105 ? 9 : r >= 75 ? 6 : 4;
+          for (let i = 0; i < shardCount; i++) {
+            const a = (i / shardCount) * Math.PI * 2 + 0.4;
+            const distR = i === 0 ? 0 : r * (0.38 + (i % 3) * 0.21);
+            const sx = cx + Math.cos(a) * distR;
+            const sy = cy + Math.sin(a) * distR * 0.74;
+            const sh = (i === 0 ? 22 : 13 + (i % 3) * 3.5) * (0.85 + ratio * 0.25);
+
+            ctx.fillStyle = i % 2 === 0 ? '#a855f7' : '#c084fc';
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(sx - 6, sy + 2);
+            ctx.lineTo(sx - 3, sy - sh * 0.75);
+            ctx.lineTo(sx, sy - sh);
+            ctx.lineTo(sx + 5, sy - sh * 0.65);
+            ctx.lineTo(sx + 6, sy + 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f5d0fe';
+            ctx.beginPath();
+            ctx.moveTo(sx - 1, sy - sh * 0.9);
+            ctx.lineTo(sx + 2, sy - sh * 0.55);
+            ctx.lineTo(sx - 1, sy - sh * 0.35);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Remaining duration ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.strokeStyle = '#e879f9';
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+
+        ctx.restore();
+        continue;
+      }
+
+      if (zone.kind === 'magma_zone') {
+        const pulse = 0.72 + Math.sin(state.elapsedTime * 6.5) * 0.28;
+        const grad = ctx.createRadialGradient(
+          zone.position.x,
+          zone.position.y,
+          10,
+          zone.position.x,
+          zone.position.y,
+          zone.radius,
+        );
+        grad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * pulse})`);
+        grad.addColorStop(0.45, `rgba(249, 115, 22, ${0.36 * pulse})`);
+        grad.addColorStop(0.85, 'rgba(185, 28, 28, 0.28)');
+        grad.addColorStop(1, 'rgba(127, 29, 29, 0.08)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(zone.position.x, zone.position.y, zone.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bubbling molten magma spots & rising fiery sparks
+        for (let i = 0; i < 9; i++) {
+          const a = (i * Math.PI * 2) / 9 + state.elapsedTime * 0.45;
+          const rPos = ((i * 37) % Math.max(12, Math.floor(zone.radius * 0.75))) + 10;
+          const bx = zone.position.x + Math.cos(a) * rPos;
+          const by = zone.position.y + Math.sin(a) * rPos;
+          const bScale = 0.5 + 0.5 * Math.sin(state.elapsedTime * 5 + i * 1.4);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 146, 60, 0.72)';
+          ctx.beginPath();
+          ctx.arc(bx, by, 3 + bScale * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.arc(zone.position.x, zone.position.y, zone.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(
+          zone.position.x,
+          zone.position.y,
+          zone.radius + 4,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * ratio,
+        );
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+
+      // Arrow Rain: Authentic sky-to-ground volley of falling arrows, landing shadows, impacts & stuck shafts!
+      const cx = zone.position.x;
+      const cy = zone.position.y;
+      const r = zone.radius;
+      const tNow = state.elapsedTime;
+      const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.2);
+      const fadeOut = zone.remaining < 0.4 ? Math.max(0, zone.remaining / 0.4) : 1;
+      const zAlpha = fadeIn * fadeOut;
+
+      ctx.globalAlpha = zAlpha;
+
+      // 1. Subtle emerald wind-zone shadow & swirling targeting ring
+      const rainGrad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+      rainGrad.addColorStop(0, 'rgba(34, 197, 94, 0.24)');
+      rainGrad.addColorStop(0.7, 'rgba(21, 128, 61, 0.14)');
+      rainGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
+      ctx.fillStyle = rainGrad;
       ctx.beginPath();
-      ctx.arc(zone.position.x, zone.position.y, zone.radius, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(22, 163, 74, 0.2)';
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#15803d';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
+
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.58)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, tNow * 0.6, tNow * 0.6 + Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 2.2;
-      for (let i = 0; i < 10; i++) {
-        const angle = (i * Math.PI * 2) / 10 + state.elapsedTime * 1.6;
-        const distR = (i * 29 + state.elapsedTime * 75) % (zone.radius * 0.85);
-        const ax = zone.position.x + Math.cos(angle) * distR;
-        const ay = zone.position.y + Math.sin(angle) * distR;
-        ctx.beginPath();
-        ctx.moveTo(ax - 3, ay - 13);
-        ctx.lineTo(ax, ay);
-        ctx.stroke();
+      // 2. 28 Cyclical Falling Arrows Dropping From High Sky -> Ground + Impact + Stuck Quivering Shafts!
+      const arrowCount = 28;
+      const fallTiltX = -0.15; // Slight crisp wind-swept angle (~8.5 deg) from upper-left to lower-right
+      const dropHeight = 255;
+
+      for (let i = 0; i < arrowCount; i++) {
+        // Deterministic pseudo-random scatter across circular zone
+        const seed1 = Math.sin(i * 12.9898) * 43758.5453;
+        const seed2 = Math.sin(i * 78.233) * 43758.5453;
+        const u = seed1 - Math.floor(seed1);
+        const v = seed2 - Math.floor(seed2);
+        const ang = u * Math.PI * 2;
+        const distR = Math.sqrt(v) * r * 0.9;
+        const landX = cx + Math.cos(ang) * distR;
+        const landY = cy + Math.sin(ang) * distR;
+
+        // Each arrow cycles every ~0.85s: 0.00..0.42 falling from sky, 0.42..0.85 stuck in ground & fading
+        const speed = 1.18 + (i % 4) * 0.14;
+        const cycle = (tNow * speed + (i * 0.6180339) % 1) % 1;
+
+        if (cycle < 0.44) {
+          // FALLING PHASE (high sky -> ground impact)
+          const fallP = cycle / 0.44;
+          const easeFall = fallP * fallP; // Accelerates downward due to gravity!
+          const curH = dropHeight * (1 - easeFall);
+          const ax = landX + curH * fallTiltX;
+          const ay = landY - curH;
+
+          // Ground target shadow grows & darkens as arrow nears ground
+          const shAlpha = (0.12 + 0.42 * easeFall) * zAlpha;
+          ctx.fillStyle = `rgba(12, 18, 10, ${shAlpha})`;
+          ctx.beginPath();
+          ctx.ellipse(landX, landY, 6 - 3 * easeFall, 2.6 - 1.2 * easeFall, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wind-streak motion blur behind falling arrow
+          const trailLen = 28 + 22 * fallP;
+          const dxDir = -fallTiltX;
+          const dyDir = 1;
+          const dirLen = Math.hypot(dxDir, dyDir);
+          const ux = dxDir / dirLen;
+          const uy = dyDir / dirLen;
+
+          ctx.strokeStyle = `rgba(187, 247, 208, ${(0.28 + 0.48 * fallP) * zAlpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ax - ux * trailLen, ay - uy * trailLen);
+          ctx.lineTo(ax, ay);
+          ctx.stroke();
+
+          // Detailed falling arrow (fletching -> oak shaft -> steel broadhead)
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(Math.atan2(uy, ux));
+          // Oak shaft
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(2, 0);
+          ctx.stroke();
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          // Emerald fletching feathers at tail
+          ctx.fillStyle = i % 3 === 0 ? '#86efac' : '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(-21, -3.6);
+          ctx.lineTo(-12, -1.2);
+          ctx.lineTo(-12, 1.2);
+          ctx.lineTo(-21, 3.6);
+          ctx.closePath();
+          ctx.fill();
+          // Gleaming steel arrowhead
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(7, 0);
+          ctx.lineTo(0, -3.2);
+          ctx.lineTo(1.5, 0);
+          ctx.lineTo(0, 3.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // IMPACT + QUIVERING STUCK ARROW PHASE
+          const stuckP = (cycle - 0.44) / 0.56;
+          const stuckAlpha = (1 - Math.pow(stuckP, 1.8)) * zAlpha;
+
+          // Impact dust & emerald spark ring right at touchdown (stuckP < 0.35)
+          if (stuckP < 0.35) {
+            const impP = stuckP / 0.35;
+            ctx.strokeStyle = `rgba(190, 242, 100, ${(1 - impP) * 0.85 * zAlpha})`;
+            ctx.lineWidth = 1.8 * (1 - impP * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(landX, landY, 4 + impP * 11, 2 + impP * 5.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Angled arrow planted in the earth, quivering briefly from impact
+          const quiver = stuckP < 0.25 ? Math.sin(stuckP * 85) * (1 - stuckP / 0.25) * 0.14 : 0;
+          ctx.save();
+          ctx.globalAlpha = stuckAlpha;
+          ctx.translate(landX, landY);
+          ctx.rotate(Math.atan2(1, -fallTiltX) + quiver);
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 3.0;
+          ctx.beginPath();
+          ctx.moveTo(-13, 0);
+          ctx.lineTo(-1, 0);
+          ctx.stroke();
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(-13, 0);
+          ctx.lineTo(-18, -3.2);
+          ctx.lineTo(-10, -1);
+          ctx.lineTo(-10, 1);
+          ctx.lineTo(-18, 3.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
+      ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.arc(
-        zone.position.x,
-        zone.position.y,
-        zone.radius + 4,
-        -Math.PI / 2,
-        -Math.PI / 2 + Math.PI * 2 * ratio,
-      );
+      ctx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
       ctx.strokeStyle = '#4ade80';
       ctx.lineWidth = 3.2;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tesla Overclock 3+ Continuous Pulsing Electromagnetic Field Aura!
+    for (const tower of state.towers) {
+      if (tower.specializationId !== 'tesla' || tower.overclockLevel < 3) continue;
+      const ocLv = tower.overclockLevel;
+      const fieldR = 100 + (ocLv - 3) * 5;
+      const pulse = 0.65 + Math.sin(state.elapsedTime * 5 + tower.position.x * 0.02) * 0.35;
+
+      ctx.save();
+      const grad = ctx.createRadialGradient(
+        tower.position.x,
+        tower.position.y,
+        14,
+        tower.position.x,
+        tower.position.y,
+        fieldR,
+      );
+      grad.addColorStop(0, `rgba(56, 189, 248, ${0.14 * pulse})`);
+      grad.addColorStop(0.7, `rgba(14, 165, 233, ${0.12 * pulse})`);
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(tower.position.x, tower.position.y, fieldR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(tower.position.x, tower.position.y, fieldR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(125, 211, 252, ${0.55 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -state.elapsedTime * 36;
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
   }
@@ -886,12 +2106,81 @@ export class CanvasRenderer {
       ctx.stroke();
     }
 
+    if (hero.berserkerTimer > 0) {
+      ctx.beginPath();
+      ctx.ellipse(hero.position.x, hero.position.y + 8, 28, 12, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.88)';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+    if (hero.compassCharge >= 100 && state.inventory.equipmentSlots.includes('wanderer_compass')) {
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y - 6, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (hero.eclipseDarkForm && state.inventory.equipmentSlots.includes('eclipse_cuirass')) {
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y - 4, 34, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.72)';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+    }
+
     if (hero.configId === 'baldur') {
       ctx.beginPath();
       ctx.arc(hero.position.x, hero.position.y, 150, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(59, 130, 246, 0.22)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
+    } else if (hero.configId === 'vulcan') {
+      const auraR = cfg.passive.values.auraRadius ?? 120;
+      const pulse = 0.65 + Math.sin(state.elapsedTime * 5) * 0.35;
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(249, 115, 22, ${0.06 * pulse})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(251, 146, 60, ${0.32 * pulse})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (hero.configId === 'thor') {
+      const auraR = cfg.passive.values.chainRadius ?? 145;
+      const pulse = 0.65 + Math.sin(state.elapsedTime * 5.8) * 0.35;
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.26 * pulse})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([9, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (hero.configId === 'mordred') {
+      const auraR = cfg.passive.values.harvestRadius ?? 115;
+      const pulse = 0.65 + Math.sin(state.elapsedTime * 4.8) * 0.35;
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(147, 51, 234, ${0.05 * pulse})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(74, 222, 128, ${0.28 * pulse})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
+      const pulse = 0.7 + Math.sin(state.elapsedTime * 5.2) * 0.3;
+      ctx.beginPath();
+      ctx.arc(hero.position.x, hero.position.y, 125, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(168, 85, 247, ${0.09 * pulse})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(232, 121, 249, ${0.62 * pulse})`;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([9, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
     if (state.inventory.equipmentSlots.includes('ring_of_greed')) {
@@ -905,8 +2194,10 @@ export class CanvasRenderer {
       ctx.setLineDash([]);
     }
 
-    const x = hero.position.x + hAnim.lungeX;
-    const y = hero.position.y + hAnim.lungeY;
+    const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
+    const holdInPlace = isTerrakWall || hAnim.skillCastTimer <= 0;
+    const x = holdInPlace ? hero.position.x : hero.position.x + hAnim.lungeX;
+    const y = holdInPlace ? hero.position.y : hero.position.y + hAnim.lungeY;
     if (hero.bladeDanceTimer > 0) {
       ctx.beginPath();
       ctx.arc(x, y, 28, 0, Math.PI * 2);
@@ -933,26 +2224,29 @@ export class CanvasRenderer {
       ctx.stroke();
     }
 
-    const heroKey = this.getHeroSpriteKey(cfg.role);
-    if (this.assets.getSource(heroKey) === 'local') {
-      const img = this.assets.getSprite(heroKey);
-      if (img) {
-        ctx.drawImage(img, x - 22, y - 24, 44, 44);
-      }
-    } else {
-      this.heroArt.drawHero(ctx, hero, hAnim, isSelected, state.elapsedTime);
-    }
+    const originalHeroImg =
+      hero.configId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
+        ? this.assets.getSprite('hero_tank')
+        : null;
+    const bounds = this.heroArt.drawHero(
+      ctx,
+      hero,
+      hAnim,
+      isSelected,
+      state.elapsedTime,
+      originalHeroImg,
+    );
 
-    this.drawHealthBar(x, y - 42, 44, 5.5, hero.hp / hero.maxHp, '#38bdf8');
+    this.drawHealthBar(bounds.drawX, bounds.topY - 8, 46, 5.5, hero.hp / hero.maxHp, '#38bdf8');
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(0,0,0,0.88)';
     ctx.lineWidth = 3;
     const shortName = cfg.name.split(' ')[0];
     const nameLabel = hero.level >= 10 ? `★Lv.${hero.level} ${shortName}` : `Lv.${hero.level} ${shortName}`;
-    ctx.strokeText(nameLabel, x, y + 26);
+    ctx.strokeText(nameLabel, bounds.drawX, y + 26);
     ctx.fillStyle = hero.level >= 10 ? '#fde047' : '#fef3c7';
-    ctx.fillText(nameLabel, x, y + 26);
+    ctx.fillText(nameLabel, bounds.drawX, y + 26);
 
     ctx.restore();
   }
@@ -963,20 +2257,144 @@ export class CanvasRenderer {
 
     const ctx = this.ctx;
     const eAnim = this.anim.getUnitAnim(enemy.id, enemy.position);
-    const enemyKey = this.getEnemySpriteKey(enemy.archetype);
+
+    // If enemy is being sucked into Mordred's Hellgate, shrink & twist it smoothly into the portal!
+    let hellgateScale = 1;
+    let hellgateAlpha = 1;
+    let hellgateSpin = 0;
+    if (enemy.hellgateTimer !== undefined && enemy.hellgateDuration) {
+      const totalP = Math.max(0, Math.min(1, 1 - enemy.hellgateTimer / enemy.hellgateDuration));
+      const pullP = totalP < 0.22 ? 0 : (totalP - 0.22) / 0.78;
+      hellgateScale = Math.max(0.06, 1 - Math.pow(pullP, 1.35) * 0.92);
+      hellgateAlpha = Math.max(0, 1 - Math.pow(pullP, 2.2) * 0.85);
+      hellgateSpin = pullP * 1.8;
+    }
+    ctx.save();
+    if (hellgateScale < 0.999) {
+      ctx.globalAlpha = hellgateAlpha;
+      ctx.translate(enemy.position.x, enemy.position.y);
+      ctx.rotate(hellgateSpin);
+      ctx.scale(hellgateScale, hellgateScale);
+      ctx.translate(-enemy.position.x, -enemy.position.y);
+    }
+    const enemyKey: SpriteKey =
+      enemy.configId === 'iron_overlord'
+        ? 'boss_phantom_lord'
+        : enemy.configId === 'abyssal_archmage'
+          ? 'boss_archmage_lord'
+          : this.getEnemySpriteKey(enemy.archetype);
 
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
     let bottomY = enemy.position.y + enemy.radius + 10;
 
-    if (this.assets.getSource(enemyKey) === 'local') {
+    if (
+      (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
+      this.bossRig.isReady(enemy.configId)
+    ) {
+      const isArchmageBoss = enemy.configId === 'abyssal_archmage';
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Giant Raid-Boss spectral aura & ground drop shadow
+      ctx.save();
+      ctx.translate(0, 16);
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+      if (isArchmageBoss) {
+        aura.addColorStop(0, `rgba(232, 121, 249, ${0.48 * pulse})`);
+        aura.addColorStop(0.6, `rgba(147, 51, 234, ${0.32 * pulse})`);
+        aura.addColorStop(1, 'rgba(147, 51, 234, 0)');
+      } else {
+        aura.addColorStop(0, `rgba(34, 211, 238, ${0.44 * pulse})`);
+        aura.addColorStop(0.6, `rgba(16, 185, 129, ${0.3 * pulse})`);
+        aura.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      }
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = isArchmageBoss ? 'rgba(24, 8, 36, 0.54)' : 'rgba(8, 22, 18, 0.54)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.bossRig.drawBoss(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 22;
+    } else if (this.assets.getSource(enemyKey) === 'local') {
       const img = this.assets.getSprite(enemyKey);
       if (img) {
+        const isPhantomBoss = enemy.configId === 'iron_overlord';
+        const isArchmageBoss = enemy.configId === 'abyssal_archmage';
+        const isCustomBoss = isPhantomBoss || isArchmageBoss;
+        const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
         const drawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
-        const sz = enemy.radius * 2.2;
-        ctx.drawImage(img, drawX - sz / 2, drawY - sz / 2, sz, sz);
-        topY = drawY - enemy.radius - 10;
-        bottomY = drawY + enemy.radius + 10;
+        const bob =
+          isFrozen || enemy.blockedById
+            ? 0
+            : isArchmageBoss
+              ? 2 + Math.sin(time * 4.2) * 3
+              : Math.abs(Math.sin(eAnim.walkPhase)) * (isPhantomBoss ? 3.5 : 2.5);
+        const tilt =
+          isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
+        const sz = isCustomBoss ? 192 : enemy.radius * 2.2;
+
+        ctx.save();
+        ctx.translate(drawX, drawY);
+
+        if (isCustomBoss) {
+          // Giant Raid-Boss spectral aura & ground drop shadow (2x scale)
+          const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+          ctx.save();
+          ctx.translate(0, 16);
+          ctx.scale(1, 0.52);
+          const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+          if (isArchmageBoss) {
+            aura.addColorStop(0, `rgba(232, 121, 249, ${0.48 * pulse})`);
+            aura.addColorStop(0.6, `rgba(147, 51, 234, ${0.32 * pulse})`);
+            aura.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          } else {
+            aura.addColorStop(0, `rgba(34, 211, 238, ${0.44 * pulse})`);
+            aura.addColorStop(0.6, `rgba(16, 185, 129, ${0.3 * pulse})`);
+            aura.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          }
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, 74, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = isArchmageBoss ? 'rgba(24, 8, 36, 0.54)' : 'rgba(8, 22, 18, 0.54)';
+          ctx.beginPath();
+          ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(0, -bob);
+        ctx.rotate(tilt);
+        ctx.scale((eAnim.facingLeft ? -1 : 1) * eAnim.scaleX, eAnim.scaleY);
+        if (enemy.hitFlashTimer > 0) {
+          ctx.filter = 'brightness(2.2)';
+        } else if (isFrozen) {
+          ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
+        }
+        ctx.drawImage(img, -sz / 2, isCustomBoss ? -sz + 24 : -sz / 2, sz, sz);
+        ctx.restore();
+        ctx.restore();
+
+        topY = isCustomBoss ? drawY - sz + 26 : drawY - enemy.radius - 10;
+        bottomY = isCustomBoss ? drawY + 22 : drawY + enemy.radius + 10;
       }
     } else {
       const metrics = this.enemyArt.drawEnemy(ctx, enemy, eAnim, time);
@@ -988,6 +2406,22 @@ export class CanvasRenderer {
     ctx.save();
     const isBoss = enemy.archetype === 'boss';
     const isCursed = enemy.statusEffects.some((s) => s.type === 'curse');
+    const hasSpore = enemy.statusEffects.some((s) => s.type === 'spore');
+
+    if (hasSpore) {
+      for (let sp = 0; sp < 3; sp++) {
+        const a = time * 3.2 + (sp * Math.PI * 2) / 3;
+        const sx = drawX + Math.cos(a) * (enemy.radius + 5);
+        const sy = enemy.position.y - 6 + Math.sin(a) * 6;
+        ctx.fillStyle = '#84cc16';
+        ctx.strokeStyle = '#1a2e05';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
 
     if (isBoss) {
       ctx.font = 'bold 11.5px system-ui, sans-serif';
@@ -996,10 +2430,10 @@ export class CanvasRenderer {
       ctx.lineWidth = 3.2;
       const bossTag =
         enemy.configId === 'abyssal_archmage'
-          ? '👑 심연의 대마법사'
-          : '👑 강철의 군주';
+          ? '👑 마법사 군주'
+          : '👑 유령군주';
       ctx.strokeText(bossTag, drawX, bottomY + 12);
-      ctx.fillStyle = enemy.configId === 'abyssal_archmage' ? '#f0abfc' : '#fde047';
+      ctx.fillStyle = enemy.configId === 'abyssal_archmage' ? '#f0abfc' : '#5eead4';
       ctx.fillText(bossTag, drawX, bottomY + 12);
     } else if (isCursed) {
       ctx.font = 'bold 9.5px system-ui, sans-serif';
@@ -1011,21 +2445,22 @@ export class CanvasRenderer {
       ctx.fillText('☠️저주', drawX, bottomY + 9);
     }
 
-    const barW = isBoss ? 68 : 28;
+    const barW = isBoss ? 104 : 28;
     const barColor =
       enemy.configId === 'abyssal_archmage'
         ? '#c026d3'
         : isBoss
-          ? '#f43f5e'
+          ? '#14b8a6'
           : '#ef4444';
     this.drawHealthBar(
       drawX,
       topY - 8,
       barW,
-      isBoss ? 7 : 4.5,
+      isBoss ? 9 : 4.5,
       enemy.hp / enemy.maxHp,
       barColor,
     );
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1041,9 +2476,16 @@ export class CanvasRenderer {
           ctx.beginPath();
           ctx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
           ctx.lineTo(p.trail[i].x, p.trail[i].y);
-          ctx.strokeStyle = p.kind === 'shell' ? '#fb923c' : p.color;
-          ctx.globalAlpha = ratio * (p.kind === 'shell' ? 0.6 : 0.78);
-          ctx.lineWidth = (p.kind === 'shell' || p.kind === 'missile' ? 6 : 3.2) * ratio;
+          if (p.kind === 'bullet') {
+            // Subtle pale gunpowder smoke wake behind rifle bullet (not a laser!)
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.globalAlpha = ratio * 0.38;
+            ctx.lineWidth = 2.0 * ratio;
+          } else {
+            ctx.strokeStyle = p.kind === 'shell' ? '#fb923c' : p.color;
+            ctx.globalAlpha = ratio * (p.kind === 'shell' ? 0.6 : 0.78);
+            ctx.lineWidth = (p.kind === 'shell' || p.kind === 'missile' ? 6 : 3.2) * ratio;
+          }
           ctx.lineCap = 'round';
           ctx.stroke();
         }
@@ -1062,39 +2504,190 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.stroke();
+      } else if (p.kind === 'bullet') {
+        // High-velocity metallic brass & copper Sniper Rifle Bullet
+        const angle = Math.atan2(p.targetPos.y - p.origin.y, p.targetPos.x - p.origin.x);
+        const scale = p.isHeadshot ? 1.25 : 1.05;
+        ctx.translate(p.position.x, p.position.y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        // Hot gunpowder tail spark
+        ctx.fillStyle = p.isHeadshot ? 'rgba(254, 240, 138, 0.9)' : 'rgba(251, 146, 60, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(-6, -2.2);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-6, 2.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pointed brass/copper rifle slug body with crisp dark ink outline
+        ctx.fillStyle = p.isHeadshot ? '#fde047' : '#d97706';
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2.8);
+        ctx.lineTo(2, -2.8);
+        ctx.quadraticCurveTo(7.5, -2.2, 10, 0);
+        ctx.quadraticCurveTo(7.5, 2.2, 2, 2.8);
+        ctx.lineTo(-6, 2.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Metallic specular glint along top edge of bullet
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.ellipse(1, -1.1, 4.2, 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.kind === 'arrow' || (p.kind === 'hero_shot' && p.damageType !== 'magic')) {
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
         const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
+        const sc = p.sizeScale ?? 1;
         ctx.translate(p.position.x, p.position.y);
         ctx.rotate(angle);
+        if (sc !== 1) ctx.scale(sc, sc);
         ctx.strokeStyle = '#1c1917';
         ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.moveTo(-9, 0);
         ctx.lineTo(6, 0);
         ctx.stroke();
-        ctx.strokeStyle = '#fef3c7';
+        ctx.strokeStyle = p.applyPoison ? '#bbf7d0' : '#fef3c7';
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
+        if (sc > 1.1) {
+          // Emerald wind-fletching feathers for Tempest Volley arrows
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(-9, 0);
+          ctx.lineTo(-14, -3.5);
+          ctx.lineTo(-6, -1);
+          ctx.lineTo(-6, 1);
+          ctx.lineTo(-14, 3.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = p.applyPoison ? '#86efac' : '#e2e8f0';
         ctx.beginPath();
         ctx.moveTo(10, 0);
         ctx.lineTo(3, -3.5);
         ctx.lineTo(3, 3.5);
         ctx.closePath();
         ctx.fill();
-      } else if (p.kind === 'shell' || p.kind === 'missile') {
-        // Flaming airborne cannonball / missile
+      } else if (p.kind === 'boulder') {
+        // Spinning giant obsidian-amethyst Arcane Boulder flying in a parabolic arc!
+        const spin = p.elapsed * 9.5;
+        ctx.translate(p.position.x, p.position.y);
+        // Outer violet mana glow
+        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+        g.addColorStop(0, 'rgba(232, 121, 249, 0.75)');
+        g.addColorStop(0.55, 'rgba(147, 51, 234, 0.38)');
+        g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(spin);
+        // Obsidian stone polygon body
+        ctx.fillStyle = '#33293e';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-16, -2);
+        ctx.lineTo(-9, -15);
+        ctx.lineTo(8, -14);
+        ctx.lineTo(17, 1);
+        ctx.lineTo(7, 15);
+        ctx.lineTo(-10, 13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Protruding bright amethyst crystal spikes
+        ctx.fillStyle = '#c084fc';
+        ctx.strokeStyle = '#f5d0fe';
+        ctx.lineWidth = 1.4;
+        for (const [cx, cy, tx, ty] of [
+          [-4, -10, -2, -23],
+          [8, -6, 20, -14],
+          [-6, 8, -17, 16],
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, cy);
+          ctx.lineTo(tx, ty);
+          ctx.lineTo(cx + 4, cy + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (p.kind === 'shell') {
+        // Flaming airborne cannonball
         ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, p.kind === 'shell' ? 11 : 9, 0, Math.PI * 2);
+        ctx.arc(p.position.x, p.position.y, 11, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, p.kind === 'shell' ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.arc(p.position.x, p.position.y, 7, 0, Math.PI * 2);
         ctx.fillStyle = '#1c1917';
         ctx.fill();
         ctx.strokeStyle = '#fb923c';
         ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (p.kind === 'missile') {
+        // Sleek Big Bertha Anti-Air Homing Rocket with Jet Thruster Flame!
+        const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
+        const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
+        ctx.translate(p.position.x, p.position.y);
+        ctx.rotate(angle);
+
+        // Jet flame plume behind missile
+        const flameLen = 10 + Math.sin(state.elapsedTime * 55) * 4;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-7, -3.2);
+        ctx.lineTo(-7 - flameLen, 0);
+        ctx.lineTo(-7, 3.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(-7, -1.8);
+        ctx.lineTo(-7 - flameLen * 0.6, 0);
+        ctx.lineTo(-7, 1.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red tail stabilizer fins
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-7, -2.5);
+        ctx.lineTo(-10, -7);
+        ctx.lineTo(-3, -2.5);
+        ctx.moveTo(-7, 2.5);
+        ctx.lineTo(-10, 7);
+        ctx.lineTo(-3, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Metallic rocket fuselage
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.roundRect(-7, -3.4, 13, 6.8, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Crimson nosecone warhead
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(6, -3.4);
+        ctx.lineTo(13, 0);
+        ctx.lineTo(6, 3.4);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
       } else {
         // Glowing magic bolt / spinning axe
@@ -1237,6 +2830,42 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#ddd6fe';
         ctx.lineWidth = 3;
         ctx.stroke();
+      } else if (fx.kind === 'slash_wave' && fx.endPosition) {
+        // Kai Slash Wave: Travelling Horizontal Twin-Blade X-Cross Crescent Wave!
+        const dx = fx.endPosition.x - fx.position.x;
+        const dy = fx.endPosition.y - fx.position.y;
+        const ang = Math.atan2(dy, dx);
+        const flyP = Math.min(1, progress / 0.72);
+        const easeFly = 1 - Math.pow(1 - flyP, 2.0);
+        const curX = fx.position.x + dx * easeFly;
+        const curY = fx.position.y + dy * easeFly;
+        const fade = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
+
+        ctx.save();
+        ctx.translate(curX, curY);
+        ctx.rotate(ang);
+        ctx.globalAlpha = fade;
+
+        // Twin intersecting horizontal crescent shockwaves forming an X-blade wave
+        for (const tilt of [-0.28, 0.28]) {
+          ctx.save();
+          ctx.rotate(tilt);
+          ctx.scale(0.55, 1);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 9.5 * (1 - progress * 0.35);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(-8, 0, fx.radius * 0.92, -Math.PI * 0.44, Math.PI * 0.44);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 3.8 * (1 - progress * 0.3);
+          ctx.beginPath();
+          ctx.arc(-4, 0, fx.radius * 0.88, -Math.PI * 0.38, Math.PI * 0.38);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
       } else if ((fx.kind === 'line_beam' || fx.kind === 'dash_slash') && fx.endPosition) {
         ctx.beginPath();
         ctx.moveTo(fx.position.x, fx.position.y);
@@ -1246,7 +2875,7 @@ export class CanvasRenderer {
         ctx.lineWidth = fx.radius * (1 - progress * 0.5);
         ctx.stroke();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(2, fx.radius * 0.28 * (1 - progress));
+        ctx.lineWidth = Math.max(1.5, fx.radius * 0.25 * (1 - progress));
         ctx.stroke();
       } else if (fx.kind === 'meteor') {
         // Dramatic descending Meteor Fireball + Fiery Ground Target Rune + Molten Shockwave!
@@ -1333,16 +2962,929 @@ export class CanvasRenderer {
             ctx.stroke();
           }
         }
-      } else if (fx.kind === 'vines') {
-        const r = fx.radius * (0.5 + 0.5 * progress);
+      } else if (fx.kind === 'lava_eruption') {
+        // Vulcan Magma Eruption: Ground cracks open -> towering molten lava geysers & parabolic magma bombs!
+        const { x, y } = fx.position;
+        const r = fx.radius;
+        const fadeOut = progress > 0.75 ? Math.max(0, (1 - progress) / 0.25) : 1;
+        const crackGrow = Math.min(1, progress / 0.18);
+        const eruptT = progress < 0.14 ? 0 : Math.min(1, (progress - 0.14) / 0.68);
+        const plumeH = Math.sin(eruptT * Math.PI) * 112;
+
+        ctx.globalAlpha = fadeOut;
+
+        // 1. Glowing Molten Earth Fissures Splitting Open Across the Ground
+        ctx.save();
+        ctx.translate(x, y);
+        const baseGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, r * 0.95);
+        baseGlow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+        baseGlow.addColorStop(0.5, 'rgba(234, 88, 12, 0.42)');
+        baseGlow.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        ctx.fillStyle = baseGlow;
         ctx.beginPath();
-        ctx.arc(fx.position.x, fx.position.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(22, 163, 74, 0.26)';
+        ctx.ellipse(0, 0, r * 0.95, r * 0.56, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([8, 4]);
+
+        for (let f = 0; f < 7; f++) {
+          const fang = (f / 7) * Math.PI * 2 + 0.35;
+          const flen = r * (0.45 + (f % 3) * 0.22) * crackGrow;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          let px = 0;
+          let py = 0;
+          for (let s = 1; s <= 3; s++) {
+            const jitter = Math.sin(f * 7 + s * 3) * 0.28;
+            px += Math.cos(fang + jitter) * (flen / 3);
+            py += Math.sin(fang + jitter) * (flen / 3) * 0.58;
+            ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Five Towering Lava Geyser Plumes Erupting Upward From Ground Fissures!
+        if (plumeH > 2) {
+          const geysers: Array<[number, number, number, number]> = [
+            [0, 0, 1.0, 26],
+            [-r * 0.4, -r * 0.14, 0.72, 16],
+            [r * 0.42, -r * 0.1, 0.78, 18],
+            [-r * 0.22, r * 0.2, 0.64, 14],
+            [r * 0.26, r * 0.18, 0.68, 15],
+          ];
+          for (let g = 0; g < geysers.length; g++) {
+            const [ox, oy, hMult, baseW] = geysers[g];
+            const gx = x + ox;
+            const gy = y + oy;
+            const gh = plumeH * hMult;
+            const wobble = Math.sin(progress * 26 + g * 1.9) * 5;
+
+            const lGrad = ctx.createLinearGradient(gx, gy + 4, gx, gy - gh);
+            lGrad.addColorStop(0, '#fef08a');
+            lGrad.addColorStop(0.35, '#f97316');
+            lGrad.addColorStop(0.75, '#dc2626');
+            lGrad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+
+            ctx.fillStyle = lGrad;
+            ctx.beginPath();
+            ctx.moveTo(gx - baseW, gy + 4);
+            ctx.quadraticCurveTo(gx - baseW * 0.65, gy - gh * 0.55, gx + wobble, gy - gh);
+            ctx.quadraticCurveTo(gx + baseW * 0.65, gy - gh * 0.55, gx + baseW, gy + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // White-hot molten core jet
+            ctx.fillStyle = 'rgba(254, 249, 195, 0.82)';
+            ctx.beginPath();
+            ctx.moveTo(gx - baseW * 0.42, gy + 2);
+            ctx.quadraticCurveTo(gx - baseW * 0.2, gy - gh * 0.45, gx + wobble * 0.5, gy - gh * 0.72);
+            ctx.quadraticCurveTo(gx + baseW * 0.2, gy - gh * 0.45, gx + baseW * 0.42, gy + 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 3. 14 Parabolic Magma Bombs & Glowing Lava Droplets Flinging Outward & Falling Back!
+          for (let b = 0; b < 14; b++) {
+            const bAng = b * 2.39996 + 0.4;
+            const bDist = r * (0.35 + (b % 4) * 0.22) * eruptT;
+            const arcLift = Math.sin(eruptT * Math.PI) * (55 + (b % 3) * 32);
+            const bx = x + Math.cos(bAng) * bDist;
+            const by = y + Math.sin(bAng) * bDist * 0.58 - arcLift;
+            const br = 3.2 + (b % 3) * 1.4;
+
+            ctx.fillStyle = b % 2 === 0 ? '#fef08a' : '#f97316';
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      } else if (fx.kind === 'supernova_meteor') {
+        // Vulcan Supernova Burst: Blazing Meteorite Falls From Sky -> Explodes ONLY on Ground Impact!
+        const impactT = 0.38;
+        const { x, y } = fx.position;
+
+        if (progress < impactT) {
+          const fallT = progress / impactT;
+          const easeFall = fallT * fallT; // accelerates downward!
+
+          // Ground target solar rune + shrinking shadow as meteor descends
+          ctx.globalAlpha = 0.72 + 0.28 * fallT;
+          ctx.beginPath();
+          ctx.ellipse(x, y, fx.radius * 0.42, fx.radius * 0.26, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239, 68, 68, ${0.15 + 0.28 * easeFall})`;
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([8, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Contracting impact shadow under descending meteorite
+          ctx.fillStyle = `rgba(18, 8, 4, ${0.22 + 0.42 * easeFall})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 42 - 18 * easeFall, 20 - 8 * easeFall, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Descending Fiery Meteorite from high upper-left sky!
+          const startX = x - 180;
+          const startY = y - 340;
+          const mx = startX + (x - startX) * easeFall;
+          const my = startY + (y - startY) * easeFall;
+
+          // Blazing plasma comet tail
+          const tailGrad = ctx.createLinearGradient(mx - 85, my - 160, mx, my);
+          tailGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+          tailGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.78)');
+          tailGrad.addColorStop(1, '#fef9c3');
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 30;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(mx - 85, my - 160);
+          ctx.lineTo(mx, my);
+          ctx.stroke();
+
+          // Outer solar fireball halo
+          const mGlow = ctx.createRadialGradient(mx, my, 4, mx, my, 38);
+          mGlow.addColorStop(0, '#ffffff');
+          mGlow.addColorStop(0.45, 'rgba(253, 224, 71, 0.92)');
+          mGlow.addColorStop(0.8, 'rgba(249, 115, 22, 0.6)');
+          mGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = mGlow;
+          ctx.beginPath();
+          ctx.arc(mx, my, 38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cracked dark volcanic meteorite core
+          ctx.fillStyle = '#431407';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(mx, my, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // EXACT TOUCHDOWN: MASSIVE SUPERNOVA DETONATION!
+          const postT = (progress - impactT) / (1 - impactT);
+          const postAlpha = Math.max(0, 1 - Math.pow(postT, 1.35));
+          const r = fx.radius * (0.25 + 0.85 * Math.pow(postT, 0.45));
+
+          // 1. Blinding Supernova Core Flash & Fireball
+          const blastGrad = ctx.createRadialGradient(x, y, 4, x, y, r);
+          blastGrad.addColorStop(0, `rgba(255, 255, 255, ${0.96 * postAlpha})`);
+          blastGrad.addColorStop(0.28, `rgba(254, 240, 138, ${0.86 * postAlpha})`);
+          blastGrad.addColorStop(0.62, `rgba(249, 115, 22, ${0.62 * postAlpha})`);
+          blastGrad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+          ctx.fillStyle = blastGrad;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2. Dual Expanding Ground Shockwave Rings
+          ctx.globalAlpha = postAlpha;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 7 * postAlpha;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 1.05, r * 0.62, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4.5 * postAlpha;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 0.74, r * 0.44, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3. 14 Radiating Solar Corona Flare Beams
+          for (let s = 0; s < 14; s++) {
+            const ang = (s / 14) * Math.PI * 2 + postT * 0.35;
+            ctx.strokeStyle = s % 2 === 0 ? '#fef9c3' : '#fb923c';
+            ctx.lineWidth = (s % 2 === 0 ? 3.8 : 2.4) * postAlpha;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(ang) * r * 0.22, y + Math.sin(ang) * r * 0.14);
+            ctx.lineTo(x + Math.cos(ang) * r * 1.15, y + Math.sin(ang) * r * 0.72);
+            ctx.stroke();
+          }
+
+          // 4. 16 Blazing Magma Shards Flying Outward From Impact Crater
+          for (let m = 0; m < 16; m++) {
+            const ma = m * 2.39996;
+            const md = r * (0.3 + (m % 4) * 0.2) * Math.pow(postT, 0.7);
+            const mlift = Math.sin(postT * Math.PI) * (42 + (m % 3) * 26);
+            ctx.fillStyle = m % 2 === 0 ? '#fef08a' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(ma) * md, y + Math.sin(ma) * md * 0.58 - mlift, 3.6 * postAlpha + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (fx.kind === 'mjolnir_boomerang' && fx.endPosition) {
+        // Thor Mjolnir Throw: Spinning Uru Hammer flies out to target, strikes with lightning burst, returns to Thor!
+        const start = fx.position;
+        const end = fx.endPosition;
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const outEnd = 0.48;
+        const backStart = 0.54;
+
+        let frac: number;
+        if (progress < outEnd) {
+          frac = 1 - Math.pow(1 - progress / outEnd, 2.2);
+        } else if (progress < backStart) {
+          frac = 1;
+        } else {
+          const retP = (progress - backStart) / (1 - backStart);
+          frac = 1 - Math.pow(retP, 1.8);
+        }
+
+        // Slight lateral boomerang curve on return trip
+        const retArc = progress > backStart ? Math.sin(((progress - backStart) / (1 - backStart)) * Math.PI) * 18 : 0;
+        const len = Math.hypot(dx, dy) || 1;
+        const px = -dy / len;
+        const py = dx / len;
+        const hx = start.x + dx * frac + px * retArc;
+        const hy = start.y + dy * frac + py * retArc;
+
+        // 1. Impact thunder burst at far target when hammer strikes (0.44..0.82)
+        if (progress >= 0.44) {
+          const impP = Math.min(1, (progress - 0.44) / 0.38);
+          const impA = Math.max(0, 1 - impP);
+          ctx.save();
+          ctx.translate(end.x, end.y);
+          ctx.strokeStyle = `rgba(224, 242, 254, ${impA})`;
+          ctx.lineWidth = 3.5 * (1 - impP * 0.4);
+          ctx.beginPath();
+          ctx.arc(0, 0, 14 + impP * 44, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let sp = 0; sp < 6; sp++) {
+            const sa = (sp / 6) * Math.PI * 2 + 0.3;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${impA})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(sa) * 8, Math.sin(sa) * 8);
+            ctx.lineTo(Math.cos(sa) * (16 + impP * 32), Math.sin(sa) * (16 + impP * 32));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Spinning Detailed Mjolnir Hammer!
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(progress * Math.PI * 12);
+
+        // Electric aura around hammer
+        const mGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+        mGlow.addColorStop(0, 'rgba(224, 242, 254, 0.85)');
+        mGlow.addColorStop(0.55, 'rgba(56, 189, 248, 0.48)');
+        mGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = mGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Leather-wrapped handle
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(-3, 4, 6, 16);
+        ctx.strokeRect(-3, 4, 6, 16);
+
+        // Uru Hammerhead with beveled silver-blue plates & gold runes
+        const hGrad = ctx.createLinearGradient(-15, -10, 15, 6);
+        hGrad.addColorStop(0, '#e2e8f0');
+        hGrad.addColorStop(0.5, '#94a3b8');
+        hGrad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = hGrad;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-15, -10, 30, 16, 3);
+        ctx.fill();
         ctx.stroke();
+
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.lineTo(8, -2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (fx.kind === 'sky_lightning') {
+        // Ragnarok Lightning: Immediate 3-Bolt Sky Strike -> Lingering Scorched Electric Crater & Crackling Residue!
+        const { x, y } = fx.position;
+        const r = fx.radius;
+        const boltAlpha = progress < 0.45 ? Math.max(0, 1 - Math.pow(progress / 0.45, 1.8)) : 0;
+        const residueAlpha = progress < 0.08 ? progress / 0.08 : Math.max(0, 1 - Math.pow((progress - 0.08) / 0.92, 1.5));
+
+        // 1. Lingering Scorched Crater & Glowing Cyan Ground Cracks (Left behind after the 3 bolts hit!)
+        if (residueAlpha > 0.02) {
+          ctx.save();
+          // Charred dark blast mark on earth
+          const scorchG = ctx.createRadialGradient(x, y, 6, x, y, r * 0.78);
+          scorchG.addColorStop(0, `rgba(15, 23, 42, ${0.72 * residueAlpha})`);
+          scorchG.addColorStop(0.55, `rgba(30, 58, 138, ${0.38 * residueAlpha})`);
+          scorchG.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = scorchG;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 0.78, r * 0.46, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glowing cyan electric ground cracks radiating from the 3 strike points
+          const strikeSpots: Array<[number, number]> = [
+            [x, y],
+            [x - r * 0.36, y + 10],
+            [x + r * 0.36, y - 6],
+          ];
+          ctx.lineCap = 'round';
+          for (let sIdx = 0; sIdx < strikeSpots.length; sIdx++) {
+            const [sx, sy] = strikeSpots[sIdx];
+            for (let c = 0; c < 4; c++) {
+              const ang = (c / 4) * Math.PI * 2 + sIdx * 0.8 + 0.25;
+              const cLen = (sIdx === 0 ? r * 0.44 : r * 0.26);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.82 * residueAlpha})`;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx + Math.cos(ang + 0.2) * cLen * 0.5, sy + Math.sin(ang + 0.2) * cLen * 0.3);
+              ctx.lineTo(sx + Math.cos(ang) * cLen, sy + Math.sin(ang) * cLen * 0.58);
+              ctx.stroke();
+            }
+
+            // Flickering residual electric spark arcs over the scorched mark
+            if (progress > 0.12) {
+              const flicker = 0.5 + 0.5 * Math.sin(state.elapsedTime * 34 + sIdx * 2.1);
+              ctx.strokeStyle = `rgba(224, 242, 254, ${flicker * residueAlpha * 0.9})`;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(sx - 10, sy - 4);
+              ctx.lineTo(sx - 2, sy - 12 - flicker * 8);
+              ctx.lineTo(sx + 6, sy - 2);
+              ctx.lineTo(sx + 12, sy - 9);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 2. THREE Massive Jagged Sky Lightning Bolts Striking Immediately From Above!
+        if (boltAlpha > 0.02) {
+          const bolts: Array<{ tx: number; ty: number; delay: number; w: number; zig: number }> = [
+            { tx: x, ty: y, delay: 0.0, w: 13, zig: 22 },
+            { tx: x - r * 0.36, ty: y + 10, delay: 0.03, w: 9, zig: 16 },
+            { tx: x + r * 0.36, ty: y - 6, delay: 0.06, w: 9, zig: 18 },
+          ];
+
+          for (let b = 0; b < bolts.length; b++) {
+            const bt = bolts[b];
+            const localP = Math.max(0, progress - bt.delay);
+            const dropFrac = Math.min(1, localP / 0.09);
+            if (dropFrac <= 0) continue;
+            const curY = bt.ty - 320 + 320 * dropFrac;
+
+            // Sky-to-ground electric glow column
+            const colG = ctx.createLinearGradient(bt.tx, bt.ty - 320, bt.tx, bt.ty);
+            colG.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            colG.addColorStop(0.5, `rgba(56, 189, 248, ${0.34 * boltAlpha})`);
+            colG.addColorStop(1, `rgba(224, 242, 254, ${0.65 * boltAlpha})`);
+            ctx.fillStyle = colG;
+            ctx.fillRect(bt.tx - bt.w * 1.4, bt.ty - 320, bt.w * 2.8, 320 * dropFrac);
+
+            const sign = b === 1 ? -1 : 1;
+            const pts: Array<[number, number]> = [
+              [bt.tx - 6 * sign, bt.ty - 320],
+              [bt.tx + bt.zig * sign, bt.ty - 245],
+              [bt.tx - bt.zig * 1.1 * sign, bt.ty - 170],
+              [bt.tx + bt.zig * 0.85 * sign, bt.ty - 95],
+              [bt.tx - bt.zig * 0.7 * sign, bt.ty - 38],
+              [bt.tx, curY],
+            ];
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = `rgba(56, 189, 248, ${boltAlpha * 0.96})`;
+            ctx.lineWidth = bt.w * boltAlpha + 2.5;
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) {
+              if (pts[i][1] <= curY + 2) ctx.lineTo(pts[i][0], pts[i][1]);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255, 255, 255, ${boltAlpha})`;
+            ctx.lineWidth = bt.w * 0.42 * boltAlpha + 1.4;
+            ctx.stroke();
+
+            // Individual bolt touchdown flash & shock ring
+            if (dropFrac >= 0.95) {
+              const impP = Math.min(1, (localP - 0.08) / 0.35);
+              const impR = (b === 0 ? r : r * 0.48) * (0.2 + 0.8 * Math.pow(impP, 0.5));
+              ctx.strokeStyle = `rgba(224, 242, 254, ${boltAlpha})`;
+              ctx.lineWidth = (b === 0 ? 5 : 3.2) * boltAlpha;
+              ctx.beginPath();
+              ctx.ellipse(bt.tx, bt.ty, impR, impR * 0.58, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+      } else if (fx.kind === 'thunder_slam') {
+        // Thor Thunderclap Slam: NO explosion while jumping (0..0.46) -> Massive shockwave upon landing (0.46..1.0)!
+        const landT = 0.46;
+        const { x, y } = fx.position;
+        const r = fx.radius;
+
+        if (progress < landT) {
+          // Subtle shadow shrinking as Thor leaps skyward
+          const airP = Math.max(0, (progress - 0.1) / (landT - 0.1));
+          const shScale = 1 - Math.sin(airP * Math.PI) * 0.45;
+          ctx.fillStyle = `rgba(12, 18, 28, ${0.32 * shScale})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y + 10, 24 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // EXACT LANDING IMPACT: Blinding thunder flash + dual shockwaves + 8 ground lightning forks + sparks!
+          const postP = (progress - landT) / (1 - landT);
+          const alpha = Math.max(0, 1 - Math.pow(postP, 1.35));
+          const ease = 1 - Math.pow(1 - postP, 2.4);
+          const rOuter = r * (0.18 + 0.86 * ease);
+          const rInner = r * (0.12 + 0.62 * ease);
+
+          // 1. White-cyan electric impact core flash
+          if (postP < 0.35) {
+            const flashA = (1 - postP / 0.35) * 0.85;
+            const fg = ctx.createRadialGradient(x, y, 2, x, y, r * 0.55);
+            fg.addColorStop(0, `rgba(255, 255, 255, ${flashA})`);
+            fg.addColorStop(0.5, `rgba(56, 189, 248, ${flashA * 0.7})`);
+            fg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.ellipse(x, y, r * 0.55, r * 0.34, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2. Dual elliptical thunder shockwave rings
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 6.5 * alpha + 1;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rOuter, rOuter * 0.58, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3.8 * alpha + 0.8;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rInner, rInner * 0.58, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 3. 8 jagged lightning forks radiating outward along the ground
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + 0.2;
+            const len = rOuter * (0.88 + (i % 2) * 0.16);
+            ctx.strokeStyle = i % 2 === 0 ? '#e0f2fe' : '#38bdf8';
+            ctx.lineWidth = 2.4 * alpha + 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            let px = x;
+            let py = y;
+            for (let s = 1; s <= 3; s++) {
+              const jitter = Math.sin(i * 9 + s * 4) * 0.22;
+              px = x + Math.cos(ang + jitter) * (len * (s / 3));
+              py = y + Math.sin(ang + jitter) * (len * (s / 3)) * 0.58;
+              ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          // 4. 14 electric sparks flying outward from the hammer impact
+          for (let sp = 0; sp < 14; sp++) {
+            const sa = sp * 2.39996;
+            const sd = r * (0.25 + (sp % 4) * 0.2) * ease;
+            const slift = Math.sin(postP * Math.PI) * (28 + (sp % 3) * 18);
+            ctx.fillStyle = sp % 2 === 0 ? '#ffffff' : '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(sa) * sd, y + Math.sin(sa) * sd * 0.58 - slift, 2.8 * alpha + 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (fx.kind === 'scythe_whirl') {
+        // Mordred Soul Scythe: 1.5x Larger (r = 75, diameter 150px) 360° Spinning Chained Soul Scythe!
+        const { x, y } = fx.position;
+        const r = fx.radius || 75;
+        const fade = progress > 0.7 ? Math.max(0, (1 - progress) / 0.3) : 1;
+        const spin = progress * Math.PI * 4.5; // 2.25 full 360° revolutions!
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = fade;
+
+        // 1. Dual 360° circular scythe-slash trails at radius 75 (diameter 150px)
+        ctx.save();
+        ctx.rotate(spin);
+        const arcGrad = ctx.createRadialGradient(0, 0, r * 0.62, 0, 0, r);
+        arcGrad.addColorStop(0, 'rgba(168, 85, 247, 0)');
+        arcGrad.addColorStop(0.65, 'rgba(168, 85, 247, 0.34)');
+        arcGrad.addColorStop(1, 'rgba(74, 222, 128, 0.72)');
+        ctx.fillStyle = arcGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, -Math.PI * 1.45, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 4.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 2, -Math.PI * 1.2, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ecfccb';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 1, -Math.PI * 0.75, 0);
+        ctx.stroke();
+
+        // 2. Visible Soul Chain Links connecting center -> orbiting crescent scythe blade at r = 75!
+        for (let lk = 1; lk <= 7; lk++) {
+          const lx = (lk / 8) * (r - 8);
+          ctx.fillStyle = lk % 2 === 0 ? '#cbd5e1' : '#4ade80';
+          ctx.strokeStyle = '#09090b';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(lx, 0, 4.6, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 3. Orbiting Razor Crescent Scythe Head at exact r
+        ctx.save();
+        ctx.translate(r - 2, 0);
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(4, -2);
+        ctx.quadraticCurveTo(12, -22, -16, -26);
+        ctx.quadraticCurveTo(2, -12, -2, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // 4. Ghostly green soul wisps spiraling inward to heal Mordred
+        for (let w = 0; w < 8; w++) {
+          const wp = (progress * 1.5 + w * 0.125) % 1;
+          const wa = w * 0.85 - progress * 5;
+          const wr = r * (1 - wp * 0.82);
+          ctx.fillStyle = w % 2 === 0 ? '#86efac' : '#d8b4fe';
+          ctx.beginPath();
+          ctx.arc(Math.cos(wa) * wr, Math.sin(wa) * wr, 3.0 * (1 - wp * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'hellgate_portal') {
+        // Ultra-Crisp Obsidian Hellgate Portal: Sharp Stone Archway, Carved Runes, Swirling Vortex & Tractor Tethers!
+        const { x, y } = fx.position;
+        const r = fx.radius;
+        const openP = progress < 0.16 ? progress / 0.16 : progress > 0.8 ? Math.max(0, (1 - progress) / 0.2) : 1;
+        const gateEase = 1 - Math.pow(1 - openP, 2.5);
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // 1. Crisp Ground Summoning Sigil & Abyssal Floor Shadow
+        ctx.fillStyle = `rgba(9, 4, 20, ${0.78 * gateEase})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, r * 0.68 * gateEase, r * 0.38 * gateEase, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.scale(1, 0.54);
+        ctx.rotate(state.elapsedTime * 2.8);
+        ctx.strokeStyle = `rgba(216, 180, 254, ${0.92 * gateEase})`;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([14, 7]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.64 * gateEase, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = `rgba(74, 222, 128, ${0.85 * gateEase})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.44 * gateEase, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Razor-Crisp Obsidian Hellgate Archway Rising From the Ground!
+        const gateW = 54 * gateEase;
+        const gateH = 92 * gateEase;
+        if (gateH > 6) {
+          // Deep luminous abyssal doorway core
+          const doorG = ctx.createRadialGradient(0, -gateH * 0.42, 4, 0, -gateH * 0.42, gateW * 0.85);
+          doorG.addColorStop(0, '#f5d0fe');
+          doorG.addColorStop(0.32, '#a855f7');
+          doorG.addColorStop(0.68, '#4c1d95');
+          doorG.addColorStop(1, '#090414');
+          ctx.fillStyle = doorG;
+          ctx.beginPath();
+          ctx.moveTo(-gateW * 0.62, 6);
+          ctx.lineTo(-gateW * 0.62, -gateH * 0.56);
+          ctx.quadraticCurveTo(0, -gateH * 1.12, gateW * 0.62, -gateH * 0.56);
+          ctx.lineTo(gateW * 0.62, 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Swirling concentric vortex rings spinning inside the open doorway
+          ctx.save();
+          ctx.translate(0, -gateH * 0.42);
+          ctx.scale(0.82, 1.12);
+          for (let vr = 0; vr < 3; vr++) {
+            ctx.save();
+            ctx.rotate(state.elapsedTime * (4.5 + vr * 2.2) * (vr % 2 === 0 ? 1 : -1));
+            ctx.strokeStyle = vr % 2 === 0 ? 'rgba(240, 171, 252, 0.92)' : 'rgba(74, 222, 128, 0.88)';
+            ctx.lineWidth = 2.6 - vr * 0.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, gateW * (0.48 - vr * 0.12), 0, Math.PI * 1.45);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Sharp Dark-Inked Beveled Obsidian Archway & Horned Pillars
+          ctx.strokeStyle = '#09090b';
+          ctx.lineWidth = 2.8;
+          ctx.lineJoin = 'round';
+
+          // Crown Arch Keystone
+          ctx.fillStyle = '#27203d';
+          ctx.beginPath();
+          ctx.moveTo(-gateW * 0.72, -gateH * 0.54);
+          ctx.quadraticCurveTo(0, -gateH * 1.24, gateW * 0.72, -gateH * 0.54);
+          ctx.lineTo(gateW * 0.56, -gateH * 0.54);
+          ctx.quadraticCurveTo(0, -gateH * 1.04, -gateW * 0.56, -gateH * 0.54);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing diamond keystone gem at arch apex
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(0, -gateH * 0.96);
+          ctx.lineTo(6 * gateEase, -gateH * 0.84);
+          ctx.lineTo(0, -gateH * 0.72);
+          ctx.lineTo(-6 * gateEase, -gateH * 0.84);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Twin Horned Obsidian Stone Pillars + Stone Block Masonry + Carved Runes
+          for (const side of [-1, 1]) {
+            const pGrad = ctx.createLinearGradient(side * gateW * 0.5, 0, side * gateW, 0);
+            pGrad.addColorStop(0, '#312e81');
+            pGrad.addColorStop(0.55, '#1e1b2e');
+            pGrad.addColorStop(1, '#0f0c1a');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.moveTo(side * gateW * 0.98, 8);
+            ctx.lineTo(side * gateW * 0.88, -gateH * 0.76);
+            ctx.lineTo(side * gateW * 1.22, -gateH * 1.08);
+            ctx.lineTo(side * gateW * 0.64, -gateH * 0.7);
+            ctx.lineTo(side * gateW * 0.56, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Crisp glowing fel-green & violet runes along each pillar
+            for (const ry of [0.22, 0.46]) {
+              ctx.fillStyle = ry < 0.3 ? '#4ade80' : '#e879f9';
+              ctx.beginPath();
+              ctx.arc(side * gateW * 0.76, -gateH * ry, 3.0 * gateEase, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // 3. Crisp Tractor Tethers & Spiraling Suction Wind Streams Pulling Units Into the Doorway!
+        if (progress >= 0.08 && progress < 0.84) {
+          if (fx.points && fx.points.length > 0) {
+            for (let v = 0; v < fx.points.length; v++) {
+              const vp = fx.points[v];
+              const ox = vp.x - x;
+              const oy = vp.y - y;
+              const suckP = Math.max(0, Math.min(1, (progress - 0.1 - v * 0.06) / 0.52));
+              if (suckP >= 0.96) continue;
+              const easeS = Math.pow(suckP, 1.45);
+              const curVx = ox * (1 - easeS);
+              const curVy = oy * (1 - easeS) - 16 * easeS;
+
+              ctx.strokeStyle = `rgba(74, 222, 128, ${(1 - easeS) * 0.92})`;
+              ctx.lineWidth = 2.6 * (1 - easeS * 0.5);
+              ctx.beginPath();
+              ctx.moveTo(0, -gateH * 0.4);
+              ctx.quadraticCurveTo(curVx * 0.45, curVy - 20, curVx, curVy);
+              ctx.stroke();
+            }
+          }
+
+          for (let s = 0; s < 6; s++) {
+            const sp = (state.elapsedTime * 2.0 + s * 0.16) % 1;
+            const ang = (s / 6) * Math.PI * 2 + state.elapsedTime * 1.8;
+            const rr = r * 0.85 * (1 - sp);
+            ctx.strokeStyle = s % 2 === 0 ? `rgba(216, 180, 254, ${Math.sin(sp * Math.PI) * 0.9})` : `rgba(74, 222, 128, ${Math.sin(sp * Math.PI) * 0.9})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr * 0.54);
+            ctx.lineTo(Math.cos(ang + 0.45) * rr * 0.58, -gateH * 0.36 * sp + Math.sin(ang + 0.45) * rr * 0.32);
+            ctx.stroke();
+          }
+        }
+
+        // 4. Crisp Closing Seal Ring When the Hellgate Vanishes!
+        if (progress >= 0.82) {
+          const closeP = (progress - 0.82) / 0.18;
+          ctx.strokeStyle = `rgba(216, 180, 254, ${1 - closeP})`;
+          ctx.lineWidth = 3.8 * (1 - closeP * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(0, 2, r * 0.36 * (1 - closeP * 0.75), r * 0.2 * (1 - closeP * 0.75), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'boulder_shatter') {
+        // Arcane Boulder Impact: boulder shatters on impact and scattered rock/crystal shrapnel remains for 7s!
+        const { x, y } = fx.position;
+        const r = Math.max(48, fx.radius);
+        const elapsed = progress * fx.duration;
+        const fade = elapsed > fx.duration - 0.8 ? Math.max(0, (fx.duration - elapsed) / 0.8) : 1;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // 1) Initial boulder-crush flash (0..0.24s) & dark shattered crater
+        if (elapsed < 0.24) {
+          const flashA = 1 - elapsed / 0.24;
+          const flashGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.55);
+          flashGrad.addColorStop(0, `rgba(253, 244, 255, ${0.95 * flashA})`);
+          flashGrad.addColorStop(0.45, `rgba(217, 70, 239, ${0.75 * flashA})`);
+          flashGrad.addColorStop(1, 'rgba(126, 34, 206, 0)');
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.58, r * 0.34, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ground crater & radiating fracture cracks (persist with fade)
+        ctx.fillStyle = `rgba(18, 14, 26, ${0.52 * fade})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, r * 0.36, r * 0.19, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const crackGrow = Math.min(1, elapsed / 0.2);
+        for (let c = 0; c < 8; c++) {
+          const ca = (c / 8) * Math.PI * 2 + 0.18;
+          const clen = r * (0.38 + (c % 2) * 0.18) * crackGrow;
+          const mx = Math.cos(ca) * clen * 0.52;
+          const my = Math.sin(ca) * clen * 0.52 * 0.56;
+          const ex = Math.cos(ca + 0.1) * clen;
+          const ey = Math.sin(ca + 0.1) * clen * 0.56;
+          ctx.strokeStyle = `rgba(15, 12, 22, ${0.8 * fade})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(mx, my);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(232, 121, 249, ${0.65 * fade})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // 2) Expanding seismic dust & amethyst shockwave rings (0..0.48s)
+        const ringT = Math.min(1, elapsed / 0.48);
+        if (ringT < 1) {
+          const ringA = 1 - ringT;
+          ctx.strokeStyle = `rgba(216, 180, 254, ${ringA * 0.85})`;
+          ctx.lineWidth = 3.6 * (1 - ringT * 0.65);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * (0.22 + ringT * 0.88), r * (0.12 + ringT * 0.48), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(120, 113, 130, ${ringA * 0.55})`;
+          ctx.lineWidth = 5 * (1 - ringT * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(0, 2, r * (0.18 + ringT * 0.72), r * (0.1 + ringT * 0.38), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3) 18 jagged rock & crystal shrapnel pieces: scatter in 0..0.78s, then remain on the ground for the full 7s!
+        const shardCount = 18;
+        const travelT = Math.min(1, elapsed / 0.78);
+        for (let i = 0; i < shardCount; i++) {
+          const seed = (i * 137.508) % 360;
+          const angle = (i / shardCount) * Math.PI * 2 + Math.sin(seed) * 0.16;
+          const speedScale = 0.62 + ((i * 7) % 5) * 0.13; // 0.62 .. 1.14
+          const easeOut = 1 - Math.pow(1 - travelT, 2.2);
+          const dist = r * speedScale * easeOut;
+
+          // Parabolic arc with a small secondary ground bounce at t > 0.68, settling at arcZ = 0 when travelT === 1
+          let arcZ = 0;
+          if (travelT < 0.68) {
+            const u = travelT / 0.68;
+            arcZ = Math.sin(u * Math.PI) * (24 + (i % 4) * 9);
+          } else if (travelT < 1) {
+            const u = (travelT - 0.68) / 0.32;
+            arcZ = Math.sin(u * Math.PI) * (7 + (i % 3) * 2.5);
+          }
+
+          const sx = Math.cos(angle) * dist;
+          const syGround = Math.sin(angle) * dist * 0.56;
+          const sy = syGround - arcZ;
+          const size = 4.2 + (i % 3) * 1.9;
+          const rot = angle + travelT * (i % 2 === 0 ? 7.5 : -6.8);
+
+          // Ground shadow under flying/settled shard
+          ctx.fillStyle = `rgba(10, 8, 16, ${0.42 * fade})`;
+          ctx.beginPath();
+          ctx.ellipse(sx, syGround + 2, size * 0.75, size * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+          if (i % 3 === 1) {
+            // Razor amethyst crystal shard
+            ctx.fillStyle = `rgba(232, 121, 249, ${fade})`;
+            ctx.strokeStyle = `rgba(253, 244, 255, ${0.9 * fade})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -size * 1.35);
+            ctx.lineTo(size * 0.72, 0);
+            ctx.lineTo(0, size * 0.95);
+            ctx.lineTo(-size * 0.72, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            // Jagged chiseled granite-obsidian rock fragment (matching Terrak's rock palette)
+            ctx.fillStyle = i % 2 === 0 ? `rgba(72, 67, 84, ${fade})` : `rgba(48, 44, 58, ${fade})`;
+            ctx.strokeStyle = `rgba(18, 15, 24, ${fade})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-size * 0.95, -size * 0.45);
+            ctx.lineTo(size * 0.25, -size * 0.95);
+            ctx.lineTo(size * 1.05, -size * 0.1);
+            ctx.lineTo(size * 0.45, size * 0.82);
+            ctx.lineTo(-size * 0.72, size * 0.62);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Subtle chiseled bevel highlight on fragment
+            ctx.strokeStyle = `rgba(150, 144, 166, ${0.55 * fade})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(-size * 0.75, -size * 0.35);
+            ctx.lineTo(size * 0.2, -size * 0.76);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      } else if (fx.kind === 'vines') {
+        // Vectorized Thorny Crown Snare (20% smaller, no rotating band, no green stalks)
+        const { x, y } = fx.position;
+        const grow = progress < 0.16 ? progress / 0.16 : 1;
+        const fadeOut = progress > 0.82 ? Math.max(0, (1 - progress) / 0.18) : 1;
+        const r = fx.radius * (0.32 + 0.68 * Math.pow(grow, 0.6));
+
+        ctx.globalAlpha = fadeOut;
+
+        // Subtle woodland ground shadow/aura under the thorny crown
+        const forestGrad = ctx.createRadialGradient(x, y, 6, x, y, r);
+        forestGrad.addColorStop(0, 'rgba(34, 197, 94, 0.24)');
+        forestGrad.addColorStop(0.6, 'rgba(120, 53, 15, 0.18)');
+        forestGrad.addColorStop(1, 'rgba(20, 83, 45, 0)');
+        ctx.fillStyle = forestGrad;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vectorized Thorny Crown Ring
+        const thornSvg = this.getThornCrownSprite();
+        if (thornSvg) {
+          ctx.drawImage(thornSvg, x - r * 1.05, y - r * 0.7, r * 2.1, r * 1.38);
+        }
       } else if (fx.kind === 'teleport') {
         const r = fx.radius * (0.3 + 0.7 * progress);
         ctx.beginPath();
@@ -1371,6 +3913,823 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 4.5 * (1 - progress * 0.5);
         ctx.stroke();
+      } else if (fx.kind === 'hammer_shockwave') {
+        // Baldur Royal Paladin Warhammer Golden-Blue Ground Impact Shockwave!
+        const ease = 1 - Math.pow(1 - progress, 2.6);
+        const rOuter = fx.radius * (0.18 + 0.88 * ease);
+        const rMid = fx.radius * (0.12 + 0.68 * ease);
+        const rInner = fx.radius * (0.06 + 0.45 * ease);
+
+        // Initial white-gold impact flash core
+        if (progress < 0.45) {
+          const flashAlpha = (1 - progress / 0.45) * 0.72;
+          const flashGrad = ctx.createRadialGradient(
+            fx.position.x,
+            fx.position.y,
+            0,
+            fx.position.x,
+            fx.position.y,
+            fx.radius * 0.62,
+          );
+          flashGrad.addColorStop(0, `rgba(254, 249, 195, ${flashAlpha})`);
+          flashGrad.addColorStop(0.5, `rgba(250, 204, 21, ${flashAlpha * 0.65})`);
+          flashGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.ellipse(fx.position.x, fx.position.y, fx.radius * 0.62, fx.radius * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Outer golden shockwave ring
+        ctx.beginPath();
+        ctx.ellipse(fx.position.x, fx.position.y, rOuter, rOuter * 0.58, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(250, 204, 21, ${(1 - progress) * 0.22})`;
+        ctx.fill();
+        ctx.strokeStyle = fx.color || '#facc15';
+        ctx.lineWidth = 6 * (1 - progress * 0.55);
+        ctx.stroke();
+
+        // Mid royal-blue energy shockwave ripple
+        ctx.beginPath();
+        ctx.ellipse(fx.position.x, fx.position.y, rMid, rMid * 0.58, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 3.6 * (1 - progress * 0.5);
+        ctx.stroke();
+
+        // Crisp white-gold inner pressure wave
+        ctx.beginPath();
+        ctx.ellipse(fx.position.x, fx.position.y, rInner, rInner * 0.58, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fef9c3';
+        ctx.lineWidth = 2.8 * (1 - progress * 0.45);
+        ctx.stroke();
+
+        // 8 radiating golden impact burst rays along the ground plane
+        const rayStart = rInner * 0.72;
+        const rayEnd = rOuter * 1.06;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.2 * (1 - progress * 0.6);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4 + 0.2;
+          ctx.beginPath();
+          ctx.moveTo(
+            fx.position.x + Math.cos(ang) * rayStart,
+            fx.position.y + Math.sin(ang) * rayStart * 0.58,
+          );
+          ctx.lineTo(
+            fx.position.x + Math.cos(ang) * rayEnd,
+            fx.position.y + Math.sin(ang) * rayEnd * 0.58,
+          );
+          ctx.stroke();
+        }
+      } else if (fx.kind === 'leaf_storm') {
+        // Intricate 3D-perspective Emerald Razor Leaf Storm (Wind-Stream Gust + Ascending Leaf Cyclone!)
+        const start = fx.position;
+        const center = fx.endPosition ?? fx.position;
+        const r = fx.radius;
+        const fadeIn = Math.min(1, progress / 0.12);
+        const fadeOut = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
+        const stormAlpha = fadeIn * fadeOut;
+        const scatter = progress > 0.72 ? (progress - 0.72) / 0.28 : 0;
+        const spinTime = progress * 7.8;
+
+        const drawLeafBlade = (
+          lx: number,
+          ly: number,
+          rot: number,
+          len: number,
+          wid: number,
+          fillMain: string,
+          fillLight: string,
+          alpha: number,
+        ) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.translate(lx, ly);
+          ctx.rotate(rot);
+
+          // Pointed botanical razor-leaf silhouette
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.58, 0);
+          ctx.quadraticCurveTo(-len * 0.08, -wid, len * 0.62, 0);
+          ctx.quadraticCurveTo(-len * 0.08, wid, -len * 0.58, 0);
+          ctx.closePath();
+          ctx.fillStyle = fillMain;
+          ctx.fill();
+
+          // Upper sunlit half of leaf blade for crisp 3D fold
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.55, 0);
+          ctx.quadraticCurveTo(-len * 0.06, -wid * 0.92, len * 0.58, 0);
+          ctx.closePath();
+          ctx.fillStyle = fillLight;
+          ctx.fill();
+
+          // Dark forest ink outline + bright central midrib vein
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.58, 0);
+          ctx.quadraticCurveTo(-len * 0.08, -wid, len * 0.62, 0);
+          ctx.quadraticCurveTo(-len * 0.08, wid, -len * 0.58, 0);
+          ctx.closePath();
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ecfccb';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.44, 0);
+          ctx.lineTo(len * 0.42, 0);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 1. Sweeping Wind-Gust Stream & Flying Razor Leaves from Ignis -> Vortex Center (0..0.52)
+        const dx = center.x - start.x;
+        const dy = center.y - start.y;
+        const pathLen = Math.hypot(dx, dy);
+        if (pathLen > 14 && progress < 0.62) {
+          const streamAlpha = Math.sin(Math.min(1, progress / 0.62) * Math.PI);
+          const ux = dx / pathLen;
+          const uy = dy / pathLen;
+          const px = -uy;
+          const py = ux;
+          const gustAngle = Math.atan2(dy, dx);
+
+          // 3 sinuous fluttering emerald wind ribbons (NOT a straight laser!)
+          for (let w = 0; w < 3; w++) {
+            const lane = (w - 1) * 16;
+            const headT = Math.min(1, progress * 2.5 - w * 0.06);
+            const tailT = Math.max(0, headT - 0.55);
+            if (headT <= 0.02) continue;
+            ctx.save();
+            ctx.strokeStyle = w === 1 ? '#bbf7d0' : '#4ade80';
+            ctx.globalAlpha = streamAlpha * (w === 1 ? 0.62 : 0.45);
+            ctx.lineWidth = w === 1 ? 3.2 : 2.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            const segs = 12;
+            for (let s = 0; s <= segs; s++) {
+              const frac = tailT + ((headT - tailT) * s) / segs;
+              const wave = Math.sin(frac * 10 - progress * 26 + w * 2.1) * (10 + frac * 12);
+              const wx = start.x + dx * frac + px * (lane * (0.4 + frac * 0.8) + wave);
+              const wy = start.y + dy * frac + py * (lane * (0.4 + frac * 0.8) + wave);
+              if (s === 0) ctx.moveTo(wx, wy);
+              else ctx.lineTo(wx, wy);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 14 tumbling Rangers emerald leaf-shingle & golden-filigree blades shooting forward
+          const leafPalette: Array<[string, string]> = [
+            ['#15803d', '#4ade80'],
+            ['#16a34a', '#86efac'],
+            ['#22c55e', '#bef264'],
+            ['#b45309', '#fde047'],
+          ];
+          for (let i = 0; i < 14; i++) {
+            const delay = (i / 14) * 0.24;
+            const lfT = (progress - delay) / 0.36;
+            if (lfT <= 0 || lfT >= 1.05) continue;
+            const clampedT = Math.min(1, lfT);
+            const spread = Math.sin(i * 2.4 + clampedT * 7) * (12 + clampedT * 26);
+            const lx = start.x + dx * clampedT + px * spread;
+            const ly = start.y + dy * clampedT + py * spread - Math.sin(clampedT * Math.PI) * 14;
+            const [cMain, cLight] = leafPalette[i % leafPalette.length];
+            const spinRot = gustAngle + Math.sin(progress * 24 + i * 1.7) * 0.75 + i * 0.4;
+            drawLeafBlade(lx, ly, spinRot, 14 + (i % 3) * 3, 4.8 + (i % 2) * 1.2, cMain, cLight, streamAlpha * 0.96);
+          }
+        }
+
+        // 2. Ground Swirling Emerald Gale Shadow & Vortex Base at Target
+        const easeGrow = 1 - Math.pow(1 - Math.min(1, progress / 0.22), 2.5);
+        const curR = r * (0.35 + 0.65 * easeGrow + scatter * 0.28);
+
+        ctx.save();
+        ctx.translate(center.x, center.y);
+        const groundGrad = ctx.createRadialGradient(0, 0, curR * 0.08, 0, 0, curR * 1.05);
+        groundGrad.addColorStop(0, `rgba(190, 242, 100, ${stormAlpha * 0.28})`);
+        groundGrad.addColorStop(0.55, `rgba(34, 197, 94, ${stormAlpha * 0.24})`);
+        groundGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
+        ctx.fillStyle = groundGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, curR * 1.05, curR * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Multi-Tiered Ascending 3D Cyclone Wind Ribbons (ground -> y = -74)
+        for (let tier = 0; tier < 4; tier++) {
+          const tierFrac = tier / 3;
+          const tierY = -tierFrac * 62 - scatter * 22;
+          const tierR = curR * (0.52 + tierFrac * 0.44);
+          const rotOff = spinTime * (1.5 + tier * 0.22) + tier * 1.65;
+
+          ctx.save();
+          ctx.translate(0, tierY);
+          ctx.scale(1, 0.52);
+          ctx.lineCap = 'round';
+          for (let arm = 0; arm < 2; arm++) {
+            const a0 = rotOff + arm * Math.PI;
+            ctx.strokeStyle = tier % 2 === 0 ? '#86efac' : '#dcfce7';
+            ctx.globalAlpha = stormAlpha * (0.58 - tierFrac * 0.14);
+            ctx.lineWidth = (4.2 - tierFrac * 1.3) * (1 - scatter * 0.4);
+            ctx.beginPath();
+            ctx.arc(0, 0, tierR, a0, a0 + Math.PI * 0.72);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#22c55e';
+            ctx.globalAlpha = stormAlpha * 0.42;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.arc(0, 0, tierR * 0.84, a0 + 0.35, a0 + Math.PI * 0.95);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Crisp Razor Wind-Slice Crescent Flashes Cutting Inside the Storm
+        for (let sl = 0; sl < 5; sl++) {
+          const slPhase = (progress * 3.1 + sl * 0.21) % 1;
+          const slAlpha = Math.sin(slPhase * Math.PI) * stormAlpha * 0.85;
+          if (slAlpha < 0.05) continue;
+          const slAng = sl * 1.28 + spinTime * 0.85;
+          const slDist = curR * (0.3 + (sl % 3) * 0.26);
+          const slX = Math.cos(slAng) * slDist;
+          const slY = Math.sin(slAng) * slDist * 0.54 - (sl % 4) * 14 - 8;
+          ctx.save();
+          ctx.translate(slX, slY);
+          ctx.rotate(slAng + Math.PI * 0.5);
+          ctx.strokeStyle = `rgba(236, 252, 203, ${slAlpha})`;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, 18 + slPhase * 10, -0.65, 0.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. 36 Individually Animated Depth-Sorted Razor Leaves Orbiting in a 3D Helical Tornado!
+        const leafColors: Array<[string, string]> = [
+          ['#15803d', '#4ade80'],
+          ['#16a34a', '#86efac'],
+          ['#22c55e', '#bef264'],
+          ['#0f766e', '#5eead4'],
+        ];
+        const orbitingLeaves: Array<{
+          x: number;
+          y: number;
+          depth: number;
+          rot: number;
+          len: number;
+          wid: number;
+          cMain: string;
+          cLight: string;
+          trailAng: number;
+          hasStreak: boolean;
+        }> = [];
+
+        for (let i = 0; i < 36; i++) {
+          const seed = i * 1.6180339;
+          const hFrac = ((i / 36) + progress * 0.62) % 1;
+          const orbitSpeed = 4.8 + (i % 5) * 0.95;
+          const ang = seed * Math.PI * 2 + progress * orbitSpeed * Math.PI * 0.55;
+          // Funnel widens slightly as leaves spiral upward, then flings outward on scatter
+          const radFactor = 0.28 + hFrac * 0.68 + Math.sin(i * 3.1) * 0.14 + scatter * 0.55;
+          const orbitR = curR * radFactor;
+          const depth = Math.sin(ang); // -1 back, +1 front
+          const lx = Math.cos(ang) * orbitR;
+          const ly = depth * orbitR * 0.52 - hFrac * 78 - scatter * (18 + (i % 4) * 10);
+          const tangentAng = Math.atan2(Math.cos(ang) * 0.52, -Math.sin(ang));
+          const tumble = Math.sin(progress * 20 + i * 2.1) * 0.55;
+          const depthScale = 0.76 + (depth + 1) * 0.22;
+          const [cMain, cLight] = leafColors[i % leafColors.length];
+
+          orbitingLeaves.push({
+            x: lx,
+            y: ly,
+            depth,
+            rot: tangentAng + tumble,
+            len: (12 + (i % 4) * 2.8) * depthScale,
+            wid: (4.2 + (i % 3) * 0.9) * depthScale,
+            cMain,
+            cLight,
+            trailAng: tangentAng,
+            hasStreak: i % 3 === 0,
+          });
+        }
+
+        // Sort back-to-front for genuine 3D tornado layering
+        orbitingLeaves.sort((a, b) => a.depth - b.depth);
+        for (const lf of orbitingLeaves) {
+          const lfAlpha = stormAlpha * (lf.depth < 0 ? 0.68 : 0.98);
+          if (lf.hasStreak) {
+            ctx.save();
+            ctx.globalAlpha = lfAlpha * 0.45;
+            ctx.strokeStyle = lf.cLight;
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(lf.x, lf.y);
+            ctx.lineTo(lf.x - Math.cos(lf.trailAng) * 18, lf.y - Math.sin(lf.trailAng) * 12);
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawLeafBlade(lf.x, lf.y, lf.rot, lf.len, lf.wid, lf.cMain, lf.cLight, lfAlpha);
+        }
+
+        // 6. Rising Luminous Forest Pollen & Emerald Dew Motes
+        for (let m = 0; m < 14; m++) {
+          const mFrac = (progress * 1.4 + m * 0.13) % 1;
+          const mAng = m * 2.3 + spinTime * 0.9;
+          const mR = curR * (0.2 + (m % 5) * 0.19);
+          const mx = Math.cos(mAng) * mR;
+          const my = Math.sin(mAng) * mR * 0.5 - mFrac * 86;
+          ctx.globalAlpha = stormAlpha * Math.sin(mFrac * Math.PI) * 0.9;
+          ctx.fillStyle = m % 2 === 0 ? '#fef08a' : '#d9f99d';
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.2 + (m % 2) * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'acid_flask_throw') {
+        // Bron Acid Flask: Spinning green alchemical bottle arcing through air -> shatters into glass shards & bubbling chemical splash!
+        const start = fx.position;
+        const end = fx.endPosition ?? fx.position;
+        const flightEnd = 0.42;
+        if (progress < flightEnd) {
+          const ft = progress / flightEnd;
+          const bx = start.x + (end.x - start.x) * ft;
+          const by = start.y - 22 + (end.y - (start.y - 22)) * ft - Math.sin(ft * Math.PI) * 64;
+
+          // Trailing emerald vapor droplets
+          for (let tr = 1; tr <= 4; tr++) {
+            const pft = Math.max(0, ft - tr * 0.055);
+            const tx = start.x + (end.x - start.x) * pft;
+            const ty = start.y - 22 + (end.y - (start.y - 22)) * pft - Math.sin(pft * Math.PI) * 64;
+            ctx.fillStyle = `rgba(74, 222, 128, ${(1 - tr * 0.2) * 0.72})`;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 3.6 - tr * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Spinning Green Alchemical Glass Flask
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(ft * Math.PI * 4.2);
+          ctx.strokeStyle = '#14110f';
+          ctx.lineWidth = 1.8;
+          // Round glass bulb
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(0, 3, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Bright emerald inner glow & specular glint
+          ctx.fillStyle = '#bbf7d0';
+          ctx.beginPath();
+          ctx.arc(-2.2, 1.2, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          // Glass neck & cork stopper
+          ctx.fillStyle = '#dcfce7';
+          ctx.fillRect(-2.4, -7.2, 4.8, 4.5);
+          ctx.strokeRect(-2.4, -7.2, 4.8, 4.5);
+          ctx.fillStyle = '#b45309';
+          ctx.fillRect(-2.0, -9.8, 4.0, 2.8);
+          ctx.strokeRect(-2.0, -9.8, 4.0, 2.8);
+          ctx.restore();
+        } else {
+          // Bottle Shatter & Spreading Green Chemical Splash!
+          const st = (progress - flightEnd) / (1 - flightEnd);
+          const fade = st > 0.68 ? Math.max(0, 1 - (st - 0.68) / 0.32) : 1;
+          const spreadR = fx.radius * (0.28 + Math.min(1, st * 1.45) * 0.72);
+
+          // Expanding bubbling green chemical puddle
+          ctx.save();
+          ctx.translate(end.x, end.y);
+          const chemGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, spreadR);
+          chemGrad.addColorStop(0, `rgba(187, 247, 208, ${0.72 * fade})`);
+          chemGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.58 * fade})`);
+          chemGrad.addColorStop(0.85, `rgba(21, 128, 61, ${0.34 * fade})`);
+          chemGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
+          ctx.fillStyle = chemGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, spreadR, spreadR * 0.66, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer acid splash ring
+          ctx.strokeStyle = `rgba(134, 239, 172, ${0.85 * fade * (1 - st * 0.45)})`;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, spreadR, spreadR * 0.66, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Popping chemical bubbles across the splash
+          for (let b = 0; b < 10; b++) {
+            const ba = b * 1.9 + st * 2.2;
+            const br = spreadR * (0.2 + ((b * 0.17) % 0.72));
+            const bx = Math.cos(ba) * br;
+            const by = Math.sin(ba) * br * 0.62 - st * 14;
+            const brad = 2.6 + Math.sin(st * Math.PI * 2 + b) * 1.5;
+            if (brad > 0.6) {
+              ctx.fillStyle = b % 2 === 0 ? `rgba(190, 242, 100, ${0.85 * fade})` : `rgba(74, 222, 128, ${0.85 * fade})`;
+              ctx.strokeStyle = `rgba(5, 46, 22, ${0.8 * fade})`;
+              ctx.lineWidth = 1.0;
+              ctx.beginPath();
+              ctx.arc(bx, by, brad, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+
+          // 8 flying translucent glass shards from the shattered flask
+          if (st < 0.75) {
+            const shardFade = 1 - st / 0.75;
+            for (let sh = 0; sh < 8; sh++) {
+              const sa = (sh / 8) * Math.PI * 2 + 0.35;
+              const sd = 14 + st * 58;
+              const sx = Math.cos(sa) * sd;
+              const sy = Math.sin(sa) * sd * 0.68 - Math.sin((st / 0.75) * Math.PI) * 26;
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(sa + st * 7);
+              ctx.fillStyle = `rgba(220, 252, 231, ${0.9 * shardFade})`;
+              ctx.strokeStyle = `rgba(20, 17, 15, ${0.85 * shardFade})`;
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(-4, -2);
+              ctx.lineTo(4, 0);
+              ctx.lineTo(-1, 3.5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+        }
+      } else if (fx.kind === 'vitality_aura') {
+        // Bron Vitality Elixir: Expanding golden-yellow healing aura waves & rising golden sparkles!
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const r = fx.radius;
+        const fade = 1 - progress;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        const auraG = ctx.createRadialGradient(0, 0, 8, 0, 0, r * (0.4 + progress * 0.6));
+        auraG.addColorStop(0, `rgba(254, 249, 195, ${0.52 * fade})`);
+        auraG.addColorStop(0.5, `rgba(250, 204, 21, ${0.34 * fade})`);
+        auraG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = auraG;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * (0.4 + progress * 0.6), r * (0.28 + progress * 0.42), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dual golden concentric shockwaves
+        for (let ring = 0; ring < 2; ring++) {
+          const rp = Math.max(0, Math.min(1, progress * 1.15 - ring * 0.16));
+          if (rp <= 0) continue;
+          ctx.strokeStyle = ring === 0 ? `rgba(250, 204, 21, ${(1 - rp) * 0.95})` : `rgba(254, 240, 138, ${(1 - rp) * 0.85})`;
+          ctx.lineWidth = 3.8 - ring * 1.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * rp, r * 0.68 * rp, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Rising golden '+' vitality sparkles
+        for (let sp = 0; sp < 10; sp++) {
+          const sa = (sp / 10) * Math.PI * 2 + progress * 1.4;
+          const sr = r * (0.18 + ((sp * 0.23) % 0.65)) * (0.5 + progress * 0.5);
+          const sx = Math.cos(sa) * sr;
+          const sy = Math.sin(sa) * sr * 0.65 - progress * 38;
+          ctx.strokeStyle = `rgba(254, 240, 138, ${fade})`;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(sx - 4, sy);
+          ctx.lineTo(sx + 4, sy);
+          ctx.moveTo(sx, sy - 4);
+          ctx.lineTo(sx, sy + 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'transmutation_blast') {
+        // Bron Transmutation Nova: Rotating golden-emerald alchemical transmutation circle & blast dome!
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const r = fx.radius;
+        const fade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
+        const grow = Math.min(1, progress / 0.24);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        const blastG = ctx.createRadialGradient(0, 0, 10, 0, 0, r * grow);
+        blastG.addColorStop(0, `rgba(254, 240, 138, ${0.72 * fade})`);
+        blastG.addColorStop(0.45, `rgba(74, 222, 128, ${0.48 * fade})`);
+        blastG.addColorStop(0.85, `rgba(234, 179, 8, ${0.22 * fade})`);
+        blastG.addColorStop(1, 'rgba(34, 197, 94, 0)');
+        ctx.fillStyle = blastG;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * grow, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating Alchemical Hexagram Circle
+        ctx.save();
+        ctx.scale(1, 0.68);
+        ctx.rotate(progress * 2.8);
+        const cr = r * 0.88 * grow;
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.9 * fade})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, cr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(74, 222, 128, ${0.85 * fade})`;
+        ctx.lineWidth = 2.0;
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const va = (v / 3) * Math.PI * 2 + tri * Math.PI;
+            const vx = Math.cos(va) * cr * 0.92;
+            const vy = Math.sin(va) * cr * 0.92;
+            if (v === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+      } else if (fx.kind === 'frog_transform') {
+        // Individual enemy frog polymorph flash: golden-emerald spiral & poof smoke cloud!
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const fade = 1 - progress;
+        ctx.save();
+        ctx.translate(cx, cy - 8);
+        // Puffing emerald-gold alchemy clouds
+        for (let c = 0; c < 6; c++) {
+          const ca = (c / 6) * Math.PI * 2 + progress * 4.5;
+          const cd = 6 + progress * 22;
+          ctx.fillStyle = c % 2 === 0 ? `rgba(187, 247, 208, ${0.82 * fade})` : `rgba(254, 240, 138, ${0.82 * fade})`;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ca) * cd, Math.sin(ca) * cd * 0.7 - progress * 10, 6.5 * (1 - progress * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Bright transmutation ring
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.95 * fade})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10 + progress * 24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (fx.kind === 'dark_magic_orb') {
+        // Mahad Dark Magic: Pitch-black orb thrown (no purple trail) -> dark explosion & billowing rising black smoke!
+        const start = fx.position;
+        const end = fx.endPosition ?? fx.position;
+        const flightEnd = 0.36;
+
+        if (progress < flightEnd) {
+          const ft = progress / flightEnd;
+          const ox = start.x + (end.x - start.x) * ft;
+          const oy = start.y + (end.y - start.y) * ft - Math.sin(ft * Math.PI) * 42;
+
+          // Subtle dark charcoal smoke wisps trailing the black orb (no purple laser trail!)
+          for (let w = 1; w <= 4; w++) {
+            const pft = Math.max(0, ft - w * 0.055);
+            const wx = start.x + (end.x - start.x) * pft;
+            const wy = start.y + (end.y - start.y) * pft - Math.sin(pft * Math.PI) * 42;
+            ctx.fillStyle = `rgba(24, 24, 27, ${(1 - w * 0.22) * 0.55})`;
+            ctx.beginPath();
+            ctx.arc(wx, wy, 5.5 - w * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Pitch-Black Shadow Orb with sharp dark-ink core & charcoal rim
+          ctx.save();
+          ctx.translate(ox, oy);
+          const orbG = ctx.createRadialGradient(-2, -2, 1.5, 0, 0, 10);
+          orbG.addColorStop(0, '#3f3f46');
+          orbG.addColorStop(0.45, '#18181b');
+          orbG.addColorStop(1, '#09090b');
+          ctx.fillStyle = orbG;
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // Dark Explosion & Rising Plumes of Thick Black Smoke
+          const st = (progress - flightEnd) / (1 - flightEnd);
+          const fade = st > 0.65 ? Math.max(0, 1 - (st - 0.65) / 0.35) : 1;
+          const blastR = fx.radius * (0.28 + Math.min(1, st * 2.2) * 0.72);
+
+          ctx.save();
+          ctx.translate(end.x, end.y);
+
+          // Initial dark void shockwave dome (0..0.45)
+          if (st < 0.55) {
+            const bf = 1 - st / 0.55;
+            const blastG = ctx.createRadialGradient(0, 0, 4, 0, 0, blastR);
+            blastG.addColorStop(0, `rgba(9, 9, 11, ${0.85 * bf})`);
+            blastG.addColorStop(0.55, `rgba(24, 24, 27, ${0.65 * bf})`);
+            blastG.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.fillStyle = blastG;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, blastR, blastR * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(63, 63, 70, ${0.8 * bf})`;
+            ctx.lineWidth = 3.0;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, blastR, blastR * 0.72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 14 billowing plumes of black & charcoal smoke rising upward
+          for (let sm = 0; sm < 14; sm++) {
+            const ang = sm * 2.15 + st * 0.85;
+            const spread = fx.radius * (0.08 + ((sm * 0.19) % 0.62)) * (0.55 + st * 0.65);
+            const sx = Math.cos(ang) * spread + Math.sin(st * 5 + sm) * 6;
+            const rise = st * (42 + (sm % 4) * 18);
+            const sy = Math.sin(ang) * spread * 0.45 - rise;
+            const sRad = (11 + (sm % 4) * 5) * (0.65 + st * 0.95);
+            const sAlpha = fade * (0.78 - (sm % 3) * 0.12);
+
+            ctx.fillStyle =
+              sm % 3 === 0
+                ? `rgba(9, 9, 11, ${sAlpha})`
+                : sm % 3 === 1
+                  ? `rgba(24, 24, 27, ${sAlpha})`
+                  : `rgba(39, 39, 42, ${sAlpha * 0.9})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sRad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      } else if (fx.kind === 'great_arrow') {
+        // Sylvia Piercing Shot: Giant High-Velocity Emerald-Gold Great Arrow + Sonic Wind Cones + Pierced Sparks!
+        const start = fx.position;
+        const end = fx.endPosition ?? fx.position;
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const totalDist = Math.hypot(dx, dy) || 1;
+        const ang = Math.atan2(dy, dx);
+        // Arrow zips cleanly across full path in 0..0.58, then wind wake & pierce bursts fade cleanly
+        const flyP = Math.min(1, progress / 0.58);
+        const easeFly = 1 - Math.pow(1 - flyP, 2.2);
+        const arrowX = start.x + dx * easeFly;
+        const arrowY = start.y + dy * easeFly;
+        const wakeAlpha = progress < 0.58 ? 0.92 : Math.max(0, 1 - (progress - 0.58) / 0.42);
+
+        // 1. Sinuous emerald-gold wind slipstream wake behind the giant arrow
+        ctx.save();
+        ctx.translate(start.x, start.y);
+        ctx.rotate(ang);
+        const curLen = totalDist * easeFly;
+        const wakeTail = Math.max(0, curLen - 165);
+        if (curLen > 8) {
+          const wGrad = ctx.createLinearGradient(wakeTail, 0, curLen, 0);
+          wGrad.addColorStop(0, 'rgba(74, 222, 128, 0)');
+          wGrad.addColorStop(0.55, `rgba(74, 222, 128, ${wakeAlpha * 0.52})`);
+          wGrad.addColorStop(1, `rgba(254, 240, 138, ${wakeAlpha * 0.85})`);
+          ctx.strokeStyle = wGrad;
+          ctx.lineWidth = 7 * wakeAlpha;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(wakeTail, 0);
+          ctx.lineTo(curLen, 0);
+          ctx.stroke();
+
+          // Twin spiral wind ribbons curling around the arrow's slipstream
+          for (const side of [-1, 1]) {
+            ctx.strokeStyle = `rgba(187, 247, 208, ${wakeAlpha * 0.65})`;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let s = 0; s <= 12; s++) {
+              const frac = s / 12;
+              const rx = wakeTail + (curLen - wakeTail) * frac;
+              const ry = Math.sin(frac * 9 - progress * 24 + side * Math.PI) * 9 * (1 - frac * 0.3);
+              if (s === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 2. Pierced-Enemy Impact Bursts triggered at the exact moment the Great Arrow passes each hit target!
+        if (fx.points && fx.points.length > 0) {
+          for (const hp of fx.points) {
+            const dAlong = Math.hypot(hp.x - start.x, hp.y - start.y);
+            const hitT = (dAlong / totalDist) * 0.58;
+            if (progress < hitT) continue;
+            const localP = Math.min(1, (progress - hitT) / 0.35);
+            const bAlpha = Math.max(0, 1 - localP);
+            ctx.save();
+            ctx.translate(hp.x, hp.y);
+            ctx.strokeStyle = `rgba(254, 240, 138, ${bAlpha})`;
+            ctx.lineWidth = 3.0 * (1 - localP * 0.5);
+            ctx.beginPath();
+            ctx.arc(0, 0, 10 + localP * 26, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let sp = 0; sp < 6; sp++) {
+              const sa = ang + (sp - 2.5) * 0.32;
+              ctx.strokeStyle = `rgba(134, 239, 172, ${bAlpha})`;
+              ctx.lineWidth = 2.0;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(sa) * 6, Math.sin(sa) * 6);
+              ctx.lineTo(Math.cos(sa) * (12 + localP * 24), Math.sin(sa) * (12 + localP * 24));
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // 3. The Giant Great Arrow Body + Sonic Wind Cones (visible during flight & brief exit fade)
+        const arrowAlpha = progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.16);
+        if (arrowAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = arrowAlpha;
+          ctx.translate(arrowX, arrowY);
+          ctx.rotate(ang);
+
+          // Sonic Mach shock-cone framing the giant arrowhead
+          ctx.strokeStyle = 'rgba(220, 252, 231, 0.88)';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(4, -14);
+          ctx.quadraticCurveTo(22, -4, 30, 0);
+          ctx.quadraticCurveTo(22, 4, 4, 14);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.72)';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(-12, -11);
+          ctx.quadraticCurveTo(4, -3, 14, 0);
+          ctx.quadraticCurveTo(4, 3, -12, 11);
+          ctx.stroke();
+
+          // Emerald aura glow around giant arrowhead
+          const tipGlow = ctx.createRadialGradient(14, 0, 2, 14, 0, 22);
+          tipGlow.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
+          tipGlow.addColorStop(0.5, 'rgba(74, 222, 128, 0.45)');
+          tipGlow.addColorStop(1, 'rgba(74, 222, 128, 0)');
+          ctx.fillStyle = tipGlow;
+          ctx.beginPath();
+          ctx.arc(14, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Thick dark-inked golden-oak Great Shaft (~46px total arrow length!)
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 6.2;
+          ctx.beginPath();
+          ctx.moveTo(-26, 0);
+          ctx.lineTo(10, 0);
+          ctx.stroke();
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+
+          // Swept emerald-white twin fletching wings at tail
+          ctx.fillStyle = '#22c55e';
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 1.6;
+          for (const dir of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(-26, 0);
+            ctx.lineTo(-35, dir * 8.5);
+            ctx.lineTo(-19, dir * 4.5);
+            ctx.lineTo(-14, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Gilded collar ring + massive razor-sharp emerald-steel broadhead!
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(6, -3.5, 4, 7);
+
+          const headGrad = ctx.createLinearGradient(8, -8, 28, 8);
+          headGrad.addColorStop(0, '#bbf7d0');
+          headGrad.addColorStop(0.5, '#f8fafc');
+          headGrad.addColorStop(1, '#4ade80');
+          ctx.fillStyle = headGrad;
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(28, 0);
+          ctx.lineTo(7, -8.5);
+          ctx.lineTo(11, 0);
+          ctx.lineTo(7, 8.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
       } else if (fx.kind === 'void_portal') {
         // Abyssal Archmage Swirling Void Summoning Rift on the road!
         const openScale = progress < 0.2 ? progress / 0.2 : progress > 0.8 ? (1 - progress) / 0.2 : 1;
@@ -1419,16 +4778,45 @@ export class CanvasRenderer {
         ctx.arc(0, 0, Math.max(3, r * 0.85), 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-      } else if (fx.kind === 'blade_dance' || fx.kind === 'taunt_wave' || fx.kind === 'stun_burst') {
+      } else if (fx.kind === 'blade_dance') {
+        // High-speed 3D Spinning Blade Tornado Cyclone!
+        const ease = 1 - Math.pow(1 - progress, 2);
+        const r = fx.radius * (0.38 + 0.62 * ease);
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const spin = state.elapsedTime * 28 + progress * 12;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let tier = 0; tier < 3; tier++) {
+          const tierR = r * (0.48 + tier * 0.26);
+          const tierY = -tier * 18;
+          ctx.save();
+          ctx.translate(0, tierY);
+          ctx.scale(1, 0.52);
+          ctx.rotate(spin * (tier % 2 === 0 ? 1 : -1.2) + tier * 1.5);
+          ctx.strokeStyle = tier % 2 === 0 ? '#facc15' : '#f87171';
+          ctx.lineWidth = 4.6 - tier * 0.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, tierR, 0, Math.PI * 1.25);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, tierR * 0.88, Math.PI * 0.75, Math.PI * 1.7);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'taunt_wave' || fx.kind === 'stun_burst') {
         const r = fx.radius * (0.4 + 0.6 * progress);
         ctx.beginPath();
         ctx.arc(fx.position.x, fx.position.y, r, 0, Math.PI * 2);
         ctx.fillStyle =
-          fx.kind === 'blade_dance'
-            ? 'rgba(239, 68, 68, 0.26)'
-            : fx.kind === 'taunt_wave'
-              ? 'rgba(250, 204, 21, 0.24)'
-              : 'rgba(59, 130, 246, 0.28)';
+          fx.kind === 'taunt_wave'
+            ? 'rgba(250, 204, 21, 0.24)'
+            : 'rgba(59, 130, 246, 0.28)';
         ctx.fill();
         ctx.strokeStyle = fx.color;
         ctx.lineWidth = 3.2;
@@ -1722,12 +5110,8 @@ export class CanvasRenderer {
     return `tower_${tower.type}` as SpriteKey;
   }
 
-  private getHeroSpriteKey(role: 'tank' | 'archer' | 'mage' | 'swordsman'): SpriteKey {
-    return `hero_${role}` as SpriteKey;
-  }
-
   private getEnemySpriteKey(
-    archetype: 'normal' | 'armored' | 'magic_resist' | 'flying' | 'rusher' | 'boss',
+    archetype: 'normal' | 'armored' | 'magic_resist' | 'ranged' | 'flying' | 'rusher' | 'boss',
   ): SpriteKey {
     switch (archetype) {
       case 'armored':

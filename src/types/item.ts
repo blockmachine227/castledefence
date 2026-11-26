@@ -3,7 +3,13 @@ export type ConsumableId =
   | 'frost_bomb'
   | 'golden_horn'
   | 'thunder_scroll'
-  | 'meteor_flask';
+  | 'meteor_flask'
+  | 'time_hourglass'
+  | 'guardian_barricade'
+  | 'corrosive_poison'
+  | 'gravity_singularity'
+  | 'berserker_elixir'
+  | 'gale_scroll';
 
 export type EquipmentId =
   | 'berserker_axe'
@@ -15,7 +21,26 @@ export type EquipmentId =
   | 'runic_mantle'
   | 'assassin_dagger'
   | 'titan_gauntlet'
-  | 'phoenix_pendant';
+  | 'phoenix_pendant'
+  | 'sage_tome'
+  | 'scale_of_equivalence'
+  | 'wanderer_compass'
+  | 'parasitic_carapace'
+  | 'refraction_prism'
+  | 'rewind_ring'
+  | 'tyrant_crown'
+  | 'mana_siphon_crystal'
+  | 'repulsion_gauntlet'
+  | 'eclipse_cuirass'
+  | 'adaptive_carapace'
+  | 'iron_resolve_plate'
+  | 'eagle_eye_sight'
+  | 'vital_bloom_heart'
+  | 'shadow_step_charm'
+  | 'inferno_cloak'
+  | 'thunder_armor'
+  | 'soul_reaper_relic'
+  | 'earthshaker_gauntlet';
 
 export type EquipmentSlotIndex = 0 | 1 | 2 | 3;
 
@@ -49,6 +74,7 @@ export interface EquipmentStatBonuses {
   hpRegenPerSec?: number;
   skillCooldownReductionPct?: number;
   skillDamagePct?: number;
+  xpGainPct?: number;
   auraGoldBonus?: number;
   auraGoldRadius?: number;
 }
@@ -99,6 +125,7 @@ export interface HeroComputedStats {
   passiveCombatRegenPerSec: number;
   skillCooldownMult: number;
   skillDamageMult: number;
+  xpGainMult: number;
   auraGoldBonus: number;
   auraGoldRadius: number;
 }

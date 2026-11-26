@@ -10,6 +10,29 @@ const INK = '#1a1410';
  * pure white Hit Flash, and polygonal/particle visual status overlays.
  */
 export class EnemyArtRenderer {
+  private goblinSprite: HTMLImageElement | null = null;
+  private thornCrownSprite: HTMLImageElement | null = null;
+
+  private getGoblinSprite(): HTMLImageElement | null {
+    if (!this.goblinSprite) {
+      this.goblinSprite = new Image();
+      this.goblinSprite.src = 'assets/enemy_goblin.png';
+    }
+    return this.goblinSprite.complete && this.goblinSprite.naturalWidth > 0
+      ? this.goblinSprite
+      : null;
+  }
+
+  private getThornCrownSprite(): HTMLImageElement | null {
+    if (!this.thornCrownSprite) {
+      this.thornCrownSprite = new Image();
+      this.thornCrownSprite.src = 'assets/vfx/thorn_crown_ring.svg';
+    }
+    return this.thornCrownSprite.complete && this.thornCrownSprite.naturalWidth > 0
+      ? this.thornCrownSprite
+      : null;
+  }
+
   drawEnemy(
     ctx: CanvasRenderingContext2D,
     enemy: EnemyInstance,
@@ -59,11 +82,11 @@ export class EnemyArtRenderer {
     ctx.save();
 
     // 1. Ground Drop Shadow (separated vertically for Wyvern & floating Lich/Weaver!)
-    const shadowW = isBoss ? r * 1.35 : isWyvern ? r * 0.95 : r * 0.98;
-    const shadowH = isBoss ? r * 0.62 : isWyvern ? r * 0.42 : r * 0.48;
-    ctx.fillStyle = isWyvern ? 'rgba(0, 0, 0, 0.26)' : 'rgba(14, 24, 6, 0.46)';
+    const shadowW = isBoss ? r * 1.35 : isWyvern ? r * 1.15 : r * 1.12;
+    const shadowH = isBoss ? r * 0.62 : isWyvern ? r * 0.46 : r * 0.5;
+    ctx.fillStyle = isWyvern ? 'rgba(0, 0, 0, 0.3)' : 'rgba(10, 14, 8, 0.52)';
     ctx.beginPath();
-    ctx.ellipse(x, y + (isWyvern ? 6 : r * 0.55), shadowW, shadowH, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + (isWyvern ? 6 : 16), shadowW, shadowH, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Root vines clutching ground beneath feet
@@ -85,16 +108,28 @@ export class EnemyArtRenderer {
     ctx.rotate(tilt);
     ctx.scale((anim.facingLeft ? -1 : 1) * anim.scaleX, anim.scaleY);
 
-    if (enemy.configId === 'iron_overlord') {
+    if (enemy.isFrog) {
+      this.drawFrog(ctx, enemy, time, flash, isFrozen);
+    } else if (enemy.configId === 'iron_overlord') {
       this.drawIronOverlord(ctx, enemy, time, flash, isFrozen);
     } else if (enemy.configId === 'abyssal_archmage') {
       this.drawAbyssalArchmage(ctx, enemy, time, flash, isFrozen);
     } else if (enemy.archetype === 'normal') {
-      this.drawGoblinGrunt(ctx, enemy, anim, time, flash, isFrozen);
+      const gSprite = this.getGoblinSprite();
+      if (gSprite && !flash && !isFrozen) {
+        const sz = 99; // +50% from 66
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(gSprite, -sz / 2, -sz + 20, sz, sz);
+      } else {
+        this.drawGoblinGrunt(ctx, enemy, anim, time, flash, isFrozen);
+      }
     } else if (enemy.archetype === 'armored') {
       this.drawArmoredKnight(ctx, enemy, anim, flash, isFrozen);
     } else if (enemy.archetype === 'magic_resist') {
       this.drawMagicWeaver(ctx, time, flash, isFrozen);
+    } else if (enemy.archetype === 'ranged') {
+      this.drawShadowCrossbowman(ctx, anim, flash, isFrozen);
     } else if (enemy.archetype === 'flying') {
       this.drawFlyingWyvern(ctx, enemy, time, flash, isFrozen, immobile);
     } else {
@@ -103,13 +138,28 @@ export class EnemyArtRenderer {
 
     ctx.restore();
 
-    // 3. Visual Status Effect Overlays (drawn un-flipped on top of enemy!)
-    const visualHeight = isBoss ? 48 : isWyvern ? 18 : 19;
+    // 3. Visual Status Effect Overlays (aligned cleanly for 4-head regular enemies!)
+    const visualHeight = isBoss
+      ? 48
+      : isWyvern
+        ? 26
+        : enemy.archetype === 'armored'
+          ? 44
+          : enemy.archetype === 'magic_resist' || enemy.archetype === 'ranged'
+            ? 42
+            : enemy.archetype === 'rusher'
+              ? 44
+              : enemy.archetype === 'normal'
+                ? 51
+                : 34;
     const topY = bodyY - visualHeight;
-    const bottomY = bodyY + (isBoss ? 24 : r + 4);
+    const bottomY = bodyY + (isBoss ? 24 : isWyvern ? 18 : 20);
 
     if (isFrozen) {
       this.drawFrozenCrystalOverlay(ctx, x, bodyY - (isBoss ? 10 : 2), isBoss ? 34 : r + 6);
+    }
+    if (isRooted) {
+      this.drawVineRootOverlay(ctx, x, bodyY, isBoss ? 28 : r + 4, time);
     }
     if (isBurning) {
       this.drawBurnFlameOverlay(ctx, x, bodyY, isBoss ? 22 : r * 0.9, time);
@@ -126,108 +176,398 @@ export class EnemyArtRenderer {
     return { drawX: x, bodyCenterY: bodyY, topY, bottomY };
   }
 
+  private drawShadowCrossbowman(
+    ctx: CanvasRenderingContext2D,
+    anim: UnitAnimState,
+    flash: boolean,
+    frozen: boolean,
+  ): void {
+    const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 4.5 : 0;
+    const recoil = anim.swingTimer > 0 ? Math.sin(Math.min(1, anim.swingTimer / 0.25) * Math.PI) * 3 : 0;
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
+
+    // Quiver of steel bolts on back
+    ctx.save();
+    ctx.translate(-7, -21);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = flash ? '#ffffff' : frozen ? '#93c5fd' : '#5c3d24';
+    ctx.beginPath();
+    ctx.roundRect(-2.5, -8, 5, 13, 1.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-1.8, -11, 1.5, 3.5);
+    ctx.fillRect(0.6, -11, 1.5, 3.5);
+    ctx.restore();
+
+    // Articulated boots/legs
+    for (const side of [-1, 1]) {
+      const lx = side * 4.2 + (side === -1 ? stride : -stride) * 0.45;
+      ctx.fillStyle = flash ? '#ffffff' : frozen ? '#60a5fa' : '#334155';
+      ctx.beginPath();
+      ctx.roundRect(lx - 2.8, -9, 5.6, 15, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Dark-slate hooded cloak & riveted brigandine chest
+    const armorGrad = ctx.createLinearGradient(-8, -28, 8, -8);
+    armorGrad.addColorStop(0, flash ? '#ffffff' : frozen ? '#bae6fd' : '#64748b');
+    armorGrad.addColorStop(0.55, flash ? '#ffffff' : frozen ? '#60a5fa' : '#334155');
+    armorGrad.addColorStop(1, flash ? '#ffffff' : frozen ? '#1e3a8a' : '#1e293b');
+    ctx.fillStyle = armorGrad;
+    ctx.beginPath();
+    ctx.moveTo(-8.5, -26);
+    ctx.lineTo(8.5, -26);
+    ctx.lineTo(7, -8);
+    ctx.lineTo(-7, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Hooded head with glowing amber eyes
+    ctx.fillStyle = flash ? '#ffffff' : frozen ? '#93c5fd' : '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(-7.5, -26);
+    ctx.lineTo(-6, -38);
+    ctx.lineTo(2, -41);
+    ctx.lineTo(8, -34);
+    ctx.lineTo(7, -26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = flash ? '#ffffff' : '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(1.5, -31.5, 4.5, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(0.2, -32.8, 2.2, 1.8);
+    ctx.fillRect(3.2, -32.8, 2.2, 1.8);
+
+    // Heavy repeating steel-and-oak crossbow aimed forward
+    ctx.save();
+    ctx.translate(4 - recoil, -18);
+    ctx.fillStyle = flash ? '#ffffff' : '#78350f';
+    ctx.beginPath();
+    ctx.roundRect(-2, -2, 14, 4, 1.5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = flash ? '#ffffff' : '#cbd5e1';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(10, 0, 7.5, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawFrog(
+    ctx: CanvasRenderingContext2D,
+    enemy: EnemyInstance,
+    time: number,
+    flash: boolean,
+    isFrozen: boolean,
+  ): void {
+    const hopPhase = Math.abs(Math.sin(time * 8.5 + enemy.distanceTraveled * 0.14));
+    const hopY = -hopPhase * 9;
+    const stretchY = 1 + hopPhase * 0.16;
+    const squashX = 1 - hopPhase * 0.1;
+
+    ctx.save();
+    ctx.translate(0, hopY);
+    ctx.scale(squashX, stretchY);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+
+    const bodyFill = flash ? '#ffffff' : isFrozen ? '#93c5fd' : '#22c55e';
+    const darkGreen = flash ? '#ffffff' : isFrozen ? '#60a5fa' : '#15803d';
+    const bellyFill = flash ? '#ffffff' : isFrozen ? '#dbeafe' : '#fef9c3';
+
+    // Hind webbed legs (kick backward on hop)
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = darkGreen;
+      ctx.beginPath();
+      ctx.ellipse(-6 + side * 2, 6 + hopPhase * 2, 5.2, 2.8, side * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Plump frog body
+    ctx.fillStyle = bodyFill;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 11.5, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream-yellow belly patch
+    ctx.fillStyle = bellyFill;
+    ctx.beginPath();
+    ctx.ellipse(2, 4.5, 7.2, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute front webbed feet
+    for (const fx of [-4, 5]) {
+      ctx.fillStyle = darkGreen;
+      ctx.beginPath();
+      ctx.ellipse(fx, 8, 3.2, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Bulging golden frog eyes on top of head
+    for (const ex of [-2.5, 4.8]) {
+      ctx.fillStyle = bodyFill;
+      ctx.beginPath();
+      ctx.arc(ex, -6.5, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = flash ? '#ffffff' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(ex + 0.5, -6.5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(ex - 0.6, -7.1, 2.2, 1.1);
+    }
+
+    // Wide frog smile
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(4, -1, 4.8, 0.1, Math.PI * 0.65);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   // =========================================================================
-  // 1) GRUNT (GOBLIN WARRIOR)
+  // 1) GRUNT (4-HEAD DARK-FANTASY GOBLIN RAIDER — INKED & CEL-SHADED)
   // =========================================================================
   private drawGoblinGrunt(
     ctx: CanvasRenderingContext2D,
     enemy: EnemyInstance,
     anim: UnitAnimState,
-    _time: number,
+    time: number,
     flash: boolean,
     isFrozen: boolean,
   ): void {
     const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#38bdf8' : col);
     const swing =
       enemy.attackSwingTimer > 0
-        ? Math.sin((enemy.attackSwingTimer / 0.25) * Math.PI) * 1.3
+        ? Math.sin((enemy.attackSwingTimer / 0.25) * Math.PI) * 1.45
         : 0;
-    const legSwing = anim.isMoving ? Math.sin(anim.walkPhase) * 4 : 0;
+    const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 6 : 0;
+    const scarfWave = Math.sin(time * 8 + enemy.distanceTraveled * 0.05) * 3;
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = 'round';
 
-    // Waddling little legs
-    ctx.fillStyle = c('#4d7c0f');
+    // 1. Tattered Crimson Raider Scarf trailing behind
+    ctx.fillStyle = c('#991b1b');
     ctx.beginPath();
-    ctx.ellipse(-4 + legSwing, 8, 3.5, 4.2, 0, 0, Math.PI * 2);
-    ctx.ellipse(4 - legSwing, 8, 3.5, 4.2, 0, 0, Math.PI * 2);
+    ctx.moveTo(-5, -18);
+    ctx.quadraticCurveTo(-16, -15 + scarfWave, -21, -5 + scarfWave);
+    ctx.lineTo(-12, -5 + scarfWave * 0.5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Tattered Leather Vest Torso
-    const vestGrad = ctx.createLinearGradient(-8, -5, 8, 8);
-    vestGrad.addColorStop(0, c('#92400e'));
-    vestGrad.addColorStop(1, c('#451a03'));
+    // 2. 4-Head Athletic Articulated Legs & Strapped Leather Raider Boots
+    for (const side of [-1, 1]) {
+      const sOff = side === -1 ? stride : -stride;
+      const hipX = side * 3.8;
+      const footX = hipX + sOff;
+      // Muscular thigh + shin
+      ctx.strokeStyle = flash ? '#ffffff' : INK;
+      ctx.lineWidth = 6.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hipX, 1);
+      ctx.lineTo(hipX + sOff * 0.55, 8);
+      ctx.lineTo(footX, 14);
+      ctx.stroke();
+      ctx.strokeStyle = c('#4d7c0f');
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      // Leather shin wrap & iron-toed boot
+      ctx.strokeStyle = flash ? '#ffffff' : INK;
+      ctx.lineWidth = 1.8;
+      ctx.fillStyle = c('#44403c');
+      ctx.beginPath();
+      ctx.roundRect(footX - 3.5, 11, 8, 5, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 3. Tapered 4-Head Raider Torso (Leather Brigandine + Tattered Loincloth)
+    const vestGrad = ctx.createLinearGradient(-9, -18, 9, 4);
+    vestGrad.addColorStop(0, c('#78350f'));
+    vestGrad.addColorStop(0.55, c('#451a03'));
+    vestGrad.addColorStop(1, c('#291308'));
     ctx.fillStyle = vestGrad;
     ctx.beginPath();
-    ctx.roundRect(-8, -4, 16, 12, 4);
+    ctx.moveTo(-8.5, -17);
+    ctx.lineTo(8.5, -17);
+    ctx.lineTo(6.5, 1);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(-6.5, 1);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     if (!flash) {
-      ctx.fillStyle = '#ca8a04';
-      ctx.fillRect(-8, 3, 16, 2.5);
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-6.5, -16);
+      ctx.lineTo(5.5, -2);
+      ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-7, -2.5, 14, 3);
+      ctx.strokeRect(-7, -2.5, 14, 3);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-2, -3, 4, 4);
     }
 
-    // Long Pointed Goblin Ears
+    // Scrap-Iron Spiked Shoulder Pauldron
+    ctx.fillStyle = c('#64748b');
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(-9, -14.5, 4.8, 4.2, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = c('#cbd5e1');
+    ctx.beginPath();
+    ctx.moveTo(-11, -17.5);
+    ctx.lineTo(-15, -22.5);
+    ctx.lineTo(-8, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Compact 4-Head Goblin Head (1/4 body height) + Notched Long Ears + Skullcap
     ctx.fillStyle = c('#65a30d');
     ctx.beginPath();
-    ctx.moveTo(-6, -11);
-    ctx.lineTo(-17, -15);
-    ctx.lineTo(-7, -7);
+    ctx.moveTo(-5, -24);
+    ctx.lineTo(-16, -28);
+    ctx.lineTo(-11, -21);
+    ctx.lineTo(-5, -20);
     ctx.closePath();
-    ctx.moveTo(6, -11);
-    ctx.lineTo(15, -14);
-    ctx.lineTo(7, -7);
+    ctx.moveTo(5, -24);
+    ctx.lineTo(15, -27);
+    ctx.lineTo(10, -21);
+    ctx.lineTo(5, -20);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // SD Goblin Head
-    const headGrad = ctx.createRadialGradient(-2, -13, 2, 0, -10, 10);
-    headGrad.addColorStop(0, c('#a3e635'));
-    headGrad.addColorStop(1, c('#4d7c0f'));
+    const headGrad = ctx.createRadialGradient(-1, -25, 1.5, 0, -23, 7);
+    headGrad.addColorStop(0, c('#84cc16'));
+    headGrad.addColorStop(0.6, c('#4d7c0f'));
+    headGrad.addColorStop(1, c('#2f4f0a'));
     ctx.fillStyle = headGrad;
     ctx.beginPath();
-    ctx.arc(0, -10, 8.2, 0, Math.PI * 2);
+    ctx.ellipse(0.5, -23, 6.2, 5.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    if (!flash) {
-      // Mischievous yellow eyes & toothy grin
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(0, -12, 2.6, 2.4);
-      ctx.fillRect(4.2, -12, 2.6, 2.4);
-      ctx.fillStyle = '#1c1917';
-      ctx.fillRect(1, -7.5, 5, 1.5);
-    }
-
-    // Right Hand: Spiked Wooden Club!
-    ctx.save();
-    ctx.translate(8, 0);
-    ctx.rotate(-0.45 + swing);
-    ctx.fillStyle = c('#78350f');
+    // Riveted Iron Raider Skullcap
+    const capGrad = ctx.createLinearGradient(-6, -30, 6, -24);
+    capGrad.addColorStop(0, c('#94a3b8'));
+    capGrad.addColorStop(0.55, c('#475569'));
+    capGrad.addColorStop(1, c('#1e293b'));
+    ctx.fillStyle = capGrad;
     ctx.beginPath();
-    ctx.moveTo(-1.5, 4);
-    ctx.lineTo(-3.5, -12);
-    ctx.lineTo(3.5, -12);
-    ctx.lineTo(1.5, 4);
+    ctx.arc(0.5, -24.5, 6.5, Math.PI * 1.04, Math.PI * 1.98);
+    ctx.quadraticCurveTo(0.5, -26.5, -6, -24.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Metal spikes on club
+    ctx.fillStyle = c('#cbd5e1');
+    ctx.beginPath();
+    ctx.moveTo(-1.2, -31);
+    ctx.lineTo(0.5, -35);
+    ctx.lineTo(2.2, -31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!flash) {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0.2, -24, 2.0, 1.5);
+      ctx.fillRect(3.6, -24, 2.0, 1.5);
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(0.5, -20.2, 4.8, 1.7);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(1, -20.2, 1.2, 1.4);
+      ctx.fillRect(3.8, -20.2, 1.2, 1.4);
+    }
+
+    // 5. Left Arm + Spiked Wooden Buckler
+    ctx.save();
+    ctx.translate(-8.5, -7);
+    ctx.fillStyle = c('#713f12');
+    ctx.strokeStyle = flash ? '#ffffff' : '#64748b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 4.8, 7.2, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
     if (!flash) {
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(-5, -10, 2.5, 2);
-      ctx.fillRect(2.5, -8, 2.5, 2);
-      ctx.fillRect(-5, -5, 2.5, 2);
+      ctx.beginPath();
+      ctx.arc(0, 0, 2, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
+
+    // 6. Right Arm + Wicked Notched Dark-Steel Goblin Cleaver
+    ctx.save();
+    ctx.translate(9, -11);
+    ctx.rotate(-0.35 + swing);
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = c('#4d7c0f');
+    ctx.beginPath();
+    ctx.roundRect(-2.2, -2, 4.4, 8, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = c('#ca8a04');
+    ctx.fillRect(-4.5, -2.5, 9, 2.4);
+    ctx.strokeRect(-4.5, -2.5, 9, 2.4);
+    const bladeGrad = ctx.createLinearGradient(-4, -22, 6, -2);
+    bladeGrad.addColorStop(0, c('#e2e8f0'));
+    bladeGrad.addColorStop(0.5, c('#64748b'));
+    bladeGrad.addColorStop(1, c('#1e293b'));
+    ctx.fillStyle = bladeGrad;
+    ctx.beginPath();
+    ctx.moveTo(-2, -2.5);
+    ctx.lineTo(-2.5, -18);
+    ctx.quadraticCurveTo(2, -23, 6.2, -18.5);
+    ctx.lineTo(4.2, -13);
+    ctx.lineTo(5.6, -11);
+    ctx.lineTo(3, -2.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
   // =========================================================================
-  // 2) ARMORED KNIGHT (DARK KNIGHT — HIGH PHYSICAL ARMOR)
+  // 2) ARMORED KNIGHT (4-HEAD DREAD OBSIDIAN DEATH KNIGHT — HIGH ARMOR)
   // =========================================================================
   private drawArmoredKnight(
     ctx: CanvasRenderingContext2D,
@@ -239,110 +579,239 @@ export class EnemyArtRenderer {
     const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#38bdf8' : col);
     const swing =
       enemy.attackSwingTimer > 0
-        ? Math.sin((enemy.attackSwingTimer / 0.25) * Math.PI) * 1.15
+        ? Math.sin((enemy.attackSwingTimer / 0.25) * Math.PI) * 1.25
         : 0;
-    const step = anim.isMoving ? Math.sin(anim.walkPhase) * 3 : 0;
+    const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 5.2 : 0;
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
 
-    // Heavy Iron Greaves (Boots)
-    ctx.fillStyle = c('#334155');
-    ctx.fillRect(-8 + step, 6, 6, 6);
-    ctx.strokeRect(-8 + step, 6, 6, 6);
-    ctx.fillRect(2 - step, 6, 6, 6);
-    ctx.strokeRect(2 - step, 6, 6, 6);
-
-    // Metallic Steel Plate Armor Body (Gleaming Specular Highlight Gradient!)
-    const steelGrad = ctx.createLinearGradient(-12, -10, 12, 10);
-    steelGrad.addColorStop(0, c('#f1f5f9'));
-    steelGrad.addColorStop(0.35, c('#94a3b8'));
-    steelGrad.addColorStop(0.7, c('#475569'));
-    steelGrad.addColorStop(1, c('#1e293b'));
-    ctx.fillStyle = steelGrad;
+    // 1. Long Sweeping Tattered Dark-Crimson Dread Cloak
+    const capeGrad = ctx.createLinearGradient(-16, -26, -8, 16);
+    capeGrad.addColorStop(0, c('#7f1d1d'));
+    capeGrad.addColorStop(1, c('#24060a'));
+    ctx.fillStyle = capeGrad;
     ctx.beginPath();
-    ctx.roundRect(-12, -8, 24, 17, 5);
-    ctx.fill();
-    ctx.stroke();
-
-    // Heavy Spiked Shoulder Pauldrons
-    ctx.fillStyle = steelGrad;
-    ctx.beginPath();
-    ctx.arc(-11, -6, 6, 0, Math.PI * 2);
-    ctx.arc(11, -6, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Full-Plate Horned Dark Helm
-    ctx.fillStyle = steelGrad;
-    ctx.beginPath();
-    ctx.roundRect(-9.5, -22, 19, 16, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    // Steel Horns
-    ctx.fillStyle = c('#cbd5e1');
-    ctx.beginPath();
-    ctx.moveTo(-8, -20);
-    ctx.lineTo(-14, -27);
-    ctx.lineTo(-4, -21);
-    ctx.closePath();
-    ctx.moveTo(8, -20);
-    ctx.lineTo(14, -27);
-    ctx.lineTo(4, -21);
+    ctx.moveTo(-10, -24);
+    ctx.bezierCurveTo(-22, -8, -24, 6, -18, 16);
+    ctx.lineTo(-10, 12);
+    ctx.lineTo(-4, 16);
+    ctx.lineTo(9, 12);
+    ctx.lineTo(9, -24);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    if (!flash) {
-      // Dark Visor Slit with Glowing Crimson Eyes!
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(-6, -15, 13, 4);
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(-2, -14, 3, 2);
-      ctx.fillRect(3.5, -14, 3, 2);
+    // 2. 4-Head Long Armored Plate Legs (Thighs + Bronze Knee Cops + Greaves + Sabatons)
+    const legGrad = ctx.createLinearGradient(-10, -2, 10, 16);
+    legGrad.addColorStop(0, c('#94a3b8'));
+    legGrad.addColorStop(0.55, c('#475569'));
+    legGrad.addColorStop(1, c('#1e293b'));
+    for (const side of [-1, 1]) {
+      const sOff = side === -1 ? stride : -stride;
+      const hipX = side * 5.2;
+      const footX = hipX + sOff;
+      // Armored thigh + greave
+      ctx.fillStyle = legGrad;
+      ctx.beginPath();
+      ctx.moveTo(hipX - 3.6, -2);
+      ctx.lineTo(hipX + 3.6, -2);
+      ctx.lineTo(footX + 3.4, 13);
+      ctx.lineTo(footX - 3.4, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Pointed steel sabaton boot
+      ctx.fillStyle = c('#334155');
+      ctx.beginPath();
+      ctx.moveTo(footX - 3.8, 12);
+      ctx.lineTo(footX + 5.5, 13.5);
+      ctx.lineTo(footX + 4.5, 16.5);
+      ctx.lineTo(footX - 4, 16.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Gold knee guard
+      ctx.fillStyle = c('#ca8a04');
+      ctx.beginPath();
+      ctx.moveTo(hipX + sOff * 0.45, 3);
+      ctx.lineTo(hipX + sOff * 0.45 + 3.8, 6.2);
+      ctx.lineTo(hipX + sOff * 0.45, 9.2);
+      ctx.lineTo(hipX + sOff * 0.45 - 3.8, 6.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     }
 
-    // Right Hand: Heavy Steel Greatsword
-    ctx.save();
-    ctx.translate(-12, 0);
-    ctx.rotate(-0.55 - swing);
-    const bladeGrad = ctx.createLinearGradient(-3, -22, 3, 0);
-    bladeGrad.addColorStop(0, c('#f8fafc'));
-    bladeGrad.addColorStop(1, c('#64748b'));
-    ctx.fillStyle = bladeGrad;
+    // 3. Heroic 4-Head Tapered Gothic Cuirass & Segmented Waist Tassets
+    const steelGrad = ctx.createLinearGradient(-13, -26, 13, 2);
+    steelGrad.addColorStop(0, c('#cbd5e1'));
+    steelGrad.addColorStop(0.35, c('#64748b'));
+    steelGrad.addColorStop(0.72, c('#334155'));
+    steelGrad.addColorStop(1, c('#0f172a'));
+    ctx.fillStyle = steelGrad;
     ctx.beginPath();
-    ctx.moveTo(-3, 0);
-    ctx.lineTo(-2.5, -19);
-    ctx.lineTo(0, -24);
-    ctx.lineTo(2.5, -19);
-    ctx.lineTo(3, 0);
+    ctx.moveTo(-12.5, -24);
+    ctx.lineTo(12.5, -24);
+    ctx.lineTo(9.5, -4);
+    ctx.lineTo(11, 3);
+    ctx.lineTo(0, 7.5);
+    ctx.lineTo(-11, 3);
+    ctx.lineTo(-9.5, -4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = c('#f59e0b');
-    ctx.fillRect(-6, -1, 12, 3);
-    ctx.restore();
 
-    // Left Hand: Massive Riveted Iron Tower Shield!
-    const shGrad = ctx.createLinearGradient(5, -11, 19, 12);
-    shGrad.addColorStop(0, c('#e2e8f0'));
-    shGrad.addColorStop(0.5, c('#64748b'));
-    shGrad.addColorStop(1, c('#1e293b'));
-    ctx.fillStyle = shGrad;
+    if (!flash) {
+      // Gothic tarnished-gold filigree ribs & waist belt
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(0, 5);
+      ctx.moveTo(-8.5, -20);
+      ctx.lineTo(0, -13);
+      ctx.lineTo(8.5, -20);
+      ctx.stroke();
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-9.5, -5.5, 19, 3.4);
+      ctx.strokeRect(-9.5, -5.5, 19, 3.4);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-2.8, -6, 5.6, 4.4);
+    }
+
+    // 4. Layered Horned Gothic Shoulder Pauldrons
+    for (const dir of [-1, 1]) {
+      ctx.fillStyle = steelGrad;
+      ctx.strokeStyle = flash ? '#ffffff' : INK;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(dir * 12.5, -21, 6.8, 5.8, dir * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#eab308');
+      ctx.beginPath();
+      ctx.moveTo(dir * 14, -24.5);
+      ctx.lineTo(dir * 20, -31);
+      ctx.lineTo(dir * 10, -25.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 5. Compact 4-Head Dread Horned Helm (~11px tall) + Sweeping Horns
+    ctx.fillStyle = steelGrad;
     ctx.beginPath();
-    ctx.roundRect(5, -10, 13, 21, 3);
+    ctx.moveTo(-6.8, -24.5);
+    ctx.lineTo(-7.2, -35);
+    ctx.quadraticCurveTo(0, -39.5, 7.2, -35);
+    ctx.lineTo(6.8, -24.5);
+    ctx.quadraticCurveTo(0, -22.5, -6.8, -24.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = c('#e2e8f0');
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(dir * 6, -34.5);
+      ctx.quadraticCurveTo(dir * 15.5, -37.5, dir * 13, -45.5);
+      ctx.quadraticCurveTo(dir * 10, -39.5, dir * 3.8, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (!flash) {
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(-5.2, -32.2, 10.4, 3.4);
+      ctx.fillRect(-1.2, -32.2, 2.4, 7.2);
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 5;
+      ctx.fillRect(-3.8, -31.4, 2.4, 1.8);
+      ctx.fillRect(1.5, -31.4, 2.4, 1.8);
+      ctx.shadowBlur = 0;
+    }
+
+    // 6. Right Arm & Long Runic Flamberge Greatsword
+    ctx.save();
+    ctx.translate(-13, -12);
+    ctx.rotate(-0.48 - swing);
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.9;
+    const bladeGrad = ctx.createLinearGradient(-3.5, -34, 3.5, 0);
+    bladeGrad.addColorStop(0, c('#f8fafc'));
+    bladeGrad.addColorStop(0.5, c('#64748b'));
+    bladeGrad.addColorStop(1, c('#1e293b'));
+    ctx.fillStyle = bladeGrad;
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 0);
+    ctx.lineTo(-3.6, -27);
+    ctx.lineTo(0, -35);
+    ctx.lineTo(3.6, -27);
+    ctx.lineTo(3.2, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
     if (!flash) {
-      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(7.5, -7.5, 8, 16);
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.lineTo(0, -26);
+      ctx.stroke();
+    }
+    ctx.fillStyle = c('#eab308');
+    ctx.beginPath();
+    ctx.moveTo(-7.5, -2);
+    ctx.lineTo(7.5, -2);
+    ctx.lineTo(5.5, 1.8);
+    ctx.lineTo(-5.5, 1.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Left Hand: Tall Gothic Kite/Tower Shield
+    const shGrad = ctx.createLinearGradient(5, -22, 20, 10);
+    shGrad.addColorStop(0, c('#cbd5e1'));
+    shGrad.addColorStop(0.42, c('#475569'));
+    shGrad.addColorStop(1, c('#0f172a'));
+    ctx.fillStyle = shGrad;
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(5.5, -21);
+    ctx.lineTo(19.5, -21);
+    ctx.lineTo(19.5, 0);
+    ctx.quadraticCurveTo(19.5, 9, 12.5, 13.5);
+    ctx.quadraticCurveTo(5.5, 9, 5.5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    if (!flash) {
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(7.8, -18.5);
+      ctx.lineTo(17.2, -18.5);
+      ctx.lineTo(17.2, -1);
+      ctx.quadraticCurveTo(17.2, 6.5, 12.5, 10.2);
+      ctx.quadraticCurveTo(7.8, 6.5, 7.8, -1);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(11.4, -15, 2.2, 19);
+      ctx.fillRect(8.8, -8.5, 7.4, 2.2);
     }
   }
 
   // =========================================================================
-  // 3) MAGIC WEAVER (ARCANE SHAMAN — HIGH MAGIC RESISTANCE)
+  // 3) MAGIC WEAVER (4-HEAD ABYSSAL CULTIST ARCH-WARLOCK — HIGH MAGIC RESIST)
   // =========================================================================
   private drawMagicWeaver(
     ctx: CanvasRenderingContext2D,
@@ -351,90 +820,179 @@ export class EnemyArtRenderer {
     isFrozen: boolean,
   ): void {
     const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#38bdf8' : col);
-    const hemWave = Math.sin(time * 5.5) * 2.5;
+    const hemWave = Math.sin(time * 5.5) * 3.5;
 
-    // Orbiting Translucent Purple Magic Barrier Ring (Signals High Magic Resist!)
+    // 1. Orbiting Arcane Magic-Resist Barrier Ring
     if (!flash) {
       ctx.save();
-      ctx.scale(1, 0.55);
+      ctx.translate(0, 10);
+      ctx.scale(1, 0.5);
       ctx.rotate(time * 2.2);
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
       ctx.lineWidth = 2.4;
-      ctx.setLineDash([7, 5]);
+      ctx.setLineDash([8, 5]);
       ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      // 3 glowing orbiting arcane rune orbs
-      ctx.fillStyle = '#e879f9';
-      for (let i = 0; i < 3; i++) {
-        const a = (i * Math.PI * 2) / 3;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.fillStyle = i % 2 === 0 ? '#f0abfc' : '#38bdf8';
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * 21, Math.sin(a) * 21, 3, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * 26, Math.sin(a) * 26, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
 
-    // Floating Indigo & Purple Mystic Robe (Bezier flowing hem)
-    const robeGrad = ctx.createLinearGradient(-10, -14, 10, 12);
-    robeGrad.addColorStop(0, c('#7c3aed'));
-    robeGrad.addColorStop(0.55, c('#4c1d95'));
-    robeGrad.addColorStop(1, c('#1e1b4b'));
-    ctx.fillStyle = robeGrad;
-    ctx.beginPath();
-    ctx.moveTo(-7, -10);
-    ctx.bezierCurveTo(-12, -2, -13 + hemWave, 8, -9 + hemWave, 13);
-    ctx.quadraticCurveTo(0, 9, 9 + hemWave * 0.6, 13);
-    ctx.bezierCurveTo(12, 6, 11, -3, 7, -10);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Mysterious Deep Pointed Hood
-    ctx.fillStyle = c('#5b21b6');
-    ctx.beginPath();
-    ctx.moveTo(-10, -9);
-    ctx.quadraticCurveTo(-8, -24, 1, -24);
-    ctx.quadraticCurveTo(10, -21, 10, -9);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Deep Shadowed Face + Glowing Twin Arcane Eyes!
+    // 2. Floating Abyssal Rune Halo behind Tall Hood
     if (!flash) {
-      ctx.fillStyle = '#090414';
+      ctx.save();
+      ctx.translate(0, -30);
+      ctx.rotate(-time * 1.4);
+      ctx.strokeStyle = 'rgba(216, 180, 254, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.ellipse(2, -14, 6.2, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f0abfc';
-      ctx.beginPath();
-      ctx.arc(0.5, -14.5, 1.8, 0, Math.PI * 2);
-      ctx.arc(5, -14.5, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
 
-    // Floating Rune Staff
-    ctx.save();
-    ctx.translate(12, -4 + Math.sin(time * 5) * 2);
-    ctx.strokeStyle = c('#a855f7');
-    ctx.lineWidth = 2.6;
+    // 3. Tall 4-Head Flowing Indigo-Obsidian Ritual Warlock Robes
+    const robeGrad = ctx.createLinearGradient(-13, -24, 13, 18);
+    robeGrad.addColorStop(0, c('#6d28d9'));
+    robeGrad.addColorStop(0.5, c('#3b0764'));
+    robeGrad.addColorStop(1, c('#140826'));
+    ctx.fillStyle = robeGrad;
     ctx.beginPath();
-    ctx.moveTo(0, 10);
-    ctx.lineTo(0, -10);
-    ctx.stroke();
-    ctx.fillStyle = c('#f0abfc');
-    ctx.beginPath();
-    ctx.arc(0, -12, 4, 0, Math.PI * 2);
+    ctx.moveTo(-8.5, -22);
+    ctx.bezierCurveTo(-13, -8, -16 + hemWave, 8, -11 + hemWave, 18);
+    ctx.lineTo(-4 + hemWave * 0.7, 13);
+    ctx.lineTo(0 + hemWave * 0.5, 19);
+    ctx.lineTo(5 + hemWave * 0.5, 13);
+    ctx.lineTo(11 + hemWave * 0.6, 18);
+    ctx.bezierCurveTo(14, 7, 13, -8, 8.5, -22);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+
+    // Long Gold-Trimmed Center Stole & Waist Sash
+    if (!flash) {
+      ctx.fillStyle = '#4c1d95';
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-3.5, -20);
+      ctx.lineTo(3.5, -20);
+      ctx.lineTo(5, 13);
+      ctx.lineTo(0, 16.5);
+      ctx.lineTo(-5, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-8, -7, 16, 2.5);
+    }
+
+    // Wide Draped Bell Sleeves & Spiked Shoulder Mantle
+    ctx.fillStyle = c('#334155');
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-13.5, -19);
+    ctx.quadraticCurveTo(0, -25, 13.5, -19);
+    ctx.lineTo(10.5, -14);
+    ctx.quadraticCurveTo(0, -17, -10.5, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Compact 4-Head Pointed Cultist Hood (~12px tall) + Glowing Eyes
+    const hoodGrad = ctx.createLinearGradient(-9, -40, 9, -21);
+    hoodGrad.addColorStop(0, c('#7c3aed'));
+    hoodGrad.addColorStop(0.6, c('#4c1d95'));
+    hoodGrad.addColorStop(1, c('#1e1b4b'));
+    ctx.fillStyle = hoodGrad;
+    ctx.beginPath();
+    ctx.moveTo(-9, -22);
+    ctx.bezierCurveTo(-10, -32, -4, -40, -1, -42);
+    ctx.bezierCurveTo(5, -40, 10, -31, 9, -22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!flash) {
+      ctx.fillStyle = '#070312';
+      ctx.beginPath();
+      ctx.ellipse(1.2, -28.5, 5.2, 5.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f0abfc';
+      ctx.shadowColor = '#e879f9';
+      ctx.shadowBlur = 5;
+      ctx.beginPath();
+      ctx.moveTo(-2, -29.2);
+      ctx.lineTo(0.8, -28.4);
+      ctx.lineTo(-1.2, -27.4);
+      ctx.closePath();
+      ctx.moveTo(4.8, -29.2);
+      ctx.lineTo(2.1, -28.4);
+      ctx.lineTo(4.0, -27.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // 5. Tall Levitating Twisted Dark-Iron Staff + Glowing Void Crystal
+    ctx.save();
+    ctx.translate(14.5, -8 + Math.sin(time * 5.2) * 2.5);
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 22);
+    ctx.quadraticCurveTo(2, 2, 0, -20);
+    ctx.stroke();
+    ctx.strokeStyle = c('#64748b');
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    ctx.strokeStyle = c('#eab308');
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(0, -23, 6, 0.25, Math.PI - 0.25);
+    ctx.stroke();
+
+    if (!flash) {
+      const glow = ctx.createRadialGradient(0, -24, 1, 0, -24, 11);
+      glow.addColorStop(0, '#fdf4ff');
+      glow.addColorStop(0.45, 'rgba(232, 121, 249, 0.85)');
+      glow.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -24, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = c('#e879f9');
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -30);
+    ctx.lineTo(4, -24);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(-4, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
   // =========================================================================
-  // 4) FLYING WYVERN (DRAGON-WINGED AERIAL BEAST)
+  // 4) FLYING WYVERN (CRIMSON DREAD WYVERN — INKED DRAGON-WINGED BEAST)
   // =========================================================================
   private drawFlyingWyvern(
     ctx: CanvasRenderingContext2D,
@@ -445,88 +1003,165 @@ export class EnemyArtRenderer {
     immobile: boolean,
   ): void {
     const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#38bdf8' : col);
-    const flap = immobile ? 0 : Math.sin(time * 16 + enemy.distanceTraveled * 0.08);
-    const wingY = flap * 14;
+    const flap = immobile ? 0 : Math.sin(time * 15 + enemy.distanceTraveled * 0.08);
+    const wingY = flap * 17;
+    const tailWag = immobile ? 0 : Math.sin(time * 9.5) * 6;
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 2.1;
+    ctx.lineJoin = 'round';
 
-    // 1. Back Bat Wing (darker crimson membrane)
-    ctx.fillStyle = c('#7f1d1d');
+    // 1. Far-Side Dragon Bat Wing (deep crimson-obsidian membrane with wing-bone ribs)
+    ctx.fillStyle = c('#5c1218');
     ctx.beginPath();
-    ctx.moveTo(-2, -2);
-    ctx.quadraticCurveTo(-14, -18 - wingY * 0.7, -23, -8 - wingY);
-    ctx.quadraticCurveTo(-14, -2 - wingY * 0.4, -8, 2);
+    ctx.moveTo(0, -4);
+    ctx.quadraticCurveTo(-15, -24 - wingY * 0.75, -31, -11 - wingY);
+    ctx.quadraticCurveTo(-22, -4 - wingY * 0.5, -20, 2 - wingY * 0.35);
+    ctx.quadraticCurveTo(-11, -2 - wingY * 0.2, -5, 3);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 2. Long Whipping Dragon Tail (Bezier)
-    const tailWag = immobile ? 0 : Math.sin(time * 10) * 5;
+    // 2. Spined Whipping Dragon Tail with Spade Barb Tip
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-7, 2);
-    ctx.bezierCurveTo(-16, 4, -22, 2 + tailWag, -27, -2 + tailWag);
+    ctx.moveTo(-10, 2);
+    ctx.bezierCurveTo(-20, 6, -28, 3 + tailWag, -36, -3 + tailWag);
     ctx.stroke();
-    ctx.strokeStyle = c('#b91c1c');
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = c('#991b1b');
+    ctx.lineWidth = 3.2;
     ctx.stroke();
-
-    // 3. Sleek Scaled Red-Brown Wyvern Body
-    const bodyGrad = ctx.createLinearGradient(-10, -6, 12, 6);
-    bodyGrad.addColorStop(0, c('#dc2626'));
-    bodyGrad.addColorStop(1, c('#7c2d12'));
-    ctx.fillStyle = bodyGrad;
+    // Spade tail barb
+    ctx.fillStyle = c('#1e293b');
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 12, 6.5, -0.1, 0, Math.PI * 2);
+    ctx.moveTo(-34, -2 + tailWag);
+    ctx.lineTo(-42, -5 + tailWag);
+    ctx.lineTo(-37, 2 + tailWag);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 4. Horned Dragon Head & Snout
-    ctx.fillStyle = c('#dc2626');
+    // 3. Muscular Armored Wyvern Body with Pale-Gold Segmented Belly Plates
+    const bodyGrad = ctx.createLinearGradient(-15, -9, 15, 9);
+    bodyGrad.addColorStop(0, c('#dc2626'));
+    bodyGrad.addColorStop(0.55, c('#991b1b'));
+    bodyGrad.addColorStop(1, c('#450a0a'));
+    ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.moveTo(8, -4);
-    ctx.lineTo(19, -2);
-    ctx.lineTo(16, 4);
-    ctx.lineTo(7, 3);
-    ctx.closePath();
+    ctx.ellipse(0, 0, 15.5, 8.2, -0.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Sharp dragon horns
-    ctx.fillStyle = c('#fef3c7');
-    ctx.beginPath();
-    ctx.moveTo(9, -4);
-    ctx.lineTo(4, -11);
-    ctx.lineTo(12, -4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+
     if (!flash) {
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(13, -2, 2.5, 2);
+      // Pale-gold dragon belly scales & dorsal ridge spikes
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.ellipse(2, 4.2, 10.5, 3.6, -0.08, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.ellipse(2, 3.6, 8, 2.2, -0.08, 0, Math.PI);
+      ctx.fill();
+      // Dorsal obsidian spines
+      ctx.fillStyle = '#1c1917';
+      for (const sx of [-9, -3, 3]) {
+        ctx.beginPath();
+        ctx.moveTo(sx - 2, -6);
+        ctx.lineTo(sx - 4, -12);
+        ctx.lineTo(sx + 2, -7);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
 
-    // 5. Large Foreground Bat Wing (Dynamic Sin Flap!)
-    const wingGrad = ctx.createLinearGradient(0, -18, 0, 8);
-    wingGrad.addColorStop(0, c('#ef4444'));
-    wingGrad.addColorStop(1, c('#7f1d1d'));
-    ctx.fillStyle = wingGrad;
+    // Curled Talons tucked below torso
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 2.0;
+    ctx.fillStyle = c('#7f1d1d');
     ctx.beginPath();
-    ctx.moveTo(2, -1);
-    ctx.quadraticCurveTo(-8, -22 + wingY * 0.6, -21, -12 + wingY);
-    ctx.quadraticCurveTo(-13, -4 + wingY * 0.5, -14, 3 + wingY * 0.4);
-    ctx.quadraticCurveTo(-6, 0, 4, 3);
+    ctx.moveTo(-2, 6);
+    ctx.lineTo(-5, 13);
+    ctx.lineTo(1, 11);
+    ctx.lineTo(5, 14);
+    ctx.lineTo(6, 7);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // 4. Fierce Horned Dragon Skull, Open Fang-Lined Jaw & Swept Obsidian Horns
+    ctx.fillStyle = c('#b91c1c');
+    ctx.beginPath();
+    ctx.moveTo(10, -7);
+    ctx.lineTo(25, -4);
+    ctx.lineTo(23, 1);
+    ctx.lineTo(15, 1);
+    ctx.lineTo(21, 5.5);
+    ctx.lineTo(10, 5.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin Swept-Back Obsidian Dragon Horns
+    ctx.fillStyle = c('#e2e8f0');
+    ctx.beginPath();
+    ctx.moveTo(11, -6.5);
+    ctx.quadraticCurveTo(4, -14, 1, -16.5);
+    ctx.quadraticCurveTo(9, -12, 15, -6.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!flash) {
+      // Blazing molten-gold eye & ivory fangs
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(14.5, -4.2);
+      ctx.lineTo(19, -3);
+      ctx.lineTo(15, -1.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(19.5, 0.5, 1.8, 2.2);
+      ctx.fillRect(16.5, 0.5, 1.6, 1.9);
+    }
+
+    // 5. Large Foreground Bat Wing with Inked Wing-Bone Struts & Clawed Thumb!
+    const wingGrad = ctx.createLinearGradient(0, -24 + wingY, 0, 10);
+    wingGrad.addColorStop(0, c('#ef4444'));
+    wingGrad.addColorStop(0.55, c('#991b1b'));
+    wingGrad.addColorStop(1, c('#450a0a'));
+    ctx.fillStyle = wingGrad;
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(4, -2);
+    ctx.quadraticCurveTo(-8, -26 + wingY * 0.65, -28, -14 + wingY);
+    ctx.quadraticCurveTo(-20, -6 + wingY * 0.55, -21, 4 + wingY * 0.45);
+    ctx.quadraticCurveTo(-13, 0 + wingY * 0.3, -11, 7 + wingY * 0.25);
+    ctx.quadraticCurveTo(-4, 2, 5, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inked wing-bone ribs & thumb claw
+    if (!flash) {
+      ctx.strokeStyle = '#291010';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(2, -2);
+      ctx.lineTo(-20, 2 + wingY * 0.45);
+      ctx.moveTo(2, -2);
+      ctx.lineTo(-11, 5 + wingY * 0.25);
+      ctx.stroke();
+    }
   }
 
   // =========================================================================
-  // 5) BOMB RUSHER (CRAZED GOBLIN FANATIC WITH SIZZLING BOMB!)
+  // 5) BOMB RUSHER (4-HEAD CRAZED GOBLIN SAPPER WITH IRON SIEGE BOMB!)
   // =========================================================================
   private drawBombRusher(
     ctx: CanvasRenderingContext2D,
@@ -536,87 +1171,191 @@ export class EnemyArtRenderer {
     isFrozen: boolean,
   ): void {
     const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#38bdf8' : col);
-    const legSpin = anim.isMoving ? Math.sin(anim.walkPhase * 2.2) * 6 : 0;
+    const legSpin = anim.isMoving ? Math.sin(anim.walkPhase * 2.2) * 8.5 : 0;
+    const bandanaWave = Math.sin(time * 20) * 4.5;
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = 'round';
 
-    // Rapidly churning little sprint legs
-    ctx.fillStyle = c('#4d7c0f');
+    // 1. Streaming Crimson Fanatic Bandana Tails
+    ctx.fillStyle = c('#dc2626');
     ctx.beginPath();
-    ctx.ellipse(-4 + legSpin, 7, 3.5, 4, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(4 - legSpin, 7, 3.5, 4, -0.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Small agile goblin torso
-    ctx.fillStyle = c('#7f1d1d');
-    ctx.beginPath();
-    ctx.roundRect(-7, -3, 14, 10, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // Crazed Goblin Head + Red Fanatic Bandana!
-    ctx.fillStyle = c('#65a30d');
-    ctx.beginPath();
-    ctx.arc(1, -8, 6.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Red bandana & fluttering tail
-    ctx.fillStyle = c('#ef4444');
-    ctx.fillRect(-6, -12, 14, 3.5);
-    ctx.strokeRect(-6, -12, 14, 3.5);
-    ctx.beginPath();
-    ctx.moveTo(-6, -10);
-    ctx.lineTo(-14, -7 + Math.sin(time * 18) * 3);
-    ctx.lineTo(-6, -8);
+    ctx.moveTo(-5, -22);
+    ctx.quadraticCurveTo(-15, -23 + bandanaWave * 0.5, -22, -16 + bandanaWave);
+    ctx.lineTo(-18, -12 + bandanaWave);
+    ctx.quadraticCurveTo(-12, -17 + bandanaWave * 0.4, -5, -19);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    if (!flash) {
-      // Wide manic eyes
-      ctx.fillStyle = '#ffffff';
+    // 2. 4-Head Frantically Sprinting Articulated Legs & Iron-Toed Boots
+    for (const side of [-1, 1]) {
+      const sOff = side === -1 ? legSpin : -legSpin;
+      const hipX = side * 3.8;
+      const footX = hipX + sOff;
+      ctx.strokeStyle = flash ? '#ffffff' : INK;
+      ctx.lineWidth = 5.8;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(2, -8, 2.2, 0, Math.PI * 2);
-      ctx.arc(6, -8, 2.2, 0, Math.PI * 2);
+      ctx.moveTo(hipX, 0);
+      ctx.lineTo(hipX + sOff * 0.55, 8);
+      ctx.lineTo(footX, 14);
+      ctx.stroke();
+      ctx.strokeStyle = c('#4d7c0f');
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.strokeStyle = flash ? '#ffffff' : INK;
+      ctx.lineWidth = 1.8;
+      ctx.fillStyle = c('#292524');
+      ctx.beginPath();
+      ctx.roundRect(footX - 3.6, 11.5, 7.8, 4.6, 2);
       ctx.fill();
-      ctx.fillStyle = '#1c1917';
-      ctx.fillRect(2, -8.5, 1.2, 1.2);
-      ctx.fillRect(6, -8.5, 1.2, 1.2);
+      ctx.stroke();
     }
 
-    // Giant Black Iron Bomb Hoisted Overhead with Live Sparkling Fuse!
-    const bombGrad = ctx.createRadialGradient(-3, -24, 2, 0, -21, 10);
-    bombGrad.addColorStop(0, c('#52525b'));
-    bombGrad.addColorStop(0.55, c('#18181b'));
+    // 3. Agile 4-Head Scorched Leather Sapper Torso & Bandolier
+    const vestGrad = ctx.createLinearGradient(-8, -16, 8, 2);
+    vestGrad.addColorStop(0, c('#991b1b'));
+    vestGrad.addColorStop(1, c('#450a0a'));
+    ctx.fillStyle = vestGrad;
+    ctx.beginPath();
+    ctx.moveTo(-7.5, -15.5);
+    ctx.lineTo(7.5, -15.5);
+    ctx.lineTo(6.2, 1.5);
+    ctx.lineTo(-6.2, 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!flash) {
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.lineTo(5.5, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-3.2, -10.5, 2.6, 3.6);
+      ctx.fillRect(0.8, -6.5, 2.6, 3.6);
+    }
+
+    // 4. Compact 4-Head Crazed Goblin Head + Ears + Crimson Bandana
+    ctx.fillStyle = c('#65a30d');
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-5, -22);
+    ctx.lineTo(-14.5, -25);
+    ctx.lineTo(-6, -18.5);
+    ctx.closePath();
+    ctx.moveTo(5.5, -22);
+    ctx.lineTo(14.5, -24);
+    ctx.lineTo(6.5, -18.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const headGrad = ctx.createRadialGradient(0, -23, 1.5, 1, -21, 7);
+    headGrad.addColorStop(0, c('#a3e635'));
+    headGrad.addColorStop(1, c('#4d7c0f'));
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.arc(0.5, -21, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = c('#ef4444');
+    ctx.fillRect(-5.5, -25.2, 12.2, 3.2);
+    ctx.strokeRect(-5.5, -25.2, 12.2, 3.2);
+
+    if (!flash) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(0.8, -21, 2.1, 0, Math.PI * 2);
+      ctx.arc(4.8, -21, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(1.1, -21, 0.9, 0, Math.PI * 2);
+      ctx.arc(5.1, -21, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(2.8, -17.8, 2.8, 0, Math.PI);
+      ctx.fill();
+    }
+
+    // 5. Raised Articulated Goblin Arms Hoisting Giant Riveted Siege Bomb Overhead!
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 4.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6.5, -13);
+    ctx.lineTo(-10, -29);
+    ctx.moveTo(6.5, -13);
+    ctx.lineTo(10, -29);
+    ctx.stroke();
+    ctx.strokeStyle = c('#65a30d');
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Giant Riveted Iron Siege Bomb with White Skull Mark
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 2.1;
+    const bombGrad = ctx.createRadialGradient(-3.5, -39, 2, 0, -35, 12);
+    bombGrad.addColorStop(0, c('#71717a'));
+    bombGrad.addColorStop(0.45, c('#27272a'));
     bombGrad.addColorStop(1, c('#09090b'));
     ctx.fillStyle = bombGrad;
     ctx.beginPath();
-    ctx.arc(0, -21, 8.8, 0, Math.PI * 2);
+    ctx.arc(0, -35, 10.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Bomb fuse cap & burning wick
-    ctx.fillStyle = c('#71717a');
-    ctx.fillRect(-3, -31, 6, 3);
+    if (!flash) {
+      ctx.strokeStyle = '#52525b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-9.8, -35);
+      ctx.lineTo(9.8, -35);
+      ctx.stroke();
+      ctx.fillStyle = '#e4e4e7';
+      ctx.beginPath();
+      ctx.arc(0, -35.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(-1.8, -36.4, 1.2, 1.2);
+      ctx.fillRect(0.6, -36.4, 1.2, 1.2);
+    }
+
+    // Brass fuse collar, burning wick & blazing spark!
+    ctx.fillStyle = c('#ca8a04');
+    ctx.strokeStyle = flash ? '#ffffff' : INK;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-3.4, -47, 6.8, 3.5);
+    ctx.strokeRect(-3.4, -47, 6.8, 3.5);
     ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(0, -31);
-    ctx.quadraticCurveTo(5, -36, 9, -34);
+    ctx.moveTo(0, -47);
+    ctx.quadraticCurveTo(5.5, -52, 11, -49.5);
     ctx.stroke();
 
-    // Live crackling orange-yellow fuse spark!
     if (!flash) {
-      const spR = 3.5 + Math.sin(time * 36) * 1.8;
-      ctx.fillStyle = '#f97316';
+      const spR = 4 + Math.sin(time * 38) * 1.9;
+      const glow = ctx.createRadialGradient(11, -49.5, 1, 11, -49.5, spR + 4.5);
+      glow.addColorStop(0, '#ffffff');
+      glow.addColorStop(0.35, '#fde047');
+      glow.addColorStop(0.7, 'rgba(249, 115, 22, 0.8)');
+      glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(9, -34, spR + 1.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(9, -34, spR * 0.65, 0, Math.PI * 2);
+      ctx.arc(11, -49.5, spR + 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -741,7 +1480,7 @@ export class EnemyArtRenderer {
     // 6. Colossal Two-Handed Runic Greatsword (Lifts High Overhead During Quake Slam Wind-Up!)
     const attackSwing =
       enemy.attackSwingTimer > 0
-        ? Math.sin((enemy.attackSwingTimer / 0.25) * Math.PI) * 1.1
+        ? Math.sin((enemy.attackSwingTimer / 0.48) * Math.PI) * 1.35
         : 0;
     const swordRot = isWindingUp
       ? -1.45 - Math.sin(windRatio * Math.PI * 0.5) * 0.85
@@ -927,10 +1666,14 @@ export class EnemyArtRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // 4. Giant Skull & Abyssal Void Orb Staff (Raises Skyward While Channeling!)
+    // 4. Giant Skull & Abyssal Void Orb Staff (Raises Skyward While Channeling, Swings on Basic Attack!)
+    const staffSwing =
+      enemy.attackSwingTimer > 0
+        ? Math.sin((enemy.attackSwingTimer / 0.48) * Math.PI) * 1.35
+        : 0;
     ctx.save();
-    ctx.translate(23, isChanneling ? -26 : -8);
-    ctx.rotate(isChanneling ? -0.15 : 0.12);
+    ctx.translate(23 + staffSwing * 4, isChanneling ? -26 : -8);
+    ctx.rotate(isChanneling ? -0.15 : 0.12 + staffSwing);
 
     ctx.strokeStyle = flash ? '#ffffff' : INK;
     ctx.lineWidth = 6.5;
@@ -972,6 +1715,24 @@ export class EnemyArtRenderer {
   // =========================================================================
   // VISUAL STATUS OVERLAYS (FROZEN, POISON, BURN, STUN)
   // =========================================================================
+
+  private drawVineRootOverlay(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    _time: number,
+  ): void {
+    ctx.save();
+    ctx.translate(x, y + r * 0.35);
+
+    // Vectorized Thorny Crown Ring coiled around the rooted enemy (no circular band, no green stalks)
+    const thornSvg = this.getThornCrownSprite();
+    if (thornSvg) {
+      ctx.drawImage(thornSvg, -r * 1.15, -r * 0.48, r * 2.3, r * 1.25);
+    }
+    ctx.restore();
+  }
 
   private drawFrozenCrystalOverlay(
     ctx: CanvasRenderingContext2D,

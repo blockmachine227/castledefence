@@ -35,7 +35,6 @@ export class UIController {
   private canvasEl!: HTMLCanvasElement;
   private mapStatusHudEl!: HTMLElement;
   private radialLayerEl!: HTMLElement;
-  private startBattleEl!: HTMLElement;
   private bottomHudEl!: HTMLElement;
   private sidePanelEl!: HTMLElement;
   private heroModalEl!: HTMLElement;
@@ -59,6 +58,11 @@ export class UIController {
     return this.canvasEl;
   }
 
+  toggleReinforceUpgrade(): void {
+    this.reinforceUpgradeOpen = !this.reinforceUpgradeOpen;
+    this.sync(this.engine.getState(), true);
+  }
+
   private buildShell(): void {
     this.root.innerHTML = `
       <div class="main-layout">
@@ -68,13 +72,6 @@ export class UIController {
               <canvas id="game-canvas" width="${MAP_CONFIG.width}" height="${MAP_CONFIG.height}"></canvas>
               <div class="map-status-hud" id="map-status-hud"></div>
               <div class="radial-menu-layer" id="radial-menu-layer"></div>
-              <div class="start-battle-anchor hidden" id="start-battle-anchor">
-                <div class="start-battle-bubble">START BATTLE!</div>
-                <button class="start-battle-skull-btn" data-action="start-battle" title="해골을 클릭해 전투를 시작하세요!">
-                  <span class="skull-glyph">💀</span>
-                  <span class="skull-label">전투 시작</span>
-                </button>
-              </div>
             </div>
           </div>
           <footer class="bottom-hud" id="bottom-hud"></footer>
@@ -90,22 +87,12 @@ export class UIController {
     this.canvasEl = this.root.querySelector('#game-canvas') as HTMLCanvasElement;
     this.mapStatusHudEl = this.root.querySelector('#map-status-hud') as HTMLElement;
     this.radialLayerEl = this.root.querySelector('#radial-menu-layer') as HTMLElement;
-    this.startBattleEl = this.root.querySelector('#start-battle-anchor') as HTMLElement;
     this.bottomHudEl = this.root.querySelector('#bottom-hud') as HTMLElement;
     this.sidePanelEl = this.root.querySelector('#side-panel') as HTMLElement;
     this.heroModalEl = this.root.querySelector('#hero-modal') as HTMLElement;
     this.overlayModalEl = this.root.querySelector('#overlay-modal') as HTMLElement;
     this.rewardModalEl = this.root.querySelector('#reward-modal') as HTMLElement;
     this.gameOverModalEl = this.root.querySelector('#gameover-modal') as HTMLElement;
-
-    // Floating Kingdom Rush Skull "START BATTLE!" button click
-    this.startBattleEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action="start-battle"]');
-      if (!target) return;
-      this.sound.unlock();
-      this.engine.startNextWave(false);
-    });
 
     // On-map Kingdom Rush Radial Menu clicks & hover previews
     this.radialLayerEl.addEventListener('click', (e) => {
@@ -289,7 +276,7 @@ export class UIController {
     const heroLevelSig = state.hero ? `${state.hero.level}:${state.hero.xp}` : '';
     const heroRespawnBucket = state.hero ? Math.ceil(state.hero.respawnTimer) : 0;
     const skillCdSig = state.hero
-      ? `${Math.ceil(state.hero.skillCooldowns[0])}:${Math.ceil(state.hero.skillCooldowns[1])}:${Math.ceil(state.hero.skillCooldowns[2])}:${Math.ceil(state.hero.bladeDanceTimer)}:${Math.ceil(state.hero.damageReductionTimer)}`
+      ? `${Math.ceil(state.hero.skillCooldowns[0])}:${Math.ceil(state.hero.skillCooldowns[1])}:${Math.ceil(state.hero.skillCooldowns[2])}:${Math.ceil(state.hero.bladeDanceTimer)}:${Math.ceil(state.hero.damageReductionTimer)}:${Math.ceil(state.hero.berserkerTimer * 5)}:${Math.floor(state.hero.compassCharge / 10)}:${state.hero.tyrantStacks}:${state.hero.rewindUsedThisWave ? 1 : 0}:${state.hero.eclipseDarkForm ? 1 : 0}:${state.hero.adaptiveResistType ?? ''}:${state.hero.terrakBonusDamage}:${Math.round(state.hero.terrakBonusSkillPct * 100)}:${Math.ceil(state.hero.terrakWallTimer * 5)}`
       : '';
     const countdownBucket = `${Math.ceil(state.wave.lanes.north.countdown)}:${Math.ceil(state.wave.lanes.south.countdown)}`;
     const hornBucket = Math.ceil(state.modifiers.goldenHornTimer * 5); // 0.2s ticks
@@ -347,11 +334,6 @@ export class UIController {
     this.lastUiSignature = sig;
 
     this.renderMapStatusHud(state);
-    const showStartSkull =
-      !state.wave.battleStarted &&
-      (state.phase === 'playing' || state.phase === 'paused') &&
-      state.activeOverlay === 'none';
-    this.startBattleEl.classList.toggle('hidden', !showStartSkull);
     this.renderRadialMenu(state);
     this.renderBottomHud(state);
     this.renderSidePanel(state);
@@ -379,20 +361,24 @@ export class UIController {
       state.modifiers.goldenHornTimer > 0
         ? `<div class="map-hud-buff">🎺 황금 나팔 ${state.modifiers.goldenHornTimer.toFixed(1)}s (2x)</div>`
         : '';
+    const berserkBadge =
+      state.hero && state.hero.isAlive && state.hero.berserkerTimer > 0
+        ? `<div class="map-hud-buff">🩸 광전사의 비약 ${state.hero.berserkerTimer.toFixed(1)}s</div>`
+        : '';
 
     this.mapStatusHudEl.innerHTML = `
       <div class="map-hud-plaque">
-        <div class="map-hud-row top">
+        <div class="map-hud-row">
           <span class="map-hud-item lives">❤️ ${state.lives}/${state.maxLives}</span>
           <span class="map-hud-item gold">💰 ${state.gold}</span>
           <span class="map-hud-item kills">☠️ ${state.totalKills}</span>
-        </div>
-        <div class="map-hud-row bottom">
+          <span class="map-hud-sep"></span>
           <span class="map-hud-wave">💀 WAVE ${state.wave.currentWave}</span>
           <span class="map-hud-sub">${waveSub}</span>
         </div>
       </div>
       ${hornBadge}
+      ${berserkBadge}
     `;
   }
 
@@ -406,12 +392,66 @@ export class UIController {
         ? Math.min(100, Math.round((hero.xp / hero.xpToNext) * 100))
         : 100;
 
+    const heroPortraitMap: Partial<Record<HeroId, { src: string; bg: string; border: string }>> = {
+      baldur: {
+        src: 'assets/hero_tank.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e3a8a, #0f172a)',
+        border: '#facc15',
+      },
+      kai: {
+        src: 'assets/hero_swordsman.png',
+        bg: 'radial-gradient(circle at 50% 35%, #423318, #1a140b)',
+        border: '#eab308',
+      },
+      sylvia: {
+        src: 'assets/hero_archer.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e3a5f, #0f172a)',
+        border: '#60a5fa',
+      },
+      ignis: {
+        src: 'assets/hero_mage.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e293b, #0c1526)',
+        border: '#38bdf8',
+      },
+      vulcan: {
+        src: 'assets/hero_pyromancer.png',
+        bg: 'radial-gradient(circle at 50% 35%, #7c2d12, #1c0a04)',
+        border: '#f97316',
+      },
+      thor: {
+        src: 'assets/hero_thor.png',
+        bg: 'radial-gradient(circle at 50% 35%, #0c4a6e, #0f172a)',
+        border: '#38bdf8',
+      },
+      mordred: {
+        src: 'assets/hero_mordred.png',
+        bg: 'radial-gradient(circle at 50% 35%, #4c1d95, #0f0720)',
+        border: '#4ade80',
+      },
+      terrak: {
+        src: 'assets/hero_terrak.png',
+        bg: 'radial-gradient(circle at 50% 35%, #581c87, #111827)',
+        border: '#c084fc',
+      },
+      warlock: {
+        src: 'assets/hero_warlock.png',
+        bg: 'radial-gradient(circle at 50% 35%, #3b0764, #090d16)',
+        border: '#34d399',
+      },
+      alchemist: {
+        src: 'assets/hero_alchemist.png',
+        bg: 'radial-gradient(circle at 50% 35%, #14532d, #0f172a)',
+        border: '#4ade80',
+      },
+    };
+    const activePortrait = hero ? heroPortraitMap[hero.configId] : undefined;
+
     const heroBlockHtml =
       hero && heroCfg && computed
         ? `
         <div class="hero-hud-card ${state.selection.kind === 'hero' ? 'selected' : ''}" data-action="select-hero" title="클릭 또는 단축키 1로 영웅 선택/해제">
-          <div class="hero-mini-avatar" style="background:${heroCfg.color}">
-            ${heroCfg.roleLabel}
+          <div class="hero-mini-avatar ${activePortrait ? 'has-sprite' : ''}" style="background:${activePortrait ? activePortrait.bg : heroCfg.color}${activePortrait ? `;border-color:${activePortrait.border}` : ''}">
+            ${activePortrait ? `<img src="${activePortrait.src}" alt="${heroCfg.name}" class="hero-sprite-avatar" />` : heroCfg.roleLabel}
             <span class="hero-lv-badge">${hero.level}</span>
           </div>
           <div class="hero-mini-info">
@@ -453,7 +493,7 @@ export class UIController {
       })
       .join('');
 
-    const quickHotkeys = ['Q', 'W', 'E'] as const;
+    const quickHotkeys = ['5', '6', '7'] as const;
     const quickSlotsHtml = state.inventory.quickSlots
       .map((slot, idx) => {
         const hotkey = quickHotkeys[idx];
@@ -579,15 +619,16 @@ export class UIController {
     const reinforceHtml = `
       <div class="reinforce-group">
         ${rfPopoverHtml}
-        <button class="quickslot-btn reinforce-btn ${rfTargeting ? 'targeting' : ''}" data-action="cast-reinforcement" ${rfOnCd ? 'disabled' : ''} title="[단축키 R] ${rfCfg.name}: ${rfCfg.description}">
-          <span class="hotkey-badge">R</span>
+        <button class="quickslot-btn reinforce-btn ${rfTargeting ? 'targeting' : ''}" data-action="cast-reinforcement" ${rfOnCd ? 'disabled' : ''} title="[단축키 8] ${rfCfg.name}: ${rfCfg.description}">
+          <span class="hotkey-badge">8</span>
           <span class="charge-badge">Lv.${rf.level}</span>
           <span class="slot-icon">${rfCfg.icon}</span>
           <span class="slot-name" style="color:${rfCfg.color}">${rfCfg.shortLabel}</span>
           ${rfOnCd ? `<div class="cd-overlay">${Math.ceil(rf.cooldownRemaining)}s</div>` : ''}
         </button>
-        <button class="rf-upgrade-btn ${this.reinforceUpgradeOpen ? 'active' : ''} ${canAffordRfUpgrade ? 'ready' : ''}" data-action="toggle-reinforce-upgrade" title="${rf.level < 3 ? `지원군 업그레이드 (${nextUpgradeCost}G)` : '지원군 최대 강화 정보 보기'}">
-          <span>${rf.level < 3 ? '⬆️' : '★'}</span>
+        <button class="rf-upgrade-btn ${this.reinforceUpgradeOpen ? 'active' : ''} ${canAffordRfUpgrade ? 'ready' : ''}" data-action="toggle-reinforce-upgrade" title="[단축키 9] ${rf.level < 3 ? `지원군 레벨업 (${nextUpgradeCost}G)` : '지원군 최대 강화 정보 보기'}">
+          <span class="hotkey-badge">9</span>
+          <span class="slot-icon">${rf.level < 3 ? '⬆️' : '★'}</span>
           <span class="rf-up-label">${rf.level === 1 ? `${nextUpgradeCost}G` : rf.level === 2 ? '전직' : 'MAX'}</span>
         </button>
       </div>
@@ -608,11 +649,16 @@ export class UIController {
         ${reinforceHtml}
       </div>
       <div class="bottom-section">
-        <button class="btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory">
-          🎒 보관함 (I)${stashCount > 0 ? `<span class="count-dot">${stashCount}</span>` : ''}
+        <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory" title="[단축키 Q] 보관함">
+          <span class="hotkey-badge">Q</span>
+          ${stashCount > 0 ? `<span class="charge-badge">${stashCount}</span>` : ''}
+          <span class="slot-icon">🎒</span>
+          <span class="slot-name">보관함</span>
         </button>
-        <button class="btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop">
-          🛒 상점 (B)
+        <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 상점">
+          <span class="hotkey-badge">W</span>
+          <span class="slot-icon">🛒</span>
+          <span class="slot-name">상점</span>
         </button>
       </div>
     `;
@@ -913,7 +959,7 @@ export class UIController {
               <span style="color:#38bdf8">⚡ 오버클럭 Lv.${tower.overclockLevel + 1}</span>
               <span class="cost-tag">${cost}G</span>
             </div>
-            <div class="desc-text" style="color:#f8fafc">공격력 +${Math.round(oc.damageBonusPerLevel * 100)}%${oc.hpBonusPerLevel > 0 ? `, 병사/소환수 체력 +${Math.round(oc.hpBonusPerLevel * 100)}%` : ''} 영구 증가 (무한 강화)</div>
+            <div class="desc-text" style="color:#f8fafc">공격력 +${Math.round(oc.damageBonusPerLevel * 100)}%${oc.hpBonusPerLevel > 0 ? `, 병사/소환수 체력 +${Math.round(oc.hpBonusPerLevel * 100)}%` : ''}${tower.type === 'barracks' ? ', 오버클럭 10마다 병사 +1명 추가' : ''} 영구 증가 (무한 강화)</div>
           </div>
         </div>
       `;
@@ -1028,9 +1074,46 @@ export class UIController {
             .map((ab) => `<div class="evo-ability-tag">✦ ${ab.name}: ${ab.description}</div>`)
             .join('')
         : '';
+      const ocLv = tower.overclockLevel;
+      let liveSpecPerk = '';
+      if (tower.type === 'barracks') {
+        const baseCnt = stats.unitStats?.count ?? 3;
+        const totalSoldiers = baseCnt + Math.floor(ocLv / 10);
+        const nextMilestone = (Math.floor(ocLv / 10) + 1) * 10;
+        liveSpecPerk = `현재 특수: 병사 ${totalSoldiers}명 배치 (오버클럭 +${nextMilestone}에서 +1명 증원)`;
+      } else if (tower.specializationId === 'rangers') {
+        const pDur = (3.0 + ocLv * 0.6).toFixed(1);
+        const pDps = Math.round(14 * (1 + ocLv * 0.28));
+        const vDur = (2.2 + ocLv * 0.45).toFixed(1);
+        liveSpecPerk = `현재 특수: 맹독 ${pDur}s (초당 ${pDps}) · 덩굴속박 ${vDur}s`;
+      } else if (tower.specializationId === 'musketeers') {
+        const hs = Math.round(Math.min(50, 20 + ocLv * 5));
+        const pierce = Math.min(10, 2 + ocLv);
+        liveSpecPerk = `현재 특수: 헤드샷 ${hs}% (최대 50%) · 관통 ${pierce}명 (최대 10명)`;
+      } else if (tower.specializationId === 'arcane_wizard') {
+        liveSpecPerk = `현재 특수: 10초마다 동시 텔레포트 ${1 + ocLv}명`;
+      } else if (tower.specializationId === 'sorcerer') {
+        const gCnt = Math.min(3, 1 + ocLv);
+        const gHp = Math.round(480 * (1 + ocLv * oc.hpBonusPerLevel));
+        const gArm = Math.round(Math.min(85, 55 + ocLv * 4));
+        liveSpecPerk = `현재 특수: 바위 정령 ${gCnt}기 (최대 3) · HP ${gHp} · 방어 ${gArm}%`;
+      } else if (tower.specializationId === 'big_bertha') {
+        const mCnt = Math.min(3, 1 + ocLv);
+        const mDmg = Math.round(effectiveDmg * 0.5);
+        liveSpecPerk = `현재 특수: 공중 무제한 미사일 최대 ${mCnt}발 (적 1기당 1발 · 공속 ${(stats.attackInterval / 0.4).toFixed(1)}s · 발당 ${mDmg} 스플래시)`;
+      } else if (tower.specializationId === 'tesla') {
+        const chains = Math.min(20, 5 + ocLv);
+        const fieldText =
+          ocLv >= 3
+            ? `전자기장 활성 (범위 ${100 + (ocLv - 3) * 5}, 2s, 공 ${Math.round(10 * (1 + (ocLv - 3) * 0.45) * state.modifiers.towerDamageMult)})`
+            : `OC +3에서 전자기장 해금`;
+        liveSpecPerk = `현재 특수: 연쇄 번개 ${chains}명 (최대 20) · ${fieldText}`;
+      }
+
       const ocCost = getOverclockCost(tower.type, tower.overclockLevel);
       infoHtml = `
         ${abHtml}
+        ${liveSpecPerk ? `<div class="evo-ability-tag" style="color:#fde047">★ ${liveSpecPerk}</div>` : ''}
         <div class="info-readonly-row">
           <div class="build-option-top">
             <span style="color:#38bdf8">⚡ 오버클럭 Lv.${tower.overclockLevel}</span>
@@ -1077,11 +1160,70 @@ export class UIController {
     const armorBoosted = computed.armor > cfg.stats.armor;
     const spdBoosted = computed.attackInterval < cfg.stats.attackInterval;
 
+    const baseRegenLive = Math.max(
+      0,
+      Math.round((computed.hpRegenPerSec - computed.passiveCombatRegenPerSec) * 10) / 10,
+    );
+    const equipRegenLive = Math.round(computed.passiveCombatRegenPerSec * 10) / 10;
+    const regenLabel =
+      equipRegenLive > 0
+        ? `+${baseRegenLive}/s +장비${equipRegenLive}/s`
+        : `+${baseRegenLive}/s`;
+
     const xpPct = hero.xpToNext > 0 ? Math.min(100, Math.round((hero.xp / hero.xpToNext) * 100)) : 100;
     const xpLabel =
       hero.xpToNext > 0
         ? `EXP ${hero.xp} / ${hero.xpToNext}`
         : `MAX LEVEL (Lv.${HERO_LEVELING_CONFIG.maxLevel})`;
+
+    const eqSlots = state.inventory.equipmentSlots;
+    const relicChips: string[] = [];
+    if (hero.configId === 'baldur') {
+      const auraPct = 25 + Math.floor((hero.level - 1) / 5);
+      relicChips.push(`🛡️ 수호 오라: 아군 방어 +${auraPct}%`);
+    }
+    if (hero.configId === 'terrak') {
+      const maxAtk = hero.level * 10;
+      const maxSk = hero.level * 5;
+      relicChips.push(
+        `💎 수정 공명: 공 +${hero.terrakBonusDamage}/${maxAtk} · 스킬 +${Math.round(hero.terrakBonusSkillPct * 100)}%/${maxSk}%`,
+      );
+      if (hero.terrakWallTimer > 0) {
+        relicChips.push(`🧱 최후의 벽 ${hero.terrakWallTimer.toFixed(1)}s (물방90%·10저지·반사50%)`);
+      }
+    }
+    if (eqSlots.includes('scale_of_equivalence')) {
+      relicChips.push('⚖️ 공속 1.0 고정→공격 증폭');
+    }
+    if (eqSlots.includes('wanderer_compass')) {
+      relicChips.push(
+        hero.compassCharge >= 100
+          ? '🧭 돌진 일격 준비 완료!'
+          : `🧭 충전 ${Math.round(hero.compassCharge)}%`,
+      );
+    }
+    if (eqSlots.includes('tyrant_crown')) {
+      relicChips.push(`👑 폭군 ${hero.tyrantStacks}/10 (+${hero.tyrantStacks * 8}%)`);
+    }
+    if (eqSlots.includes('rewind_ring')) {
+      relicChips.push(hero.rewindUsedThisWave ? '⏳ 역행 사용됨' : '⏳ 시간 역행 대기');
+    }
+    if (eqSlots.includes('eclipse_cuirass')) {
+      relicChips.push(hero.eclipseDarkForm ? '🌑 일식: 방어 태세' : '☀️ 일식: 공격 태세');
+    }
+    if (eqSlots.includes('adaptive_carapace')) {
+      const aLabel =
+        hero.adaptiveResistType === 'physical'
+          ? '물리 +45%'
+          : hero.adaptiveResistType === 'magic'
+            ? '마법 +45%'
+            : '대기';
+      relicChips.push(`🧬 적응: ${aLabel}`);
+    }
+    const relicStatusHtml =
+      relicChips.length > 0
+        ? `<div class="modifier-chips" style="margin-bottom:6px">${relicChips.map((c) => `<span class="modifier-chip">${c}</span>`).join('')}</div>`
+        : '';
 
     return `
       <div class="panel-card">
@@ -1097,11 +1239,12 @@ export class UIController {
           <span class="desc-text" style="font-size:10.5px;white-space:nowrap">${xpLabel}</span>
         </div>
         <div class="stats-grid">
-          <div class="stat-box"><span>체력${computed.passiveCombatRegenPerSec > 0 ? ` (+${computed.passiveCombatRegenPerSec}/s)` : ''}</span><strong class="${hpBoosted ? 'boosted' : ''}">${hpText}</strong></div>
+          <div class="stat-box"><span>체력 (${regenLabel})</span><strong class="${hpBoosted ? 'boosted' : ''}">${hpText}</strong></div>
           <div class="stat-box"><span>공격력 / 공속</span><strong class="${dmgBoosted || spdBoosted ? 'boosted' : ''}">${computed.damage} / ${computed.attackInterval.toFixed(2)}s</strong></div>
-          <div class="stat-box"><span>물리 방어 / 저지</span><strong class="${armorBoosted ? 'boosted' : ''}">${Math.round(computed.armor * 100)}% / ${cfg.stats.blockCapacity}명</strong></div>
+          <div class="stat-box"><span>물방 / 마저</span><strong class="${armorBoosted ? 'boosted' : ''}">${Math.round(computed.armor * 100)}% / ${Math.round(computed.magicResist * 100)}%</strong></div>
           <div class="stat-box"><span>스킬 쿨감 / 증폭</span><strong class="${computed.skillCooldownMult < 1 || computed.skillDamageMult > 1 ? 'boosted' : ''}">-${Math.round((1 - computed.skillCooldownMult) * 100)}% / +${Math.round((computed.skillDamageMult - 1) * 100)}%</strong></div>
         </div>
+        ${relicStatusHtml}
         <div class="skill-list">
           <div class="skill-item">
             <strong>[패시브] ${cfg.passive.name}</strong>
@@ -1248,9 +1391,9 @@ export class UIController {
                   </div>
                   <div class="desc-text">${cfg.description}</div>
                   <div class="stash-actions">
-                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="0">Q 슬롯 장착</button>
-                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="1">W 슬롯 장착</button>
-                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="2">E 슬롯 장착</button>
+                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="0">5 슬롯 장착</button>
+                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="1">6 슬롯 장착</button>
+                    <button class="btn sm" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="2">7 슬롯 장착</button>
                   </div>
                 </div>
               `;
@@ -1285,7 +1428,7 @@ export class UIController {
         : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 10n 웨이브 보스를 처치해 신규 장비를 획득하거나 보유 장비를 레벨업하세요!</div>`;
 
     const statSummary = computed
-      ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong></div>`
+      ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
       : '';
 
     this.overlayModalEl.innerHTML = `
@@ -1395,7 +1538,6 @@ export class UIController {
             <div class="reward-card-icon">${card.icon ?? '✨'}</div>
             <div class="reward-card-title">${card.title}</div>
             <div class="desc-text" style="color:#cbd5e1">${card.description}</div>
-            <span class="btn primary" style="margin-top:auto">이 보상 선택</span>
           </button>
         `;
       })
@@ -1419,36 +1561,117 @@ export class UIController {
     }
     this.heroModalEl.classList.remove('hidden');
 
+    const lobbyPortraitMap: Partial<Record<HeroId, { src: string; bg: string; border: string }>> = {
+      baldur: {
+        src: 'assets/hero_tank.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e3a8a, #0f172a)',
+        border: '#facc15',
+      },
+      kai: {
+        src: 'assets/hero_swordsman.png',
+        bg: 'radial-gradient(circle at 50% 35%, #423318, #1a140b)',
+        border: '#eab308',
+      },
+      sylvia: {
+        src: 'assets/hero_archer.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e3a5f, #0f172a)',
+        border: '#60a5fa',
+      },
+      ignis: {
+        src: 'assets/hero_mage.png',
+        bg: 'radial-gradient(circle at 50% 35%, #1e293b, #0c1526)',
+        border: '#38bdf8',
+      },
+      vulcan: {
+        src: 'assets/hero_pyromancer.png',
+        bg: 'radial-gradient(circle at 50% 35%, #7c2d12, #1c0a04)',
+        border: '#f97316',
+      },
+      thor: {
+        src: 'assets/hero_thor.png',
+        bg: 'radial-gradient(circle at 50% 35%, #0c4a6e, #0f172a)',
+        border: '#38bdf8',
+      },
+      mordred: {
+        src: 'assets/hero_mordred.png',
+        bg: 'radial-gradient(circle at 50% 35%, #4c1d95, #0f0720)',
+        border: '#4ade80',
+      },
+      terrak: {
+        src: 'assets/hero_terrak.png',
+        bg: 'radial-gradient(circle at 50% 35%, #581c87, #111827)',
+        border: '#c084fc',
+      },
+      warlock: {
+        src: 'assets/hero_warlock.png',
+        bg: 'radial-gradient(circle at 50% 35%, #3b0764, #090d16)',
+        border: '#34d399',
+      },
+      alchemist: {
+        src: 'assets/hero_alchemist.png',
+        bg: 'radial-gradient(circle at 50% 35%, #14532d, #0f172a)',
+        border: '#4ade80',
+      },
+    };
     const skillHotkeys = ['2', '3', '4'] as const;
-    const cardsHtml = HERO_LIST.map((hero) => {
+    const rosterHtml = HERO_LIST.map((hero) => {
       const selected = state.selectedHeroId === hero.id;
+      const portrait = lobbyPortraitMap[hero.id];
       const s = hero.stats;
-      const dmgTypeLabel = s.damageType === 'magic' ? '마법' : '물리';
-      const dps = (s.damage / s.attackInterval).toFixed(1);
-      const aps = (1 / s.attackInterval).toFixed(2);
-      const targetLabel = s.targetDomain === 'both' ? '지상+공중' : '지상';
+      const shortName = hero.name.split(' ')[0];
       return `
-        <div class="hero-card ${selected ? 'selected' : ''}" data-hero-id="${hero.id}">
-          <div class="hero-card-head">
-            <div class="hero-emblem" style="background:${hero.color}">${hero.roleLabel}</div>
-            <div>
-              <div class="hero-card-title">${hero.title}</div>
-              <div class="hero-card-name">${hero.name}</div>
+        <div class="hero-roster-card ${selected ? 'selected' : ''}" data-hero-id="${hero.id}">
+          <div class="hero-roster-portrait" style="background:${portrait ? portrait.bg : hero.color};border-color:${selected ? '#facc15' : portrait ? portrait.border : 'rgba(255,255,255,0.4)'}">
+            ${portrait ? `<img src="${portrait.src}" alt="${hero.name}" class="hero-roster-img" />` : hero.roleLabel}
+          </div>
+          <div class="hero-roster-title">${hero.title}</div>
+          <div class="hero-roster-name">${shortName}</div>
+          <div class="hero-roster-mini">HP ${s.maxHp} · 공 ${s.damage}</div>
+        </div>
+      `;
+    }).join('');
+
+    const chosen = HERO_MAP[state.selectedHeroId];
+    const chosenPortrait = lobbyPortraitMap[chosen.id];
+    const cs = chosen.stats;
+    const dmgTypeLabel = cs.damageType === 'magic' ? '마법' : '물리';
+    const dps = (cs.damage / cs.attackInterval).toFixed(1);
+    const aps = (1 / cs.attackInterval).toFixed(2);
+    const targetLabel = cs.targetDomain === 'both' ? '지상+공중' : '지상';
+
+    const detailHtml = `
+      <div class="hero-detail-showcase">
+        <div class="hero-detail-left">
+          <div class="hero-detail-head">
+            <div class="hero-detail-portrait" style="background:${chosenPortrait ? chosenPortrait.bg : chosen.color};border-color:${chosenPortrait ? chosenPortrait.border : '#facc15'}">
+              ${chosenPortrait ? `<img src="${chosenPortrait.src}" alt="${chosen.name}" class="hero-detail-img" />` : chosen.roleLabel}
+            </div>
+            <div class="hero-detail-identity">
+              <div class="hero-identity-top">
+                <span class="hero-role-pill" style="background:${chosen.color}28;border-color:${chosen.color};color:${chosen.accentColor}">${chosen.roleLabel}</span>
+                <span class="hero-detail-title">${chosen.title}</span>
+              </div>
+              <div class="hero-detail-name">${chosen.name}</div>
             </div>
           </div>
-          <div class="stats-grid">
-            <div class="stat-box"><span>체력 / 초당 재생</span><strong>${s.maxHp} (+${s.hpRegenPerSec}/s)</strong></div>
-            <div class="stat-box"><span>공격력 (${dmgTypeLabel})</span><strong>${s.damage} (DPS ${dps})</strong></div>
-            <div class="stat-box"><span>공격 속도</span><strong>${s.attackInterval.toFixed(2)}s (${aps}회/s)</strong></div>
-            <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(s.armor * 100)}% / ${Math.round(s.magicResist * 100)}%</strong></div>
-            <div class="stat-box"><span>사거리 / 타격</span><strong>${s.isMelee ? '근접' : s.attackRange} · ${targetLabel}</strong></div>
-            <div class="stat-box"><span>저지 / 이속 / 부활</span><strong>${s.blockCapacity}명 · ${s.moveSpeed} · ${s.respawnTime}s</strong></div>
+          <div class="stats-grid compact">
+            <div class="stat-box"><span>체력 / 초당 재생</span><strong>${cs.maxHp} (+${cs.hpRegenPerSec}/s)</strong></div>
+            <div class="stat-box"><span>공격력 (${dmgTypeLabel})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
+            <div class="stat-box"><span>공격 속도</span><strong>${cs.attackInterval.toFixed(2)}s (${aps}회/s)</strong></div>
+            <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(cs.armor * 100)}% / ${Math.round(cs.magicResist * 100)}%</strong></div>
+            <div class="stat-box"><span>사거리 / 타격</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel}</strong></div>
+            <div class="stat-box"><span>저지 / 이속 / 부활</span><strong>${cs.blockCapacity}명 · ${cs.moveSpeed} · ${cs.respawnTime}s</strong></div>
           </div>
-          <div class="skill-item">
-            <strong>[패시브] ${hero.passive.name}</strong>
-            <div class="desc-text">${hero.passive.description}</div>
+        </div>
+        <div class="hero-detail-skills">
+          <div class="skill-item passive-highlight">
+            <div class="build-option-top">
+              <strong>[패시브] ${chosen.passive.name}</strong>
+              <span class="badge passive-badge">PASSIVE</span>
+            </div>
+            <div class="desc-text">${chosen.passive.description}</div>
           </div>
-          ${hero.skills
+          ${chosen.skills
             .map(
               (sk, idx) => `
               <div class="skill-item">
@@ -1462,20 +1685,20 @@ export class UIController {
             )
             .join('')}
         </div>
-      `;
-    }).join('');
+      </div>
+    `;
 
-    const chosen = HERO_MAP[state.selectedHeroId];
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
-        <div class="modal-header">
-          <h1>🏰 KINGDOM ENDLESS — 영웅 선택</h1>
-          <p>${MAP_CONFIG.name} — 동서남북 비대칭 전장에서 끝없는 웨이브를 막아내세요.</p>
+        <div class="modal-header hero-select-topbar">
+          <h1>🏰 KINGDOM ENDLESS — 영웅 선택 (${HERO_LIST.length}인)</h1>
+          <p>${MAP_CONFIG.name} · 동서남북 비대칭 무한 방어전</p>
         </div>
-        <div class="hero-cards-grid">${cardsHtml}</div>
+        <div class="hero-roster-grid">${rosterHtml}</div>
+        ${detailHtml}
         <div class="modal-footer">
           <button class="btn primary btn-start" data-action="start-game">
-            ⚔️ [${chosen.title} ${chosen.name}] 출격하기
+            ⚔️ [${chosen.title} ${chosen.name}] 전장 출격하기
           </button>
         </div>
       </div>

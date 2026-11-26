@@ -234,17 +234,17 @@
           {
             "id": "poison_arrows",
             "name": "맹독 화살",
-            "description": "피격된 적에게 3초간 지속 중독 피해 부여",
+            "description": "피격된 적에게 지속 중독 피해 (오버클럭 시 지속 시간·독 피해 계속 상승)",
             "duration": 3,
-            "value": 12
+            "value": 14
           },
           {
             "id": "wrath_of_forest",
             "name": "덩굴 속박",
-            "description": "8초마다 주변 적들을 2.2초간 덩굴로 속박",
+            "description": "8초마다 주변 적을 덩굴로 속박 (오버클럭 시 속박 지속 시간 계속 상승)",
             "cooldown": 8,
             "duration": 2.2,
-            "radius": 110
+            "radius": 88
           }
         ]
       },
@@ -254,7 +254,7 @@
         "branch": "B",
         "name": "저격수 (Musketeers)",
         "shortLabel": "저격수",
-        "roleSummary": "초장거리 사거리 + 강력한 한 방 + 방어 관통/즉사 헤드샷",
+        "roleSummary": "초장거리 관통 저격(최대 10명) + 방어 관통/즉사 헤드샷(최대 50%)",
         "cost": 240,
         "damage": 92,
         "attackInterval": 1.35,
@@ -267,8 +267,8 @@
         "abilities": [
           {
             "id": "sniper_shot",
-            "name": "헤드샷",
-            "description": "20% 확률로 방어력 100% 관통 2.2배 치명 피해 (비보스 저체력 시 즉사)",
+            "name": "헤드샷 & 관통 사격",
+            "description": "헤드샷 확률 오버클럭 시 최대 50% 상승 + 직선 관통 사격(오버클럭 시 최대 10명 관통)",
             "chance": 0.2,
             "value": 2.2
           }
@@ -352,7 +352,7 @@
           {
             "id": "arcane_teleport",
             "name": "차원 추방",
-            "description": "10초마다 적을 뒤쪽 웨이포인트로 텔레포트",
+            "description": "10초마다 적을 뒤로 텔레포트 (오버클럭 시 동시 추방 적 수 계속 상승)",
             "cooldown": 10,
             "value": 160
           }
@@ -364,7 +364,7 @@
         "branch": "B",
         "name": "소서러 (Sorcerer)",
         "shortLabel": "소서러",
-        "roleSummary": "광역 방어 감소 저주 + 지속 피해 + 길목 차단 골렘 1기 소환",
+        "roleSummary": "광역 방어 감소 저주 + 오버클럭 시 바위 정령 스탯·개체수(최대 3기) 상승",
         "cost": 280,
         "damage": 84,
         "attackInterval": 1.1,
@@ -385,9 +385,9 @@
           {
             "id": "rock_golem",
             "name": "바위 정령 소환",
-            "description": "길목을 막아주는 강력한 골렘 1기 소환",
+            "description": "길목을 막는 바위 정령 소환 (오버클럭 시 스탯 및 개체수 최대 3기까지 상승)",
             "cooldown": 14,
-            "value": 450
+            "value": 480
           }
         ]
       }
@@ -458,13 +458,13 @@
         "branch": "A",
         "name": "빅 베르타 (Big Bertha)",
         "shortLabel": "베르타",
-        "roleSummary": "초대형 포탄 광역 폭발 + 공중 타격 가능 유도 미사일 추가 발사",
+        "roleSummary": "지상 포탄(100%) + 전 맵 사거리 무제한 대공 스플래시 미사일(50%, 최대 3발)",
         "cost": 320,
         "damage": 130,
         "attackInterval": 2.4,
         "range": 235,
         "damageType": "physical",
-        "targetDomain": "ground",
+        "targetDomain": "both",
         "splashRadius": 108,
         "projectileSpeed": 340,
         "color": "#7c2d12",
@@ -472,10 +472,9 @@
         "abilities": [
           {
             "id": "dragonbreath_missile",
-            "name": "유도 미사일",
-            "description": "5초마다 지상/공중 적을 추적하는 유도 미사일 추가 발사",
-            "cooldown": 5,
-            "value": 90
+            "name": "전장 무제한 대공 미사일",
+            "description": "공중 적은 사거리 제한 없이 스플래시 미사일(50% 피해) 발사 · 오버클럭 시 최대 3발 동시 발사",
+            "value": 0.5
           }
         ]
       },
@@ -485,7 +484,7 @@
         "branch": "B",
         "name": "테슬라 (Tesla)",
         "shortLabel": "테슬라",
-        "roleSummary": "주변 다수 적에게 연쇄 번개(Chain Lightning), 지상+공중 물량 섬멸",
+        "roleSummary": "연쇄 번개(최대 20명) + 오버클럭 3부터 주변 전자기장(반경 100+, 2초 주기) 형성",
         "cost": 320,
         "damage": 85,
         "attackInterval": 1.45,
@@ -499,9 +498,9 @@
         "abilities": [
           {
             "id": "chain_lightning",
-            "name": "연쇄 번개",
-            "description": "최대 5명의 지상/공중 적에게 연쇄 전격 피해",
-            "maxTargets": 5
+            "name": "연쇄 번개 & 전자기장",
+            "description": "오버클럭 시 연쇄 대상 최대 20명 상승 · OC 3+ 주변 전자기장(범위 100, 2초 주기, 공격력 10+상승)",
+            "maxTargets": 20
           }
         ]
       }
