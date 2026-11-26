@@ -114,45 +114,45 @@ function drawHighlandBase(
 ): void {
   const { width, height } = map;
 
-  // Warm sun-drenched golden-ochre coastal island sand plateau!
+  // Lush, painterly 2.5D olive-lime meadow base matching the reference style
   const grad = ctx.createRadialGradient(
-    width * 0.52,
-    height * 0.44,
-    80,
+    width * 0.48,
+    height * 0.45,
+    60,
     width * 0.5,
     height * 0.5,
-    width * 0.82,
+    width * 0.85,
   );
-  grad.addColorStop(0, '#f8dc8c');
-  grad.addColorStop(0.45, '#ecc162');
-  grad.addColorStop(0.82, '#dfaa46');
-  grad.addColorStop(1, '#d19432');
+  grad.addColorStop(0, '#84ba39');
+  grad.addColorStop(0.45, '#6ca126');
+  grad.addColorStop(0.82, '#53851a');
+  grad.addColorStop(1, '#3c6612');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft sunlit sand dune contours & warm honey-ochre relief patches
-  for (let i = 0; i < 64; i++) {
+  // Soft painterly sunlit lime & deep olive-moss relief patches
+  for (let i = 0; i < 72; i++) {
     const x = rand() * width;
     const y = rand() * height;
-    const rx = 65 + rand() * 155;
-    const ry = 34 + rand() * 88;
+    const rx = 65 + rand() * 165;
+    const ry = 36 + rand() * 92;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((rand() - 0.5) * 1.1);
     ctx.beginPath();
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     if (i % 3 === 0) {
-      ctx.fillStyle = 'rgba(255, 244, 192, 0.24)';
+      ctx.fillStyle = 'rgba(164, 218, 72, 0.22)';
     } else if (i % 3 === 1) {
-      ctx.fillStyle = 'rgba(184, 118, 28, 0.14)';
+      ctx.fillStyle = 'rgba(42, 78, 14, 0.16)';
     } else {
-      ctx.fillStyle = 'rgba(246, 208, 114, 0.18)';
+      ctx.fillStyle = 'rgba(128, 186, 48, 0.18)';
     }
     ctx.fill();
     ctx.restore();
   }
 
-  // Lush bright sunlit emerald-lime meadow patches in corners & around forest groves (matching reference!)
+  // Subtle elevated grassy meadow terraces around corners & groves
   const meadows: Array<{ x: number; y: number; rx: number; ry: number; rot: number }> = [
     { x: 115, y: 85, rx: 145, ry: 92, rot: -0.15 },
     { x: 95, y: 690, rx: 160, ry: 120, rot: 0.18 },
@@ -177,11 +177,18 @@ function drawHighlandBase(
     ctx.save();
     ctx.translate(m.x, m.y);
     ctx.rotate(m.rot);
+
+    // Soft 2.5D ambient occlusion under raised meadow mound
+    ctx.fillStyle = 'rgba(24, 48, 8, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(3, 8, m.rx * 0.96, m.ry * 0.96, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     const mg = ctx.createRadialGradient(-m.rx * 0.18, -m.ry * 0.2, 8, 0, 0, Math.max(m.rx, m.ry));
-    mg.addColorStop(0, 'rgba(126, 214, 52, 0.92)');
-    mg.addColorStop(0.58, 'rgba(84, 168, 36, 0.84)');
-    mg.addColorStop(0.84, 'rgba(92, 166, 40, 0.42)');
-    mg.addColorStop(1, 'rgba(92, 166, 40, 0)');
+    mg.addColorStop(0, 'rgba(146, 206, 62, 0.85)');
+    mg.addColorStop(0.58, 'rgba(104, 166, 36, 0.72)');
+    mg.addColorStop(0.84, 'rgba(72, 124, 24, 0.42)');
+    mg.addColorStop(1, 'rgba(72, 124, 24, 0)');
     ctx.fillStyle = mg;
     ctx.beginPath();
     ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
@@ -189,17 +196,18 @@ function drawHighlandBase(
     ctx.restore();
   }
 
-  // Subtle sunlit warm sand wind-ripple strokes
+  // Soft painterly grass-blade strokes across the meadow
   ctx.save();
-  ctx.lineWidth = 1.3;
-  for (let i = 0; i < 360; i++) {
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 340; i++) {
     const x = rand() * width;
     const y = rand() * height;
     ctx.strokeStyle =
-      i % 2 === 0 ? 'rgba(255, 247, 208, 0.2)' : 'rgba(176, 114, 28, 0.12)';
+      i % 2 === 0 ? 'rgba(176, 228, 84, 0.24)' : 'rgba(40, 74, 14, 0.18)';
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + 9 + rand() * 12, y - 2 - rand() * 3);
+    ctx.lineTo(x + (rand() - 0.5) * 4, y - 5 - rand() * 5);
     ctx.stroke();
   }
   ctx.restore();
@@ -212,35 +220,81 @@ function drawInkedGrassAndStones(
 ): void {
   const { width, height } = map;
 
-  // Bright coastal grass tufts scattered lightly around outer edges
-  for (let i = 0; i < 190; i++) {
-    const x = 18 + rand() * (width - 36);
-    const y = 18 + rand() * (height - 36);
+  // Dense multi-blade 2.5D meadow grass tufts carpeting the green ground
+  for (let i = 0; i < 2200; i++) {
+    const x = 10 + rand() * (width - 20);
+    const y = 10 + rand() * (height - 20);
     const pt = { x, y };
-    if (minDistToRoads(pt, map) < map.roadWidth * 0.95) continue;
-    if (minDistToRivers(pt, map) < 46) continue;
+    if (minDistToRoads(pt, map) < map.roadWidth * 0.72) continue;
+    if (minDistToRivers(pt, map) < 40) continue;
 
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(28, 72, 16, 0.55)';
-    ctx.lineWidth = 2.2;
+    const scale = 0.72 + rand() * 0.58;
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Subtle ground contact shadow beneath grass tuft
+    ctx.fillStyle = 'rgba(24, 50, 8, 0.22)';
     ctx.beginPath();
-    ctx.moveTo(x - 4, y + 2);
-    ctx.lineTo(x - 5.5, y - 4);
-    ctx.moveTo(x, y + 2);
-    ctx.lineTo(x, y - 6);
-    ctx.moveTo(x + 4, y + 2);
-    ctx.lineTo(x + 5.5, y - 3.5);
+    ctx.ellipse(0.4, 2.0, 5.8, 2.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4 curved tapered grass blades (dark shadow pass + sunlit lime-olive pass)
+    const blades = [
+      [-4.2, 1.5, -6.4, -4.8],
+      [-1.4, 1.8, -2.1, -7.0],
+      [1.4, 1.8, 2.3, -6.6],
+      [4.2, 1.5, 6.2, -4.3],
+    ];
+    ctx.strokeStyle = 'rgba(24, 54, 10, 0.62)';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    for (const [sx, sy, ex, ey] of blades) {
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo((sx + ex) * 0.45, ey * 0.45, ex, ey);
+    }
     ctx.stroke();
 
-    ctx.strokeStyle = rand() > 0.45 ? '#7dd432' : '#4fa822';
-    ctx.lineWidth = 1.3;
+    const tone = rand();
+    ctx.strokeStyle = tone > 0.55 ? '#9ae044' : tone > 0.22 ? '#72ba28' : '#589c1c';
+    ctx.lineWidth = 1.25;
     ctx.stroke();
+
+    // Occasional clover leaf or tiny wildflower
+    if (rand() < 0.06) {
+      ctx.fillStyle = rand() > 0.45 ? '#fef08a' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc((rand() - 0.5) * 6, -4 - rand() * 3, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  // Sun-baked sandstone pebbles embedded on the golden plateau
-  for (let i = 0; i < 54; i++) {
+  // Soft layered clover & lush grass cushions across the meadow
+  for (let i = 0; i < 420; i++) {
+    const x = 14 + rand() * (width - 28);
+    const y = 14 + rand() * (height - 28);
+    const pt = { x, y };
+    if (minDistToRoads(pt, map) < map.roadWidth * 0.78) continue;
+    if (minDistToRivers(pt, map) < 42) continue;
+
+    const r = 4.2 + rand() * 4.0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(38, 72, 14, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(0.5, 1.2, r * 1.15, r * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = rand() > 0.5 ? '#6db324' : '#86cc36';
+    ctx.beginPath();
+    ctx.ellipse(-0.6, -0.4, r * 0.85, r * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Crisp 2.5D faceted slate-gray stones embedded in the meadow
+  for (let i = 0; i < 52; i++) {
     const x = 35 + rand() * (width - 70);
     const y = 26 + rand() * (height - 52);
     const pt = { x, y };
@@ -248,29 +302,42 @@ function drawInkedGrassAndStones(
     if (minDistToRivers(pt, map) < 48) continue;
     if (minDistToNodesAndLandmarks(pt, map) < 44) continue;
 
-    const rx = 4 + rand() * 4.5;
-    const ry = 2.6 + rand() * 2.4;
+    const rx = 5 + rand() * 5.5;
+    const ry = 3.2 + rand() * 3.0;
     const rot = (rand() - 0.5) * 0.6;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
 
-    ctx.fillStyle = 'rgba(110, 68, 16, 0.34)';
+    // Soft ground contact shadow
+    ctx.fillStyle = 'rgba(20, 38, 10, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(2, 2.5, rx * 1.1, ry * 0.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(2.2, 2.8, rx * 1.12, ry * 0.92, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#c49048';
-    ctx.strokeStyle = '#633c12';
-    ctx.lineWidth = 1.3;
+    // Faceted slate-gray rock body
+    ctx.fillStyle = '#6d7885';
+    ctx.strokeStyle = '#242a30';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.moveTo(-rx, 1);
+    ctx.lineTo(-rx * 0.45, -ry);
+    ctx.lineTo(rx * 0.5, -ry * 0.85);
+    ctx.lineTo(rx, 0.5);
+    ctx.lineTo(rx * 0.4, ry);
+    ctx.lineTo(-rx * 0.6, ry * 0.85);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#f2cf84';
+    // Sunlit upper-left bevel facet
+    ctx.fillStyle = '#9aa5b1';
     ctx.beginPath();
-    ctx.ellipse(-rx * 0.22, -ry * 0.26, rx * 0.55, ry * 0.42, 0, 0, Math.PI * 2);
+    ctx.moveTo(-rx, 1);
+    ctx.lineTo(-rx * 0.45, -ry);
+    ctx.lineTo(rx * 0.3, -ry * 0.75);
+    ctx.lineTo(-rx * 0.1, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
   }
@@ -295,59 +362,100 @@ function drawGorgeRiverBase(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // 1. Bright sunlit golden sand plateau edge lip
+    // 1. Sunlit olive-lime grassy plateau edge lip
     trace(0, -1);
-    ctx.strokeStyle = '#fbe198';
+    ctx.strokeStyle = '#7bb332';
     ctx.lineWidth = river.width + 24;
     ctx.stroke();
 
-    // 2. Warm caramel sandstone cliff shoulder
+    // 2. Shaded mossy-green & slate-rock bank shoulder
     trace(0, 1);
-    ctx.strokeStyle = '#b97b28';
+    ctx.strokeStyle = '#3b5c1a';
     ctx.lineWidth = river.width + 18;
     ctx.stroke();
 
-    // 3. Recessed 3D dark-brown coastal cliff wall drop-off
+    // 3. Recessed 2.5D dark slate-rock cliff wall drop-off
     trace(0, 3);
-    ctx.strokeStyle = '#47290c';
-    ctx.lineWidth = river.width + 13;
+    ctx.strokeStyle = '#2d3740';
+    ctx.lineWidth = river.width + 12;
     ctx.stroke();
 
     // 4. Deep dark-teal shoreline shadow
     trace(0, 1);
-    ctx.strokeStyle = '#085261';
+    ctx.strokeStyle = '#064754';
     ctx.lineWidth = river.width + 4;
     ctx.stroke();
 
-    // 5. Vibrant turquoise coastal water base
+    // 5. Vibrant turquoise-teal water base
     trace(0, 0);
-    ctx.strokeStyle = '#0f8fa1';
+    ctx.strokeStyle = '#0c7f94';
     ctx.lineWidth = river.width;
     ctx.stroke();
 
-    // 6. Luminous aqua-turquoise mid-channel
+    // 6. Luminous cyan-turquoise mid-channel
     trace(0, 0);
-    ctx.strokeStyle = '#24c2cb';
+    ctx.strokeStyle = '#14b2c4';
     ctx.lineWidth = river.width * 0.72;
     ctx.stroke();
 
     // 7. Bright sunlit shallow aqua center ribbon
     trace(1, -1);
-    ctx.strokeStyle = 'rgba(110, 245, 240, 0.72)';
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.58)';
     ctx.lineWidth = river.width * 0.34;
     ctx.stroke();
 
-    // Shimmering white-aqua water arcs
+    // 2.5D Gorge Cliff-Wall Strata Cracks & Protruding River Boulders
     for (let i = 0; i < river.points.length - 1; i++) {
       const a = river.points[i];
       const b = river.points[i + 1];
       const len = Math.hypot(b.x - a.x, b.y - a.y);
-      const steps = Math.max(2, Math.floor(len / 34));
+      const nx = -(b.y - a.y) / (len || 1);
+      const ny = (b.x - a.x) / (len || 1);
+      const steps = Math.max(2, Math.floor(len / 30));
       for (let s = 1; s < steps; s++) {
         const t = s / steps;
-        const rx = a.x + (b.x - a.x) * t + (rand() - 0.5) * (river.width * 0.4);
-        const ry = a.y + (b.y - a.y) * t + (rand() - 0.5) * (river.width * 0.32);
-        ctx.strokeStyle = 'rgba(220, 255, 253, 0.5)';
+        const cx = a.x + (b.x - a.x) * t;
+        const cy = a.y + (b.y - a.y) * t;
+
+        // Vertical chiseled rock-strata fissures on canyon walls
+        for (const side of [-1, 1]) {
+          const wx = cx + nx * side * (river.width * 0.5 + 7);
+          const wy = cy + ny * side * (river.width * 0.5 + 7);
+          ctx.strokeStyle = 'rgba(42, 22, 8, 0.58)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy - 3);
+          ctx.lineTo(wx + (rand() - 0.5) * 4, wy + 5);
+          ctx.stroke();
+        }
+
+        // Occasional 2.5D river boulder with white foam wake
+        if (rand() < 0.24) {
+          const side = rand() > 0.5 ? 1 : -1;
+          const bx = cx + nx * side * (river.width * 0.34);
+          const by = cy + ny * side * (river.width * 0.34);
+          ctx.strokeStyle = 'rgba(224, 255, 253, 0.72)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(bx, by + 2, 7.5, 4.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(bx, by, 5.5, 4.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath();
+          ctx.ellipse(bx - 1.4, by - 1.2, 2.8, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Shimmering white-aqua water arcs
+        const rx = cx + (rand() - 0.5) * (river.width * 0.4);
+        const ry = cy + (rand() - 0.5) * (river.width * 0.32);
+        ctx.strokeStyle = 'rgba(220, 255, 253, 0.55)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(rx, ry, 4 + rand() * 5, 0.2, Math.PI * 0.9);
@@ -382,89 +490,87 @@ function drawMedievalFlagstoneRoads(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // 2.5D Recessed Earthen Roadway (carved canyon lip + sunlit lower bank + cast embankment shadow)
-  // 1. Bright sunlit golden sand outer plateau shoulder
-  ctx.strokeStyle = '#fae19c';
-  ctx.lineWidth = roadWidth + 24;
-  traceAll(0, -2.5);
+  // 2.5D Recessed Warm Sandy-Tan Dirt Roadway (detailed earthen cut-wall, wheel ruts, flagstones & lush grass overhang)
+  // 1. Soft dark-olive grass ambient occlusion bordering the recessed road
+  ctx.strokeStyle = 'rgba(32, 58, 12, 0.46)';
+  ctx.lineWidth = roadWidth + 22;
+  traceAll(0, 0);
 
-  // 2. Crisp comic-ink outer rim
-  ctx.strokeStyle = '#241408';
-  ctx.lineWidth = roadWidth + 17;
-  traceAll(0, 0.5);
+  // 2. Crisp 2.5D upper/north grassy embankment overhang shadow
+  ctx.strokeStyle = '#335412';
+  ctx.lineWidth = roadWidth + 14;
+  traceAll(0, -2.8);
 
-  // 3. 2.5D Raised Lower/South Sunlit Bank Wall (catches top-down light on lower edge!)
-  ctx.strokeStyle = '#e0b065';
-  ctx.lineWidth = roadWidth + 13;
-  traceAll(0, 3.2);
-
-  // 4. 2.5D Upper/North Carved Cliff Lip (dark recessed slope along upper edge!)
-  ctx.strokeStyle = '#4f2d10';
+  // 3. 2.5D lower/south sunlit grassy bank bevel
+  ctx.strokeStyle = '#92cc40';
   ctx.lineWidth = roadWidth + 12;
-  traceAll(0, -2.2);
+  traceAll(0, 3.0);
 
-  // 5. Rich terracotta-umber roadbank rim
-  ctx.strokeStyle = '#8a5524';
-  ctx.lineWidth = roadWidth + 6;
-  traceAll(0, 0.4);
+  // 4. Exposed earthen soil cut-rim beneath the grass edge
+  ctx.strokeStyle = '#7c5c32';
+  ctx.lineWidth = roadWidth + 6.5;
+  traceAll(0, -0.6);
 
-  // 6. Warm packed-earth dirt roadbed
-  ctx.strokeStyle = '#ad783f';
+  // 5. Warm golden-earth road shoulder rim
+  ctx.strokeStyle = '#bfa064';
+  ctx.lineWidth = roadWidth + 4.5;
+  traceAll(0, 0.6);
+
+  // 6. Smooth warm sandy-beige dirt roadbed
+  ctx.strokeStyle = '#d8be85';
   ctx.lineWidth = roadWidth;
   traceAll(0, 0);
 
-  // 7. 2.5D Embankment cast shadow falling onto the upper half of the roadbed
-  ctx.strokeStyle = 'rgba(42, 22, 7, 0.28)';
-  ctx.lineWidth = roadWidth - 6;
+  // 7. 2.5D Embankment cast shadow falling onto the upper edge of the roadbed
+  ctx.strokeStyle = 'rgba(92, 68, 30, 0.3)';
+  ctx.lineWidth = roadWidth - 5;
   traceAll(0, -3.5);
 
-  // 8. Sunlit compacted clay-earth center lane
-  ctx.strokeStyle = '#c59053';
-  ctx.lineWidth = roadWidth - 11;
+  // 8. Sunlit warm cream-tan center lane
+  ctx.strokeStyle = '#e4cfa0';
+  ctx.lineWidth = roadWidth - 9;
   traceAll(0, 1.0);
 
-  // 9. Twin worn wagon-wheel ruts along the curved road
-  ctx.strokeStyle = 'rgba(122, 76, 30, 0.32)';
-  ctx.lineWidth = 3.0;
-  traceAll(-4.5, -1.5);
-  traceAll(4.5, 2.5);
+  // 9. Twin worn caravan wagon-wheel ruts along the road
+  ctx.strokeStyle = 'rgba(148, 114, 62, 0.28)';
+  ctx.lineWidth = 3.2;
+  traceAll(-5.0, -1.2);
+  traceAll(5.0, 2.4);
 
-  // 10. Worn pale-ochre caravan/boot trail down the middle
-  ctx.strokeStyle = 'rgba(235, 198, 140, 0.52)';
-  ctx.lineWidth = roadWidth - 26;
+  // 10. Soft worn sunlit footpath highlight down the middle
+  ctx.strokeStyle = 'rgba(248, 236, 198, 0.52)';
+  ctx.lineWidth = roadWidth - 24;
   traceAll(0, 0.8);
   ctx.restore();
 
-  // Hand-inked Chiseled Cobblestones at tactical Choke Points
+  // Hand-crafted beveled sandstone & weathered slate flagstones at tactical Choke Points
   for (const cp of map.chokePoints) {
     ctx.save();
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * Math.PI * 2 + rand() * 0.35;
-      const distR = 5 + rand() * (cp.radius * 0.54);
+      const distR = 4 + rand() * (cp.radius * 0.54);
       const sx = cp.position.x + Math.cos(a) * distR;
       const sy = cp.position.y + Math.sin(a) * distR;
-      const rw = 6 + rand() * 5;
-      const rh = 3.8 + rand() * 2.6;
+      const rw = 5.5 + rand() * 4.5;
+      const rh = 3.4 + rand() * 2.4;
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(rand() * Math.PI);
-      ctx.fillStyle = i % 2 === 0 ? '#9e8d79' : '#857462';
-      ctx.strokeStyle = '#2b1d12';
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = i % 3 === 0 ? '#c4af84' : i % 3 === 1 ? '#b29c70' : '#9c8f7a';
+      ctx.strokeStyle = 'rgba(72, 52, 24, 0.55)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.roundRect(-rw / 2, -rh / 2, rw, rh, 2.2);
+      ctx.roundRect(-rw / 2, -rh / 2, rw, rh, 1.8);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = 'rgba(232, 220, 202, 0.48)';
-      ctx.beginPath();
-      ctx.roundRect(-rw / 2 + 1, -rh / 2 + 0.8, rw * 0.65, rh * 0.38, 1);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 248, 224, 0.45)';
+      ctx.fillRect(-rw / 2 + 1, -rh / 2 + 0.7, rw * 0.62, rh * 0.32);
       ctx.restore();
     }
     ctx.restore();
   }
 
-  // Chiseled cobblestone curb-stones, embedded flagstones & edge grass tufts along the curved roads
+  // Fine sandy road surface paved with abundant beveled bricks, flagstones & gravel
   const drawnSegs = new Set<string>();
   for (const pts of curvedPaths) {
     for (let i = 0; i < pts.length - 1; i++) {
@@ -478,69 +584,157 @@ function drawMedievalFlagstoneRoads(
       const nx = -(b.y - a.y) / (len || 1);
       const ny = (b.x - a.x) / (len || 1);
       const segAngle = Math.atan2(b.y - a.y, b.x - a.x);
-      const steps = Math.max(1, Math.floor(len / 20));
+      const steps = Math.max(2, Math.floor(len / 8));
 
       for (let s = 0; s < steps; s++) {
         const t = (s + 0.5) / steps;
         const bx = a.x + (b.x - a.x) * t;
         const by = a.y + (b.y - a.y) * t;
 
-        // Embedded chiseled flagstones inside the curved road
-        if (rand() < 0.48) {
-          const off = (rand() - 0.5) * (roadWidth - 14);
+        // 1. Staggered 2.5D beveled bricks & flagstones across the roadbed
+        const brickCount = rand() < 0.72 ? 2 : 1;
+        for (let bc = 0; bc < brickCount; bc++) {
+          const laneFrac = brickCount === 2 ? (bc === 0 ? -0.26 : 0.26) : 0;
+          const off = (laneFrac + (rand() - 0.5) * 0.24) * (roadWidth - 10);
           const fx = bx + nx * off;
           const fy = by + ny * off;
-          const sw = 5.5 + rand() * 4.5;
-          const sh = 3.2 + rand() * 2.4;
+          const sw = 6.2 + rand() * 4.4;
+          const sh = 3.6 + rand() * 2.4;
           ctx.save();
           ctx.translate(fx, fy);
-          ctx.rotate(segAngle + (rand() - 0.5) * 0.45);
-          ctx.fillStyle = rand() > 0.45 ? '#9c7c58' : '#b89468';
-          ctx.strokeStyle = 'rgba(43, 25, 11, 0.62)';
-          ctx.lineWidth = 1.2;
+          ctx.rotate(segAngle + (rand() - 0.5) * 0.28);
+
+          // Recessed mortar shadow
+          ctx.fillStyle = 'rgba(72, 50, 20, 0.34)';
           ctx.beginPath();
-          ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 1.8);
+          ctx.roundRect(-sw / 2 + 0.8, -sh / 2 + 1.0, sw, sh, 1.5);
+          ctx.fill();
+
+          // Warm sandstone / terracotta / weathered slate brick face
+          const tone = rand();
+          ctx.fillStyle =
+            tone > 0.65
+              ? '#cbb282'
+              : tone > 0.32
+                ? '#b89b6a'
+                : tone > 0.12
+                  ? '#a38d74'
+                  : '#d4be92';
+          ctx.strokeStyle = 'rgba(64, 44, 18, 0.64)';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 1.5);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = 'rgba(246, 224, 184, 0.38)';
-          ctx.fillRect(-sw / 2 + 1, -sh / 2 + 0.7, sw * 0.6, sh * 0.32);
+
+          // Sunlit top-left brick bevel highlight
+          ctx.fillStyle = 'rgba(255, 248, 222, 0.48)';
+          ctx.fillRect(-sw / 2 + 1.0, -sh / 2 + 0.7, sw * 0.62, sh * 0.3);
           ctx.restore();
         }
 
-        // Cobblestone curb stones & crisp green grass tufts along road shoulders
-        if (rand() < 0.52) {
-          for (const side of [-1, 1]) {
-            const ex = bx + nx * side * (roadWidth * 0.5 + 5.5);
-            const ey = by + ny * side * (roadWidth * 0.5 + 5.5);
-            if (minDistToRoads({ x: ex, y: ey }, map) < roadWidth * 0.46) continue;
-            if (minDistToRivers({ x: ex, y: ey }, map) < 38) continue;
+        // 2. Abundant multi-toned gravel & small pebbles packed between bricks
+        const gravelCount = 3 + Math.floor(rand() * 3);
+        for (let g = 0; g < gravelCount; g++) {
+          const off = (rand() - 0.5) * (roadWidth - 6);
+          const gx = bx + nx * off + (rand() - 0.5) * 3;
+          const gy = by + ny * off + (rand() - 0.5) * 3;
+          const gr = 1.1 + rand() * 1.7;
+          const gTone = rand();
+          ctx.fillStyle =
+            gTone > 0.66
+              ? '#9a8052'
+              : gTone > 0.35
+                ? '#7e8690'
+                : gTone > 0.15
+                  ? '#b89c6a'
+                  : '#efe0b8';
+          ctx.strokeStyle = 'rgba(42, 30, 14, 0.45)';
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, gr * 1.2, gr * 0.85, rand() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
 
-            if (rand() < 0.55) {
-              // Inked curb stone
-              ctx.save();
-              ctx.translate(ex, ey);
-              ctx.rotate(segAngle + (rand() - 0.5) * 0.25);
-              ctx.fillStyle = rand() > 0.5 ? '#8f8272' : '#786b5c';
-              ctx.strokeStyle = '#24180e';
-              ctx.lineWidth = 1.4;
+        // Detailed 2.5D overhanging grass blades, clover cushions, wildflowers & curb pebbles along both roadbanks
+        for (const side of [-1, 1]) {
+          const distFromCenter = roadWidth * 0.5 + 3.2 + rand() * 5.0;
+          const ex = bx + nx * side * distFromCenter;
+          const ey = by + ny * side * distFromCenter;
+          if (minDistToRoads({ x: ex, y: ey }, map) < roadWidth * 0.47) continue;
+          if (minDistToRivers({ x: ex, y: ey }, map) < 38) continue;
+
+          const roll = rand();
+          if (roll < 0.12) {
+            // Faceted slate curb pebble tucked into the grass-road seam
+            ctx.save();
+            ctx.translate(ex, ey);
+            ctx.rotate(segAngle + (rand() - 0.5) * 0.4);
+            ctx.fillStyle = 'rgba(24, 44, 10, 0.36)';
+            ctx.beginPath();
+            ctx.ellipse(1.2, 1.6, 4.0, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = rand() > 0.5 ? '#828d99' : '#656f7a';
+            ctx.strokeStyle = '#242a30';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 3.6, 2.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#aeb9c4';
+            ctx.beginPath();
+            ctx.ellipse(-0.9, -0.6, 1.6, 0.9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (roll < 0.72) {
+            // Detailed multi-blade overhanging grass tuft sitting on the embankment lip
+            ctx.save();
+            ctx.translate(ex, ey);
+            ctx.lineCap = 'round';
+            const sScale = 0.8 + rand() * 0.45;
+            ctx.scale(sScale, sScale);
+
+            ctx.fillStyle = 'rgba(30, 58, 12, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 1.8, 5.2, 2.0, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#284a0e';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(-3.2, 1.0);
+            ctx.quadraticCurveTo(-4.2, -2.5, -5.2, -4.6);
+            ctx.moveTo(0, 1.2);
+            ctx.quadraticCurveTo(-0.3, -3.2, 0.2, -6.2);
+            ctx.moveTo(3.0, 1.0);
+            ctx.quadraticCurveTo(4.0, -2.2, 5.0, -4.2);
+            ctx.stroke();
+
+            ctx.strokeStyle = rand() > 0.45 ? '#96db42' : '#6eb826';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+
+            if (rand() < 0.16) {
+              ctx.fillStyle = rand() > 0.45 ? '#fef08a' : '#ffffff';
               ctx.beginPath();
-              ctx.roundRect(-4.2, -2.6, 8.4, 5.2, 2);
-              ctx.fill();
-              ctx.stroke();
-              ctx.fillStyle = 'rgba(236, 226, 210, 0.45)';
-              ctx.fillRect(-3.2, -1.9, 5.6, 1.5);
-              ctx.restore();
-            } else {
-              // Inked grass tuft
-              ctx.fillStyle = '#1e5c14';
-              ctx.beginPath();
-              ctx.arc(ex, ey, 3.8, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = '#68cc28';
-              ctx.beginPath();
-              ctx.arc(ex - 0.7, ey - 0.8, 2.4, 0, Math.PI * 2);
+              ctx.arc((rand() - 0.5) * 4, -3.5 - rand() * 2, 1.25, 0, Math.PI * 2);
               ctx.fill();
             }
+            ctx.restore();
+          } else if (roll < 0.92) {
+            // Soft layered clover/moss cushion along road shoulder
+            ctx.save();
+            ctx.translate(ex, ey);
+            ctx.fillStyle = '#3b6816';
+            ctx.beginPath();
+            ctx.ellipse(0, 0.6, 4.4, 2.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#7ac230';
+            ctx.beginPath();
+            ctx.ellipse(-0.7, -0.5, 3.0, 1.9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
       }
@@ -661,24 +855,58 @@ function drawAbyssalCavePortals(ctx: CanvasRenderingContext2D, map: MapConfig): 
     ctx.closePath();
     ctx.fill();
 
-    // Carved gothic stone archway ring
+    // Carved gothic stone archway with individual radial voussoir blocks
     ctx.fillStyle = '#18141a';
-    ctx.strokeStyle = '#6c6662';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.ellipse(2, 3, 19, 23, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
+    for (let v = 0; v < 9; v++) {
+      const va = -Math.PI * 0.95 + (v / 8) * Math.PI * 1.1;
+      const vx = 2 + Math.cos(va) * 20.5;
+      const vy = 3 + Math.sin(va) * 24;
+      ctx.save();
+      ctx.translate(vx, vy);
+      ctx.rotate(va + Math.PI * 0.5);
+      ctx.fillStyle = v % 2 === 0 ? '#78716c' : '#57534e';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(-4.5, -3.5, 9, 7);
+      ctx.strokeRect(-4.5, -3.5, 9, 7);
+      ctx.restore();
+    }
+
     // Eerie deep abyssal violet-emerald glow inside cavern mouth
     const portalGlow = ctx.createRadialGradient(-1, 4, 2, 0, 4, 17);
-    portalGlow.addColorStop(0, 'rgba(168, 85, 247, 0.45)');
-    portalGlow.addColorStop(0.55, 'rgba(15, 23, 42, 0.85)');
+    portalGlow.addColorStop(0, 'rgba(168, 85, 247, 0.62)');
+    portalGlow.addColorStop(0.55, 'rgba(15, 23, 42, 0.88)');
     portalGlow.addColorStop(1, '#07060a');
     ctx.fillStyle = portalGlow;
     ctx.beginPath();
     ctx.ellipse(-1, 5, 13, 17, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Warm iron wall torch beside portal mouth
+    for (const ty of [-12, 16]) {
+      const tGlow = ctx.createRadialGradient(24, ty, 1, 24, ty, 11);
+      tGlow.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+      tGlow.addColorStop(0.5, 'rgba(249, 115, 22, 0.4)');
+      tGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = tGlow;
+      ctx.beginPath();
+      ctx.arc(24, ty, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(24, ty, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Deep mossy highland overhang cap
     ctx.fillStyle = '#384c24';
@@ -847,95 +1075,205 @@ export function drawBakedProp25D(
   }
 
   if (prop.kind === 'cliff') {
-    // Chiseled dark-slate basalt highland cliff with bold ink fracture lines!
+    // High-Precision 2.5D Faceted Isometric Rock Mesa with Chiseled Strata, Moss Vines & Grassy Cap
     ctx.save();
     ctx.translate(prop.x, prop.y);
-    const rx = prop.radiusX * 0.9;
-    const ry = prop.radiusY * 0.74;
+    const rx = prop.radiusX * 0.94;
+    const ry = prop.radiusY * 0.82;
 
-    ctx.fillStyle = 'rgba(10, 14, 10, 0.52)';
+    // Deep grounded cast shadow
+    ctx.fillStyle = 'rgba(10, 14, 10, 0.5)';
     ctx.beginPath();
-    ctx.ellipse(7, 14, rx * 1.04, ry * 0.86, 0, 0, Math.PI * 2);
+    ctx.ellipse(8, 15, rx * 1.06, ry * 0.88, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Base warm sandstone cliff extrusion
-    ctx.fillStyle = '#754719';
-    ctx.strokeStyle = '#331c08';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.ellipse(0, 6, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Faceted 2.5D Cliff Body (Left sunlit plane, center mid-tone plane, right shadow plane)
+    const drawPoly = (pts: Array<[number, number]>, fill: string, strokeCol = INK, lw = 2.2) => {
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lw;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
 
-    // Sunlit ochre sandstone plateau face
-    ctx.fillStyle = '#b97e34';
-    ctx.beginPath();
-    ctx.ellipse(-2, -4, rx * 0.92, ry * 0.78, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Lower rock skirt & chiseled vertical slate-gray facets (matching 2.5D reference rocks!)
+    drawPoly(
+      [
+        [-rx, 2],
+        [-rx * 0.55, ry * 0.85],
+        [-rx * 0.08, ry * 0.95],
+        [-rx * 0.14, -ry * 0.18],
+        [-rx * 0.88, -ry * 0.35],
+      ],
+      '#9aa5b1',
+    );
+    drawPoly(
+      [
+        [-rx * 0.14, -ry * 0.18],
+        [-rx * 0.08, ry * 0.95],
+        [rx * 0.55, ry * 0.82],
+        [rx * 0.52, -ry * 0.25],
+      ],
+      '#6d7885',
+    );
+    drawPoly(
+      [
+        [rx * 0.52, -ry * 0.25],
+        [rx * 0.55, ry * 0.82],
+        [rx, 4],
+        [rx * 0.88, -ry * 0.4],
+      ],
+      '#454e59',
+    );
 
-    // Bright golden sandstone ridge
-    ctx.fillStyle = '#e9bd67';
-    ctx.beginPath();
-    ctx.ellipse(-rx * 0.25, -ry * 0.35, rx * 0.52, ry * 0.32, -0.2, 0, Math.PI * 2);
-    ctx.fill();
+    // Sunlit chamfer highlight on left rock ridge
+    drawPoly(
+      [
+        [-rx * 0.88, -ry * 0.35],
+        [-rx * 0.14, -ry * 0.18],
+        [-rx * 0.28, ry * 0.36],
+        [-rx * 0.82, ry * 0.15],
+      ],
+      '#b8c2ce',
+      'rgba(36, 42, 48, 0.65)',
+      1.4,
+    );
 
-    // Fracture cracks along sandstone face
-    ctx.strokeStyle = '#47290c';
+    // Sharp vertical rock fracture cracks
+    ctx.strokeStyle = '#242a30';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-rx * 0.4, 2);
-    ctx.lineTo(-rx * 0.2, 12);
-    ctx.moveTo(rx * 0.25, 0);
-    ctx.lineTo(rx * 0.35, 11);
+    ctx.moveTo(-rx * 0.5, -ry * 0.1);
+    ctx.lineTo(-rx * 0.42, ry * 0.42);
+    ctx.lineTo(-rx * 0.48, ry * 0.72);
+    ctx.moveTo(rx * 0.22, -ry * 0.05);
+    ctx.lineTo(rx * 0.28, ry * 0.52);
     ctx.stroke();
 
-    // Vibrant sunlit emerald grass cap
-    ctx.fillStyle = '#3d9c1f';
-    ctx.strokeStyle = '#184712';
-    ctx.lineWidth = 1.8;
+    // Lush 2.5D Olive-Lime Grassy Plateau Cap
+    ctx.fillStyle = '#5f9622';
+    ctx.strokeStyle = '#25420d';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(-3, -7, rx * 0.74, ry * 0.56, 0, 0, Math.PI * 2);
+    ctx.ellipse(-1, -ry * 0.46, rx * 0.86, ry * 0.52, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#85db34';
+    ctx.fillStyle = '#92c940';
     ctx.beginPath();
-    ctx.ellipse(-6, -9, rx * 0.48, ry * 0.32, 0, 0, Math.PI * 2);
+    ctx.ellipse(-rx * 0.18, -ry * 0.54, rx * 0.54, ry * 0.3, -0.1, 0, Math.PI * 2);
     ctx.fill();
+
+    // Hanging olive-emerald moss tendrils & inked grass tufts on rim
+    for (const mx of [-rx * 0.48, rx * 0.12, rx * 0.56]) {
+      ctx.fillStyle = '#4e801b';
+      ctx.strokeStyle = '#25420d';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(mx - 5, -ry * 0.12);
+      ctx.quadraticCurveTo(mx, ry * 0.28, mx + 5, -ry * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
     return;
   }
 
-  // Sun-bleached Golden Sandstone Temple Pillars
+  // High-Precision 2.5D Broken Gothic Temple Ruins (Stepped Plinth, Fluted Columns, Rubble & Ivy!)
   ctx.save();
   ctx.translate(prop.x, prop.y);
-  ctx.fillStyle = 'rgba(72, 44, 10, 0.36)';
+  ctx.fillStyle = 'rgba(30, 20, 10, 0.44)';
   ctx.beginPath();
-  ctx.ellipse(5, 11, prop.radiusX, prop.radiusY * 0.72, 0, 0, Math.PI * 2);
+  ctx.ellipse(6, 12, prop.radiusX * 1.02, prop.radiusY * 0.75, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  for (const px of [-16, 8]) {
-    ctx.fillStyle = '#b07e3c';
-    ctx.strokeStyle = '#3d220a';
-    ctx.lineWidth = 2.4;
-    ctx.fillRect(px, -21, 16, 29);
-    ctx.strokeRect(px, -21, 16, 29);
-    ctx.fillStyle = '#e5be74';
-    ctx.fillRect(px + 2, -19, 5.5, 25);
-    ctx.fillStyle = '#f4d694';
-    ctx.fillRect(px - 2.5, -25, 21, 6.5);
-    ctx.strokeRect(px - 2.5, -25, 21, 6.5);
-    // Faint antique-gold carved rune mark
-    ctx.strokeStyle = 'rgba(234, 179, 8, 0.55)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(px + 8, -14);
-    ctx.lineTo(px + 8, -4);
-    ctx.moveTo(px + 5, -10);
-    ctx.lineTo(px + 11, -10);
-    ctx.stroke();
+  // Stepped isometric stone temple plinth
+  ctx.fillStyle = '#786b5c';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(-26, 2, 52, 11, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#a89984';
+  ctx.beginPath();
+  ctx.roundRect(-22, -3, 44, 7, 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Left tall fluted gothic column with carved capital & glowing rune
+  ctx.fillStyle = '#9c8c76';
+  ctx.fillRect(-19, -29, 15, 28);
+  ctx.strokeRect(-19, -29, 15, 28);
+  ctx.fillStyle = '#d6c7b2';
+  ctx.fillRect(-17, -27, 5, 24);
+  // Fluting lines
+  ctx.strokeStyle = 'rgba(42, 32, 20, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-11, -26);
+  ctx.lineTo(-11, -4);
+  ctx.stroke();
+  // Carved stepped capital
+  ctx.fillStyle = '#e7d8c3';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.0;
+  ctx.fillRect(-22, -34, 21, 6);
+  ctx.strokeRect(-22, -34, 21, 6);
+  // Glowing golden rune on column
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-11.5, -21);
+  ctx.lineTo(-11.5, -10);
+  ctx.moveTo(-15, -16);
+  ctx.lineTo(-8, -16);
+  ctx.stroke();
+
+  // Right diagonally shattered column stump
+  ctx.fillStyle = '#8f7f6a';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(6, -1);
+  ctx.lineTo(6, -18);
+  ctx.lineTo(13, -13);
+  ctx.lineTo(20, -21);
+  ctx.lineTo(20, -1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#cbbba4';
+  ctx.fillRect(8, -14, 4, 12);
+
+  // Fallen beveled rubble stones & creeping emerald ivy
+  for (const [rx, ry, rw, rh] of [
+    [-2, 5, 9, 6],
+    [16, 7, 8, 5],
+  ] as Array<[number, number, number, number]>) {
+    ctx.fillStyle = '#a89984';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeRect(rx, ry, rw, rh);
   }
+  ctx.strokeStyle = '#15803d';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-19, -2);
+  ctx.quadraticCurveTo(-10, -10, -17, -22);
+  ctx.stroke();
+  ctx.fillStyle = '#4ade80';
+  ctx.beginPath();
+  ctx.arc(-16, -21, 2.5, 0, Math.PI * 2);
+  ctx.arc(-12, -10, 2.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 

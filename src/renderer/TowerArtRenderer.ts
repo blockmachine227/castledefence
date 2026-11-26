@@ -53,7 +53,7 @@ export class TowerArtRenderer {
 
     if (isSelected) {
       ctx.beginPath();
-      ctx.ellipse(0, 8, 37, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 8, 41, 24, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 3.2;
       ctx.stroke();
@@ -97,7 +97,7 @@ export class TowerArtRenderer {
     let renderedSpriteH = 0;
 
     ctx.save();
-    const towerScale = 1.62 * 0.7; // 70% of previous 1.62x scale
+    const towerScale = 1.62 * 0.7 * 1.1; // +10% tower size
     ctx.scale(towerScale, towerScale);
     if (sprite) {
       const isTallSniper = tower.specializationId === 'musketeers';

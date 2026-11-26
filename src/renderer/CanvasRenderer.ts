@@ -3277,119 +3277,157 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.restore();
       } else if (fx.kind === 'sky_lightning') {
-        // Ragnarok Lightning: Immediate 3-Bolt Sky Strike -> Lingering Scorched Electric Crater & Crackling Residue!
+        // Ragnarok Lightning (Tesla-Style): Multi-Layer Freshly Jagged Electric Bolts, Branching Tesla Arcs & Crackling Impact Flares!
         const { x, y } = fx.position;
         const r = fx.radius;
-        const boltAlpha = progress < 0.45 ? Math.max(0, 1 - Math.pow(progress / 0.45, 1.8)) : 0;
+        const boltAlpha = progress < 0.65 ? Math.max(0, 1 - Math.pow(progress / 0.65, 1.6)) : 0;
         const residueAlpha = progress < 0.08 ? progress / 0.08 : Math.max(0, 1 - Math.pow((progress - 0.08) / 0.92, 1.5));
 
-        // 1. Lingering Scorched Crater & Glowing Cyan Ground Cracks (Left behind after the 3 bolts hit!)
+        const drawTeslaArc = (
+          ax: number,
+          ay: number,
+          bx: number,
+          by: number,
+          segs: number,
+          jitterAmt: number,
+          coreW: number,
+          arcAlpha: number,
+        ) => {
+          const dx = bx - ax;
+          const dy = by - ay;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const pts: Array<[number, number]> = [];
+          for (let s = 0; s < segs; s++) {
+            const t = s / segs;
+            const j = s === 0 ? 0 : (Math.random() - 0.5) * jitterAmt;
+            pts.push([ax + dx * t + nx * j, ay + dy * t + ny * j]);
+          }
+          pts.push([bx, by]);
+
+          const trace = () => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          };
+
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          // Layer 1: Wide electric cyan glow aura
+          trace();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.globalAlpha = arcAlpha * 0.42;
+          ctx.lineWidth = coreW * 4.5;
+          ctx.stroke();
+
+          // Layer 2: Bright cyan bolt
+          trace();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.globalAlpha = arcAlpha;
+          ctx.lineWidth = coreW * 2.1;
+          ctx.stroke();
+
+          // Layer 3: Razor-sharp pure white electric core
+          trace();
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = arcAlpha;
+          ctx.lineWidth = coreW;
+          ctx.stroke();
+          ctx.globalAlpha = alpha;
+          return pts;
+        };
+
+        const strikeSpots: Array<[number, number]> = [
+          [x, y],
+          [x - r * 0.36, y + 10],
+          [x + r * 0.36, y - 6],
+        ];
+
+        // 1. Subtle scorched electric ground aura & crackling Tesla surface arcs
         if (residueAlpha > 0.02) {
           ctx.save();
-          // Charred dark blast mark on earth
-          const scorchG = ctx.createRadialGradient(x, y, 6, x, y, r * 0.78);
-          scorchG.addColorStop(0, `rgba(15, 23, 42, ${0.72 * residueAlpha})`);
-          scorchG.addColorStop(0.55, `rgba(30, 58, 138, ${0.38 * residueAlpha})`);
+          const scorchG = ctx.createRadialGradient(x, y, 6, x, y, r * 0.85);
+          scorchG.addColorStop(0, `rgba(14, 165, 233, ${0.35 * residueAlpha})`);
+          scorchG.addColorStop(0.55, `rgba(15, 23, 42, ${0.55 * residueAlpha})`);
           scorchG.addColorStop(1, 'rgba(15, 23, 42, 0)');
           ctx.fillStyle = scorchG;
           ctx.beginPath();
-          ctx.ellipse(x, y, r * 0.78, r * 0.46, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, y, r * 0.85, r * 0.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Glowing cyan electric ground cracks radiating from the 3 strike points
-          const strikeSpots: Array<[number, number]> = [
-            [x, y],
-            [x - r * 0.36, y + 10],
-            [x + r * 0.36, y - 6],
-          ];
-          ctx.lineCap = 'round';
+          // Live crackling Tesla ground arcs dancing between strike nodes & perimeter
           for (let sIdx = 0; sIdx < strikeSpots.length; sIdx++) {
             const [sx, sy] = strikeSpots[sIdx];
-            for (let c = 0; c < 4; c++) {
-              const ang = (c / 4) * Math.PI * 2 + sIdx * 0.8 + 0.25;
-              const cLen = (sIdx === 0 ? r * 0.44 : r * 0.26);
-              ctx.strokeStyle = `rgba(56, 189, 248, ${0.82 * residueAlpha})`;
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(sx, sy);
-              ctx.lineTo(sx + Math.cos(ang + 0.2) * cLen * 0.5, sy + Math.sin(ang + 0.2) * cLen * 0.3);
-              ctx.lineTo(sx + Math.cos(ang) * cLen, sy + Math.sin(ang) * cLen * 0.58);
-              ctx.stroke();
+            const [nx, ny] = strikeSpots[(sIdx + 1) % strikeSpots.length];
+            if (Math.random() < 0.78) {
+              drawTeslaArc(sx, sy, nx, ny, 5, 14, 1.5, residueAlpha * 0.85);
             }
-
-            // Flickering residual electric spark arcs over the scorched mark
-            if (progress > 0.12) {
-              const flicker = 0.5 + 0.5 * Math.sin(state.elapsedTime * 34 + sIdx * 2.1);
-              ctx.strokeStyle = `rgba(224, 242, 254, ${flicker * residueAlpha * 0.9})`;
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(sx - 10, sy - 4);
-              ctx.lineTo(sx - 2, sy - 12 - flicker * 8);
-              ctx.lineTo(sx + 6, sy - 2);
-              ctx.lineTo(sx + 12, sy - 9);
-              ctx.stroke();
-            }
+            const ang = Math.random() * Math.PI * 2;
+            const rad = r * (0.3 + Math.random() * 0.5);
+            drawTeslaArc(
+              sx,
+              sy,
+              sx + Math.cos(ang) * rad,
+              sy + Math.sin(ang) * rad * 0.62,
+              4,
+              12,
+              1.3,
+              residueAlpha * 0.72,
+            );
           }
           ctx.restore();
         }
 
-        // 2. THREE Massive Jagged Sky Lightning Bolts Striking Immediately From Above!
+        // 2. THREE Freshly Jagged Tesla Sky Bolts + Branching Forks + Electric Impact Flares
         if (boltAlpha > 0.02) {
-          const bolts: Array<{ tx: number; ty: number; delay: number; w: number; zig: number }> = [
-            { tx: x, ty: y, delay: 0.0, w: 13, zig: 22 },
-            { tx: x - r * 0.36, ty: y + 10, delay: 0.03, w: 9, zig: 16 },
-            { tx: x + r * 0.36, ty: y - 6, delay: 0.06, w: 9, zig: 18 },
-          ];
-
-          for (let b = 0; b < bolts.length; b++) {
-            const bt = bolts[b];
-            const localP = Math.max(0, progress - bt.delay);
-            const dropFrac = Math.min(1, localP / 0.09);
+          for (let b = 0; b < strikeSpots.length; b++) {
+            const [tx, ty] = strikeSpots[b];
+            const delay = b * 0.03;
+            const localP = Math.max(0, progress - delay);
+            const dropFrac = Math.min(1, localP / 0.08);
             if (dropFrac <= 0) continue;
-            const curY = bt.ty - 320 + 320 * dropFrac;
 
-            // Sky-to-ground electric glow column
-            const colG = ctx.createLinearGradient(bt.tx, bt.ty - 320, bt.tx, bt.ty);
-            colG.addColorStop(0, 'rgba(56, 189, 248, 0)');
-            colG.addColorStop(0.5, `rgba(56, 189, 248, ${0.34 * boltAlpha})`);
-            colG.addColorStop(1, `rgba(224, 242, 254, ${0.65 * boltAlpha})`);
-            ctx.fillStyle = colG;
-            ctx.fillRect(bt.tx - bt.w * 1.4, bt.ty - 320, bt.w * 2.8, 320 * dropFrac);
+            const topY = ty - 310;
+            const curY = topY + 310 * dropFrac;
+            const pts = drawTeslaArc(
+              tx + (Math.random() - 0.5) * 18,
+              topY,
+              tx,
+              curY,
+              10,
+              b === 0 ? 34 : 24,
+              b === 0 ? 3.0 : 2.2,
+              boltAlpha,
+            );
 
-            const sign = b === 1 ? -1 : 1;
-            const pts: Array<[number, number]> = [
-              [bt.tx - 6 * sign, bt.ty - 320],
-              [bt.tx + bt.zig * sign, bt.ty - 245],
-              [bt.tx - bt.zig * 1.1 * sign, bt.ty - 170],
-              [bt.tx + bt.zig * 0.85 * sign, bt.ty - 95],
-              [bt.tx - bt.zig * 0.7 * sign, bt.ty - 38],
-              [bt.tx, curY],
-            ];
-
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = `rgba(56, 189, 248, ${boltAlpha * 0.96})`;
-            ctx.lineWidth = bt.w * boltAlpha + 2.5;
-            ctx.beginPath();
-            ctx.moveTo(pts[0][0], pts[0][1]);
-            for (let i = 1; i < pts.length; i++) {
-              if (pts[i][1] <= curY + 2) ctx.lineTo(pts[i][0], pts[i][1]);
+            // Branching Tesla side-forks snapping off mid-bolt
+            if (pts.length > 5 && Math.random() < 0.85) {
+              const mid = pts[Math.floor(pts.length * 0.5)];
+              const side = b === 1 ? -1 : 1;
+              drawTeslaArc(
+                mid[0],
+                mid[1],
+                mid[0] + side * (28 + Math.random() * 26),
+                mid[1] + 38 + Math.random() * 28,
+                4,
+                14,
+                1.4,
+                boltAlpha * 0.8,
+              );
             }
-            ctx.stroke();
 
-            ctx.strokeStyle = `rgba(255, 255, 255, ${boltAlpha})`;
-            ctx.lineWidth = bt.w * 0.42 * boltAlpha + 1.4;
-            ctx.stroke();
-
-            // Individual bolt touchdown flash & shock ring
+            // Bright Tesla electric impact flare at strike node
             if (dropFrac >= 0.95) {
-              const impP = Math.min(1, (localP - 0.08) / 0.35);
-              const impR = (b === 0 ? r : r * 0.48) * (0.2 + 0.8 * Math.pow(impP, 0.5));
-              ctx.strokeStyle = `rgba(224, 242, 254, ${boltAlpha})`;
-              ctx.lineWidth = (b === 0 ? 5 : 3.2) * boltAlpha;
+              const flareR = b === 0 ? 22 : 15;
+              const flare = ctx.createRadialGradient(tx, ty, 1, tx, ty, flareR);
+              flare.addColorStop(0, `rgba(255, 255, 255, ${boltAlpha})`);
+              flare.addColorStop(0.4, `rgba(125, 211, 252, ${boltAlpha * 0.85})`);
+              flare.addColorStop(1, 'rgba(56, 189, 248, 0)');
+              ctx.fillStyle = flare;
               ctx.beginPath();
-              ctx.ellipse(bt.tx, bt.ty, impR, impR * 0.58, 0, 0, Math.PI * 2);
-              ctx.stroke();
+              ctx.arc(tx, ty, flareR, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
         }

@@ -224,7 +224,7 @@ body {
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at 50% 45%, #1d261a 0%, #101417 70%, #090b0f 100%);
-  padding: 8px;
+  padding: 4px;
   min-width: 0;
   min-height: 0;
   container-type: size;
@@ -232,9 +232,8 @@ body {
 
 .canvas-stage {
   position: relative;
-  width: min(100cqw, calc(100cqh * 1572 / 800));
-  height: min(100cqh, calc(100cqw * 800 / 1572));
-  aspect-ratio: 1572 / 800;
+  width: 100%;
+  height: 100%;
 }
 
 #game-canvas {
@@ -605,20 +604,120 @@ body {
   gap: 3px;
 }
 
-/* ==================== BOTTOM TACTICAL HUD ==================== */
+/* ==================== RIGHT DOCK (TACTICAL HUD + SIDE PANEL) ==================== */
+.right-dock {
+  width: 272px;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
 .bottom-hud {
   position: relative;
   z-index: 30;
   overflow: visible;
-  height: 82px;
   background: var(--panel-bg);
-  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.right-hero-header {
+  width: 100%;
+}
+
+.right-hero-header .hero-hud-card {
+  width: 100%;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+}
+
+.hero-card-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-role-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid #475569;
+  color: #cbd5e1;
+}
+
+.hero-card-stats-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
-  gap: 10px;
-  flex-shrink: 0;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fde047;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(71, 85, 105, 0.55);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.hero-card-passive {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: #cbd5e1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.right-hero-header .hero-mini-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.right-hero-header .hero-mini-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.right-hero-header .hp-bar-track,
+.right-hero-header .xp-bar-track {
+  width: 100%;
+}
+
+.right-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.slot-desc {
+  font-size: 8.5px;
+  line-height: 1.1;
+  color: #94a3b8;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
 }
 
 .reinforce-group {
@@ -635,20 +734,20 @@ body {
 
 .rf-upgrade-btn {
   position: relative;
-  width: 82px;
-  height: 62px;
+  width: 100%;
+  height: 48px;
   background: linear-gradient(180deg, #3b2d1e, #201810);
   border: 1.5px solid #64748b;
-  border-radius: 10px;
+  border-radius: 9px;
   color: #e2e8f0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 4px 6px;
-  font-size: 14px;
+  gap: 1px;
+  padding: 3px 5px;
+  font-size: 13px;
   transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
@@ -671,13 +770,13 @@ body {
 
 .reinforce-popover {
   position: absolute;
-  bottom: 72px;
-  right: 0;
-  width: 280px;
+  top: calc(100% + 6px);
+  right: 8px;
+  width: 256px;
   background: linear-gradient(180deg, #2b2117 0%, #1a130d 100%);
   border: 2px solid #f59e0b;
   border-radius: 12px;
-  padding: 11px;
+  padding: 10px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
   display: flex;
   flex-direction: column;
@@ -686,7 +785,7 @@ body {
 }
 
 .reinforce-popover.wide {
-  width: 430px;
+  width: 256px;
 }
 
 .rf-pop-title {
@@ -865,25 +964,26 @@ body {
 
 .equip-hud-slots {
   display: grid;
-  grid-template-columns: repeat(2, 98px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
 }
 
 .hud-equip-slot {
-  width: 98px;
-  height: 29px;
+  position: relative;
+  width: 100%;
+  height: 44px;
   background: rgba(15, 23, 42, 0.85);
   border: 1.5px dashed #475569;
-  border-radius: 7px;
+  border-radius: 8px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
+  justify-content: center;
+  gap: 1px;
   cursor: pointer;
   color: var(--text-muted);
-  font-size: 10px;
-  padding: 2px 5px;
+  font-size: 9.5px;
+  padding: 2px 4px;
   transition: border-color 0.15s, background 0.15s;
 }
 
@@ -891,15 +991,25 @@ body {
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.32);
 }
 
+.equip-slot-idx {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #64748b;
+}
+
 .equip-lv-tag {
-  margin-left: auto;
+  position: absolute;
+  top: 3px;
+  right: 4px;
   font-size: 9px;
   font-weight: 800;
   color: #cbd5e1;
   background: rgba(15, 23, 42, 0.9);
   border-radius: 4px;
-  padding: 1px 3px;
-  flex-shrink: 0;
+  padding: 1px 4px;
 }
 
 .equip-lv-tag.high {
@@ -929,12 +1039,12 @@ body {
 }
 
 .slot-icon {
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1;
 }
 
 .slot-name {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   text-align: center;
   max-width: 100%;
@@ -958,19 +1068,19 @@ body {
 
 .hero-skill-btn {
   position: relative;
-  width: 82px;
-  height: 62px;
+  width: 100%;
+  height: 48px;
   background: linear-gradient(180deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.92));
   border: 1.5px solid #3b82f6;
-  border-radius: 10px;
+  border-radius: 9px;
   color: var(--text-main);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 4px 6px;
+  gap: 1px;
+  padding: 3px 5px;
   transition: border-color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
 
@@ -1010,19 +1120,19 @@ body {
 .quickslot-btn,
 .hud-menu-btn {
   position: relative;
-  width: 82px;
-  height: 62px;
+  width: 100%;
+  height: 48px;
   background: rgba(15, 23, 42, 0.88);
   border: 1.5px solid #475569;
-  border-radius: 10px;
+  border-radius: 9px;
   color: var(--text-main);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 4px 6px;
+  gap: 1px;
+  padding: 3px 5px;
   transition: border-color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
 
@@ -1099,25 +1209,90 @@ body {
 
 /* ==================== RIGHT TACTICAL PANEL ==================== */
 .side-panel {
-  width: 332px;
+  flex: 1;
+  min-height: 0;
   background: var(--panel-bg);
-  border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  gap: 10px;
-  overflow-y: auto;
-  flex-shrink: 0;
+  padding: 7px 8px;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .panel-card {
   background: var(--panel-elevated);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px;
+  border-radius: 9px;
+  padding: 8px 9px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
+}
+
+.tower-empty-card {
+  padding: 8px 9px;
+  gap: 4px;
+}
+
+.selected-tower-card {
+  padding: 8px 9px;
+  gap: 5px;
+}
+
+.selected-tower-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.selected-stat-pill {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(82, 67, 46, 0.7);
+  border-radius: 6px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.selected-stat-pill span {
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.selected-stat-pill strong {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.selected-tower-subbox,
+.selected-tower-abilities {
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 7px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.selected-tower-subhead {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #93c5fd;
+}
+
+.selected-tower-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
 }
 
 .panel-header {

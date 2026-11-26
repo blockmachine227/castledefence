@@ -74,9 +74,11 @@ export class UIController {
               <div class="radial-menu-layer" id="radial-menu-layer"></div>
             </div>
           </div>
-          <footer class="bottom-hud" id="bottom-hud"></footer>
         </div>
-        <aside class="side-panel" id="side-panel"></aside>
+        <aside class="right-dock">
+          <div class="bottom-hud" id="bottom-hud"></div>
+          <div class="side-panel" id="side-panel"></div>
+        </aside>
       </div>
       <div class="modal-backdrop" id="hero-modal"></div>
       <div class="modal-backdrop hidden" id="overlay-modal"></div>
@@ -450,33 +452,60 @@ export class UIController {
       hero && heroCfg && computed
         ? `
         <div class="hero-hud-card ${state.selection.kind === 'hero' ? 'selected' : ''}" data-action="select-hero" title="클릭 또는 단축키 1로 영웅 선택/해제">
-          <div class="hero-mini-avatar ${activePortrait ? 'has-sprite' : ''}" style="background:${activePortrait ? activePortrait.bg : heroCfg.color}${activePortrait ? `;border-color:${activePortrait.border}` : ''}">
-            ${activePortrait ? `<img src="${activePortrait.src}" alt="${heroCfg.name}" class="hero-sprite-avatar" />` : heroCfg.roleLabel}
-            <span class="hero-lv-badge">${hero.level}</span>
+          <div class="hero-card-top-row">
+            <div class="hero-mini-avatar ${activePortrait ? 'has-sprite' : ''}" style="background:${activePortrait ? activePortrait.bg : heroCfg.color}${activePortrait ? `;border-color:${activePortrait.border}` : ''}">
+              ${activePortrait ? `<img src="${activePortrait.src}" alt="${heroCfg.name}" class="hero-sprite-avatar" />` : heroCfg.roleLabel}
+              <span class="hero-lv-badge">${hero.level}</span>
+            </div>
+            <div class="hero-mini-info">
+              <div class="hero-mini-name">
+                <span>${heroCfg.title} ${heroCfg.name.split(' ')[0]}</span>
+                <span class="hero-role-pill">${heroCfg.roleLabel}</span>
+              </div>
+              <div class="hp-bar-track">
+                <div class="hp-bar-fill" style="width:${hero.isAlive ? Math.round((hero.hp / hero.maxHp) * 100) : 0}%"></div>
+              </div>
+              <div class="xp-bar-track" title="${hero.xpToNext > 0 ? `경험치 ${hero.xp} / ${hero.xpToNext}` : `최고 레벨 (Lv.${HERO_LEVELING_CONFIG.maxLevel})`}">
+                <div class="xp-bar-fill" style="width:${heroXpPct}%"></div>
+              </div>
+              <div class="hero-mini-sub">
+                ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} (+${Math.round(computed.hpRegenPerSec)}/s)` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`} · ${hero.xpToNext > 0 ? `EXP ${heroXpPct}%` : 'MAX'}
+              </div>
+            </div>
           </div>
-          <div class="hero-mini-info">
-            <div class="hero-mini-name">Lv.${hero.level} ${heroCfg.name.split(' ')[0]} <span style="color:#fde047;font-weight:700">공 ${computed.damage}</span></div>
-            <div class="hp-bar-track">
-              <div class="hp-bar-fill" style="width:${hero.isAlive ? Math.round((hero.hp / hero.maxHp) * 100) : 0}%"></div>
-            </div>
-            <div class="xp-bar-track" title="${hero.xpToNext > 0 ? `경험치 ${hero.xp} / ${hero.xpToNext}` : `최고 레벨 (Lv.${HERO_LEVELING_CONFIG.maxLevel})`}">
-              <div class="xp-bar-fill" style="width:${heroXpPct}%"></div>
-            </div>
-            <div class="hero-mini-sub">
-              ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} · ${hero.xpToNext > 0 ? `EXP ${hero.xp}/${hero.xpToNext}` : 'MAX LV'}` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`}
-            </div>
+          <div class="hero-card-stats-row">
+            <span>⚔️ 공 ${computed.damage} (${computed.attackInterval.toFixed(2)}s)</span>
+            <span>🛡️ 물${Math.round(computed.armor * 100)}/마${Math.round(computed.magicResist * 100)}%</span>
+            <span>💨 이속 ${Math.round(computed.moveSpeed)}</span>
+          </div>
+          <div class="hero-card-passive" title="${cfgDesc(heroCfg.passive.description)}">
+            ✦ <strong>${heroCfg.passive.name}</strong>: ${heroCfg.passive.description}
           </div>
         </div>
       `
         : '';
+
+    function cfgDesc(d: string): string {
+      return d.replace(/"/g, '&quot;');
+    }
+
+    const summarizeDesc = (text: string): string =>
+      text
+        .replace(/사거리\s*\d+\s*내\s*/g, '')
+        .replace(/지정\s*위치\s*/g, '')
+        .replace(/반경\s*\d+에?\s*/g, '')
+        .replace(/즉시\s*발동:\s*/g, '')
+        .trim();
 
     const equipSlotsHtml = state.inventory.equipmentSlots
       .map((eqId, idx) => {
         if (!eqId) {
           return `
             <button class="hud-equip-slot" data-action="open-inventory" title="보관함에서 영웅 장비 장착">
+              <span class="equip-slot-idx">${idx + 1}</span>
               <span class="slot-icon">＋</span>
               <span class="slot-name">장비 ${idx + 1}</span>
+              <span class="slot-desc">클릭하여 장착</span>
             </button>
           `;
         }
@@ -485,9 +514,10 @@ export class UIController {
         const multPct = Math.round(this.engine.getEquipmentLevelMultiplier(eqId) * 100);
         return `
           <button class="hud-equip-slot filled ${lv > 1 ? 'upgraded' : ''}" style="border-color:${eq.color}" data-action="open-inventory" title="${eq.name} (Lv.${lv} · 효과 ${multPct}%): ${eq.description}">
+            <span class="equip-lv-tag ${lv > 1 ? 'high' : ''}">Lv.${lv}</span>
             <span class="slot-icon">${eq.icon}</span>
             <span class="slot-name">${eq.shortLabel}</span>
-            <span class="equip-lv-tag ${lv > 1 ? 'high' : ''}">Lv.${lv}</span>
+            <span class="slot-desc">${summarizeDesc(eq.description)}</span>
           </button>
         `;
       })
@@ -505,7 +535,8 @@ export class UIController {
             <button class="quickslot-btn empty" data-action="use-quickslot" data-slot="${idx}" title="보관함에서 소모품 장착 (단축키 ${hotkey})">
               <span class="hotkey-badge">${hotkey}</span>
               <span class="slot-icon" style="opacity:0.4">＋</span>
-              <span class="slot-name">비어있음</span>
+              <span class="slot-name">소모품</span>
+              <span class="slot-desc">보관함에서 장착</span>
             </button>
           `;
         }
@@ -517,6 +548,7 @@ export class UIController {
             <span class="charge-badge">x${slot.charges}</span>
             <span class="slot-icon">${cfg.icon}</span>
             <span class="slot-name" style="color:${cfg.color}">${cfg.shortLabel}</span>
+            <span class="slot-desc">${summarizeDesc(cfg.description)}</span>
             ${onCd ? `<div class="cd-overlay">${Math.ceil(slot.cooldownRemaining)}s</div>` : ''}
           </button>
         `;
@@ -538,8 +570,10 @@ export class UIController {
               return `
                 <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${onCd ? 'disabled' : ''} title="[${hotkey}] ${sk.name}: ${sk.description}">
                   <span class="hotkey-badge">${hotkey}</span>
+                  <span class="charge-badge" style="background:#1e3a8a">${sk.cooldown}s</span>
                   <span class="slot-icon">${slotNum === 3 ? '🌟' : '⚡'}</span>
                   <span class="slot-name" style="color:${heroCfg.accentColor}">${sk.name}</span>
+                  <span class="slot-desc">${summarizeDesc(sk.description)}</span>
                   ${cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : ''}
                 </button>
               `;
@@ -616,51 +650,57 @@ export class UIController {
       }
     }
 
-    const reinforceHtml = `
-      <div class="reinforce-group">
-        ${rfPopoverHtml}
-        <button class="quickslot-btn reinforce-btn ${rfTargeting ? 'targeting' : ''}" data-action="cast-reinforcement" ${rfOnCd ? 'disabled' : ''} title="[단축키 8] ${rfCfg.name}: ${rfCfg.description}">
-          <span class="hotkey-badge">8</span>
-          <span class="charge-badge">Lv.${rf.level}</span>
-          <span class="slot-icon">${rfCfg.icon}</span>
-          <span class="slot-name" style="color:${rfCfg.color}">${rfCfg.shortLabel}</span>
-          ${rfOnCd ? `<div class="cd-overlay">${Math.ceil(rf.cooldownRemaining)}s</div>` : ''}
-        </button>
-        <button class="rf-upgrade-btn ${this.reinforceUpgradeOpen ? 'active' : ''} ${canAffordRfUpgrade ? 'ready' : ''}" data-action="toggle-reinforce-upgrade" title="[단축키 9] ${rf.level < 3 ? `지원군 레벨업 (${nextUpgradeCost}G)` : '지원군 최대 강화 정보 보기'}">
-          <span class="hotkey-badge">9</span>
-          <span class="slot-icon">${rf.level < 3 ? '⬆️' : '★'}</span>
-          <span class="rf-up-label">${rf.level === 1 ? `${nextUpgradeCost}G` : rf.level === 2 ? '전직' : 'MAX'}</span>
-        </button>
-      </div>
+    const reinforceBtnHtml = `
+      <button class="quickslot-btn reinforce-btn ${rfTargeting ? 'targeting' : ''}" data-action="cast-reinforcement" ${rfOnCd ? 'disabled' : ''} title="[단축키 8] ${rfCfg.name}: ${rfCfg.description}">
+        <span class="hotkey-badge">8</span>
+        <span class="charge-badge">Lv.${rf.level}</span>
+        <span class="slot-icon">${rfCfg.icon}</span>
+        <span class="slot-name" style="color:${rfCfg.color}">${rfCfg.shortLabel}</span>
+        <span class="slot-desc">${rfCfg.count}명 소환 · ${rfCfg.cooldown}s</span>
+        ${rfOnCd ? `<div class="cd-overlay">${Math.ceil(rf.cooldownRemaining)}s</div>` : ''}
+      </button>
+    `;
+
+    const reinforceUpgradeBtnHtml = `
+      <button class="rf-upgrade-btn ${this.reinforceUpgradeOpen ? 'active' : ''} ${canAffordRfUpgrade ? 'ready' : ''}" data-action="toggle-reinforce-upgrade" title="[단축키 9] ${rf.level < 3 ? `지원군 레벨업 (${nextUpgradeCost}G)` : '지원군 최대 강화 정보 보기'}">
+        <span class="hotkey-badge">9</span>
+        <span class="slot-icon">${rf.level < 3 ? '⬆️' : '★'}</span>
+        <span class="rf-up-label">${rf.level === 1 ? `${nextUpgradeCost}G` : rf.level === 2 ? '전직' : 'MAX'}</span>
+        <span class="slot-desc">${rf.level < 3 ? '지원군 강화' : '최대 강화'}</span>
+      </button>
     `;
 
     const stashCount = this.engine.getTotalStashCount();
+    const invBtnHtml = `
+      <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory" title="[단축키 Q] 보관함">
+        <span class="hotkey-badge">Q</span>
+        ${stashCount > 0 ? `<span class="charge-badge">${stashCount}</span>` : ''}
+        <span class="slot-icon">🎒</span>
+        <span class="slot-name">보관함</span>
+        <span class="slot-desc">장비·소모품 관리</span>
+      </button>
+    `;
+    const shopBtnHtml = `
+      <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 상점">
+        <span class="hotkey-badge">W</span>
+        <span class="slot-icon">🛒</span>
+        <span class="slot-name">상점</span>
+        <span class="slot-desc">아이템·뽑기 구매</span>
+      </button>
+    `;
 
     this.bottomHudEl.innerHTML = `
-      <div class="bottom-section">
-        ${heroBlockHtml}
-        <div class="equip-hud-slots">${equipSlotsHtml}</div>
+      <div class="right-hero-header">${heroBlockHtml}</div>
+      <div class="equip-hud-slots">${equipSlotsHtml}</div>
+      <div class="right-action-grid">
+        ${heroSkillsHtml}
+        ${quickSlotsHtml}
+        ${reinforceBtnHtml}
+        ${reinforceUpgradeBtnHtml}
+        ${invBtnHtml}
+        ${shopBtnHtml}
       </div>
-      <div class="bottom-section">
-        <div class="quickslot-bar">${heroSkillsHtml}</div>
-        <div class="hud-divider"></div>
-        <div class="quickslot-bar">${quickSlotsHtml}</div>
-        <div class="hud-divider"></div>
-        ${reinforceHtml}
-      </div>
-      <div class="bottom-section">
-        <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory" title="[단축키 Q] 보관함">
-          <span class="hotkey-badge">Q</span>
-          ${stashCount > 0 ? `<span class="charge-badge">${stashCount}</span>` : ''}
-          <span class="slot-icon">🎒</span>
-          <span class="slot-name">보관함</span>
-        </button>
-        <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 상점">
-          <span class="hotkey-badge">W</span>
-          <span class="slot-icon">🛒</span>
-          <span class="slot-name">상점</span>
-        </button>
-      </div>
+      ${rfPopoverHtml}
     `;
   }
 
@@ -861,27 +901,149 @@ export class UIController {
       sections.push(hoverCard);
     }
 
-    // 2. Read-only Info Card for Selected Build Plot or Selected Tower
-    if (state.selection.kind === 'node') {
-      sections.push(this.renderBuildNodeCard(state, state.selection.nodeId));
-    } else if (state.selection.kind === 'tower') {
-      const selectedTowerId = state.selection.towerId;
-      const tower = state.towers.find((t) => t.id === selectedTowerId);
-      if (tower) {
-        sections.push(this.renderTowerInspectorCard(state, tower.id));
-      }
-    }
-
-    if (state.hero) {
-      sections.push(this.renderHeroStatusCard(state));
+    // 2. Selected Tower Detail Card in remaining right-menu space
+    const selectedTowerCard = this.renderSelectedTowerCard(state);
+    if (selectedTowerCard) {
+      sections.push(selectedTowerCard);
+    } else if (!hoverCard) {
+      sections.push(`
+        <div class="panel-card tower-empty-card">
+          <div class="panel-header">
+            <span class="panel-title">🏰 타워 정보</span>
+          </div>
+          <div class="desc-text">맵에서 타워를 선택하면 상세 능력치와 스킬 설명이 표시됩니다.</div>
+        </div>
+      `);
     }
 
     if (state.modifiers.appliedCards.length > 0) {
       sections.push(this.renderAppliedModifiersCard(state));
     }
 
-    sections.push(this.renderLegendCard());
     this.sidePanelEl.innerHTML = sections.join('');
+  }
+
+  private renderSelectedTowerCard(state: GameState): string | null {
+    if (state.selection.kind !== 'tower') return null;
+    const selectedTowerId = state.selection.towerId;
+    const tower = state.towers.find((t) => t.id === selectedTowerId);
+    if (!tower) return null;
+
+    const family = TOWER_CONFIGS[tower.type];
+    const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
+    const spec =
+      tower.specializationId
+        ? family.specializations.find((s) => s.id === tower.specializationId) ?? null
+        : null;
+
+    const iconMap: Record<TowerBaseType, string> = {
+      barracks: '🛡️',
+      archer: '🏹',
+      mage: '🔮',
+      artillery: '💣',
+    };
+    const dmgTypeMap: Record<string, string> = {
+      physical: '물리',
+      magic: '마법',
+      true: '고정',
+    };
+    const domainMap: Record<string, string> = {
+      ground: '지상',
+      both: '지상·공중',
+      air: '공중',
+    };
+
+    const oc = family.overclock;
+    const ocDamageMult = 1 + tower.overclockLevel * oc.damageBonusPerLevel;
+    const effectiveDamage = Math.round(stats.damage * ocDamageMult);
+    const effectiveRange =
+      tower.type === 'archer'
+        ? Math.round((stats.rallyRange ?? stats.range) * state.modifiers.archerRangeMult)
+        : (stats.rallyRange ?? stats.range);
+    const refund = Math.round(tower.totalInvestedGold * 0.7);
+
+    const tierBadge =
+      tower.tier === 4
+        ? `4단계 전직${tower.overclockLevel > 0 ? ` · ⚡+${tower.overclockLevel}` : ''}`
+        : `Tier ${tower.tier}`;
+
+    const roleDesc = spec ? spec.roleSummary : family.roleDescription;
+
+    let unitSectionHtml = '';
+    if (stats.unitStats) {
+      const soldiers = state.soldiers.filter((s) => s.towerId === tower.id);
+      const aliveCount = soldiers.filter((s) => s.isAlive).length;
+      const ocHpMult = 1 + tower.overclockLevel * oc.hpBonusPerLevel;
+      const effHp = Math.round(stats.unitStats.maxHp * ocHpMult);
+      unitSectionHtml = `
+        <div class="selected-tower-subbox">
+          <div class="selected-tower-subhead">⚔️ 배치 병사 (${aliveCount}/${soldiers.length} 생존)</div>
+          <div class="desc-text">체력 ${effHp} · 방어력 ${Math.round(stats.unitStats.armor * 100)}% · 재소환 ${stats.unitStats.respawnTime}s</div>
+        </div>
+      `;
+    }
+
+    const abilitiesHtml =
+      spec && spec.abilities.length > 0
+        ? `
+          <div class="selected-tower-abilities">
+            <div class="selected-tower-subhead">✦ 특수 능력</div>
+            ${spec.abilities
+              .map(
+                (ab) =>
+                  `<div class="evo-ability-tag"><strong>${ab.name}</strong>: ${ab.description}</div>`,
+              )
+              .join('')}
+          </div>
+        `
+        : '';
+
+    let nextStepHtml = '';
+    if (tower.tier < 3) {
+      const nextTier = (tower.tier + 1) as 2 | 3;
+      const next = getTowerStats(tower.type, nextTier, null);
+      nextStepHtml = `
+        <div class="selected-tower-subbox">
+          <div class="selected-tower-subhead">⬆️ 다음 업그레이드: ${next.name} (${next.cost}G)</div>
+          <div class="desc-text">공격력 ${next.damage} · 사거리 ${next.rallyRange ?? next.range}</div>
+        </div>
+      `;
+    } else if (tower.tier === 3) {
+      nextStepHtml = `
+        <div class="selected-tower-subbox">
+          <div class="selected-tower-subhead">★ 4단계 전직 가능</div>
+          ${family.specializations
+            .map(
+              (sp) =>
+                `<div class="desc-text"><span style="color:${sp.accentColor};font-weight:800">[${sp.branch}] ${sp.shortLabel} (${this.engine.getEffectiveEvolutionCost(sp.cost)}G)</span>: ${sp.roleSummary}</div>`,
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="panel-card selected-tower-card">
+        <div class="panel-header">
+          <span class="panel-title" style="color:${stats.accentColor}">${iconMap[tower.type]} ${stats.name}</span>
+          <span class="badge ${tower.tier === 4 ? 'tier4' : ''}">${tierBadge}</span>
+        </div>
+        <div class="desc-text" style="color:#f8fafc">${roleDesc}</div>
+        <div class="selected-tower-stats-grid">
+          <div class="selected-stat-pill"><span>공격력</span><strong>${effectiveDamage}</strong></div>
+          <div class="selected-stat-pill"><span>공속</span><strong>${stats.attackInterval > 0 ? `${stats.attackInterval.toFixed(2)}s` : '근접'}</strong></div>
+          <div class="selected-stat-pill"><span>사거리</span><strong>${effectiveRange}</strong></div>
+          <div class="selected-stat-pill"><span>유형</span><strong>${dmgTypeMap[stats.damageType] ?? stats.damageType} · ${domainMap[stats.targetDomain] ?? stats.targetDomain}</strong></div>
+        </div>
+        ${unitSectionHtml}
+        ${abilitiesHtml}
+        ${nextStepHtml}
+        <div class="selected-tower-footer">
+          <span>누적 투자 ${tower.totalInvestedGold}G</span>
+          <span style="color:#fca5a5">철거 환급 +${refund}G</span>
+        </div>
+      </div>
+    `;
   }
 
   private renderHoverPreviewCard(state: GameState): string | null {
@@ -993,285 +1155,6 @@ export class UIController {
     return null;
   }
 
-  private renderBuildNodeCard(state: GameState, nodeId: string): string {
-    const node = state.map.buildNodes.find((n) => n.id === nodeId);
-    const guideHtml = TOWER_LIST.map((family) => {
-      const t1 = family.tiers[0];
-      return `
-        <div class="info-readonly-row">
-          <div class="build-option-top">
-            <span style="color:${t1.accentColor}">● ${family.name}</span>
-            <span class="cost-tag">${t1.cost}G</span>
-          </div>
-          <div class="desc-text">${family.roleDescription}</div>
-        </div>
-      `;
-    }).join('');
-
-    return `
-      <div class="panel-card">
-        <div class="panel-header">
-          <span class="panel-title">📖 건설 슬롯 안내 (${node?.label ?? nodeId})</span>
-          <span class="badge">맵 위 링에서 선택</span>
-        </div>
-        <div class="desc-text">전장 위 원형 메뉴의 아이콘을 클릭해 타워를 건설하세요. 마우스를 올리면 상세 정보가 표시됩니다.</div>
-        ${guideHtml}
-      </div>
-    `;
-  }
-
-  private renderTowerInspectorCard(state: GameState, towerId: string): string {
-    const tower = state.towers.find((t) => t.id === towerId);
-    if (!tower) return '';
-
-    const family = TOWER_CONFIGS[tower.type];
-    const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
-    const oc = family.overclock;
-    const effectiveDmg = this.engine.getEffectiveTowerDamage(tower);
-    const effectiveRange = this.engine.getEffectiveTowerRange(tower);
-
-    let infoHtml = '';
-    if (tower.tier < 3) {
-      const nextTier = (tower.tier + 1) as 2 | 3;
-      const nextStats = getTowerStats(tower.type, nextTier, null);
-      infoHtml = `
-        <div class="info-readonly-row">
-          <div class="build-option-top">
-            <span style="color:#fde047">다음 단계: ${nextStats.name}</span>
-            <span class="cost-tag">${nextStats.cost}G</span>
-          </div>
-          <div class="desc-text">맵 위 타워 상단 ⬆️ 버튼으로 업그레이드할 수 있습니다.</div>
-        </div>
-      `;
-    } else if (tower.tier === 3) {
-      const discountPct = Math.round(state.modifiers.t4EvolutionDiscount * 100);
-      const specInfo = family.specializations
-        .map((spec) => {
-          const actualCost = this.engine.getEffectiveEvolutionCost(spec.cost);
-          const abilityTags = spec.abilities
-            .map((ab) => `<div class="evo-ability-tag">✦ ${ab.name}: ${ab.description}</div>`)
-            .join('');
-          return `
-            <div class="info-readonly-row">
-              <div class="build-option-top">
-                <span style="color:${spec.accentColor}">[${spec.branch}안] ${spec.name}</span>
-                <span class="cost-tag">${actualCost}G</span>
-              </div>
-              <div class="desc-text">${spec.roleSummary}</div>
-              ${abilityTags}
-            </div>
-          `;
-        })
-        .join('');
-      infoHtml = `
-        <div class="evo-section-title">★ 4티어 진화 분기 안내${discountPct > 0 ? ` (-${discountPct}% 할인)` : ''} (맵 위 링에서 선택)</div>
-        ${specInfo}
-      `;
-    } else {
-      const spec = family.specializations.find((s) => s.id === tower.specializationId);
-      const abHtml = spec
-        ? spec.abilities
-            .map((ab) => `<div class="evo-ability-tag">✦ ${ab.name}: ${ab.description}</div>`)
-            .join('')
-        : '';
-      const ocLv = tower.overclockLevel;
-      let liveSpecPerk = '';
-      if (tower.type === 'barracks') {
-        const baseCnt = stats.unitStats?.count ?? 3;
-        const totalSoldiers = baseCnt + Math.floor(ocLv / 10);
-        const nextMilestone = (Math.floor(ocLv / 10) + 1) * 10;
-        liveSpecPerk = `현재 특수: 병사 ${totalSoldiers}명 배치 (오버클럭 +${nextMilestone}에서 +1명 증원)`;
-      } else if (tower.specializationId === 'rangers') {
-        const pDur = (3.0 + ocLv * 0.6).toFixed(1);
-        const pDps = Math.round(14 * (1 + ocLv * 0.28));
-        const vDur = (2.2 + ocLv * 0.45).toFixed(1);
-        liveSpecPerk = `현재 특수: 맹독 ${pDur}s (초당 ${pDps}) · 덩굴속박 ${vDur}s`;
-      } else if (tower.specializationId === 'musketeers') {
-        const hs = Math.round(Math.min(50, 20 + ocLv * 5));
-        const pierce = Math.min(10, 2 + ocLv);
-        liveSpecPerk = `현재 특수: 헤드샷 ${hs}% (최대 50%) · 관통 ${pierce}명 (최대 10명)`;
-      } else if (tower.specializationId === 'arcane_wizard') {
-        liveSpecPerk = `현재 특수: 10초마다 동시 텔레포트 ${1 + ocLv}명`;
-      } else if (tower.specializationId === 'sorcerer') {
-        const gCnt = Math.min(3, 1 + ocLv);
-        const gHp = Math.round(480 * (1 + ocLv * oc.hpBonusPerLevel));
-        const gArm = Math.round(Math.min(85, 55 + ocLv * 4));
-        liveSpecPerk = `현재 특수: 바위 정령 ${gCnt}기 (최대 3) · HP ${gHp} · 방어 ${gArm}%`;
-      } else if (tower.specializationId === 'big_bertha') {
-        const mCnt = Math.min(3, 1 + ocLv);
-        const mDmg = Math.round(effectiveDmg * 0.5);
-        liveSpecPerk = `현재 특수: 공중 무제한 미사일 최대 ${mCnt}발 (적 1기당 1발 · 공속 ${(stats.attackInterval / 0.4).toFixed(1)}s · 발당 ${mDmg} 스플래시)`;
-      } else if (tower.specializationId === 'tesla') {
-        const chains = Math.min(20, 5 + ocLv);
-        const fieldText =
-          ocLv >= 3
-            ? `전자기장 활성 (범위 ${100 + (ocLv - 3) * 5}, 2s, 공 ${Math.round(10 * (1 + (ocLv - 3) * 0.45) * state.modifiers.towerDamageMult)})`
-            : `OC +3에서 전자기장 해금`;
-        liveSpecPerk = `현재 특수: 연쇄 번개 ${chains}명 (최대 20) · ${fieldText}`;
-      }
-
-      const ocCost = getOverclockCost(tower.type, tower.overclockLevel);
-      infoHtml = `
-        ${abHtml}
-        ${liveSpecPerk ? `<div class="evo-ability-tag" style="color:#fde047">★ ${liveSpecPerk}</div>` : ''}
-        <div class="info-readonly-row">
-          <div class="build-option-top">
-            <span style="color:#38bdf8">⚡ 오버클럭 Lv.${tower.overclockLevel}</span>
-            <span class="cost-tag">다음 ${ocCost}G</span>
-          </div>
-          <div class="desc-text">맵 위 타워 상단 ⚡ 버튼으로 무한 강화 (공격력 +${Math.round(oc.damageBonusPerLevel * 100)}%${oc.hpBonusPerLevel > 0 ? ` / 체력 +${Math.round(oc.hpBonusPerLevel * 100)}%` : ''})</div>
-        </div>
-      `;
-    }
-
-    const extraStatBox =
-      tower.type === 'barracks' && stats.unitStats
-        ? `<div class="stat-box"><span>병사 체력 / 방어</span><strong>${Math.round(stats.unitStats.maxHp * (1 + tower.overclockLevel * oc.hpBonusPerLevel))} / ${Math.round(stats.unitStats.armor * 100)}%</strong></div>`
-        : `<div class="stat-box"><span>공격 주기</span><strong>${stats.attackInterval.toFixed(2)}s</strong></div>`;
-
-    return `
-      <div class="panel-card">
-        <div class="panel-header">
-          <span class="panel-title" style="color:${stats.accentColor}">🏰 ${stats.name}</span>
-          <span class="badge ${tower.tier === 4 ? 'tier4' : ''}">Tier ${tower.tier}${tower.overclockLevel > 0 ? ` +${tower.overclockLevel}` : ''}</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box"><span>공격력 (${stats.damageType})</span><strong>${effectiveDmg}</strong></div>
-          ${extraStatBox}
-          <div class="stat-box"><span>사거리 / 집결</span><strong>${effectiveRange}</strong></div>
-          <div class="stat-box"><span>타격 대상</span><strong>${stats.targetDomain === 'both' ? '지상 + 공중' : '지상 전용'}</strong></div>
-        </div>
-        ${infoHtml}
-      </div>
-    `;
-  }
-
-  private renderHeroStatusCard(state: GameState): string {
-    const hero = state.hero!;
-    const cfg = HERO_MAP[hero.configId];
-    const computed = this.engine.getHeroComputedStats()!;
-    const isSelected = state.selection.kind === 'hero';
-    const hpText = hero.isAlive
-      ? `${Math.ceil(hero.hp)} / ${hero.maxHp}`
-      : `부활 대기 (${Math.ceil(hero.respawnTimer)}s)`;
-
-    const dmgBoosted = computed.damage > cfg.stats.damage;
-    const hpBoosted = computed.maxHp > cfg.stats.maxHp;
-    const armorBoosted = computed.armor > cfg.stats.armor;
-    const spdBoosted = computed.attackInterval < cfg.stats.attackInterval;
-
-    const baseRegenLive = Math.max(
-      0,
-      Math.round((computed.hpRegenPerSec - computed.passiveCombatRegenPerSec) * 10) / 10,
-    );
-    const equipRegenLive = Math.round(computed.passiveCombatRegenPerSec * 10) / 10;
-    const regenLabel =
-      equipRegenLive > 0
-        ? `+${baseRegenLive}/s +장비${equipRegenLive}/s`
-        : `+${baseRegenLive}/s`;
-
-    const xpPct = hero.xpToNext > 0 ? Math.min(100, Math.round((hero.xp / hero.xpToNext) * 100)) : 100;
-    const xpLabel =
-      hero.xpToNext > 0
-        ? `EXP ${hero.xp} / ${hero.xpToNext}`
-        : `MAX LEVEL (Lv.${HERO_LEVELING_CONFIG.maxLevel})`;
-
-    const eqSlots = state.inventory.equipmentSlots;
-    const relicChips: string[] = [];
-    if (hero.configId === 'baldur') {
-      const auraPct = 25 + Math.floor((hero.level - 1) / 5);
-      relicChips.push(`🛡️ 수호 오라: 아군 방어 +${auraPct}%`);
-    }
-    if (hero.configId === 'terrak') {
-      const maxAtk = hero.level * 10;
-      const maxSk = hero.level * 5;
-      relicChips.push(
-        `💎 수정 공명: 공 +${hero.terrakBonusDamage}/${maxAtk} · 스킬 +${Math.round(hero.terrakBonusSkillPct * 100)}%/${maxSk}%`,
-      );
-      if (hero.terrakWallTimer > 0) {
-        relicChips.push(`🧱 최후의 벽 ${hero.terrakWallTimer.toFixed(1)}s (물방90%·10저지·반사50%)`);
-      }
-    }
-    if (eqSlots.includes('scale_of_equivalence')) {
-      relicChips.push('⚖️ 공속 1.0 고정→공격 증폭');
-    }
-    if (eqSlots.includes('wanderer_compass')) {
-      relicChips.push(
-        hero.compassCharge >= 100
-          ? '🧭 돌진 일격 준비 완료!'
-          : `🧭 충전 ${Math.round(hero.compassCharge)}%`,
-      );
-    }
-    if (eqSlots.includes('tyrant_crown')) {
-      relicChips.push(`👑 폭군 ${hero.tyrantStacks}/10 (+${hero.tyrantStacks * 8}%)`);
-    }
-    if (eqSlots.includes('rewind_ring')) {
-      relicChips.push(hero.rewindUsedThisWave ? '⏳ 역행 사용됨' : '⏳ 시간 역행 대기');
-    }
-    if (eqSlots.includes('eclipse_cuirass')) {
-      relicChips.push(hero.eclipseDarkForm ? '🌑 일식: 방어 태세' : '☀️ 일식: 공격 태세');
-    }
-    if (eqSlots.includes('adaptive_carapace')) {
-      const aLabel =
-        hero.adaptiveResistType === 'physical'
-          ? '물리 +45%'
-          : hero.adaptiveResistType === 'magic'
-            ? '마법 +45%'
-            : '대기';
-      relicChips.push(`🧬 적응: ${aLabel}`);
-    }
-    const relicStatusHtml =
-      relicChips.length > 0
-        ? `<div class="modifier-chips" style="margin-bottom:6px">${relicChips.map((c) => `<span class="modifier-chip">${c}</span>`).join('')}</div>`
-        : '';
-
-    return `
-      <div class="panel-card">
-        <div class="panel-header">
-          <span class="panel-title" style="color:${cfg.accentColor}">👑 ${cfg.title} ${cfg.name}</span>
-          <div class="hud-group" style="gap:5px">
-            <span class="badge ${hero.level >= HERO_LEVELING_CONFIG.maxLevel ? 'tier4' : ''}">Lv.${hero.level} / ${HERO_LEVELING_CONFIG.maxLevel}</span>
-            <button class="btn sm ${isSelected ? 'active' : ''}" data-action="select-hero">${isSelected ? '선택 해제' : '이동 지정'}</button>
-          </div>
-        </div>
-        <div class="hero-xp-row">
-          <div class="xp-bar-track wide"><div class="xp-bar-fill" style="width:${xpPct}%"></div></div>
-          <span class="desc-text" style="font-size:10.5px;white-space:nowrap">${xpLabel}</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box"><span>체력 (${regenLabel})</span><strong class="${hpBoosted ? 'boosted' : ''}">${hpText}</strong></div>
-          <div class="stat-box"><span>공격력 / 공속</span><strong class="${dmgBoosted || spdBoosted ? 'boosted' : ''}">${computed.damage} / ${computed.attackInterval.toFixed(2)}s</strong></div>
-          <div class="stat-box"><span>물방 / 마저</span><strong class="${armorBoosted ? 'boosted' : ''}">${Math.round(computed.armor * 100)}% / ${Math.round(computed.magicResist * 100)}%</strong></div>
-          <div class="stat-box"><span>스킬 쿨감 / 증폭</span><strong class="${computed.skillCooldownMult < 1 || computed.skillDamageMult > 1 ? 'boosted' : ''}">-${Math.round((1 - computed.skillCooldownMult) * 100)}% / +${Math.round((computed.skillDamageMult - 1) * 100)}%</strong></div>
-        </div>
-        ${relicStatusHtml}
-        <div class="skill-list">
-          <div class="skill-item">
-            <strong>[패시브] ${cfg.passive.name}</strong>
-            <div class="desc-text">${cfg.passive.description}</div>
-          </div>
-          ${cfg.skills
-            .map((sk, idx) => {
-              const slotNum = (idx + 1) as HeroSkillSlot;
-              const hotkey = (['2', '3', '4'] as const)[idx] ?? String(slotNum + 1);
-              const cd = hero.skillCooldowns[idx];
-              const disabled = cd > 0 || !hero.isAlive;
-              return `
-              <button class="skill-item skill-btn" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${disabled ? 'disabled' : ''}>
-                <div class="build-option-top">
-                  <strong>[${hotkey}] ${sk.name}</strong>
-                  <span class="badge">${cd > 0 ? `${Math.ceil(cd)}s 대기` : `CD ${(sk.cooldown * computed.skillCooldownMult).toFixed(1)}s`}</span>
-                </div>
-                <div class="desc-text">${sk.description}</div>
-              </button>
-            `;
-            })
-            .join('')}
-        </div>
-      </div>
-    `;
-  }
-
   private renderAppliedModifiersCard(state: GameState): string {
     const chips = state.modifiers.appliedCards
       .map((c) => `<span class="modifier-chip">✦ ${c.title}${c.count > 1 ? ` x${c.count}` : ''}</span>`)
@@ -1283,23 +1166,6 @@ export class UIController {
           <span class="badge tier4">${state.modifiers.appliedCards.length}종</span>
         </div>
         <div class="modifier-chips">${chips}</div>
-      </div>
-    `;
-  }
-
-  private renderLegendCard(): string {
-    return `
-      <div class="panel-card">
-        <div class="panel-title">🗺️ 단축키 & 도형 범례</div>
-        <div class="desc-text"><strong>1</strong>: 영웅 선택/해제 · <strong>2/3/4</strong>: 영웅 스킬 · <strong>Q/W/E</strong>: 소모품 · <strong>R</strong>: 지원군 · <strong>I</strong>: 보관함 · <strong>B</strong>: 상점 · <strong>우클릭</strong>: 영웅 이동</div>
-        <div class="legend-grid">
-          <div class="legend-item"><span class="dot" style="background:#2563eb;border-radius:3px"></span>사각: 병영</div>
-          <div class="legend-item"><span class="dot" style="background:#16a34a"></span>삼각: 궁수</div>
-          <div class="legend-item"><span class="dot" style="background:#9333ea;transform:rotate(45deg);border-radius:1px"></span>마름모: 마법사</div>
-          <div class="legend-item"><span class="dot" style="background:#d97706"></span>팔각: 포병</div>
-          <div class="legend-item"><span class="dot" style="background:#8b5cf6"></span>보라 원: 정예 용병</div>
-          <div class="legend-item"><span class="dot" style="background:#38bdf8"></span>하늘 틴트: 빙결 적</div>
-        </div>
       </div>
     `;
   }
@@ -1323,7 +1189,7 @@ export class UIController {
   private renderInventoryContent(state: GameState): void {
     const computed = this.engine.getHeroComputedStats();
 
-    const quickKeys = ['Q', 'W', 'E'] as const;
+    const quickKeys = ['5', '6', '7'] as const;
     const quickSlotsHtml = state.inventory.quickSlots
       .map((slot, idx) => {
         const qKey = quickKeys[idx];

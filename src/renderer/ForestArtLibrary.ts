@@ -227,14 +227,14 @@ function bakeOakSprite(): BakedTreeSprite {
     ctx.fill();
   }
 
-  // 2. Deep sunlit emerald canopy shadow base
+  // 2. Deep teal-turquoise canopy shadow base (matching 2.5D reference trees)
   for (const c of clusters) {
-    ctx.fillStyle = '#144c14';
+    ctx.fillStyle = '#0a4a50';
     traceScallopedLobe(ctx, c.x, c.y, c.rx, c.ry, c.b, c.s);
     ctx.fill();
   }
 
-  // 3. Vibrant sunlit island-emerald foliage clusters with crisp inner ink notches
+  // 3. Vibrant teal-cyan foliage clusters with crisp inner ink notches
   for (const c of clusters) {
     const grad = ctx.createRadialGradient(
       c.x - c.rx * 0.28,
@@ -244,18 +244,18 @@ function bakeOakSprite(): BakedTreeSprite {
       c.y + c.ry * 0.15,
       c.rx * 1.05,
     );
-    grad.addColorStop(0, '#58c426');
-    grad.addColorStop(0.58, '#2b8a1d');
-    grad.addColorStop(1, '#155415');
+    grad.addColorStop(0, '#2dd4bf');
+    grad.addColorStop(0.58, '#0d9488');
+    grad.addColorStop(1, '#0b5359');
     ctx.fillStyle = grad;
     traceScallopedLobe(ctx, c.x - 3, c.y - 4, c.rx * 0.9, c.ry * 0.88, c.b, c.s + 0.3);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(18, 44, 14, 0.55)';
+    ctx.strokeStyle = 'rgba(10, 38, 40, 0.58)';
     ctx.lineWidth = 2.4;
     ctx.stroke();
   }
 
-  // 4. Bright sunny lime top-left crown highlights + individual painted leaves
+  // 4. Bright sunlit cyan-aqua top-left crown highlights + individual painted leaves
   const sunlitCrowns = [
     { x: cx - 10, y: baseY - 154, rx: 34, ry: 23, b: 6, s: 1.2 },
     { x: cx - 44, y: baseY - 96, rx: 28, ry: 20, b: 5, s: 2.1 },
@@ -265,9 +265,9 @@ function bakeOakSprite(): BakedTreeSprite {
   ];
   for (const s of sunlitCrowns) {
     const hg = ctx.createRadialGradient(s.x - 6, s.y - 6, 2, s.x, s.y, s.rx);
-    hg.addColorStop(0, '#a6ef42');
-    hg.addColorStop(0.55, '#68cc2a');
-    hg.addColorStop(1, 'rgba(88, 196, 38, 0)');
+    hg.addColorStop(0, '#67e8f9');
+    hg.addColorStop(0.55, '#2dd4bf');
+    hg.addColorStop(1, 'rgba(20, 184, 166, 0)');
     ctx.fillStyle = hg;
     traceScallopedLobe(ctx, s.x, s.y, s.rx, s.ry, s.b, s.s);
     ctx.fill();
@@ -282,8 +282,8 @@ function bakeOakSprite(): BakedTreeSprite {
       c.ry * 0.8,
       10,
       rand,
-      'rgba(190, 248, 92, 0.78)',
-      'rgba(16, 62, 16, 0.45)',
+      'rgba(153, 246, 228, 0.68)',
+      'rgba(9, 64, 68, 0.45)',
     );
   }
 
@@ -334,29 +334,29 @@ function bakePineSprite(): BakedTreeSprite {
   ];
 
   for (const tier of tiers) {
-    // Vibrant sunlit coastal-pine emerald fill + crisp dark ink outline
+    // Vibrant teal-cyan pine bough fill + crisp dark ink outline
     const g = ctx.createLinearGradient(cx - tier.hw, tier.apex, cx + tier.hw, tier.bot);
-    g.addColorStop(0, '#5ec926');
-    g.addColorStop(0.42, '#2d941c');
-    g.addColorStop(0.75, '#1b6616');
-    g.addColorStop(1, '#114411');
+    g.addColorStop(0, '#2dd4bf');
+    g.addColorStop(0.42, '#0d9488');
+    g.addColorStop(0.75, '#0f6b6e');
+    g.addColorStop(1, '#0a464a');
 
     ctx.fillStyle = g;
-    ctx.strokeStyle = '#123010';
+    ctx.strokeStyle = '#0d2626';
     ctx.lineWidth = 5.4;
     traceConiferTier(ctx, cx, tier.apex, tier.bot, tier.hw, tier.sc);
     ctx.fill();
     ctx.stroke();
 
-    // Sunlit left pine-bough bright lime highlight spray
+    // Sunlit left pine-bough bright aqua-cyan highlight spray
     ctx.save();
     traceConiferTier(ctx, cx, tier.apex, tier.bot, tier.hw, tier.sc);
     ctx.clip();
 
     const lit = ctx.createLinearGradient(cx - tier.hw, tier.apex, cx + tier.hw * 0.25, tier.bot);
-    lit.addColorStop(0, '#aef248');
-    lit.addColorStop(0.5, '#5ac425');
-    lit.addColorStop(1, 'rgba(45, 148, 28, 0)');
+    lit.addColorStop(0, '#67e8f9');
+    lit.addColorStop(0.5, '#2dd4bf');
+    lit.addColorStop(1, 'rgba(13, 148, 136, 0)');
     ctx.fillStyle = lit;
     ctx.beginPath();
     ctx.moveTo(cx, tier.apex);
@@ -372,7 +372,7 @@ function bakePineSprite(): BakedTreeSprite {
       const sy = tier.apex + 10 + rand() * 14;
       const ex = cx + f * tier.hw * 0.88;
       const ey = tier.bot - 2 + Math.abs(f) * 4;
-      ctx.strokeStyle = f < 0.05 ? 'rgba(195, 250, 102, 0.56)' : 'rgba(14, 52, 14, 0.48)';
+      ctx.strokeStyle = f < 0.05 ? 'rgba(165, 243, 252, 0.56)' : 'rgba(8, 52, 54, 0.48)';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
@@ -410,7 +410,7 @@ function bakeGoldenElmSprite(): BakedTreeSprite {
   }
 
   for (const c of clusters) {
-    ctx.fillStyle = '#1b5a14';
+    ctx.fillStyle = '#0c5258';
     traceScallopedLobe(ctx, c.x, c.y, c.rx, c.ry, c.b, c.s);
     ctx.fill();
   }
@@ -424,13 +424,13 @@ function bakeGoldenElmSprite(): BakedTreeSprite {
       c.y + c.ry * 0.15,
       c.rx * 1.05,
     );
-    grad.addColorStop(0, '#85d92e');
-    grad.addColorStop(0.55, '#46a320');
-    grad.addColorStop(1, '#1d6116');
+    grad.addColorStop(0, '#38e0ca');
+    grad.addColorStop(0.55, '#12a396');
+    grad.addColorStop(1, '#0b5a60');
     ctx.fillStyle = grad;
     traceScallopedLobe(ctx, c.x - 3, c.y - 4, c.rx * 0.9, c.ry * 0.88, c.b, c.s + 0.4);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(18, 48, 12, 0.52)';
+    ctx.strokeStyle = 'rgba(10, 42, 44, 0.55)';
     ctx.lineWidth = 2.4;
     ctx.stroke();
   }
@@ -443,9 +443,9 @@ function bakeGoldenElmSprite(): BakedTreeSprite {
   ];
   for (const s of crowns) {
     const hg = ctx.createRadialGradient(s.x - 5, s.y - 6, 2, s.x, s.y, s.rx);
-    hg.addColorStop(0, '#c8f957');
-    hg.addColorStop(0.58, '#81d62c');
-    hg.addColorStop(1, 'rgba(129, 214, 44, 0)');
+    hg.addColorStop(0, '#8ff7ff');
+    hg.addColorStop(0.58, '#2dd4bf');
+    hg.addColorStop(1, 'rgba(45, 212, 191, 0)');
     ctx.fillStyle = hg;
     traceScallopedLobe(ctx, s.x, s.y, s.rx, s.ry, s.b, s.s);
     ctx.fill();
@@ -460,8 +460,8 @@ function bakeGoldenElmSprite(): BakedTreeSprite {
       c.ry * 0.8,
       11,
       rand,
-      'rgba(222, 255, 114, 0.78)',
-      'rgba(20, 66, 16, 0.42)',
+      'rgba(165, 243, 252, 0.72)',
+      'rgba(10, 66, 70, 0.42)',
     );
   }
 
@@ -505,19 +505,19 @@ function bakeElderCedarSprite(): BakedTreeSprite {
     ctx.fill();
 
     const grad = ctx.createLinearGradient(b.x - b.rx, b.y - b.ry, b.x + b.rx, b.y + b.ry);
-    grad.addColorStop(0, '#5ec928');
-    grad.addColorStop(0.45, '#2c8f1e');
-    grad.addColorStop(0.8, '#1a6116');
-    grad.addColorStop(1, '#103e10');
+    grad.addColorStop(0, '#2dd4bf');
+    grad.addColorStop(0.45, '#0d9488');
+    grad.addColorStop(0.8, '#0d6666');
+    grad.addColorStop(1, '#084145');
     ctx.fillStyle = grad;
     traceScallopedLobe(ctx, b.x, b.y, b.rx, b.ry, b.b, b.s);
     ctx.fill();
 
-    // Sunlit upper ridge along each sweeping sunlit cedar tier
+    // Sunlit upper ridge along each sweeping teal cedar tier
     const hi = ctx.createRadialGradient(b.x - b.rx * 0.35, b.y - b.ry * 0.45, 2, b.x - b.rx * 0.2, b.y - b.ry * 0.2, b.rx * 0.68);
-    hi.addColorStop(0, '#a6ee44');
-    hi.addColorStop(0.6, '#56c226');
-    hi.addColorStop(1, 'rgba(44, 143, 30, 0)');
+    hi.addColorStop(0, '#67e8f9');
+    hi.addColorStop(0.6, '#2dd4bf');
+    hi.addColorStop(1, 'rgba(13, 148, 136, 0)');
     ctx.fillStyle = hi;
     traceScallopedLobe(ctx, b.x - b.rx * 0.12, b.y - b.ry * 0.22, b.rx * 0.72, b.ry * 0.62, b.b, b.s + 0.6);
     ctx.fill();
@@ -530,8 +530,8 @@ function bakeElderCedarSprite(): BakedTreeSprite {
       b.ry * 0.72,
       8,
       rand,
-      'rgba(196, 250, 108, 0.7)',
-      'rgba(16, 56, 16, 0.48)',
+      'rgba(153, 246, 228, 0.66)',
+      'rgba(10, 56, 58, 0.48)',
     );
   }
 
@@ -567,11 +567,11 @@ export function drawHighResForestTree(
   ctx.save();
   ctx.translate(prop.x, prop.y + 11 * s);
 
-  // Soft warm sunlit cast shadow anchored at roots on golden sand
+  // Soft dark-olive cast shadow anchored at roots on meadow grass
   const shGrad = ctx.createRadialGradient(8 * s, 3 * s, 2, 8 * s, 3 * s, 25 * s);
-  shGrad.addColorStop(0, 'rgba(72, 44, 10, 0.48)');
-  shGrad.addColorStop(0.65, 'rgba(72, 44, 10, 0.22)');
-  shGrad.addColorStop(1, 'rgba(72, 44, 10, 0)');
+  shGrad.addColorStop(0, 'rgba(18, 38, 8, 0.48)');
+  shGrad.addColorStop(0.65, 'rgba(18, 38, 8, 0.22)');
+  shGrad.addColorStop(1, 'rgba(18, 38, 8, 0)');
   ctx.fillStyle = shGrad;
   ctx.beginPath();
   ctx.ellipse(7 * s, 2 * s, 24 * s, 10.5 * s, 0, 0, Math.PI * 2);
@@ -701,25 +701,25 @@ export function drawForestFloorUndergrowth(
       ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Hand-inked bright sunlit emerald shrub cluster
+      // Hand-inked lush olive-meadow shrub cluster
       const r = 6.5 + rand() * 4.5;
-      ctx.fillStyle = 'rgba(72, 44, 10, 0.34)';
+      ctx.fillStyle = 'rgba(18, 38, 8, 0.34)';
       ctx.beginPath();
       ctx.ellipse(2, 3, r * 1.25, r * 0.72, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#1d6616';
-      ctx.strokeStyle = '#123810';
+      ctx.fillStyle = '#2d5c16';
+      ctx.strokeStyle = '#142c0c';
       ctx.lineWidth = 1.5;
       traceScallopedLobe(ctx, 0, 0, r * 1.15, r * 0.82, 5, rand() * 6);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#48b824';
+      ctx.fillStyle = '#5e9c28';
       traceScallopedLobe(ctx, -1.5, -1.6, r * 0.85, r * 0.6, 5, rand() * 6);
       ctx.fill();
 
-      ctx.fillStyle = '#9ce842';
+      ctx.fillStyle = '#9cd448';
       ctx.beginPath();
       ctx.arc(-r * 0.28, -r * 0.28, r * 0.34, 0, Math.PI * 2);
       ctx.fill();
