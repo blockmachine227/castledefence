@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { drawWrithingVineRoot } from './VineArtRenderer';
 
 const INK = '#1a1410';
 
@@ -11,7 +12,6 @@ const INK = '#1a1410';
  */
 export class EnemyArtRenderer {
   private goblinSprite: HTMLImageElement | null = null;
-  private thornCrownSprite: HTMLImageElement | null = null;
 
   private getGoblinSprite(): HTMLImageElement | null {
     if (!this.goblinSprite) {
@@ -20,16 +20,6 @@ export class EnemyArtRenderer {
     }
     return this.goblinSprite.complete && this.goblinSprite.naturalWidth > 0
       ? this.goblinSprite
-      : null;
-  }
-
-  private getThornCrownSprite(): HTMLImageElement | null {
-    if (!this.thornCrownSprite) {
-      this.thornCrownSprite = new Image();
-      this.thornCrownSprite.src = 'assets/vfx/thorn_crown_ring.svg';
-    }
-    return this.thornCrownSprite.complete && this.thornCrownSprite.naturalWidth > 0
-      ? this.thornCrownSprite
       : null;
   }
 
@@ -1721,17 +1711,9 @@ export class EnemyArtRenderer {
     x: number,
     y: number,
     r: number,
-    _time: number,
+    time: number,
   ): void {
-    ctx.save();
-    ctx.translate(x, y + r * 0.35);
-
-    // Vectorized Thorny Crown Ring coiled around the rooted enemy (no circular band, no green stalks)
-    const thornSvg = this.getThornCrownSprite();
-    if (thornSvg) {
-      ctx.drawImage(thornSvg, -r * 1.15, -r * 0.48, r * 2.3, r * 1.25);
-    }
-    ctx.restore();
+    drawWrithingVineRoot(ctx, x, y, r, time);
   }
 
   private drawFrozenCrystalOverlay(

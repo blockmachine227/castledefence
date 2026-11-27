@@ -112,6 +112,9 @@ export class TowerArtRenderer {
         const tierScale = Math.pow(0.9, Math.max(0, 4 - tower.tier));
         drawW = (130 * tierScale) / 1.62;
         drawH = (160 * tierScale) / 1.62;
+        if (tower.specializationId === 'sorcerer') {
+          drawH *= 1.1;
+        }
       }
       renderedSpriteH = drawH * towerScale;
 

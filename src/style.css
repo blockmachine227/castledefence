@@ -246,16 +246,16 @@ body {
   display: block;
 }
 
-/* ==================== ON-MAP TOP-LEFT STATUS HUD (KINGDOM RUSH STYLE) ==================== */
+/* ==================== ON-MAP TOP-RIGHT STATUS HUD (KINGDOM RUSH STYLE) ==================== */
 .map-status-hud {
   position: absolute;
   top: 10px;
-  left: 10px;
+  right: 10px;
   z-index: 18;
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 5px;
 }
 

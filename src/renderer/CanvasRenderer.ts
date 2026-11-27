@@ -30,6 +30,7 @@ import {
 import { SoldierArtRenderer } from './SoldierArtRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
+import { drawWrithingVineSnare } from './VineArtRenderer';
 
 interface YRenderItem {
   sortY: number;
@@ -52,17 +53,6 @@ export class CanvasRenderer {
 
   private bakedArt: BakedMapArt | null = null;
   private bakedMapId: string | null = null;
-  private thornCrownImg: HTMLImageElement | null = null;
-
-  private getThornCrownSprite(): HTMLImageElement | null {
-    if (!this.thornCrownImg) {
-      this.thornCrownImg = new Image();
-      this.thornCrownImg.src = 'assets/vfx/thorn_crown_ring.svg';
-    }
-    return this.thornCrownImg.complete && this.thornCrownImg.naturalWidth > 0
-      ? this.thornCrownImg
-      : null;
-  }
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -146,11 +136,14 @@ export class CanvasRenderer {
     this.drawZones(state);
     this.drawProjectileGroundShadowsAndTelegraphs(state);
 
-    // 3. Unified 2.5D Y-Sorted Scene Pass (Trees, 3D Cliffs, Ruins, Fortress, Towers, Hero, Soldiers, Ground Enemies!)
+    // 3. Unified 2.5D Y-Sorted Scene Pass (Trees, 3D Cliffs, Ruins, Fortress, Towers, Soldiers, Ground Enemies!)
     this.drawYSortedWorld(state, baked);
 
-    // 4. Airborne & Foreground VFX Pass (Flying Enemies, Rally Flags, Projectiles, Lightning, Slash Arcs, Particles, Damage Numbers)
+    // 4. Airborne & Foreground VFX Pass (Flying Enemies, Hero Always-On-Top, Rally Flags, Projectiles, Lightning, Slash Arcs, Particles, Damage Numbers)
     this.drawFlyingEnemies(state);
+    if (state.hero) {
+      this.drawHero(state.hero, state);
+    }
     this.drawRallyFlags(state);
     this.drawProjectiles(state);
     this.drawEffects(state);
@@ -428,17 +421,7 @@ export class CanvasRenderer {
       });
     }
 
-    // Hero
-    if (state.hero) {
-      const hero = state.hero;
-      const heroSortY = hero.isAlive ? hero.position.y + 11 : state.map.heroSpawnPoint.y + 11;
-      queue.push({
-        sortY: heroSortY,
-        draw: () => this.drawHero(hero, state),
-      });
-    }
-
-    // True 2.5D Painter's Algorithm Y-Sort!
+    // True 2.5D Painter's Algorithm Y-Sort! (Hero is drawn after flying enemies so Hero is always on top)
     queue.sort((a, b) => a.sortY - b.sortY);
     for (const item of queue) {
       item.draw(this.ctx);
@@ -3900,29 +3883,8 @@ export class CanvasRenderer {
 
         ctx.restore();
       } else if (fx.kind === 'vines') {
-        // Vectorized Thorny Crown Snare (20% smaller, no rotating band, no green stalks)
-        const { x, y } = fx.position;
-        const grow = progress < 0.16 ? progress / 0.16 : 1;
-        const fadeOut = progress > 0.82 ? Math.max(0, (1 - progress) / 0.18) : 1;
-        const r = fx.radius * (0.32 + 0.68 * Math.pow(grow, 0.6));
-
-        ctx.globalAlpha = fadeOut;
-
-        // Subtle woodland ground shadow/aura under the thorny crown
-        const forestGrad = ctx.createRadialGradient(x, y, 6, x, y, r);
-        forestGrad.addColorStop(0, 'rgba(34, 197, 94, 0.24)');
-        forestGrad.addColorStop(0.6, 'rgba(120, 53, 15, 0.18)');
-        forestGrad.addColorStop(1, 'rgba(20, 83, 45, 0)');
-        ctx.fillStyle = forestGrad;
-        ctx.beginPath();
-        ctx.ellipse(x, y, r, r * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Vectorized Thorny Crown Ring
-        const thornSvg = this.getThornCrownSprite();
-        if (thornSvg) {
-          ctx.drawImage(thornSvg, x - r * 1.05, y - r * 0.7, r * 2.1, r * 1.38);
-        }
+        // Vectorized writhing dual-strand thorny vine snare
+        drawWrithingVineSnare(ctx, fx.position.x, fx.position.y, fx.radius, progress, fx.elapsed);
       } else if (fx.kind === 'teleport') {
         const r = fx.radius * (0.3 + 0.7 * progress);
         ctx.beginPath();
@@ -4520,10 +4482,10 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.restore();
       } else if (fx.kind === 'dark_magic_orb') {
-        // Mahad Dark Magic: Pitch-black orb thrown (no purple trail) -> dark explosion & billowing rising black smoke!
+        // Mahad Dark Magic: Pitch-black orb thrown (~0.38s) -> dark explosion & 2.5s billowing rising black smoke!
         const start = fx.position;
         const end = fx.endPosition ?? fx.position;
-        const flightEnd = 0.36;
+        const flightEnd = Math.min(0.45, 0.38 / Math.max(0.5, fx.duration));
 
         if (progress < flightEnd) {
           const ft = progress / flightEnd;
@@ -4557,17 +4519,17 @@ export class CanvasRenderer {
           ctx.stroke();
           ctx.restore();
         } else {
-          // Dark Explosion & Rising Plumes of Thick Black Smoke
+          // Dark Explosion & 2.5s Rising Plumes of Thick Black Smoke
           const st = (progress - flightEnd) / (1 - flightEnd);
-          const fade = st > 0.65 ? Math.max(0, 1 - (st - 0.65) / 0.35) : 1;
-          const blastR = fx.radius * (0.28 + Math.min(1, st * 2.2) * 0.72);
+          const fade = st > 0.7 ? Math.max(0, 1 - (st - 0.7) / 0.3) : 1;
+          const blastR = fx.radius * (0.28 + Math.min(1, st * 4.5) * 0.72);
 
           ctx.save();
           ctx.translate(end.x, end.y);
 
-          // Initial dark void shockwave dome (0..0.45)
-          if (st < 0.55) {
-            const bf = 1 - st / 0.55;
+          // Initial dark void shockwave dome (first ~0.55s)
+          if (st < 0.22) {
+            const bf = 1 - st / 0.22;
             const blastG = ctx.createRadialGradient(0, 0, 4, 0, 0, blastR);
             blastG.addColorStop(0, `rgba(9, 9, 11, ${0.85 * bf})`);
             blastG.addColorStop(0.55, `rgba(24, 24, 27, ${0.65 * bf})`);
@@ -4584,15 +4546,15 @@ export class CanvasRenderer {
             ctx.stroke();
           }
 
-          // 14 billowing plumes of black & charcoal smoke rising upward
-          for (let sm = 0; sm < 14; sm++) {
-            const ang = sm * 2.15 + st * 0.85;
-            const spread = fx.radius * (0.08 + ((sm * 0.19) % 0.62)) * (0.55 + st * 0.65);
-            const sx = Math.cos(ang) * spread + Math.sin(st * 5 + sm) * 6;
-            const rise = st * (42 + (sm % 4) * 18);
+          // 16 billowing plumes of black & charcoal smoke curling upward for 2.5s
+          for (let sm = 0; sm < 16; sm++) {
+            const ang = sm * 2.15 + st * 1.45;
+            const spread = fx.radius * (0.1 + ((sm * 0.19) % 0.68)) * (0.45 + Math.pow(st, 0.7) * 0.75);
+            const sx = Math.cos(ang) * spread + Math.sin(st * 9 + sm) * 8;
+            const rise = Math.pow(st, 0.85) * (54 + (sm % 4) * 22);
             const sy = Math.sin(ang) * spread * 0.45 - rise;
-            const sRad = (11 + (sm % 4) * 5) * (0.65 + st * 0.95);
-            const sAlpha = fade * (0.78 - (sm % 3) * 0.12);
+            const sRad = (12 + (sm % 4) * 5.5) * (0.6 + Math.pow(st, 0.65) * 1.1);
+            const sAlpha = fade * (0.8 - (sm % 3) * 0.12);
 
             ctx.fillStyle =
               sm % 3 === 0

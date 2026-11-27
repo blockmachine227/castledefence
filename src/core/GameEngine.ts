@@ -2278,7 +2278,7 @@ export class GameEngine {
       endPosition: targetPos,
       radius,
       color: '#18181b',
-      duration: 1.05,
+      duration: 2.88,
     });
     this.spawnParticles(targetPos, 24, '#18181b', 55, 175, 3.4, 7.2, 0.72, -55);
     this.spawnParticles(targetPos, 14, '#3f3f46', 40, 130, 2.8, 5.8, 0.62, -40);
@@ -4561,8 +4561,8 @@ export class GameEngine {
         const hasBoss = preview?.hasBoss ?? false;
         this.spawnFloatingText(
           hasBoss
-            ? `⚠️ 전장 소탕! [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 보스 10초 뒤 출격!`
-            : `⏳ 전장 소탕! [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 10초 대기`,
+            ? `⚠️ 전장 소탕! [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 보스 ${warnDur}초 뒤 출격!`
+            : `⏳ 전장 소탕! [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} ${warnDur}초 대기`,
           { x: MAP_CONFIG.chokePoint.position.x, y: 86 },
           hasBoss ? '#fb7185' : '#fde047',
           { fontSize: 13.5, scalePop: true },
@@ -4616,8 +4616,8 @@ export class GameEngine {
         const hasBoss = preview?.hasBoss ?? false;
         this.spawnFloatingText(
           hasBoss
-            ? `⚠️ [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 보스 예고 (10초)!`
-            : `⏳ [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 예고 (10초)`,
+            ? `⚠️ [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 보스 예고 (${warnDur}초)!`
+            : `⏳ [${sideLabel}] WAVE ${preview?.waveNumber ?? wave.currentWave + 1} 예고 (${warnDur}초)`,
           { x: MAP_CONFIG.chokePoint.position.x, y: side === 'north' ? 68 : 96 },
           hasBoss ? '#fb7185' : '#fde047',
           { fontSize: 13.5, scalePop: true },
@@ -5869,7 +5869,7 @@ export class GameEngine {
       }
       tower.targetEnemyId = target ? target.id : null;
 
-      // Ranger T4-A special: Wrath of the Forest (AoE Vine Root every 8s; duration scales with Overclock!)
+      // Ranger T4-A special: Wrath of the Forest (AoE Vine Root every 14s; duration scales with Overclock!)
       if (tower.specializationId === 'rangers' && tower.specialCooldown <= 0) {
         const vineTarget = findBestTarget(
           tower.position,
@@ -5878,7 +5878,7 @@ export class GameEngine {
           this.state.enemies,
         );
         if (vineTarget) {
-          tower.specialCooldown = 8.0;
+          tower.specialCooldown = 14.0;
           const vineRadius = 88; // -20% from 110
           const vineDuration = 2.2 + ocLv * 0.45;
           let rooted = 0;
@@ -5919,10 +5919,10 @@ export class GameEngine {
           .slice(0, maxTeleport);
 
         if (teleportTargets.length > 0) {
-          tower.specialCooldown = 10.0;
+          tower.specialCooldown = 20.0;
           for (const tpEnemy of teleportTargets) {
             const oldPos = { ...tpEnemy.position };
-            const pushBack = tpEnemy.archetype === 'boss' ? 75 : 165;
+            const pushBack = tpEnemy.archetype === 'boss' ? 150 : 330;
             tpEnemy.distanceTraveled = Math.max(0, tpEnemy.distanceTraveled - pushBack);
             tpEnemy.position = this.pathSystem.samplePosition(
               tpEnemy.pathId,
