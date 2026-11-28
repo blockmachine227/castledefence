@@ -604,14 +604,14 @@
         "id": "last_bastion",
         "slot": 1,
         "name": "최후의 벽",
-        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 90%, 최대 10명(지상) 저지, 적 근접 공격의 50%를 반사합니다.",
+        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 최대 10명(지상) 저지, 적 근접 공격의 50%를 반사합니다.",
         "cooldown": 15,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 56,
         "radius": 125,
         "duration": 5.0,
-        "values": { "armorFloor": 0.9, "blockCapacity": 10, "reflectRatio": 0.5 }
+        "values": { "armorFloor": 0.99, "magicResistFloor": 0.9, "blockCapacity": 10, "reflectRatio": 0.5 }
       },
       {
         "id": "shatter_burst",

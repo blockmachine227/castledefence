@@ -1149,42 +1149,7 @@ export class HeroArtRenderer {
     ctx.lineJoin = 'round';
 
     if (heroId === 'baldur') {
-      if (pose === 'attack') {
-        // Paladin Warhammer Golden-Blue Ground Impact Shockwave!
-        const swEase = 1 - Math.pow(1 - t, 2.2);
-        const cx = 28;
-        const cy = -4;
-        const rOuter = 14 + swEase * 32;
-        const rInner = 8 + swEase * 21;
-        const alpha = Math.max(0, (1 - t * 0.75) * intensity);
-
-        // Outer golden shockwave ring
-        ctx.strokeStyle = `rgba(250, 204, 21, ${alpha * 0.95})`;
-        ctx.lineWidth = 5.5 * (1 - t * 0.45);
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rOuter, rOuter * 0.52, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Royal blue inner pressure wave
-        ctx.strokeStyle = `rgba(96, 165, 250, ${alpha * 0.9})`;
-        ctx.lineWidth = 3.2 * (1 - t * 0.4);
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rInner, rInner * 0.52, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Crisp white-gold starburst impact streaks
-        ctx.strokeStyle = `rgba(254, 249, 195, ${alpha})`;
-        ctx.lineWidth = 2.4 * (1 - t * 0.5);
-        for (let i = 0; i < 6; i++) {
-          const ang = (i * Math.PI) / 3 + 0.25;
-          const r0 = rInner * 0.55;
-          const r1 = rOuter * 1.08;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 * 0.52);
-          ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 * 0.52);
-          ctx.stroke();
-        }
-      } else if (pose === 'passive') {
+      if (pose === 'passive') {
         // Golden Aegis Shield shimmer hexagon/arc in front of shield
         ctx.strokeStyle = `rgba(147, 197, 253, ${intensity * 0.85})`;
         ctx.lineWidth = 3.2;
@@ -1416,11 +1381,6 @@ export class HeroArtRenderer {
       if (pose === 'attack') {
         const orbX = 42;
         const orbY = -42;
-        ctx.strokeStyle = `rgba(74, 222, 128, ${intensity * 0.95})`;
-        ctx.lineWidth = 3.0;
-        ctx.beginPath();
-        ctx.arc(orbX, orbY, 8 + t * 20, 0, Math.PI * 2);
-        ctx.stroke();
         ctx.strokeStyle = `rgba(217, 249, 157, ${intensity})`;
         ctx.lineWidth = 4.0;
         ctx.beginPath();
@@ -1896,22 +1856,7 @@ export class HeroArtRenderer {
         }
       }
     } else if (heroId === 'terrak') {
-      if (pose === 'attack') {
-        // Two-handed ground slam seismic shockwave under both fists!
-        if (t >= 0.32) {
-          const k = Math.min(1, (t - 0.32) / 0.68);
-          ctx.strokeStyle = `rgba(192, 132, 252, ${(1 - k) * 0.95})`;
-          ctx.lineWidth = 4.2;
-          ctx.beginPath();
-          ctx.ellipse(16, 10, 22 + k * 34, 9 + k * 14, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = `rgba(240, 171, 252, ${(1 - k) * 0.9})`;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.ellipse(16, 10, 12 + k * 22, 5 + k * 9, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (pose === 'passive') {
+      if (pose === 'passive') {
         // Crystal Growth: orbiting violet amethyst shards spiraling into Terrak
         for (let i = 0; i < 4; i++) {
           const a = time * 4.6 + (i * Math.PI) / 2;
@@ -2058,14 +2003,7 @@ export class HeroArtRenderer {
         }
       }
     } else if (heroId === 'warlock') {
-      if (pose === 'attack') {
-        // Dark-emerald crescent bolt flare from staff tip
-        ctx.strokeStyle = `rgba(52, 211, 153, ${intensity * 0.92})`;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.arc(30, -34, 8 + t * 14, -0.9, 0.9);
-        ctx.stroke();
-      } else if (pose === 'passive') {
+      if (pose === 'passive') {
         // Dark Resonance: orbiting emerald-violet arcane glyphs
         for (let i = 0; i < 3; i++) {
           const a = time * 5.4 + (i * Math.PI * 2) / 3;

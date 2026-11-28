@@ -118,14 +118,8 @@ export class TowerArtRenderer {
       }
       renderedSpriteH = drawH * towerScale;
 
-      // Subtle firing recoil squash-and-stretch
-      const recoil = Math.min(1, Math.max(0, anim.recoil));
-      const sx = 1 + recoil * 0.06;
-      const sy = 1 - recoil * 0.07;
-
       ctx.save();
       ctx.translate(0, 28);
-      ctx.scale(sx, sy);
 
       // Subtle ambient magic/holy glow behind arcane/sorcerer/tesla/paladins spires
       if (

@@ -48,6 +48,7 @@ export type SpriteKey =
   | 'enemy_boss'
   | 'boss_phantom_lord'
   | 'boss_archmage_lord'
+  | 'boss_pirate_lord'
   | 'unit_soldier'
   | 'unit_golem'
   | 'castle';
@@ -266,6 +267,10 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   boss_archmage_lord: {
     localPath: 'assets/boss_archmage_lord.png',
     onlineFallbackUrl: iconify('lich', '#e879f9'),
+  },
+  boss_pirate_lord: {
+    localPath: 'assets/boss_pirate_lord.png',
+    onlineFallbackUrl: iconify('pirate-skull', '#22d3ee'),
   },
 
   // Allied units & Castle

@@ -152,5 +152,24 @@
     "radius": 26,
     "color": "#581c87",
     "accentColor": "#e879f9"
+  },
+  {
+    "id": "pirate_lord",
+    "name": "해적 군주 (Pirate Lord)",
+    "shortLabel": "BOSS",
+    "archetype": "boss",
+    "maxHp": 680,
+    "moveSpeed": 34,
+    "damage": 62,
+    "attackInterval": 1.35,
+    "damageType": "physical",
+    "armor": 0.35,
+    "magicResist": 0.35,
+    "isFlying": false,
+    "goldReward": 400,
+    "livesCost": 8,
+    "radius": 28,
+    "color": "#06b6d4",
+    "accentColor": "#67e8f9"
   }
 ]

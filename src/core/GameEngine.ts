@@ -430,14 +430,14 @@ export class GameEngine {
       0,
       0.9,
     );
-    const totalArmor =
-      hero.configId === 'terrak' && hero.terrakWallTimer > 0 ? Math.max(rawArmor, 0.9) : rawArmor;
-    const totalMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
+    const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
+    const totalArmor = isTerrakWall ? Math.max(rawArmor, 0.99) : rawArmor;
+    const rawMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
+    const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.9) : rawMagicResist;
     const totalMoveSpeed = Math.round(base.moveSpeed * (1 + moveSpeedPct));
-    // Default base HP regen in heroes.json already reflects base attack interval; in-game it scales progressively with hero level.
-    const totalBaseRegen =
-      Math.round(base.hpRegenPerSec * (1 + lvlBonus * lc.regenPctPerLevel) * 10) / 10;
-    const fixedEquipRegen = Math.round(equipRegen * 10) / 10;
+    // Hero base HP regen compounds +15% per level and rounds to a natural number.
+    const totalBaseRegen = Math.round(base.hpRegenPerSec * Math.pow(1.15, lvlBonus));
+    const fixedEquipRegen = Math.round(equipRegen);
     const terrakFlatDmg = hero.configId === 'terrak' ? hero.terrakBonusDamage : 0;
     const terrakSkillBonus = hero.configId === 'terrak' ? hero.terrakBonusSkillPct : 0;
     const totalSkillDmgMult =
@@ -452,7 +452,7 @@ export class GameEngine {
       magicResist: totalMagicResist,
       lifestealPct: clamp(lifestealPct, 0, 0.65),
       critChance: clamp(critChanceBonus, 0, 0.8),
-      hpRegenPerSec: Math.round((totalBaseRegen + fixedEquipRegen) * 10) / 10,
+      hpRegenPerSec: Math.round(totalBaseRegen + equipRegen),
       passiveCombatRegenPerSec: fixedEquipRegen,
       skillCooldownMult: Math.max(0.3, 1 - skillCdr),
       skillDamageMult: totalSkillDmgMult,
@@ -3921,7 +3921,7 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'last_bastion') {
-      // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (90% physical armor, blocks up to 10 enemies)!
+      // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (99% physical armor, 90% magic resist, blocks up to 10 enemies)!
       const dur = skill.duration ?? 5.0;
       const blockCap = skill.values?.blockCapacity ?? 10;
       const pullRadius = skill.radius ?? 125;
@@ -3960,7 +3960,7 @@ export class GameEngine {
       this.spawnParticles(hero.position, 28, '#c084fc', 55, 185, 2.8, 5.8, 0.56, -45);
       this.spawnParticles(hero.position, 16, '#e9d5ff', 45, 145, 2.2, 4.6, 0.48, -35);
       this.spawnFloatingText(
-        `🧱 최후의 벽! (${dur}s 물방 90% · ${blockedCount}/${blockCap} 저지)`,
+        `🧱 최후의 벽! (${dur}s 물방 99%·마저 90% · ${blockedCount}/${blockCap} 저지)`,
         hero.position,
         '#f5d0fe',
         { fontSize: 16, scalePop: true },
@@ -5209,22 +5209,7 @@ export class GameEngine {
             }
             this.spawnParticles(target.position, 10, '#f97316', 50, 145, 2.4, 4.8, 0.38, -45);
             this.spawnParticles(target.position, 5, '#fef08a', 35, 110, 1.8, 3.6, 0.32, -55);
-            this.spawnVisualEffect({
-              kind: 'ring',
-              position: { ...target.position },
-              radius: splashR,
-              color: '#f97316',
-              duration: 0.3,
-            });
           } else if (hero.configId === 'baldur') {
-            // Heavy golden-blue Paladin Warhammer impact shockwave + sparks
-            this.spawnVisualEffect({
-              kind: 'hammer_shockwave',
-              position: { ...target.position },
-              radius: 60,
-              color: '#facc15',
-              duration: 0.42,
-            });
             this.spawnParticles(target.position, 10, '#facc15', 55, 165, 2.4, 4.8, 0.36, 35);
             this.spawnParticles(target.position, 6, '#93c5fd', 45, 130, 2.0, 3.8, 0.32, 15);
             this.spawnParticles(target.position, 5, '#fef9c3', 35, 110, 1.8, 3.2, 0.28, 5);
@@ -5831,33 +5816,63 @@ export class GameEngine {
       const effectiveSplash = this.getEffectiveTowerSplash(tower);
 
       tower.attackCooldown = Math.max(0, tower.attackCooldown - dt * speedMult);
-      tower.specialCooldown = Math.max(0, tower.specialCooldown - dt);
+      tower.specialCooldown = Math.max(
+        0,
+        tower.specialCooldown - dt * (tower.specializationId === 'big_bertha' ? speedMult : 1),
+      );
 
       const ocLv = tower.overclockLevel;
 
-      // Big Bertha targets ground enemies in range AND flying enemies anywhere on the map (unlimited range!)
+      // Big Bertha: Ground cannon (attackCooldown = 2.4s) & Unlimited-Range Anti-Air Missiles (specialCooldown = 6.0s) execute independently!
       let target: EnemyInstance | null = null;
       if (tower.specializationId === 'big_bertha') {
-        const groundTarget = findBestTarget(
+        target = findBestTarget(
           tower.position,
           effectiveRange,
           'ground',
           this.state.enemies,
         );
-        const airTarget = this.state.enemies
+        const flyers = this.state.enemies
           .filter((e) => e.hp > 0 && e.isFlying)
           .sort(
             (a, b) =>
               b.distanceTraveled / Math.max(1, b.totalPathLength) -
               a.distanceTraveled / Math.max(1, a.totalPathLength),
-          )[0] ?? null;
+          );
+        tower.targetEnemyId = target ? target.id : (flyers[0]?.id ?? null);
 
-        if (groundTarget && airTarget) {
-          const gProg = groundTarget.distanceTraveled / Math.max(1, groundTarget.totalPathLength);
-          const aProg = airTarget.distanceTraveled / Math.max(1, airTarget.totalPathLength);
-          target = aProg > gProg ? airTarget : groundTarget;
-        } else {
-          target = groundTarget ?? airTarget;
+        if (tower.specialCooldown <= 0 && flyers.length > 0) {
+          tower.specialCooldown = stats.attackInterval / 0.4; // Independent 6.0s air interval
+          const maxMissiles = Math.min(3, 1 + ocLv);
+          const actualCount = Math.min(maxMissiles, flyers.length);
+          const missileDmg = Math.round(effectiveDamage * 0.5);
+          const missileSplash = Math.round(effectiveSplash * 0.75);
+
+          for (let m = 0; m < actualCount; m++) {
+            const mTarget = flyers[m];
+            const spreadOff = (m - (actualCount - 1) / 2) * 14;
+            this.spawnProjectile({
+              kind: 'missile',
+              origin: { x: tower.position.x + spreadOff, y: tower.position.y - 14 },
+              targetPos: { ...mTarget.position },
+              targetEnemyId: mTarget.id,
+              speed: 520,
+              damage: missileDmg,
+              damageType: stats.damageType,
+              splashRadius: missileSplash,
+              color: '#fb923c',
+              arcHeight: 32 + m * 12,
+              sourceId: tower.id,
+            });
+          }
+          this.emitJuice({
+            type: 'tower_fire',
+            towerId: tower.id,
+            towerPos: { ...tower.position },
+            targetPos: { ...flyers[0].position },
+            isHeavy: true,
+          });
+          this.emitSound('explosion');
         }
       } else {
         target = findBestTarget(
@@ -5866,8 +5881,8 @@ export class GameEngine {
           stats.targetDomain,
           this.state.enemies,
         );
+        tower.targetEnemyId = target ? target.id : null;
       }
-      tower.targetEnemyId = target ? target.id : null;
 
       // Ranger T4-A special: Wrath of the Forest (AoE Vine Root every 14s; duration scales with Overclock!)
       if (tower.specializationId === 'rangers' && tower.specialCooldown <= 0) {
@@ -6085,49 +6100,6 @@ export class GameEngine {
           isHeavy: true,
         });
         this.emitSound(isHeadshot ? 'crit' : 'arrow');
-        continue;
-      }
-
-      // Big Bertha Anti-Air Homing Missiles: Unlimited Range, 40% fire rate (6.0s), max 3 & strictly 1 missile per enemy!
-      if (tower.specializationId === 'big_bertha' && target.isFlying) {
-        tower.attackCooldown = stats.attackInterval / 0.4; // 40% of normal shell fire rate
-        const maxMissiles = Math.min(3, 1 + ocLv);
-        const flyers = this.state.enemies
-          .filter((e) => e.hp > 0 && e.isFlying)
-          .sort(
-            (a, b) =>
-              b.distanceTraveled / Math.max(1, b.totalPathLength) -
-              a.distanceTraveled / Math.max(1, a.totalPathLength),
-          );
-        const actualCount = Math.min(maxMissiles, flyers.length);
-        const missileDmg = Math.round(effectiveDamage * 0.5);
-        const missileSplash = Math.round(effectiveSplash * 0.75);
-
-        for (let m = 0; m < actualCount; m++) {
-          const mTarget = flyers[m];
-          const spreadOff = (m - (actualCount - 1) / 2) * 14;
-          this.spawnProjectile({
-            kind: 'missile',
-            origin: { x: tower.position.x + spreadOff, y: tower.position.y - 14 },
-            targetPos: { ...mTarget.position },
-            targetEnemyId: mTarget.id,
-            speed: 520,
-            damage: missileDmg,
-            damageType: stats.damageType,
-            splashRadius: missileSplash,
-            color: '#fb923c',
-            arcHeight: 32 + m * 12,
-            sourceId: tower.id,
-          });
-        }
-        this.emitJuice({
-          type: 'tower_fire',
-          towerId: tower.id,
-          towerPos: { ...tower.position },
-          targetPos: { ...target.position },
-          isHeavy: true,
-        });
-        this.emitSound('explosion');
         continue;
       }
 
@@ -6449,6 +6421,8 @@ export class GameEngine {
             enemy.bossSkillWindup = enemy.bossSkillMaxWindup;
             if (enemy.configId === 'iron_overlord') {
               this.spawnFloatingText('⚡ 대지 강타 준비!', enemy.position, '#fde047');
+            } else if (enemy.configId === 'pirate_lord') {
+              this.spawnFloatingText('☠️ 영혼 포격 준비!', enemy.position, '#67e8f9');
             } else {
               this.spawnFloatingText('🌀 심연의 의식!', enemy.position, '#e879f9');
             }
@@ -6591,6 +6565,79 @@ export class GameEngine {
   }
 
   private executeBossSkill(boss: EnemyInstance): void {
+    if (boss.configId === 'pirate_lord') {
+      const blastRadius = 195;
+      let stunnedCount = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= blastRadius) {
+          tower.stunTimer = Math.max(tower.stunTimer, 1.8);
+          stunnedCount++;
+        }
+      }
+      const healAmt = Math.round(boss.maxHp * 0.06);
+      boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+
+      this.spawnVisualEffect({
+        kind: 'quake_slam',
+        position: { ...boss.position },
+        radius: blastRadius,
+        color: '#22d3ee',
+        duration: 0.7,
+      });
+      this.spawnParticles(boss.position, 22, '#67e8f9', 55, 175, 2.8, 5.4, 0.55, -20);
+      this.triggerScreenShake(12, 0.38, 0.022, boss.position);
+      this.emitSound('explosion');
+      this.spawnFloatingText(
+        stunnedCount > 0
+          ? `☠️ 유령 해적 포격! (타워 ${stunnedCount}기 기절 · +${healAmt} HP)`
+          : `☠️ 유령 해적 포격! (+${healAmt} HP)`,
+        boss.position,
+        '#67e8f9',
+        { fontSize: 15, scalePop: true },
+      );
+
+      const scaleBase = getWaveHpScale(boss.waveNumber);
+      const dmgScale = getWaveDamageScale(boss.waveNumber);
+      const raiderDist = Math.max(25, boss.distanceTraveled - 20);
+      for (const minionId of ['goblin', 'shadow_crossbow']) {
+        const mCfg = ENEMY_MAP[minionId];
+        if (!mCfg) continue;
+        const spawnDist = Math.max(10, raiderDist + (Math.random() - 0.5) * 26);
+        const mHp = Math.round(mCfg.maxHp * scaleBase * 0.7);
+        this.state.enemies.push({
+          id: this.nextId('enemy'),
+          configId: minionId,
+          waveNumber: boss.waveNumber,
+          archetype: mCfg.archetype,
+          pathId: boss.pathId,
+          distanceTraveled: spawnDist,
+          totalPathLength: boss.totalPathLength,
+          position: this.pathSystem.samplePosition(boss.pathId, spawnDist),
+          hp: mHp,
+          maxHp: mHp,
+          moveSpeed: mCfg.moveSpeed,
+          damage: Math.round(mCfg.damage * dmgScale),
+          attackInterval: mCfg.attackInterval,
+          attackCooldown: 0.4,
+          armor: mCfg.armor,
+          magicResist: mCfg.magicResist,
+          isFlying: mCfg.isFlying,
+          goldReward: Math.round(mCfg.goldReward * 0.5),
+          livesCost: 1,
+          radius: mCfg.radius,
+          blockedById: null,
+          blockedByKind: null,
+          statusEffects: [],
+          hitFlashTimer: 0,
+          attackSwingTimer: 0,
+          bossSkillCooldown: 0,
+          bossSkillWindup: 0,
+          bossSkillMaxWindup: 0,
+        });
+      }
+      return;
+    }
+
     if (boss.configId === 'iron_overlord') {
       const slamRadius = 220;
       let stunnedCount = 0;
@@ -6770,14 +6817,6 @@ export class GameEngine {
         this.applyDamageToEnemy(attacker, reflectDmg, 'magic', 'hero', {
           fromPos: hero.position,
           labelPrefix: '🪞반사',
-        });
-        this.spawnVisualEffect({
-          kind: 'line_beam',
-          position: { x: hero.position.x, y: hero.position.y - 24 },
-          endPosition: { ...attacker.position },
-          radius: 6,
-          color: '#e879f9',
-          duration: 0.22,
         });
         this.spawnParticles(attacker.position, 6, '#e879f9', 45, 130, 2.0, 4.0, 0.3, -20);
       }

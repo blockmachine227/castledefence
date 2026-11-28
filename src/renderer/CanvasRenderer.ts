@@ -2265,7 +2265,9 @@ export class CanvasRenderer {
         ? 'boss_phantom_lord'
         : enemy.configId === 'abyssal_archmage'
           ? 'boss_archmage_lord'
-          : this.getEnemySpriteKey(enemy.archetype);
+          : enemy.configId === 'pirate_lord'
+            ? 'boss_pirate_lord'
+            : this.getEnemySpriteKey(enemy.archetype);
 
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
@@ -2319,7 +2321,8 @@ export class CanvasRenderer {
       if (img) {
         const isPhantomBoss = enemy.configId === 'iron_overlord';
         const isArchmageBoss = enemy.configId === 'abyssal_archmage';
-        const isCustomBoss = isPhantomBoss || isArchmageBoss;
+        const isPirateBoss = enemy.configId === 'pirate_lord';
+        const isCustomBoss = isPhantomBoss || isArchmageBoss || isPirateBoss;
         const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
         const drawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
         const bob =
@@ -2372,7 +2375,11 @@ export class CanvasRenderer {
         } else if (isFrozen) {
           ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
         }
-        ctx.drawImage(img, -sz / 2, isCustomBoss ? -sz + 24 : -sz / 2, sz, sz);
+        const drawW =
+          isPirateBoss && img.naturalHeight > 0
+            ? sz * (img.naturalWidth / img.naturalHeight)
+            : sz;
+        ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
         ctx.restore();
         ctx.restore();
 
