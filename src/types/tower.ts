@@ -129,6 +129,9 @@ export interface SoldierInstance {
   heroCloneXp?: number;
   heroCloneXpToNext?: number;
   heroCloneMagicDamage?: boolean;
+  invulnerableTimer?: number;
+  divineMightTimer?: number;
+  convertedFromEnemy?: boolean;
 }
 
 export interface TowerInstance {

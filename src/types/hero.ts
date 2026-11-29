@@ -96,6 +96,8 @@ export interface HeroInstance {
   damageReductionTimer: number;
   bladeDanceTimer: number;
   bladeDanceTickTimer: number;
+  invulnerableTimer?: number;
+  waveBonusMaxHp?: number;
   berserkerTimer: number;
   compassCharge: number;
   rewindHistory: Array<{ time: number; pos: Vec2; hp: number }>;

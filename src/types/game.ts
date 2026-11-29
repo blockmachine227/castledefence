@@ -72,7 +72,7 @@ export interface ScreenShakeState {
 
 export interface GroundZone {
   id: string;
-  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone' | 'nuke_zone';
+  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone' | 'nuke_zone' | 'hellgate_zone' | 'terrak_wall_zone';
   position: Vec2;
   radius: number;
   remaining: number;
@@ -133,6 +133,7 @@ export interface VisualEffect {
     | 'sky_lightning'
     | 'thunder_slam'
     | 'scythe_whirl'
+    | 'fire_wave'
     | 'hellgate_portal'
     | 'kamehameha_beam'
     | 'spirit_bomb_orb'

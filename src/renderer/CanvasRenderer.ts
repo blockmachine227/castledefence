@@ -1105,7 +1105,65 @@ export class CanvasRenderer {
       ctx.save();
       const ratio = Math.max(0, zone.remaining / zone.duration);
 
-      if (zone.kind === 'nuke_zone') {
+      if (zone.kind === 'hellgate_zone') {
+        const pulse = 0.72 + Math.sin(state.elapsedTime * 5.2) * 0.28;
+        ctx.globalAlpha = 0.55 * Math.min(1, ratio * 3);
+        const hg = ctx.createRadialGradient(
+          zone.position.x,
+          zone.position.y,
+          10,
+          zone.position.x,
+          zone.position.y,
+          zone.radius,
+        );
+        hg.addColorStop(0, 'rgba(24, 10, 46, 0.95)');
+        hg.addColorStop(0.55, 'rgba(147, 51, 234, 0.65)');
+        hg.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(216, 180, 254, ${pulse})`;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (zone.kind === 'terrak_wall_zone') {
+        const fade = Math.min(1, ratio * 3);
+        const pulse = 0.78 + Math.sin(state.elapsedTime * 4.5) * 0.22;
+        ctx.globalAlpha = 0.88 * fade;
+        // Ground aura
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Imposing crystal stone bastion pillars blocking the road
+        const pillarOffsets = [-34, -17, 0, 17, 34];
+        for (let pi = 0; pi < pillarOffsets.length; pi++) {
+          const px = zone.position.x + pillarOffsets[pi] * 0.35;
+          const py = zone.position.y + pillarOffsets[pi] * 0.95;
+          const h = pi === 2 ? 42 : pi === 1 || pi === 3 ? 34 : 26;
+          ctx.fillStyle = '#4c1d95';
+          ctx.strokeStyle = '#e9d5ff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px - 8, py + 6);
+          ctx.lineTo(px - 6, py - h * 0.72);
+          ctx.lineTo(px, py - h);
+          ctx.lineTo(px + 6, py - h * 0.72);
+          ctx.lineTo(px + 8, py + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(216, 180, 254, ${(0.55 * pulse).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py - h * 0.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (zone.kind === 'nuke_zone') {
         // 60s Radioactive Fallout Zone (range 1000)
         const pulse = 0.7 + Math.sin(state.elapsedTime * 3.2) * 0.3;
         const fade = Math.min(1, ratio * 4);
@@ -2959,8 +3017,51 @@ export class CanvasRenderer {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+      } else if (p.kind === 'axe') {
+        // Spinning Barbarian Throwing Axe
+        ctx.translate(p.position.x, p.position.y);
+        const spin = performance.now() * 0.018 + (p.position.x + p.position.y) * 0.04;
+        ctx.rotate(spin);
+
+        // Motion blur arc
+        ctx.strokeStyle = 'rgba(252, 165, 165, 0.42)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10.5, 0, Math.PI * 1.1);
+        ctx.stroke();
+
+        // Wooden axe haft
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-2, -10, 4, 20, 1.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Steel axe blade (curved crescent head)
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(1.5, -8.5);
+        ctx.quadraticCurveTo(11, -9.5, 11.5, -2.5);
+        ctx.quadraticCurveTo(10, 3.5, 1.5, 2.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sharp gleaming blade edge
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(9.2, -7.5);
+        ctx.quadraticCurveTo(11.4, -3.0, 9.0, 1.6);
+        ctx.stroke();
+
+        // Barbarian crimson pommel/collar accent
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-2.4, -3.5, 4.8, 3);
       } else {
-        // Glowing magic bolt / spinning axe
+        // Glowing magic bolt
         ctx.fillStyle = 'rgba(216, 180, 254, 0.4)';
         ctx.beginPath();
         ctx.arc(p.position.x, p.position.y, 8.5, 0, Math.PI * 2);
@@ -3100,6 +3201,62 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#ddd6fe';
         ctx.lineWidth = 3;
         ctx.stroke();
+      } else if (fx.kind === 'fire_wave') {
+        const ease = 1 - Math.pow(1 - progress, 2.1);
+        const r = 18 + (fx.radius - 18) * ease;
+        const fade = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+
+        ctx.save();
+        // 1. Expanding radial heat-wave band
+        const innerR = Math.max(0, r * 0.38);
+        const grad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, r);
+        grad.addColorStop(0, 'rgba(251, 146, 60, 0)');
+        grad.addColorStop(0.55, `rgba(249, 115, 22, ${(0.18 * fade).toFixed(3)})`);
+        grad.addColorStop(0.84, `rgba(239, 68, 68, ${(0.34 * fade).toFixed(3)})`);
+        grad.addColorStop(0.95, `rgba(253, 224, 71, ${(0.42 * fade).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // 2. Dancing ring of flame tongues around the expanding perimeter
+        const numFlames = 24;
+        ctx.beginPath();
+        for (let i = 0; i <= numFlames * 2; i++) {
+          const a = (i / (numFlames * 2)) * Math.PI * 2 + progress * 0.85;
+          const isTip = i % 2 === 0;
+          const flicker = isTip
+            ? 14 + Math.sin(progress * 18 + i * 1.7) * 8
+            : -4 + Math.cos(progress * 14 + i) * 3;
+          const pr = r + flicker * (0.65 + 0.35 * fade);
+          const px = cx + Math.cos(a) * pr;
+          const py = cy + Math.sin(a) * pr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(0.85 * fade).toFixed(3)})`;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+
+        // 3. Bright inner ember core ring & trailing wave
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.72 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        if (r > 50) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${(0.4 * fade).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        ctx.restore();
       } else if (fx.kind === 'slash_wave' && fx.endPosition) {
         // Kai Slash Wave: Travelling Horizontal Twin-Blade X-Cross Crescent Wave!
         const dx = fx.endPosition.x - fx.position.x;

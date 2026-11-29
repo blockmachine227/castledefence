@@ -87,6 +87,7 @@ export class GameEngine {
   }
 
   private gokuAuraTickTimer = 0;
+  private vulcanAuraTickTimer = 0;
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -468,7 +469,7 @@ export class GameEngine {
       (1 + lvlBonus * lc.skillDamagePctPerLevel) * (1 + skillDmgPct + terrakSkillBonus);
 
     return {
-      maxHp: Math.round(base.maxHp * totalHpMult),
+      maxHp: Math.round(base.maxHp * totalHpMult) + (hero.waveBonusMaxHp ?? 0),
       damage: Math.round(base.damage * totalDmgMult) + terrakFlatDmg,
       attackInterval: effectiveAttackInterval,
       moveSpeed: totalMoveSpeed,
@@ -1788,10 +1789,14 @@ export class GameEngine {
     this.state.wave.totalWaveEnemies += newSpawns.length;
     this.refreshWaveScheduleSummary();
 
-    // Reset per-wave hero relic limits (Rewind Ring 1/wave, Tyrant Crown 10 stacks/wave)
+    // Reset per-wave hero relic limits (Rewind Ring 1/wave, Tyrant Crown 10 stacks/wave, Warlock wave absorption)
     if (this.state.hero) {
       this.state.hero.rewindUsedThisWave = false;
       this.state.hero.tyrantStacks = 0;
+      if ((this.state.hero.waveBonusMaxHp ?? 0) > 0) {
+        this.state.hero.waveBonusMaxHp = 0;
+        this.recalculateHeroStats();
+      }
     }
 
     this.spawnFloatingText(
@@ -2813,12 +2818,113 @@ export class GameEngine {
     return true;
   }
 
+  private executeWarlockDimensionObliterate(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['warlock']['skills'][number],
+    worldPos: Vec2 | undefined,
+    skillDmgMult: number,
+  ): boolean {
+    const isLv100 = hero.level >= 100;
+    if (isLv100) {
+      const absorbRadius = 300;
+      let absorbedHp = 0;
+      let absorbedCount = 0;
+      for (const enemy of [...this.state.enemies]) {
+        if (enemy.hp <= 0) continue;
+        if (dist(hero.position, enemy.position) <= absorbRadius + enemy.radius) {
+          const enemyHp = Math.max(1, Math.round(enemy.hp));
+          absorbedHp += enemyHp;
+          this.applyDamageToEnemy(enemy, enemyHp + 99999, 'true', 'hero', {
+            fromPos: hero.position,
+            isCrit: true,
+            labelPrefix: '🌑체력흡수',
+          });
+          this.spawnVisualEffect({
+            kind: 'line_beam',
+            position: { ...enemy.position },
+            endPosition: { ...hero.position },
+            radius: 10,
+            color: '#a855f7',
+            duration: 0.48,
+          });
+          absorbedCount++;
+        }
+      }
+
+      if (absorbedHp > 0) {
+        hero.waveBonusMaxHp = (hero.waveBonusMaxHp ?? 0) + absorbedHp;
+        this.recalculateHeroStats();
+        hero.hp = Math.min(hero.maxHp, hero.hp + absorbedHp);
+      }
+
+      this.spawnVisualEffect({
+        kind: 'void_portal',
+        position: { ...hero.position },
+        radius: absorbRadius,
+        color: '#9333ea',
+        duration: 1.0,
+      });
+      this.spawnParticles(hero.position, 36, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
+      this.spawnFloatingText(
+        `🌑 Lv.100 차원 흡수! (${absorbedCount}명 소멸 · +${absorbedHp} HP)`,
+        hero.position,
+        '#f0abfc',
+        { fontSize: 17, scalePop: true },
+      );
+      if (absorbedCount > 0) this.triggerHitStop(0.068);
+      this.triggerScreenShake(12, 0.34, 0.022, hero.position);
+      this.emitSound('explosion');
+      return true;
+    }
+
+    if (!worldPos) return false;
+    const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+    const radius = skill.radius ?? 140;
+    const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
+    const stunDur = skill.duration ?? 2.0;
+    let hits = 0;
+
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+          fromPos: targetPos,
+          isCrit: true,
+          labelPrefix: '차원흑마법',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+        }
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'void_portal',
+      position: targetPos,
+      radius,
+      color: '#9333ea',
+      duration: 0.9,
+    });
+    this.spawnParticles(targetPos, 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
+    this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
+    this.spawnFloatingText(`🌌 차원의 흑마법! (${hits}명 기절)`, targetPos, '#f0abfc', {
+      fontSize: 17,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.068);
+    this.triggerScreenShake(12, 0.34, 0.022, targetPos);
+    this.emitSound('explosion');
+    return true;
+  }
+
   private executeHorusWingsOfHorus(
     hero: NonNullable<GameState['hero']>,
     skill: (typeof HERO_MAP)['horus']['skills'][number],
     skillDmgMult: number,
   ): boolean {
-    const radius = skill.radius ?? 190;
+    const isLv100 = hero.level >= 100;
+    const radius = isLv100 ? 300 : (skill.radius ?? 190);
     const dmg = Math.round((skill.damage ?? 260) * skillDmgMult);
     const buffDur = skill.duration ?? 6.0;
     const slowDur = skill.values?.slowDuration ?? 3.0;
@@ -2835,9 +2941,77 @@ export class GameEngine {
       }
     }
 
+    // Convert nearest 3 non-boss enemies (or ALL non-boss enemies in radius 300 at Lv.100!) into allies!
+    const convertCandidates = this.state.enemies
+      .filter(
+        (e) =>
+          e.hp > 0 &&
+          e.archetype !== 'boss' &&
+          dist(hero.position, e.position) <= radius + e.radius,
+      )
+      .sort((a, b) => dist(hero.position, a.position) - dist(hero.position, b.position));
+    const toConvert = isLv100 ? convertCandidates : convertCandidates.slice(0, 3);
+    const convertedIds = new Set(toConvert.map((e) => e.id));
+
+    for (const enemy of toConvert) {
+      if (enemy.blockedById !== null) {
+        if (enemy.blockedByKind === 'hero') {
+          hero.engagedEnemyIds = hero.engagedEnemyIds.filter((id) => id !== enemy.id);
+        } else if (enemy.blockedByKind === 'soldier') {
+          const blocker = this.state.soldiers.find((s) => s.id === enemy.blockedById);
+          if (blocker && blocker.engagedEnemyId === enemy.id) blocker.engagedEnemyId = null;
+        }
+        enemy.blockedById = null;
+        enemy.blockedByKind = null;
+      }
+      enemy.hp = 0;
+      this.state.wave.killedInWave += 1;
+      this.state.totalKills += 1;
+
+      const allySoldier: SoldierInstance = {
+        id: this.nextId('horus_ally'),
+        towerId: 'hero',
+        slotIndex: 0,
+        position: { ...enemy.position },
+        homeOffset: { x: 0, y: 0 },
+        hp: enemy.maxHp,
+        maxHp: enemy.maxHp,
+        armor: enemy.armor,
+        damage: Math.max(24, Math.round(enemy.damage * 1.5)),
+        attackInterval: Math.max(0.55, enemy.attackInterval * 0.85),
+        attackCooldown: 0,
+        moveSpeed: Math.max(120, enemy.moveSpeed * 1.8),
+        respawnTimer: 0,
+        outOfCombatTimer: 0,
+        isAlive: true,
+        engagedEnemyId: null,
+        canHitAir: enemy.isFlying,
+        rangedAttackRange: enemy.isFlying ? 140 : 0,
+        rangedDamage: enemy.isFlying ? Math.max(24, Math.round(enemy.damage * 1.5)) : 0,
+        critChance: 0.15,
+        critMultiplier: 1.6,
+        healCooldown: 0,
+        isPaladin: true,
+        isBarbarian: false,
+        isTemporary: true,
+        remainingLifetime: 22,
+        maxLifetime: 22,
+        rallyAnchor: { ...enemy.position },
+        convertedFromEnemy: true,
+      };
+      this.state.soldiers.push(allySoldier);
+      this.spawnVisualEffect({
+        kind: 'summon_burst',
+        position: { ...enemy.position },
+        radius: 36,
+        color: '#facc15',
+        duration: 0.45,
+      });
+    }
+
     let hits = 0;
     for (const enemy of this.state.enemies) {
-      if (enemy.hp <= 0) continue;
+      if (enemy.hp <= 0 || convertedIds.has(enemy.id)) continue;
       if (dist(hero.position, enemy.position) <= radius + enemy.radius) {
         this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
           fromPos: hero.position,
@@ -2859,11 +3033,13 @@ export class GameEngine {
       duration: 0.7,
     });
     this.spawnParticles(hero.position, 28, '#fef08a', 70, 220, 3.0, 6.2, 0.65, -35);
-    this.spawnFloatingText(`🪽 천공의 날개! (${hits}명)`, hero.position, '#fef08a', {
-      fontSize: 17,
-      scalePop: true,
-    });
-    if (hits > 0) this.triggerHitStop(0.065);
+    this.spawnFloatingText(
+      `🪽 ${isLv100 ? 'Lv.100 ' : ''}천공의 날개! (${toConvert.length}명 아군화${hits > 0 ? ` · ${hits}명 타격` : ''})`,
+      hero.position,
+      '#fef08a',
+      { fontSize: 17, scalePop: true },
+    );
+    if (hits > 0 || toConvert.length > 0) this.triggerHitStop(0.065);
     this.triggerScreenShake(11, 0.3, 0.02, hero.position);
     this.emitSound('evolve');
     return true;
@@ -3237,11 +3413,14 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'arrow_rain') {
       if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 95;
-      const dur = skill.duration ?? 3.0;
+      const isLv100 = hero.level >= 100;
+      const targetPos = isLv100
+        ? { x: this.state.map.width / 2, y: this.state.map.height / 2 }
+        : this.clampToRange(hero.position, worldPos, skill.range);
+      const radius = isLv100 ? 1200 : (skill.radius ?? 95);
+      const dur = isLv100 ? 10.0 : (skill.duration ?? 3.0);
       const tickInterval = 0.5;
-      const dps = (skill.damage ?? 42) * skillDmgMult;
+      const dps = (skill.damage ?? 42) * skillDmgMult * (isLv100 ? 2.5 : 1);
       const damagePerTick = Math.round(dps * tickInterval);
       const slowRatio = skill.values?.slowRatio ?? 0.4;
 
@@ -3259,7 +3438,12 @@ export class GameEngine {
         slowRatio,
         sourceId: 'hero',
       });
-      this.spawnFloatingText('🏹 화살비!', targetPos, '#86efac');
+      this.spawnFloatingText(
+        isLv100 ? '🏹 Lv.100 전역 화살비 (10초)!' : '🏹 화살비!',
+        isLv100 ? hero.position : targetPos,
+        '#86efac',
+        { fontSize: isLv100 ? 18 : 14, scalePop: isLv100 },
+      );
       this.emitSound('arrow');
       executed = true;
     } else if (skill.id === 'piercing_shot') {
@@ -3313,41 +3497,89 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'razor_leaf_storm') {
       if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
-      const radius = skill.radius ?? 105;
-      const dmg = Math.round((skill.damage ?? 145) * skillDmgMult);
-      const poisonDur = skill.duration ?? 3.0;
-      const poisonDps = Math.round((skill.values?.poisonDps ?? 24) * skillDmgMult);
-      let hits = 0;
-
-      for (const enemy of this.state.enemies) {
-        if (enemy.hp <= 0) continue;
-        const onPath =
-          projectPointToSegment(enemy.position, hero.position, targetPos).distance <=
-          42 + enemy.radius;
-        const inStorm = dist(targetPos, enemy.position) <= radius + enemy.radius;
-        if (onPath || inStorm) {
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
-            fromPos: hero.position,
-            isCrit: true,
-            labelPrefix: '잎날',
-          });
-          if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'poison', poisonDur, poisonDps);
+      const isLv100 = hero.level >= 100;
+      if (isLv100) {
+        const stormRadius = 400;
+        let blownAway = 0;
+        this.spawnVisualEffect({
+          kind: 'leaf_storm',
+          position: { x: hero.position.x - 180, y: hero.position.y },
+          endPosition: { x: hero.position.x + 220, y: hero.position.y - 35 },
+          radius: stormRadius,
+          color: '#22c55e',
+          duration: 1.35,
+        });
+        this.spawnVisualEffect({
+          kind: 'ring',
+          position: { ...hero.position },
+          radius: stormRadius,
+          color: '#4ade80',
+          duration: 0.75,
+        });
+        this.spawnParticles(hero.position, 44, '#4ade80', 95, 290, 2.8, 6.0, 0.75, -45);
+        for (const enemy of [...this.state.enemies]) {
+          if (enemy.hp <= 0) continue;
+          if (dist(hero.position, enemy.position) <= stormRadius + enemy.radius) {
+            this.applyDamageToEnemy(
+              enemy,
+              Math.max(1000, Math.ceil(enemy.hp) + 99999),
+              'true',
+              'hero',
+              {
+                fromPos: hero.position,
+                isCrit: true,
+                labelPrefix: '🍃태풍소멸',
+              },
+            );
+            this.spawnParticles(enemy.position, 12, '#86efac', 75, 210, 2.2, 4.6, 0.5, -20);
+            blownAway++;
           }
-          hits++;
         }
-      }
+        this.spawnFloatingText(
+          `🍃 Lv.100 잎날 태풍! 반경 400 적 ${blownAway}명 맵 밖 소멸!`,
+          hero.position,
+          '#4ade80',
+          { fontSize: 17, scalePop: true },
+        );
+        this.triggerScreenShake(11, 0.35, 0.02, hero.position);
+        this.emitSound('magic');
+        executed = true;
+      } else {
+        const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
+        const radius = skill.radius ?? 105;
+        const dmg = Math.round((skill.damage ?? 145) * skillDmgMult);
+        const poisonDur = skill.duration ?? 3.0;
+        const poisonDps = Math.round((skill.values?.poisonDps ?? 24) * skillDmgMult);
+        let hits = 0;
 
-      this.spawnVisualEffect({
-        kind: 'leaf_storm',
-        position: { x: hero.position.x, y: hero.position.y - 26 },
-        endPosition: { ...targetPos },
-        radius,
-        color: '#22c55e',
-        duration: 1.15,
-      });
-      this.spawnParticles(targetPos, 18, '#4ade80', 60, 175, 2.2, 4.4, 0.58, -35);
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0) continue;
+          const onPath =
+            projectPointToSegment(enemy.position, hero.position, targetPos).distance <=
+            42 + enemy.radius;
+          const inStorm = dist(targetPos, enemy.position) <= radius + enemy.radius;
+          if (onPath || inStorm) {
+            this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+              fromPos: hero.position,
+              isCrit: true,
+              labelPrefix: '잎날',
+            });
+            if (enemy.hp > 0) {
+              this.applyStatusEffect(enemy, 'poison', poisonDur, poisonDps);
+            }
+            hits++;
+          }
+        }
+
+        this.spawnVisualEffect({
+          kind: 'leaf_storm',
+          position: { x: hero.position.x, y: hero.position.y - 26 },
+          endPosition: { ...targetPos },
+          radius,
+          color: '#22c55e',
+          duration: 1.15,
+        });
+        this.spawnParticles(targetPos, 18, '#4ade80', 60, 175, 2.2, 4.4, 0.58, -35);
       this.spawnParticles(targetPos, 10, '#bef264', 45, 140, 1.8, 3.6, 0.48, -50);
       this.spawnFloatingText(`🍃 잎날 폭풍! (${hits}명 베어넘김)`, targetPos, '#86efac', {
         fontSize: 16,
@@ -3357,6 +3589,7 @@ export class GameEngine {
       this.triggerScreenShake(7, 0.22, 0.015, targetPos);
       this.emitSound('slash');
       executed = true;
+      }
     } else if (skill.id === 'bramble_wall') {
       if (!worldPos) return false;
       const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
@@ -3472,45 +3705,7 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 140;
-      const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
-      const stunDur = skill.duration ?? 2.0;
-      let hits = 0;
-
-      for (const enemy of this.state.enemies) {
-        if (enemy.hp <= 0) continue;
-        if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
-            fromPos: targetPos,
-            isCrit: true,
-            labelPrefix: '차원흑마법',
-          });
-          if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
-          }
-          hits++;
-        }
-      }
-
-      this.spawnVisualEffect({
-        kind: 'void_portal',
-        position: targetPos,
-        radius,
-        color: '#9333ea',
-        duration: 0.9,
-      });
-      this.spawnParticles(targetPos, 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
-      this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
-      this.spawnFloatingText(`🌌 차원의 흑마법! (${hits}명 기절)`, targetPos, '#f0abfc', {
-        fontSize: 17,
-        scalePop: true,
-      });
-      if (hits > 0) this.triggerHitStop(0.068);
-      this.triggerScreenShake(12, 0.34, 0.022, targetPos);
-      this.emitSound('explosion');
-      executed = true;
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
@@ -3740,17 +3935,27 @@ export class GameEngine {
       this.emitSound('slash');
       executed = true;
     } else if (skill.id === 'blade_dance') {
-      const dur = skill.duration ?? 3.0;
+      const isLv100 = hero.level >= 100;
+      const dur = isLv100 ? 10.0 : (skill.duration ?? 3.0);
+      const bdRadius = isLv100 ? 300 : (skill.radius ?? 110);
       hero.bladeDanceTimer = dur;
       hero.bladeDanceTickTimer = 0; // slash immediately on next tick
+      if (isLv100) {
+        hero.invulnerableTimer = Math.max(hero.invulnerableTimer ?? 0, 10.0);
+      }
       this.spawnVisualEffect({
         kind: 'blade_dance',
         position: { ...hero.position },
-        radius: skill.radius ?? 110,
+        radius: bdRadius,
         color: '#f87171',
-        duration: 0.45,
+        duration: 0.55,
       });
-      this.spawnFloatingText('🌪️ 검무! (3초 무적 연참)', hero.position, '#fecaca');
+      this.spawnFloatingText(
+        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적)' : '🌪️ 검무! (3초 무적 연참)',
+        hero.position,
+        '#fecaca',
+        { fontSize: isLv100 ? 17 : 14, scalePop: isLv100 },
+      );
       this.emitSound('skill');
       executed = true;
     } else if (skill.id === 'dark_magic_attack') {
@@ -3794,45 +3999,7 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 140;
-      const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
-      const stunDur = skill.duration ?? 2.0;
-      let hits = 0;
-
-      for (const enemy of this.state.enemies) {
-        if (enemy.hp <= 0) continue;
-        if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
-            fromPos: targetPos,
-            isCrit: true,
-            labelPrefix: '차원흑마법',
-          });
-          if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
-          }
-          hits++;
-        }
-      }
-
-      this.spawnVisualEffect({
-        kind: 'void_portal',
-        position: targetPos,
-        radius,
-        color: '#9333ea',
-        duration: 0.9,
-      });
-      this.spawnParticles(targetPos, 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
-      this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
-      this.spawnFloatingText(`🌌 차원의 흑마법! (${hits}명 기절)`, targetPos, '#f0abfc', {
-        fontSize: 17,
-        scalePop: true,
-      });
-      if (hits > 0) this.triggerHitStop(0.068);
-      this.triggerScreenShake(12, 0.34, 0.022, targetPos);
-      this.emitSound('explosion');
-      executed = true;
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
@@ -3852,6 +4019,7 @@ export class GameEngine {
     } else if (skill.id === 'spirit_bomb') {
       executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
     } else if (skill.id === 'sacred_bastion') {
+      const isLv100 = hero.level >= 100;
       const radius = skill.radius ?? 175;
       const dmg = Math.round((skill.damage ?? 95) * skillDmgMult);
       const slowDur = skill.duration ?? 2.5;
@@ -3862,6 +4030,27 @@ export class GameEngine {
 
       // Grant Baldur 5s of 5-enemy blocking capacity!
       hero.passiveBuffTimer = Math.max(hero.passiveBuffTimer, blockDuration);
+
+      if (isLv100) {
+        for (const soldier of this.state.soldiers) {
+          if (!soldier.isAlive) continue;
+          soldier.invulnerableTimer = Math.max(soldier.invulnerableTimer ?? 0, 10.0);
+          soldier.divineMightTimer = Math.max(soldier.divineMightTimer ?? 0, 10.0);
+        }
+        this.spawnVisualEffect({
+          kind: 'horn_wave',
+          position: { ...hero.position },
+          radius: 420,
+          color: '#facc15',
+          duration: 0.85,
+        });
+        this.spawnFloatingText(
+          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 100배!',
+          hero.position,
+          '#fef08a',
+          { fontSize: 17, scalePop: true },
+        );
+      }
 
       let hits = 0;
       for (const enemy of this.state.enemies) {
@@ -4334,73 +4523,110 @@ export class GameEngine {
       this.emitSound('lightning');
       executed = true;
     } else if (skill.id === 'bifrost_tempest') {
-      if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 155;
-      const dmg = Math.round((skill.damage ?? 215) * skillDmgMult);
-      const stunDur = skill.duration ?? 2.5;
-      let hits = 0;
-
-      for (const enemy of this.state.enemies) {
-        if (enemy.hp <= 0) continue;
-        if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
-            fromPos: targetPos,
+      if (hero.level >= 100) {
+        let hits = 0;
+        for (const enemy of [...this.state.enemies]) {
+          if (enemy.hp <= 0) continue;
+          const dmg = Math.max(1, Math.round(enemy.hp * 0.5));
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'hero', {
+            fromPos: hero.position,
             isCrit: true,
-            labelPrefix: '낙뢰',
+            labelPrefix: '라그나로크',
           });
           if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+            this.applyStatusEffect(enemy, 'stun', 3.0, 1);
           }
+          this.spawnVisualEffect({
+            kind: 'sky_lightning',
+            position: { ...enemy.position },
+            radius: 75,
+            color: '#38bdf8',
+            duration: 0.9,
+          });
+          this.spawnParticles(enemy.position, 14, '#38bdf8', 55, 175, 2.4, 5.2, 0.5, -45);
           hits++;
         }
-      }
 
-      this.spawnVisualEffect({
-        kind: 'sky_lightning',
-        position: targetPos,
-        radius,
-        color: '#38bdf8',
-        duration: 1.15,
-      });
-      // Persistent dark ground scorch craters at all 3 lightning impact points
-      this.emitJuice({ type: 'ground_scorch', position: { ...targetPos }, radius: radius * 0.95 });
-      this.emitJuice({
-        type: 'ground_scorch',
-        position: { x: targetPos.x - radius * 0.36, y: targetPos.y + 10 },
-        radius: radius * 0.55,
-      });
-      this.emitJuice({
-        type: 'ground_scorch',
-        position: { x: targetPos.x + radius * 0.36, y: targetPos.y - 6 },
-        radius: radius * 0.55,
-      });
-      this.spawnVisualEffect({
-        kind: 'summon_burst',
-        position: targetPos,
-        radius: radius * 0.9,
-        color: '#7dd3fc',
-        duration: 0.65,
-      });
-      this.spawnParticles(targetPos, 38, '#38bdf8', 85, 275, 3.2, 6.8, 0.68, -40);
-      this.spawnParticles(targetPos, 22, '#e0f2fe', 65, 220, 2.5, 5.2, 0.56, -70);
-      this.spawnFloatingText(
-        `⚡ 라그나로크 낙뢰! (${hits}명 타격)`,
-        targetPos,
-        '#e0f2fe',
-        { fontSize: 17, scalePop: true },
-      );
-      this.emitJuice({
-        type: 'explosion',
-        position: targetPos,
-        radius,
-        isMeteor: true,
-        isHeavy: true,
-      });
-      if (hits > 0) this.triggerHitStop(0.068);
-      this.triggerScreenShake(13, 0.36, 0.024, targetPos);
-      this.emitSound('lightning');
-      executed = true;
+        const fxPos = worldPos ?? hero.position;
+        this.spawnFloatingText(
+          `⚡ 라그나로크 낙뢰! (전체 ${hits}명 체력 50% + 3초 기절)`,
+          fxPos,
+          '#e0f2fe',
+          { fontSize: 18, scalePop: true },
+        );
+        if (hits > 0) this.triggerHitStop(0.08);
+        this.triggerScreenShake(15, 0.42, 0.025, fxPos);
+        this.emitSound('lightning');
+        executed = true;
+      } else {
+        if (!worldPos) return false;
+        const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+        const radius = skill.radius ?? 155;
+        const dmg = Math.round((skill.damage ?? 215) * skillDmgMult);
+        const stunDur = skill.duration ?? 2.5;
+        let hits = 0;
+
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0) continue;
+          if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+            this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+              fromPos: targetPos,
+              isCrit: true,
+              labelPrefix: '낙뢰',
+            });
+            if (enemy.hp > 0) {
+              this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+            }
+            hits++;
+          }
+        }
+
+        this.spawnVisualEffect({
+          kind: 'sky_lightning',
+          position: targetPos,
+          radius,
+          color: '#38bdf8',
+          duration: 1.15,
+        });
+        // Persistent dark ground scorch craters at all 3 lightning impact points
+        this.emitJuice({ type: 'ground_scorch', position: { ...targetPos }, radius: radius * 0.95 });
+        this.emitJuice({
+          type: 'ground_scorch',
+          position: { x: targetPos.x - radius * 0.36, y: targetPos.y + 10 },
+          radius: radius * 0.55,
+        });
+        this.emitJuice({
+          type: 'ground_scorch',
+          position: { x: targetPos.x + radius * 0.36, y: targetPos.y - 6 },
+          radius: radius * 0.55,
+        });
+        this.spawnVisualEffect({
+          kind: 'summon_burst',
+          position: targetPos,
+          radius: radius * 0.9,
+          color: '#7dd3fc',
+          duration: 0.65,
+        });
+        this.spawnParticles(targetPos, 38, '#38bdf8', 85, 275, 3.2, 6.8, 0.68, -40);
+        this.spawnParticles(targetPos, 22, '#e0f2fe', 65, 220, 2.5, 5.2, 0.56, -70);
+        this.spawnFloatingText(
+          `⚡ 라그나로크 낙뢰! (${hits}명 타격)`,
+          targetPos,
+          '#e0f2fe',
+          { fontSize: 17, scalePop: true },
+        );
+        this.emitJuice({
+          type: 'explosion',
+          position: targetPos,
+          radius,
+          isMeteor: true,
+          isHeavy: true,
+        });
+        if (hits > 0) this.triggerHitStop(0.068);
+        this.triggerScreenShake(13, 0.36, 0.024, targetPos);
+        this.emitSound('lightning');
+        executed = true;
+      }
     } else if (skill.id === 'reaper_charge') {
       const nearest = this.findNearestEnemyTo(hero.position, true);
       if (!nearest && !worldPos) {
@@ -4508,77 +4734,192 @@ export class GameEngine {
       this.emitSound('slash');
       executed = true;
     } else if (skill.id === 'hellgate_stampede') {
-      if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 105;
-      let devoured = 0;
-      const suckedPoints: Vec2[] = [];
+      if (hero.level >= 100) {
+        const gateRadius = 300;
+        const gatePos = { ...hero.position };
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'hellgate_zone',
+          position: gatePos,
+          radius: gateRadius,
+          remaining: 10.0,
+          duration: 10.0,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: 0,
+          damageType: 'true',
+          slowRatio: 0,
+          sourceId: 'hero',
+        });
+        this.spawnVisualEffect({
+          kind: 'hellgate_portal',
+          position: gatePos,
+          radius: gateRadius,
+          color: '#a855f7',
+          duration: 10.0,
+        });
+        this.spawnParticles(gatePos, 38, '#c084fc', 65, 220, 2.8, 5.8, 0.8, -35);
+        this.spawnFloatingText(
+          `🌀 Lv.100 지옥문 강림! (10초간 반경 300 소멸)`,
+          hero.position,
+          '#d8b4fe',
+          { fontSize: 17, scalePop: true },
+        );
+        this.triggerScreenShake(10, 0.3, 0.018, hero.position);
+        this.emitSound('magic');
+        executed = true;
+      } else {
+        if (!worldPos) return false;
+        const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+        const radius = skill.radius ?? 105;
+        let devoured = 0;
+        const suckedPoints: Vec2[] = [];
 
-      // Hellgate opens -> sucks up to 3 non-boss enemies inside the portal, then eliminates them!
-      // No magic explosion, no stun, no magma zone — pure Hellgate devouring!
-      const devourCandidates = this.state.enemies
-        .filter(
-          (e) =>
-            e.hp > 0 &&
-            e.archetype !== 'boss' &&
-            e.hellgateTimer === undefined &&
-            dist(targetPos, e.position) <= radius + e.radius,
-        )
-        .sort((a, b) => dist(targetPos, a.position) - dist(targetPos, b.position))
-        .slice(0, 3);
+        // Hellgate opens -> sucks up to 3 non-boss enemies inside the portal, then eliminates them!
+        // No magic explosion, no stun, no magma zone — pure Hellgate devouring!
+        const devourCandidates = this.state.enemies
+          .filter(
+            (e) =>
+              e.hp > 0 &&
+              e.archetype !== 'boss' &&
+              e.hellgateTimer === undefined &&
+              dist(targetPos, e.position) <= radius + e.radius,
+          )
+          .sort((a, b) => dist(targetPos, a.position) - dist(targetPos, b.position))
+          .slice(0, 3);
 
-      for (let idx = 0; idx < devourCandidates.length; idx++) {
-        const victim = devourCandidates[idx];
-        suckedPoints.push({ ...victim.position });
-        if (victim.blockedById !== null) {
-          if (victim.blockedByKind === 'hero' && this.state.hero) {
-            this.state.hero.engagedEnemyIds = this.state.hero.engagedEnemyIds.filter(
-              (id) => id !== victim.id,
-            );
-          } else if (victim.blockedByKind === 'soldier') {
-            const blocker = this.state.soldiers.find((s) => s.id === victim.blockedById);
-            if (blocker) {
-              if (blocker.engagedEnemyId === victim.id) blocker.engagedEnemyId = null;
+        for (let idx = 0; idx < devourCandidates.length; idx++) {
+          const victim = devourCandidates[idx];
+          suckedPoints.push({ ...victim.position });
+          if (victim.blockedById !== null) {
+            if (victim.blockedByKind === 'hero' && this.state.hero) {
+              this.state.hero.engagedEnemyIds = this.state.hero.engagedEnemyIds.filter(
+                (id) => id !== victim.id,
+              );
+            } else if (victim.blockedByKind === 'soldier') {
+              const blocker = this.state.soldiers.find((s) => s.id === victim.blockedById);
+              if (blocker) {
+                if (blocker.engagedEnemyId === victim.id) blocker.engagedEnemyId = null;
+              }
             }
+            victim.blockedById = null;
+            victim.blockedByKind = null;
           }
-          victim.blockedById = null;
-          victim.blockedByKind = null;
+          const suckDur = 0.78 + idx * 0.1;
+          victim.hellgateTarget = { ...targetPos };
+          victim.hellgateStartPos = { ...victim.position };
+          victim.hellgateDuration = suckDur;
+          victim.hellgateTimer = suckDur;
+          devoured++;
         }
-        const suckDur = 0.78 + idx * 0.1;
-        victim.hellgateTarget = { ...targetPos };
-        victim.hellgateStartPos = { ...victim.position };
-        victim.hellgateDuration = suckDur;
-        victim.hellgateTimer = suckDur;
-        devoured++;
-      }
 
-      this.spawnVisualEffect({
-        kind: 'hellgate_portal',
-        position: targetPos,
-        points: suckedPoints,
-        radius,
-        color: '#a855f7',
-        duration: 1.5,
-      });
-      this.spawnParticles(targetPos, 16, '#4ade80', 40, 140, 2.2, 4.4, 0.55, -45);
-      this.spawnParticles(targetPos, 14, '#c084fc', 35, 130, 2.4, 4.8, 0.6, -30);
-      this.spawnFloatingText(
-        `🌀 지옥문 강림! (${devoured}기 흡수)`,
-        targetPos,
-        '#d8b4fe',
-        { fontSize: 17, scalePop: true },
-      );
-      this.triggerScreenShake(5, 0.22, 0.012, targetPos);
-      this.emitSound('magic');
-      executed = true;
+        this.spawnVisualEffect({
+          kind: 'hellgate_portal',
+          position: targetPos,
+          points: suckedPoints,
+          radius,
+          color: '#a855f7',
+          duration: 1.5,
+        });
+        this.spawnParticles(targetPos, 16, '#4ade80', 40, 140, 2.2, 4.4, 0.55, -45);
+        this.spawnParticles(targetPos, 14, '#c084fc', 35, 130, 2.4, 4.8, 0.6, -30);
+        this.spawnFloatingText(
+          `🌀 지옥문 강림! (${devoured}기 흡수)`,
+          targetPos,
+          '#d8b4fe',
+          { fontSize: 17, scalePop: true },
+        );
+        this.triggerScreenShake(5, 0.22, 0.012, targetPos);
+        this.emitSound('magic');
+        executed = true;
+      }
     } else if (skill.id === 'last_bastion') {
+      const isLv100 = hero.level >= 100;
       // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (99% physical armor, 90% magic resist, blocks up to 10 enemies)!
-      const dur = skill.duration ?? 5.0;
+      const dur = isLv100 ? 10.0 : (skill.duration ?? 5.0);
       const blockCap = skill.values?.blockCapacity ?? 10;
       const pullRadius = skill.radius ?? 125;
 
       hero.terrakWallTimer = Math.max(hero.terrakWallTimer, dur);
       hero.moveTarget = null;
+
+      if (isLv100) {
+        const exits =
+          this.state.map.exitPoints && this.state.map.exitPoints.length > 0
+            ? this.state.map.exitPoints
+            : [this.state.map.exitPoint];
+        for (const exitPt of exits) {
+          // Find the road segment approaching this exit so the wall is placed squarely on the road in front of the exit
+          let wallPos: Vec2 = { x: exitPt.x - 55, y: exitPt.y };
+          let bestExitDist = Infinity;
+          for (const path of this.state.map.paths) {
+            const wps = path.waypoints;
+            if (wps.length < 2) continue;
+            const endPt = wps[wps.length - 1];
+            const d = dist(endPt, exitPt);
+            if (d < bestExitDist) {
+              bestExitDist = d;
+              const prevPt = wps[wps.length - 2];
+              const segLen = dist(endPt, prevPt);
+              wallPos = moveTowards(endPt, prevPt, Math.min(65, segLen * 0.5));
+            }
+          }
+
+          this.state.zones.push({
+            id: this.nextId('zone'),
+            kind: 'terrak_wall_zone',
+            position: wallPos,
+            radius: 75,
+            remaining: 10.0,
+            duration: 10.0,
+            tickTimer: 0,
+            tickInterval: 0.5,
+            damagePerTick: 0,
+            damageType: 'magic',
+            slowRatio: 0,
+            sourceId: 'hero',
+          });
+          this.spawnVisualEffect({
+            kind: 'summon_burst',
+            position: { ...wallPos },
+            radius: 75,
+            color: '#c084fc',
+            duration: 0.7,
+          });
+        }
+
+        const boulderSkill = HERO_MAP.terrak.skills[2];
+        const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * skillDmgMult);
+        const aliveEnemies = this.state.enemies.filter((e) => e.hp > 0);
+        if (aliveEnemies.length > 0) {
+          for (let b = 0; b < 20; b++) {
+            const randTarget = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+            this.spawnProjectile({
+              kind: 'boulder',
+              origin: { x: hero.position.x + ((b % 5) - 2) * 8, y: hero.position.y - 36 },
+              targetPos: { ...randTarget.position },
+              targetEnemyId: randTarget.id,
+              speed: 480 + (b % 4) * 40,
+              damage: boulderDmg,
+              damageType: 'magic',
+              splashRadius: boulderSkill?.radius ?? 85,
+              color: '#a855f7',
+              arcHeight: 110 + (b % 3) * 28,
+              sourceId: 'hero',
+              boulderStunDuration: 1.0,
+              boulderZoneDuration: 4.0,
+              boulderZoneDps: Math.round(32 * skillDmgMult),
+              boulderSlowRatio: 0.45,
+            });
+          }
+        }
+        this.spawnFloatingText(
+          '🧱 Lv.100 최후의 벽! 출구 앞 도로 봉쇄 + 무제한 마력바위 20발!',
+          hero.position,
+          '#e9d5ff',
+          { fontSize: 17, scalePop: true },
+        );
+      }
 
       // Immediately intercept up to blockCap ground enemies within pullRadius!
       let blockedCount = hero.engagedEnemyIds.length;
@@ -4774,45 +5115,7 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      if (!worldPos) return false;
-      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = skill.radius ?? 140;
-      const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
-      const stunDur = skill.duration ?? 2.0;
-      let hits = 0;
-
-      for (const enemy of this.state.enemies) {
-        if (enemy.hp <= 0) continue;
-        if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
-            fromPos: targetPos,
-            isCrit: true,
-            labelPrefix: '차원흑마법',
-          });
-          if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
-          }
-          hits++;
-        }
-      }
-
-      this.spawnVisualEffect({
-        kind: 'void_portal',
-        position: targetPos,
-        radius,
-        color: '#9333ea',
-        duration: 0.9,
-      });
-      this.spawnParticles(targetPos, 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
-      this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
-      this.spawnFloatingText(`🌌 차원의 흑마법! (${hits}명 기절)`, targetPos, '#f0abfc', {
-        fontSize: 17,
-        scalePop: true,
-      });
-      if (hits > 0) this.triggerHitStop(0.068);
-      this.triggerScreenShake(12, 0.34, 0.022, targetPos);
-      this.emitSound('explosion');
-      executed = true;
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
@@ -5217,6 +5520,47 @@ export class GameEngine {
       this.gokuAuraTickTimer = 0;
     }
 
+    if (
+      this.state.hero &&
+      this.state.hero.isAlive &&
+      this.state.hero.configId === 'vulcan' &&
+      this.state.hero.level >= 100
+    ) {
+      this.vulcanAuraTickTimer += dt;
+      if (this.vulcanAuraTickTimer >= 1.0) {
+        this.vulcanAuraTickTimer -= 1.0;
+        const hero = this.state.hero;
+        const heatRadius = 300;
+        let burned = false;
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0) continue;
+          if (dist(hero.position, enemy.position) <= heatRadius + enemy.radius) {
+            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.05));
+            this.applyDamageToEnemy(enemy, burnDmg, 'magic', 'hero', {
+              fromPos: hero.position,
+              labelPrefix: '🔥열기5%',
+            });
+            this.spawnParticles(enemy.position, 5, '#fb923c', 25, 80, 1.8, 3.6, 0.35, -35);
+            burned = true;
+          }
+        }
+        this.spawnVisualEffect({
+          kind: 'fire_wave',
+          position: { ...hero.position },
+          radius: heatRadius,
+          color: '#f97316',
+          duration: 0.9,
+        });
+        this.spawnParticles(hero.position, 16, '#fb923c', 70, 210, 2.2, 4.6, 0.55, -25);
+        this.spawnParticles(hero.position, 10, '#fef08a', 55, 165, 1.6, 3.4, 0.45, -30);
+        if (burned) {
+          this.spawnParticles(hero.position, 8, '#ef4444', 90, 240, 2.5, 4.8, 0.5, -20);
+        }
+      }
+    } else {
+      this.vulcanAuraTickTimer = 0;
+    }
+
     this.updateSoldiers(dt);
     this.updateTowers(dt);
     this.updateZones(dt);
@@ -5485,13 +5829,17 @@ export class GameEngine {
       hero.berserkerTimer = Math.max(0, hero.berserkerTimer - dt);
     }
 
+    if ((hero.invulnerableTimer ?? 0) > 0) {
+      hero.invulnerableTimer = Math.max(0, (hero.invulnerableTimer ?? 0) - dt);
+    }
+
     if (hero.isAlive && hero.bladeDanceTimer > 0) {
       hero.bladeDanceTimer = Math.max(0, hero.bladeDanceTimer - dt);
       hero.bladeDanceTickTimer -= dt;
       if (hero.bladeDanceTickTimer <= 0) {
         hero.bladeDanceTickTimer = 0.5;
         const skill2 = cfg.skills[1];
-        const radius = skill2.radius ?? 110;
+        const radius = hero.level >= 100 ? 300 : (skill2.radius ?? 110);
         const slashDmg = Math.round(
           (skill2.damage ?? 48) * computed.skillDamageMult * this.state.modifiers.heroDamageMult,
         );
@@ -5748,8 +6096,7 @@ export class GameEngine {
       if (
         cfg.stats.isMelee &&
         !isTerrakWall &&
-        ((hero.configId !== 'baldur' && hero.configId !== 'vulcan') ||
-          hero.retaliateEnemyId === target.id) &&
+        hero.retaliateEnemyId === target.id &&
         dist(hero.position, target.position) > 26
       ) {
         const prevPos = { ...hero.position };
@@ -6455,8 +6802,15 @@ export class GameEngine {
       }
 
       const soldierBerserk = (soldier.berserkerTimer ?? 0) > 0;
+      if ((soldier.invulnerableTimer ?? 0) > 0) {
+        soldier.invulnerableTimer = Math.max(0, (soldier.invulnerableTimer ?? 0) - dt);
+      }
+      if ((soldier.divineMightTimer ?? 0) > 0) {
+        soldier.divineMightTimer = Math.max(0, (soldier.divineMightTimer ?? 0) - dt);
+      }
       const soldierSpeedMult = soldierBerserk ? 1.25 : 1.0;
-      const soldierDmgMult = soldierBerserk ? 1.4 : 1.0;
+      const soldierDmgMult =
+        (soldierBerserk ? 1.4 : 1.0) * ((soldier.divineMightTimer ?? 0) > 0 ? 100 : 1);
       soldier.attackCooldown = Math.max(0, soldier.attackCooldown - dt * soldierSpeedMult);
 
       if (engaged) {
@@ -6620,7 +6974,7 @@ export class GameEngine {
         }
       }
 
-      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 5s Stun!)
+      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 4s Stun!)
       if (tower.specializationId === 'tesla' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
         const empRadius = 400;
         const empTargets = this.state.enemies.filter(
@@ -6635,7 +6989,7 @@ export class GameEngine {
               labelPrefix: '⚡EMP',
             });
             if (enemy.hp > 0) {
-              this.applyStatusEffect(enemy, 'stun', 5.0, 1);
+              this.applyStatusEffect(enemy, 'stun', 4.0, 1);
             }
           }
           this.spawnVisualEffect({
@@ -6647,7 +7001,7 @@ export class GameEngine {
           });
           this.spawnParticles(tower.position, 28, '#bae6fd', 75, 240, 3.0, 6.2, 0.6, -20);
           this.spawnFloatingText(
-            `⚡ EMP 발사! (${empTargets.length}명 5초 기절)`,
+            `⚡ EMP 발사! (${empTargets.length}명 4초 기절)`,
             tower.position,
             '#7dd3fc',
             { fontSize: 16, scalePop: true },
@@ -6797,7 +7151,7 @@ export class GameEngine {
             tickInterval: 0.5,
             damagePerTick: tickDamage,
             damageType: 'physical',
-            slowRatio: 0,
+            slowRatio: 0.7,
             sourceId: tower.id,
           });
 
@@ -7101,7 +7455,38 @@ export class GameEngine {
         zone.radius = zone.startRadius + (zone.endRadius - zone.startRadius) * ease;
       }
 
-      if (zone.kind === 'nuke_zone') {
+      if (zone.kind === 'hellgate_zone') {
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0 || enemy.hellgateTimer !== undefined) continue;
+          if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
+            if (enemy.blockedById !== null) {
+              if (enemy.blockedByKind === 'hero' && this.state.hero) {
+                this.state.hero.engagedEnemyIds = this.state.hero.engagedEnemyIds.filter(
+                  (id) => id !== enemy.id,
+                );
+              } else if (enemy.blockedByKind === 'soldier') {
+                const blocker = this.state.soldiers.find((s) => s.id === enemy.blockedById);
+                if (blocker && blocker.engagedEnemyId === enemy.id) {
+                  blocker.engagedEnemyId = null;
+                }
+              }
+              enemy.blockedById = null;
+              enemy.blockedByKind = null;
+            }
+            enemy.hellgateTarget = { ...zone.position };
+            enemy.hellgateStartPos = { ...enemy.position };
+            enemy.hellgateDuration = 0.65;
+            enemy.hellgateTimer = 0.65;
+          }
+        }
+      } else if (zone.kind === 'terrak_wall_zone') {
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0) continue;
+          if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
+            this.applyStatusEffect(enemy, 'root', 0.4, 1);
+          }
+        }
+      } else if (zone.kind === 'nuke_zone') {
         if (zone.tickTimer <= 0) {
           zone.tickTimer = zone.tickInterval;
           const pct = zone.hpPctPerTick ?? 0.05;
@@ -7232,9 +7617,6 @@ export class GameEngine {
           if ((zone.kind === 'magma_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId);
-            if (enemy.hp > 0 && zone.kind === 'vines') {
-              this.applyStatusEffect(enemy, 'root', zone.tickInterval + 0.35, 1);
-            }
             if (enemy.hp > 0 && zone.slowRatio > 0) {
               this.applyStatusEffect(enemy, 'slow', zone.tickInterval + 0.4, zone.slowRatio);
             }
@@ -7740,8 +8122,8 @@ export class GameEngine {
   private applyDamageToHero(attacker: EnemyInstance, isRanged = false): void {
     const hero = this.state.hero;
     if (!hero || !hero.isAlive) return;
-    // Kai's Blade Dance: completely invulnerable!
-    if (hero.bladeDanceTimer > 0) {
+    // Kai's Blade Dance / Lv.100 Invulnerability
+    if (hero.bladeDanceTimer > 0 || (hero.invulnerableTimer ?? 0) > 0) {
       return;
     }
 
@@ -7956,6 +8338,7 @@ export class GameEngine {
     attacker: EnemyInstance,
     isRanged = false,
   ): void {
+    if (!soldier.isAlive || (soldier.invulnerableTimer ?? 0) > 0) return;
     let armor = soldier.armor;
     if (!soldier.isBarricade) {
       if (
@@ -8107,33 +8490,8 @@ export class GameEngine {
       isCrit,
     });
 
-    // Color-coded floating damage text
-    const jitterX = (Math.random() - 0.5) * 18;
-    const textPos = { x: enemy.position.x + jitterX, y: enemy.position.y - enemy.radius };
     if (isCrit) {
-      const prefix = opts?.labelPrefix ? `${opts.labelPrefix} ` : '';
-      this.spawnFloatingText(`${prefix}${finalDmg}!`, textPos, '#fde047', {
-        fontSize: 16,
-        scalePop: true,
-        vy: -36,
-      });
       this.emitSound('crit');
-    } else if (damageType === 'magic') {
-      this.spawnFloatingText(`${finalDmg}`, textPos, '#d8b4fe', {
-        fontSize: 11.5,
-        vy: -26,
-      });
-    } else if (damageType === 'true') {
-      this.spawnFloatingText(`${finalDmg}!`, textPos, '#6ee7b7', {
-        fontSize: 13.5,
-        scalePop: true,
-        vy: -30,
-      });
-    } else {
-      this.spawnFloatingText(`${finalDmg}`, textPos, '#ffffff', {
-        fontSize: 11,
-        vy: -25,
-      });
     }
 
     // Hero equipment Lifesteal (Vampiric Fang)
