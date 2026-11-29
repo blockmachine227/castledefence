@@ -7,6 +7,7 @@ const INK = '#151210';
 
 export interface BakedMapProp {
   kind: 'tree' | 'cliff' | 'ruin';
+  theme?: 'highland' | 'mechanic';
   x: number;
   y: number;
   sortY: number;
@@ -84,14 +85,22 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
   ctx.scale(BAKE_SCALE, BAKE_SCALE);
   const rand = createSeededRandom(20261124);
 
-  drawHighlandBase(ctx, map, rand);
-  drawInkedGrassAndStones(ctx, map, rand);
-  drawGorgeRiverBase(ctx, map, rand);
-  drawMedievalFlagstoneRoads(ctx, map, rand);
-  drawGothicBridges(ctx, map);
-  drawAbyssalCavePortals(ctx, map);
-  drawForestFloorUndergrowth(ctx, map, rand);
-  drawAtmosphericOverlay(ctx, map);
+  if (map.theme === 'mechanic') {
+    drawMechanicCityBase(ctx, map, rand);
+    drawMechanicCoolantCanal(ctx, map);
+    drawMechanicRoadways(ctx, map);
+    drawMechanicBridges(ctx, map);
+    drawMechanicSpawnGates(ctx, map);
+  } else {
+    drawHighlandBase(ctx, map, rand);
+    drawInkedGrassAndStones(ctx, map, rand);
+    drawGorgeRiverBase(ctx, map, rand);
+    drawMedievalFlagstoneRoads(ctx, map, rand);
+    drawGothicBridges(ctx, map);
+    drawAbyssalCavePortals(ctx, map);
+    drawForestFloorUndergrowth(ctx, map, rand);
+    drawAtmosphericOverlay(ctx, map);
+  }
 
   const props = collectYSerializableProps(map, rand);
 
@@ -975,6 +984,8 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
   const props: BakedMapProp[] = [];
   const { width, height } = map;
 
+  const propTheme = map.theme === 'mechanic' ? 'mechanic' : 'highland';
+
   for (const obs of map.obstacles) {
     if (obs.kind === 'trees') {
       for (let i = 0; i < 4; i++) {
@@ -984,6 +995,7 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
         const ty = obs.position.y + oy;
         props.push({
           kind: 'tree',
+          theme: propTheme,
           x: tx,
           y: ty,
           sortY: ty + 10,
@@ -998,6 +1010,7 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
     } else {
       props.push({
         kind: obs.kind,
+        theme: propTheme,
         x: obs.position.x,
         y: obs.position.y,
         sortY: obs.position.y + obs.radiusY * 0.45,
@@ -1021,6 +1034,7 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
       if (minDistToNodesAndLandmarks(pt, map) < 58) continue;
       props.push({
         kind: 'tree',
+        theme: propTheme,
         x: tx,
         y: ty,
         sortY: ty + 10,
@@ -1069,6 +1083,10 @@ export function drawBakedProp25D(
   prop: BakedMapProp,
   time: number,
 ): void {
+  if (prop.theme === 'mechanic') {
+    drawMechanicProp25D(ctx, prop, time);
+    return;
+  }
   if (prop.kind === 'tree') {
     drawHighResForestTree(ctx, prop, time);
     return;
@@ -1455,5 +1473,303 @@ export function drawFortress25D(
   ctx.textAlign = 'center';
   ctx.fillText(`♥ ${lives}`, 0, 57);
 
+  ctx.restore();
+}
+
+
+// ==================== 2.5D MECHANIC CITY RENDERING ====================
+
+function drawMechanicCityBase(
+  ctx: CanvasRenderingContext2D,
+  map: MapConfig,
+  rand: () => number,
+): void {
+  const { width, height } = map;
+
+  // Brushed titanium & gunmetal steel city deck
+  const bg = ctx.createRadialGradient(
+    width * 0.5,
+    height * 0.45,
+    60,
+    width * 0.5,
+    height * 0.5,
+    width * 0.85,
+  );
+  bg.addColorStop(0, '#2a3444');
+  bg.addColorStop(0.55, '#1e2633');
+  bg.addColorStop(1, '#121822');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  // Interlocking steel floor plates with beveled seams & corner rivets
+  const tile = 78;
+  ctx.save();
+  for (let x = 0; x < width; x += tile) {
+    for (let y = 0; y < height; y += tile) {
+      const shade = rand() > 0.5 ? 'rgba(148, 163, 184, 0.05)' : 'rgba(15, 23, 42, 0.16)';
+      ctx.fillStyle = shade;
+      ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(x + 1, y + 1, tile - 2, tile - 2);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + tile - 2);
+      ctx.lineTo(x + 2, y + 2);
+      ctx.lineTo(x + tile - 2, y + 2);
+      ctx.stroke();
+
+      // Corner bolts
+      ctx.fillStyle = '#475569';
+      for (const [bx, by] of [
+        [x + 6, y + 6],
+        [x + tile - 6, y + 6],
+        [x + 6, y + tile - 6],
+        [x + tile - 6, y + tile - 6],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(bx, by, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Subtle glowing cyan & amber circuit conduit lines across deck
+  ctx.lineWidth = 2.0;
+  for (let i = 0; i < 24; i++) {
+    const cx = Math.floor(rand() * (width / tile)) * tile + tile * 0.5;
+    const cy = Math.floor(rand() * (height / tile)) * tile + tile * 0.5;
+    if (minDistToRoads({ x: cx, y: cy }, map) < map.roadWidth * 0.9) continue;
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(245, 158, 11, 0.25)' : 'rgba(56, 189, 248, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 26, cy);
+    ctx.lineTo(cx + 26, cy);
+    ctx.moveTo(cx, cy - 18);
+    ctx.lineTo(cx, cy + 18);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMechanicCoolantCanal(ctx: CanvasRenderingContext2D, map: MapConfig): void {
+  for (const river of map.rivers) {
+    if (river.points.length < 2) continue;
+    const trace = (ox = 0, oy = 0) => {
+      ctx.beginPath();
+      river.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x + ox, pt.y + oy);
+        else ctx.lineTo(pt.x + ox, pt.y + oy);
+      });
+    };
+    ctx.save();
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'round';
+
+    trace(0, 0);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = river.width + 16;
+    ctx.stroke();
+
+    trace(0, 0);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = river.width + 10;
+    ctx.stroke();
+
+    trace(0, 0);
+    ctx.strokeStyle = '#083344';
+    ctx.lineWidth = river.width + 2;
+    ctx.stroke();
+
+    trace(0, 0);
+    ctx.strokeStyle = '#0891b2';
+    ctx.lineWidth = river.width - 4;
+    ctx.stroke();
+
+    trace(0, 0);
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.72)';
+    ctx.lineWidth = river.width * 0.34;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawMechanicRoadways(ctx: CanvasRenderingContext2D, map: MapConfig): void {
+  const { paths, roadWidth } = map;
+  const curvedPaths = paths.map((p) => smoothPathWaypoints(p.waypoints, 28, 6));
+
+  const traceAll = (ox = 0, oy = 0) => {
+    for (const pts of curvedPaths) {
+      ctx.beginPath();
+      pts.forEach((wp, idx) => {
+        if (idx === 0) ctx.moveTo(wp.x + ox, wp.y + oy);
+        else ctx.lineTo(wp.x + ox, wp.y + oy);
+      });
+      ctx.stroke();
+    }
+  };
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Recessed armored steel trench
+  ctx.strokeStyle = '#090d14';
+  ctx.lineWidth = roadWidth + 14;
+  traceAll(0, 0);
+
+  // Steel curb rails with glowing cyan neon edge
+  ctx.strokeStyle = '#0284c7';
+  ctx.lineWidth = roadWidth + 8;
+  traceAll(0, 0);
+
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = roadWidth + 4;
+  traceAll(0, 0);
+
+  // Heavy dark-steel conveyor roadbed
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = roadWidth;
+  traceAll(0, 0);
+
+  // Sunlit brushed-steel center lane
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = roadWidth - 10;
+  traceAll(0, 0);
+
+  // Dashed amber-gold center guidance line
+  ctx.setLineDash([12, 10]);
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+  ctx.lineWidth = 2.4;
+  traceAll(0, 0);
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawMechanicBridges(ctx: CanvasRenderingContext2D, map: MapConfig): void {
+  for (const bridge of map.bridges) {
+    ctx.save();
+    ctx.translate(bridge.position.x, bridge.position.y);
+    ctx.rotate(bridge.angleRad);
+    const hw = bridge.length / 2;
+    const hh = bridge.width / 2;
+
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+    ctx.fillRect(-hw + 4, -hh + 6, bridge.length, bridge.width + 6);
+
+    ctx.fillStyle = '#475569';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-hw, -hh, bridge.length, bridge.width);
+    ctx.strokeRect(-hw, -hh, bridge.length, bridge.width);
+
+    // Hazard-yellow safety rails
+    for (const ry of [-hh - 5, hh - 1]) {
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-hw - 2, ry, bridge.length + 4, 6);
+      ctx.strokeRect(-hw - 2, ry, bridge.length + 4, 6);
+    }
+    ctx.restore();
+  }
+}
+
+function drawMechanicSpawnGates(ctx: CanvasRenderingContext2D, map: MapConfig): void {
+  for (const portal of map.spawnPortals) {
+    const { x, y } = portal.position;
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Armored steel bunker gate
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(-38, -32, 58, 64, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing crimson hangar aperture
+    const g = ctx.createRadialGradient(2, 0, 2, 2, 0, 22);
+    g.addColorStop(0, 'rgba(252, 165, 165, 0.92)');
+    g.addColorStop(0.55, 'rgba(220, 38, 38, 0.72)');
+    g.addColorStop(1, 'rgba(15, 23, 42, 0.95)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(4, 0, 14, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warning beacons
+    for (const by of [-24, 24]) {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(16, by, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawMechanicProp25D(
+  ctx: CanvasRenderingContext2D,
+  prop: BakedMapProp,
+  time: number,
+): void {
+  ctx.save();
+  ctx.translate(prop.x, prop.y);
+  const pulse = 0.68 + Math.sin(time * 3.8 + prop.x * 0.05) * 0.32;
+
+  if (prop.kind === 'tree') {
+    // 2.5D Cyber Conduit Pylon
+    const s = prop.scale;
+    ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
+    ctx.beginPath();
+    ctx.ellipse(2, 8, 16, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.roundRect(-9, -28, 18, 36, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(56, 189, 248, ${0.85 * pulse})`;
+    ctx.beginPath();
+    ctx.arc(0, -24, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  // 2.5D Steel Reactor Silo / Turbine Generator
+  const rx = prop.radiusX * 0.9;
+  const ry = prop.radiusY * 0.85;
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+  ctx.beginPath();
+  ctx.ellipse(4, 12, rx * 1.05, ry * 0.85, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-rx, -ry, rx * 2, ry * 1.65, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.ellipse(0, -ry * 0.72, rx * 0.82, ry * 0.48, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = prop.kind === 'cliff' ? `rgba(56, 189, 248, ${pulse})` : `rgba(250, 204, 21, ${pulse})`;
+  ctx.beginPath();
+  ctx.ellipse(0, -ry * 0.72, rx * 0.42, ry * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }

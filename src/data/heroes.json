@@ -809,5 +809,169 @@
         "values": { "zoneDps": 40, "slowRatio": 0.5 }
       }
     ]
+  },
+  {
+    "id": "horus",
+    "name": "호루스 (Horus)",
+    "title": "태양의 수호신",
+    "role": "horus",
+    "roleLabel": "태양신",
+    "color": "#eab308",
+    "accentColor": "#fef08a",
+    "stats": {
+      "maxHp": 620,
+      "damage": 46,
+      "damageType": "magic",
+      "attackInterval": 0.85,
+      "attackRange": 165,
+      "targetDomain": "both",
+      "moveSpeed": 210,
+      "armor": 0.35,
+      "magicResist": 0.35,
+      "respawnTime": 13,
+      "hpRegenPerSec": 16,
+      "blockCapacity": 0,
+      "isMelee": false,
+      "projectileSpeed": 680
+    },
+    "passive": {
+      "id": "sun_disc_radiance",
+      "name": "태양 원반의 가호",
+      "description": "기본 공격이 적중할 때 반경 65 내 주변 적에게 45% 태양 스플래시 마법 피해 + 2초간 이동 속도 25% 둔화.",
+      "values": {
+        "splashRadius": 65,
+        "splashRatio": 0.45,
+        "slowRatio": 0.25,
+        "slowDuration": 2.0,
+        "autoCastInterval": 20
+      }
+    },
+    "skills": [
+      {
+        "id": "solar_dive",
+        "slot": 1,
+        "name": "태양의 심판",
+        "description": "사거리 165 내 지정 위치 반경 105에 태양 창을 내리꽂아 지상·공중 적에게 165 마법 피해 + 2초 기절.",
+        "cooldown": 7,
+        "targetMode": "point",
+        "targetDomain": "both",
+        "range": 165,
+        "radius": 105,
+        "damage": 165,
+        "damageType": "magic",
+        "duration": 2.0
+      },
+      {
+        "id": "eye_of_ra",
+        "slot": 2,
+        "name": "라의 눈",
+        "description": "사거리 165 내 지정 위치 반경 125에 4.5초간 태양 결계를 소환해 즉시 130 고정 피해 + 적 방어·마저 30% 감소 + 초당 45 태양 화상.",
+        "cooldown": 13,
+        "targetMode": "point",
+        "targetDomain": "both",
+        "range": 165,
+        "radius": 125,
+        "damage": 130,
+        "damageType": "true",
+        "duration": 4.5,
+        "values": { "shred": 0.3, "burnDps": 45 }
+      },
+      {
+        "id": "wings_of_horus",
+        "slot": 3,
+        "name": "천공의 날개",
+        "description": "즉시 발동: 황금 날개를 펼쳐 반경 190 적에게 260 마법 피해 + 3초 50% 둔화, 아군 체력 35% 회복 + 6초간 공속 +45%·공격력 +30%.",
+        "cooldown": 19,
+        "targetMode": "self",
+        "targetDomain": "both",
+        "range": 165,
+        "radius": 190,
+        "damage": 260,
+        "damageType": "magic",
+        "duration": 6.0,
+        "values": { "healRatio": 0.35, "slowRatio": 0.5, "slowDuration": 3.0, "speedBonus": 0.45, "damageBonus": 0.3 }
+      }
+    ]
+  },
+  {
+    "id": "goku",
+    "name": "손오공 (Goku)",
+    "title": "초사이어인 블루",
+    "role": "goku",
+    "roleLabel": "사이어인",
+    "color": "#0ea5e9",
+    "accentColor": "#7dd3fc",
+    "stats": {
+      "maxHp": 640,
+      "damage": 44,
+      "damageType": "magic",
+      "attackInterval": 0.62,
+      "attackRange": 62,
+      "targetDomain": "both",
+      "moveSpeed": 225,
+      "armor": 0.35,
+      "magicResist": 0.35,
+      "respawnTime": 12,
+      "hpRegenPerSec": 17,
+      "blockCapacity": 2,
+      "isMelee": true
+    },
+    "passive": {
+      "id": "saiyan_spirit",
+      "name": "사이어인의 투지",
+      "description": "매 3번째 기본 공격마다 블루 기공 충격파가 폭발해 반경 80 내 적들에게 170% 마법 피해를 입힙니다.",
+      "values": {
+        "triggerHits": 3,
+        "splashRadius": 80,
+        "bonusMultiplier": 1.7,
+        "autoCastInterval": 20
+      }
+    },
+    "skills": [
+      {
+        "id": "rapid_ki_blast",
+        "slot": 1,
+        "name": "연속기탄",
+        "description": "타겟팅 없이 사거리 180 내 가장 가까운 적에게 돌진해 펀치·발차기·펀치·발차기 4단 연속 동작으로 반경 95 적에게 155 마법 피해 + 1.6초 기절.",
+        "cooldown": 6,
+        "targetMode": "self",
+        "targetDomain": "both",
+        "range": 180,
+        "radius": 95,
+        "damage": 155,
+        "damageType": "magic",
+        "duration": 1.6
+      },
+      {
+        "id": "kamehameha",
+        "slot": 2,
+        "name": "에네르기파",
+        "description": "사거리 210 내 지정 위치 반경 115로 금색 에네르기파를 발사해 250 마법 피해 + 2.5초간 이속 45% 둔화·마법 저항 30% 감소.",
+        "cooldown": 12,
+        "targetMode": "point",
+        "targetDomain": "both",
+        "range": 210,
+        "radius": 115,
+        "damage": 250,
+        "damageType": "magic",
+        "duration": 2.5,
+        "values": { "slowRatio": 0.45, "mrShred": 0.3 }
+      },
+      {
+        "id": "spirit_bomb",
+        "slot": 3,
+        "name": "원기옥",
+        "description": "즉시 발동: 손을 머리 위로 모아 기를 충전한 뒤 반경 200 내 에너지 폭발로 320 고정 피해 + 2초 기절, 체력 30% 회복 + 6초간 공속 +50%·공격력 +35% (Lv.100 초사이어인 모드 시 맵 전체 적군 절반 소멸).",
+        "cooldown": 19,
+        "targetMode": "self",
+        "targetDomain": "both",
+        "range": 180,
+        "radius": 200,
+        "damage": 320,
+        "damageType": "true",
+        "duration": 6.0,
+        "values": { "stunDuration": 2.0, "healRatio": 0.3, "speedBonus": 0.5, "damageBonus": 0.35 }
+      }
+    ]
   }
 ]

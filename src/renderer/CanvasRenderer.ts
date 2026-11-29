@@ -28,6 +28,7 @@ import {
   drawFortress25D,
 } from './MapArtBaker';
 import { SoldierArtRenderer } from './SoldierArtRenderer';
+import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
 import { drawWrithingVineSnare } from './VineArtRenderer';
@@ -49,6 +50,7 @@ export class CanvasRenderer {
   private readonly enemyArt = new EnemyArtRenderer();
   private readonly soldierArt = new SoldierArtRenderer();
   private readonly bossRig = new BossRigRenderer();
+  private readonly medusaRig = new MedusaRigRenderer();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -125,7 +127,6 @@ export class CanvasRenderer {
     this.drawAnimatedRiverSparkles(state);
     this.vfx.renderGroundDecals(ctx);
     this.drawPathFlowArrows(state);
-    this.drawChokePoints(state);
     this.drawPortalLabels(state);
     this.drawBuildNodes(state);
     this.drawSelectionRanges(state);
@@ -151,6 +152,7 @@ export class CanvasRenderer {
     this.drawParticles(state);
     this.drawFloatingTexts(state);
     this.drawDriftingClouds(state);
+    this.drawCrosshairReticle(state);
     ctx.restore();
 
     // 5. Unshaken Boss Vignette, Portal 10s Wave Warning Medallions & Mode Banner
@@ -173,50 +175,117 @@ export class CanvasRenderer {
       });
     }
 
-    // Medieval Citadel Castle at exit
-    const exit = state.map.exitPoint;
-    const hasLocalCastle = this.assets.getSource('castle') === 'local';
-    queue.push({
-      sortY: hasLocalCastle ? exit.y + 38 : exit.y + 38,
-      draw: (c) => {
-        if (hasLocalCastle) {
-          const sprite = this.assets.getSprite('castle');
-          if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
-            const drawH = 243;
-            const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
-            const cx = Math.min(exit.x, state.map.width - drawW / 2 - 6);
-            const baseY = exit.y + 38;
-
+    // Exit Citadel(s) / Mechanic Core Gate(s)
+    const exits =
+      state.map.exitPoints && state.map.exitPoints.length > 0
+        ? state.map.exitPoints
+        : [state.map.exitPoint];
+    const isMechanicMap = state.map.theme === 'mechanic';
+    const hasLocalCastle = !isMechanicMap && this.assets.getSource('castle') === 'local';
+    for (const exit of exits) {
+      queue.push({
+        sortY: exit.y + 38,
+        draw: (c) => {
+          if (isMechanicMap) {
+            // 2.5D Mechanic City Energy Core Finish Gate
             c.save();
-            // Soft sunlit ground contact shadow beneath the castle base
-            c.fillStyle = 'rgba(46, 26, 10, 0.34)';
+            c.translate(exit.x, exit.y);
+            c.fillStyle = 'rgba(2, 6, 23, 0.58)';
             c.beginPath();
-            c.ellipse(cx, baseY - 5, drawW * 0.48, 19, 0, 0, Math.PI * 2);
+            c.ellipse(0, 26, 46, 18, 0, 0, Math.PI * 2);
             c.fill();
 
-            c.imageSmoothingEnabled = true;
-            c.imageSmoothingQuality = 'high';
-            c.drawImage(sprite, cx - drawW / 2, baseY - drawH, drawW, drawH);
-
-            // Lives counter gothic plaque beneath the gate
-            c.fillStyle = 'rgba(18, 16, 20, 0.92)';
-            c.strokeStyle = '#eab308';
-            c.lineWidth = 2.2;
+            // Titanium octagonal core pedestal
+            c.fillStyle = '#334155';
+            c.strokeStyle = '#0f172a';
+            c.lineWidth = 2.4;
             c.beginPath();
-            c.roundRect(cx - 26, baseY + 5, 52, 23, 6);
+            c.roundRect(-34, -26, 68, 52, 8);
+            c.fill();
+            c.stroke();
+
+            // Brushed steel inner frame
+            c.fillStyle = '#1e293b';
+            c.strokeStyle = '#64748b';
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.roundRect(-26, -18, 52, 36, 5);
+            c.fill();
+            c.stroke();
+
+            // Pulsing cyan plasma core
+            const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+            const g = c.createRadialGradient(0, 0, 2, 0, 0, 24);
+            g.addColorStop(0, `rgba(224, 242, 254, ${pulse})`);
+            g.addColorStop(0.45, `rgba(56, 189, 248, ${0.85 * pulse})`);
+            g.addColorStop(1, 'rgba(14, 165, 233, 0)');
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(0, 0, 24, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#38bdf8';
+            c.strokeStyle = '#e0f2fe';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.arc(0, 0, 11, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Lives counter plaque
+            c.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            c.strokeStyle = '#38bdf8';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.roundRect(-24, 24, 48, 21, 5);
             c.fill();
             c.stroke();
             c.fillStyle = '#fca5a5';
-            c.font = 'bold 12.5px system-ui, sans-serif';
+            c.font = 'bold 12px system-ui, sans-serif';
             c.textAlign = 'center';
-            c.fillText(`♥ ${state.lives}`, cx, baseY + 21);
+            c.fillText(`♥ ${state.lives}`, 0, 39);
             c.restore();
             return;
           }
-        }
-        drawFortress25D(c, exit.x, exit.y, state.lives, time);
-      },
-    });
+          if (hasLocalCastle) {
+            const sprite = this.assets.getSprite('castle');
+            if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
+              const drawH = 243;
+              const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
+              const cx = Math.min(exit.x, state.map.width - drawW / 2 - 6);
+              const baseY = exit.y + 38;
+
+              c.save();
+              // Soft sunlit ground contact shadow beneath the castle base
+              c.fillStyle = 'rgba(46, 26, 10, 0.34)';
+              c.beginPath();
+              c.ellipse(cx, baseY - 5, drawW * 0.48, 19, 0, 0, Math.PI * 2);
+              c.fill();
+
+              c.imageSmoothingEnabled = true;
+              c.imageSmoothingQuality = 'high';
+              c.drawImage(sprite, cx - drawW / 2, baseY - drawH, drawW, drawH);
+
+              // Lives counter gothic plaque beneath the gate
+              c.fillStyle = 'rgba(18, 16, 20, 0.92)';
+              c.strokeStyle = '#eab308';
+              c.lineWidth = 2.2;
+              c.beginPath();
+              c.roundRect(cx - 26, baseY + 5, 52, 23, 6);
+              c.fill();
+              c.stroke();
+              c.fillStyle = '#fca5a5';
+              c.font = 'bold 12.5px system-ui, sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`♥ ${state.lives}`, cx, baseY + 21);
+              c.restore();
+              return;
+            }
+          }
+          drawFortress25D(c, exit.x, exit.y, state.lives, time);
+        },
+      });
+    }
 
     // Built Towers (with rotating turrets, spring recoil & muzzle flash)
     for (const tower of state.towers) {
@@ -353,6 +422,46 @@ export class CanvasRenderer {
             drawX = bx;
             topY = by - 24;
             bottomY = by + 14;
+          } else if (soldier.heroCloneId) {
+            const cloneHeroLike = {
+              ...(state.hero ?? {}),
+              configId: soldier.heroCloneId,
+              level: soldier.heroCloneLevel ?? 1,
+              xp: soldier.heroCloneXp ?? 0,
+              xpToNext: soldier.heroCloneXpToNext ?? 45,
+              position: { ...soldier.position },
+              moveTarget: null,
+              hp: soldier.hp,
+              maxHp: soldier.maxHp,
+              isAlive: true,
+              respawnTimer: 0,
+              attackCooldown: soldier.attackCooldown,
+              outOfCombatTimer: soldier.outOfCombatTimer,
+              skillCooldowns: [0, 0, 0] as [number, number, number],
+              engagedEnemyIds: soldier.engagedEnemyId ? [soldier.engagedEnemyId] : [],
+              targetEnemyId: soldier.engagedEnemyId,
+              consecutiveTargetId: null,
+              consecutiveHits: 0,
+              passiveBuffTimer: 0,
+              damageReductionTimer: 0,
+              bladeDanceTimer: 0,
+              terrakBonusDamage: 0,
+              terrakBonusSkillPct: 0,
+              terrakWallTimer: 0,
+              compassCharge: 0,
+              rewindUsedThisWave: false,
+              rewindHistory: [],
+              adaptiveResistType: null,
+              equippedItemIds: [null, null, null, null] as [null, null, null, null],
+            } as HeroInstance;
+            const cloneImg =
+              soldier.heroCloneId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
+                ? this.assets.getSprite('hero_tank')
+                : null;
+            const bounds = this.heroArt.drawHero(c, cloneHeroLike, sAnim, false, time, cloneImg);
+            drawX = bounds.drawX;
+            topY = bounds.topY;
+            bottomY = bounds.bottomY;
           } else if (this.assets.getSource(key) === 'local') {
             const img = this.assets.getSprite(key);
             if (img) {
@@ -392,11 +501,29 @@ export class CanvasRenderer {
           this.drawHealthBar(
             drawX,
             topY - 6,
-            soldier.isBarricade ? 44 : soldier.isGolem ? 34 : 26,
+            soldier.heroCloneId
+              ? 38
+              : soldier.isBarricade
+                ? 44
+                : soldier.isGolem
+                  ? 34
+                  : 26,
             4,
             soldier.hp / soldier.maxHp,
-            hpBarColor,
+            soldier.heroCloneId ? '#facc15' : hpBarColor,
           );
+          if (soldier.heroCloneId && soldier.heroCloneName) {
+            c.save();
+            c.font = 'bold 10px system-ui, sans-serif';
+            c.textAlign = 'center';
+            c.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+            c.lineWidth = 3;
+            const cloneTag = `Lv.${soldier.heroCloneLevel ?? 1} ${soldier.heroCloneName}`;
+            c.strokeText(cloneTag, drawX, topY - 12);
+            c.fillStyle = '#fef08a';
+            c.fillText(cloneTag, drawX, topY - 12);
+            c.restore();
+          }
 
           if (soldier.isTemporary && soldier.remainingLifetime !== undefined && soldier.maxLifetime) {
             this.drawHealthBar(
@@ -620,32 +747,6 @@ export class CanvasRenderer {
     }
   }
 
-  private drawChokePoints(state: GameState): void {
-    const ctx = this.ctx;
-    const list =
-      state.map.chokePoints.length > 0 ? state.map.chokePoints : [state.map.chokePoint];
-
-    for (const cp of list) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cp.position.x, cp.position.y, cp.radius, 0, Math.PI * 2);
-      ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = 'rgba(255, 244, 179, 0.45)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.font = 'bold 11px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.85)';
-      ctx.lineWidth = 3;
-      ctx.strokeText(cp.label, cp.position.x, cp.position.y - cp.radius - 7);
-      ctx.fillStyle = '#fef08a';
-      ctx.fillText(cp.label, cp.position.x, cp.position.y - cp.radius - 7);
-      ctx.restore();
-    }
-  }
-
   private drawPortalLabels(state: GameState): void {
     const ctx = this.ctx;
     for (const portal of state.map.spawnPortals) {
@@ -730,6 +831,19 @@ export class CanvasRenderer {
       ctx.setLineDash([6, 4]);
       ctx.stroke();
       ctx.restore();
+    } else if (state.selection.kind === 'enemy') {
+      const selectedEnemyId = state.selection.enemyId;
+      const enemy = state.enemies.find((e) => e.id === selectedEnemyId && e.hp > 0);
+      if (enemy) {
+        const ringR = Math.max(18, enemy.radius + 7);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(enemy.position.x, enemy.position.y + 5, ringR, ringR * 0.56, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 
@@ -991,7 +1105,34 @@ export class CanvasRenderer {
       ctx.save();
       const ratio = Math.max(0, zone.remaining / zone.duration);
 
-      if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
+      if (zone.kind === 'nuke_zone') {
+        // 60s Radioactive Fallout Zone (range 1000)
+        const pulse = 0.7 + Math.sin(state.elapsedTime * 3.2) * 0.3;
+        const fade = Math.min(1, ratio * 4);
+        ctx.globalAlpha = 0.22 * fade;
+        const rg = ctx.createRadialGradient(
+          zone.position.x,
+          zone.position.y,
+          15,
+          zone.position.x,
+          zone.position.y,
+          zone.radius,
+        );
+        rg.addColorStop(0, 'rgba(190, 242, 100, 0.55)');
+        rg.addColorStop(0.55, 'rgba(132, 204, 22, 0.22)');
+        rg.addColorStop(1, 'rgba(132, 204, 22, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = 0.45 * fade * pulse;
+        ctx.strokeStyle = '#bef264';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([14, 10]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
         // Intricate 2.5D Living Ancient Briar Barricade (Staggered Eruption, Braided Trunks, Curved Thorns & Shaded Leaves!)
         const sx = zone.wallStart.x;
         const sy = zone.wallStart.y;
@@ -2267,13 +2408,48 @@ export class CanvasRenderer {
           ? 'boss_archmage_lord'
           : enemy.configId === 'pirate_lord'
             ? 'boss_pirate_lord'
-            : this.getEnemySpriteKey(enemy.archetype);
+            : enemy.configId === 'medusa'
+              ? 'boss_medusa'
+              : this.getEnemySpriteKey(enemy.archetype);
 
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
     let bottomY = enemy.position.y + enemy.radius + 10;
 
-    if (
+    if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Emerald Medusa Boss aura & ground shadow
+      ctx.save();
+      ctx.translate(0, 16);
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 70);
+      aura.addColorStop(0, `rgba(110, 231, 183, ${0.46 * pulse})`);
+      aura.addColorStop(0.6, `rgba(16, 185, 129, ${0.3 * pulse})`);
+      aura.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 70, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(6, 28, 22, 0.54)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 44, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.medusaRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 22;
+    } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)
     ) {
@@ -2322,7 +2498,8 @@ export class CanvasRenderer {
         const isPhantomBoss = enemy.configId === 'iron_overlord';
         const isArchmageBoss = enemy.configId === 'abyssal_archmage';
         const isPirateBoss = enemy.configId === 'pirate_lord';
-        const isCustomBoss = isPhantomBoss || isArchmageBoss || isPirateBoss;
+        const isMedusaBoss = enemy.configId === 'medusa';
+        const isCustomBoss = isPhantomBoss || isArchmageBoss || isPirateBoss || isMedusaBoss;
         const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
         const drawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
         const bob =
@@ -2466,7 +2643,11 @@ export class CanvasRenderer {
           ctx.beginPath();
           ctx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
           ctx.lineTo(p.trail[i].x, p.trail[i].y);
-          if (p.kind === 'bullet') {
+          if (p.kind === 'du_bullet') {
+            ctx.strokeStyle = '#bef264';
+            ctx.globalAlpha = ratio * 0.88;
+            ctx.lineWidth = 4.6 * ratio;
+          } else if (p.kind === 'bullet') {
             // Subtle pale gunpowder smoke wake behind rifle bullet (not a laser!)
             ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
             ctx.globalAlpha = ratio * 0.38;
@@ -2494,6 +2675,42 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.stroke();
+      } else if (p.kind === 'du_bullet') {
+        const angle = Math.atan2(p.targetPos.y - p.origin.y, p.targetPos.x - p.origin.x);
+        ctx.translate(p.position.x, p.position.y);
+        ctx.rotate(angle);
+
+        // Glowing radioactive Mach cone shockwave
+        ctx.strokeStyle = 'rgba(190, 242, 100, 0.72)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(14, 0);
+        ctx.lineTo(-10, -9);
+        ctx.moveTo(14, 0);
+        ctx.lineTo(-10, 9);
+        ctx.stroke();
+
+        const duSprite =
+          this.assets.getSource('du_bullet') === 'local' ? this.assets.getSprite('du_bullet') : null;
+        if (duSprite) {
+          const dw = 34;
+          const dh =
+            duSprite.naturalWidth > 0 ? dw * (duSprite.naturalHeight / duSprite.naturalWidth) : 14;
+          ctx.drawImage(duSprite, -dw * 0.5, -dh * 0.5, dw, dh);
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#bef264';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-11, -3.5);
+          ctx.lineTo(5, -3.5);
+          ctx.lineTo(14, 0);
+          ctx.lineTo(5, 3.5);
+          ctx.lineTo(-11, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
       } else if (p.kind === 'bullet') {
         // High-velocity metallic brass & copper Sniper Rifle Bullet
         const angle = Math.atan2(p.targetPos.y - p.origin.y, p.targetPos.x - p.origin.x);
@@ -2624,6 +2841,69 @@ export class CanvasRenderer {
         ctx.fill();
         ctx.strokeStyle = '#fb923c';
         ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (p.kind === 'nuke_missile') {
+        // Giant Tactical Nuclear ICBM Warhead with hazard stripes & blazing exhaust
+        const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
+        const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
+        ctx.translate(p.position.x, p.position.y);
+        ctx.rotate(angle);
+        ctx.scale(1.9, 1.9);
+
+        // Blazing rocket exhaust
+        const flameLen = 14 + Math.sin(state.elapsedTime * 60) * 5;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-9, -4.2);
+        ctx.lineTo(-9 - flameLen, 0);
+        ctx.lineTo(-9, 4.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.moveTo(-9, -2.2);
+        ctx.lineTo(-9 - flameLen * 0.65, 0);
+        ctx.lineTo(-9, 2.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Stabilizer fins
+        ctx.fillStyle = '#b91c1c';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -3);
+        ctx.lineTo(-12, -8);
+        ctx.lineTo(-4, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-8, 3);
+        ctx.lineTo(-12, 8);
+        ctx.lineTo(-4, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Missile fuselage (olive-steel + yellow nuclear hazard band)
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(-9, -3.8, 16, 7.6, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-1, -3.5, 4, 7);
+
+        // Crimson warhead cone
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(7, -3.8);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(7, 3.8);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
       } else if (p.kind === 'missile') {
         // Sleek Big Bertha Anti-Air Homing Rocket with Jet Thruster Flame!
@@ -2854,6 +3134,250 @@ export class CanvasRenderer {
           ctx.arc(-4, 0, fx.radius * 0.88, -Math.PI * 0.38, Math.PI * 0.38);
           ctx.stroke();
           ctx.restore();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'nuke_explosion') {
+        // Nuclear Mushroom Cloud + Expanding Thermal Shockwave (Range 1000)
+        const { x, y } = fx.position;
+        const alpha = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
+        const expand = Math.sin(Math.min(1, progress / 0.45) * Math.PI * 0.5);
+        const waveR = 40 + expand * (fx.radius - 40);
+
+        ctx.save();
+        // 1. Initial blinding flash
+        if (progress < 0.22) {
+          const fp = 1 - progress / 0.22;
+          ctx.fillStyle = `rgba(255, 255, 255, ${fp * 0.75})`;
+          ctx.beginPath();
+          ctx.arc(x, y - 20, 90 + progress * 420, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Massive Ground Shockwave Rings
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 7 * (1 - progress * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR, waveR * 0.56, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR * 0.76, waveR * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 3. Towering Mushroom Cloud Stem & Cap
+        const stemH = 26 + expand * 115;
+        const capR = 26 + expand * 68;
+        ctx.globalAlpha = alpha * 0.92;
+
+        // Fiery stem
+        const stemG = ctx.createLinearGradient(x, y, x, y - stemH);
+        stemG.addColorStop(0, '#ea580c');
+        stemG.addColorStop(0.5, '#facc15');
+        stemG.addColorStop(1, '#dc2626');
+        ctx.fillStyle = stemG;
+        ctx.beginPath();
+        ctx.moveTo(x - 24, y + 6);
+        ctx.quadraticCurveTo(x - 10, y - stemH * 0.5, x - 16, y - stemH);
+        ctx.lineTo(x + 16, y - stemH);
+        ctx.quadraticCurveTo(x + 10, y - stemH * 0.5, x + 24, y + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mushroom Cap
+        const capG = ctx.createRadialGradient(x, y - stemH - 8, 6, x, y - stemH, capR);
+        capG.addColorStop(0, '#fef9c3');
+        capG.addColorStop(0.4, '#f97316');
+        capG.addColorStop(0.8, '#991b1b');
+        capG.addColorStop(1, 'rgba(69, 10, 10, 0)');
+        ctx.fillStyle = capG;
+        ctx.beginPath();
+        ctx.ellipse(x, y - stemH, capR * 1.28, capR * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (fx.kind === 'emp_pulse') {
+        // Tesla Lv.50+ Global EMP Electromagnetic Pulse (Range 1000)
+        const { x, y } = fx.position;
+        const expand = Math.sin(progress * Math.PI * 0.5);
+        const curR = 28 + expand * (fx.radius - 28);
+        const alpha = Math.max(0, 1 - progress);
+
+        ctx.save();
+        // EMP dome fill
+        const eg = ctx.createRadialGradient(x, y, curR * 0.2, x, y, curR);
+        eg.addColorStop(0, 'rgba(56, 189, 248, 0)');
+        eg.addColorStop(0.75, `rgba(56, 189, 248, ${alpha * 0.25})`);
+        eg.addColorStop(0.95, `rgba(224, 242, 254, ${alpha * 0.65})`);
+        eg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.ellipse(x, y, curR, curR * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twin crisp electromagnetic rings
+        ctx.strokeStyle = `rgba(125, 211, 252, ${alpha * 0.95})`;
+        ctx.lineWidth = 5 * (1 - progress * 0.4);
+        ctx.beginPath();
+        ctx.ellipse(x, y, curR, curR * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(x, y, curR * 0.92, curR * 0.57, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Radial jagged electric arcs
+        for (let a = 0; a < 16; a++) {
+          const ang = (a / 16) * Math.PI * 2 + progress * 1.4;
+          const r1 = curR * 0.55;
+          const r2 = curR * 0.96;
+          const midA = ang + (a % 2 === 0 ? 0.08 : -0.08);
+          ctx.strokeStyle = `rgba(186, 230, 253, ${alpha * 0.88})`;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1 * 0.62);
+          ctx.lineTo(x + Math.cos(midA) * ((r1 + r2) * 0.5), y + Math.sin(midA) * ((r1 + r2) * 0.5) * 0.62);
+          ctx.lineTo(x + Math.cos(ang) * r2, y + Math.sin(ang) * r2 * 0.62);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (fx.kind === 'kamehameha_beam' && fx.endPosition) {
+        // Golden Kamehameha: thick golden beam trail + traveling energy rings + enemy scatter splash!
+        const sx = fx.position.x;
+        const sy = fx.position.y;
+        const ex = fx.endPosition.x;
+        const ey = fx.endPosition.y;
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const ang = Math.atan2(dy, dx);
+        const extendT = Math.min(1, progress / 0.25);
+        const fade = progress < 0.65 ? 1 : Math.max(0, 1 - (progress - 0.65) / 0.35);
+        const curEx = sx + dx * extendT;
+        const curEy = sy + dy * extendT;
+
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.lineCap = 'round';
+
+        // Outer amber-gold beam trail
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 30 * (0.7 + 0.3 * Math.sin(progress * 18));
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(curEx, curEy);
+        ctx.stroke();
+
+        // Mid golden beam
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 17;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(curEx, curEy);
+        ctx.stroke();
+
+        // Blazing white-gold core
+        ctx.strokeStyle = '#fef9c3';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(curEx, curEy);
+        ctx.stroke();
+
+        // Traveling golden shock-rings along the beam trail
+        for (let r = 0; r < 4; r++) {
+          const rt = (progress * 2.2 + r * 0.25) % 1;
+          const rx = sx + dx * rt * extendT;
+          const ry = sy + dy * rt * extendT;
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(ang);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 6, 18, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Golden scatter / splash bursts on hit enemies & impact endpoint
+        const splashTargets = [...(fx.points ?? []), fx.endPosition];
+        if (progress >= 0.16) {
+          const sp = (progress - 0.16) / 0.84;
+          for (let ti = 0; ti < splashTargets.length; ti++) {
+            const pt = splashTargets[ti];
+            const isEnd = ti === splashTargets.length - 1;
+            const rays = isEnd ? 10 : 7;
+            const maxR = isEnd ? 56 : 36;
+            for (let k = 0; k < rays; k++) {
+              const ra = (k / rays) * Math.PI * 2 + ti * 0.6 + sp * 0.5;
+              const r0 = 6 + sp * (maxR * 0.45);
+              const r1 = r0 + (1 - sp) * (maxR * 0.65);
+              ctx.strokeStyle = k % 2 === 0 ? '#fde047' : '#fef9c3';
+              ctx.lineWidth = (isEnd ? 3.4 : 2.5) * (1 - sp * 0.7);
+              ctx.beginPath();
+              ctx.moveTo(pt.x + Math.cos(ra) * r0, pt.y + Math.sin(ra) * r0);
+              ctx.lineTo(pt.x + Math.cos(ra) * r1, pt.y + Math.sin(ra) * r1);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      } else if (fx.kind === 'spirit_bomb_orb') {
+        // Spirit Bomb: charge overhead (0..0.56) -> massive energy detonation (0.56..1.0)
+        const { x, y } = fx.position;
+        const chargeEnd = 0.56;
+        ctx.save();
+        if (progress < chargeEnd) {
+          const cp = progress / chargeEnd;
+          const orbY = y - 92;
+          const orbR = 8 + cp * 38;
+
+          // Inward-streaming energy wisps gathering into the Spirit Bomb
+          for (let w = 0; w < 10; w++) {
+            const wa = (w / 10) * Math.PI * 2 + cp * 3.2;
+            const distR = orbR + (1 - (cp * 1.8 + w * 0.1) % 1) * 95;
+            ctx.strokeStyle = w % 2 === 0 ? 'rgba(56, 189, 248, 0.82)' : 'rgba(250, 204, 21, 0.75)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(wa) * distR, orbY + Math.sin(wa) * distR);
+            ctx.lineTo(x + Math.cos(wa) * (distR - 18), orbY + Math.sin(wa) * (distR - 18));
+            ctx.stroke();
+          }
+
+          // Growing Spirit Bomb sphere
+          const og = ctx.createRadialGradient(x, orbY, 2, x, orbY, orbR);
+          og.addColorStop(0, '#ffffff');
+          og.addColorStop(0.35, '#bae6fd');
+          og.addColorStop(0.75, 'rgba(14, 165, 233, 0.85)');
+          og.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = og;
+          ctx.beginPath();
+          ctx.arc(x, orbY, orbR, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Massive Spirit Bomb Detonation across full radius!
+          const bp = (progress - chargeEnd) / (1 - chargeEnd);
+          const curR = 38 + Math.sin(bp * Math.PI * 0.5) * (fx.radius - 20);
+          const alpha = Math.max(0, 1 - bp);
+
+          const bg = ctx.createRadialGradient(x, y - 24, 6, x, y - 24, curR);
+          bg.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+          bg.addColorStop(0.35, `rgba(125, 211, 252, ${alpha * 0.9})`);
+          bg.addColorStop(0.7, `rgba(250, 204, 21, ${alpha * 0.55})`);
+          bg.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(x, y - 24, curR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = `rgba(254, 240, 138, ${alpha * 0.95})`;
+          ctx.lineWidth = 5 * (1 - bp * 0.6);
+          ctx.beginPath();
+          ctx.ellipse(x, y, curR, curR * 0.52, 0, 0, Math.PI * 2);
+          ctx.stroke();
         }
         ctx.restore();
       } else if ((fx.kind === 'line_beam' || fx.kind === 'dash_slash') && fx.endPosition) {
@@ -5039,6 +5563,61 @@ export class CanvasRenderer {
       ctx.fillText(summary || '적 부대 접근 중', boxX + 10, boxY + 33);
       ctx.restore();
     }
+  }
+
+  private drawCrosshairReticle(state: GameState): void {
+    const pos = state.hoveredWorldPos;
+    if (!pos) return;
+    const ctx = this.ctx;
+    const rot = (performance.now() * 0.0024) % (Math.PI * 2);
+    const arm = 24; // 2x larger high-visibility crosshair!
+    const gap = 7;
+
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(rot);
+    ctx.lineCap = 'round';
+
+    // Dark high-contrast outline so it stands out even over bright late-game VFX
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.moveTo(-arm, 0);
+    ctx.lineTo(-gap, 0);
+    ctx.moveTo(gap, 0);
+    ctx.lineTo(arm, 0);
+    ctx.moveTo(0, -arm);
+    ctx.lineTo(0, -gap);
+    ctx.moveTo(0, gap);
+    ctx.lineTo(0, arm);
+    ctx.stroke();
+
+    // Bright gold/white inner crosshair
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.moveTo(-arm, 0);
+    ctx.lineTo(-gap, 0);
+    ctx.moveTo(gap, 0);
+    ctx.lineTo(arm, 0);
+    ctx.moveTo(0, -arm);
+    ctx.lineTo(0, -gap);
+    ctx.moveTo(0, gap);
+    ctx.lineTo(0, arm);
+    ctx.stroke();
+
+    // Crisp center dot
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   private drawModeBanner(state: GameState): void {

@@ -1,6 +1,7 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
 import { drawWrithingVineRoot } from './VineArtRenderer';
+import { drawWolfKnightRig } from './WolfKnightRigRenderer';
 
 const INK = '#1a1410';
 
@@ -59,8 +60,13 @@ export class EnemyArtRenderer {
         (enemy.configId === 'abyssal_archmage' ? 14 : 9) +
         (immobile ? 0 : Math.sin(time * 4.2 + enemy.distanceTraveled * 0.04) * 3.5);
       tilt = immobile ? 0 : Math.sin(time * 3) * 0.05;
-    } else if (!immobile && !enemy.blockedById && enemy.bossSkillWindup <= 0) {
-      const freqMult = isRusher ? 2.1 : isBoss ? 0.65 : 1.0;
+    } else if (
+      !immobile &&
+      !enemy.blockedById &&
+      enemy.bossSkillWindup <= 0 &&
+      enemy.configId !== 'wolf_knight'
+    ) {
+      const freqMult = isRusher ? 2.1 : enemy.configId === 'wolf_knight' ? 1.45 : isBoss ? 0.65 : 1.0;
       const phase = anim.walkPhase * freqMult;
       walkBob = Math.abs(Math.sin(phase)) * (isRusher ? 5.2 : isBoss ? 3.2 : 3.8);
       tilt = Math.sin(phase) * (isRusher ? 0.2 : isBoss ? 0.07 : 0.14);
@@ -114,6 +120,8 @@ export class EnemyArtRenderer {
       } else {
         this.drawGoblinGrunt(ctx, enemy, anim, time, flash, isFrozen);
       }
+    } else if (enemy.configId === 'wolf_knight') {
+      drawWolfKnightRig(ctx, enemy, anim, time, flash, isFrozen, immobile);
     } else if (enemy.archetype === 'armored') {
       this.drawArmoredKnight(ctx, enemy, anim, flash, isFrozen);
     } else if (enemy.archetype === 'magic_resist') {

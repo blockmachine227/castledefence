@@ -117,10 +117,15 @@ export function generateLaneWaveSpawns(
     }
   }
 
-  // Odd waves (3, 5, 7...): Magic Weaver (+ Flying Wyvern only after Wave 8, i.e. W9+)
+  // Odd waves (3, 5, 7...): Magic Weaver (+ Wolf Dark Knight from W5+ and Flying Wyvern from W9+)
   if (w >= 3 && w % 2 === 1) {
     const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * 0.24));
     pushGroup('dark_acolyte', secondaryRoute, acolyteCount, 3.4, 1.7);
+
+    if (w >= 5) {
+      const wolfCount = Math.max(1, Math.round((1.1 + w * 0.22) * 0.24));
+      pushGroup('wolf_knight', primaryRoute, wolfCount, 3.8, 1.8);
+    }
 
     if (w > 8) {
       const wyvernCount = Math.max(1, Math.round((1.4 + w * 0.34) * 0.24));
@@ -133,15 +138,18 @@ export function generateLaneWaveSpawns(
     pushGroup('harpy', secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
   }
 
-  // Bosses ONLY on 10n waves (30n: Pirate Lord / 20, 40...: Abyssal Archmage / 10, 50...: Phantom Lord)
+  // Bosses ONLY on 10n waves (10: Phantom Lord / 20: Abyssal Archmage / 30: Pirate Lord / 40: Medusa)
   if (w % cfg.bossEveryNWaves === 0) {
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
+    const mod = bossCycle % 4;
     const bossId =
-      w % 30 === 0
-        ? 'pirate_lord'
-        : bossCycle % 2 === 0
+      mod === 1
+        ? 'iron_overlord'
+        : mod === 2
           ? 'abyssal_archmage'
-          : 'iron_overlord';
+          : mod === 3
+            ? 'pirate_lord'
+            : 'medusa';
     pushGroup(bossId, primaryRoute, 1, 5.2, 1.0);
     pushGroup(
       'harpy',
@@ -165,7 +173,12 @@ export function buildLaneWavePreview(
   let hasBoss = false;
 
   for (const s of spawns) {
-    if (s.enemyId === 'iron_overlord' || s.enemyId === 'abyssal_archmage') {
+    if (
+      s.enemyId === 'iron_overlord' ||
+      s.enemyId === 'abyssal_archmage' ||
+      s.enemyId === 'pirate_lord' ||
+      s.enemyId === 'medusa'
+    ) {
       hasBoss = true;
     }
     counts.set(s.enemyId, (counts.get(s.enemyId) ?? 0) + 1);

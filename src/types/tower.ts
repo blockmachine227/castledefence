@@ -123,6 +123,12 @@ export interface SoldierInstance {
   remainingLifetime?: number;
   maxLifetime?: number;
   rallyAnchor?: Vec2;
+  heroCloneId?: import('./hero').HeroId;
+  heroCloneName?: string;
+  heroCloneLevel?: number;
+  heroCloneXp?: number;
+  heroCloneXpToNext?: number;
+  heroCloneMagicDamage?: boolean;
 }
 
 export interface TowerInstance {
@@ -136,6 +142,7 @@ export interface TowerInstance {
   totalInvestedGold: number;
   attackCooldown: number;
   specialCooldown: number;
+  ultimateCooldown?: number;
   stunTimer: number;
   rallyPoint: Vec2 | null;
   soldierIds: string[];

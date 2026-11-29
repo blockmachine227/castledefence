@@ -43,6 +43,10 @@ export function drawHeroPoseVector(
       return drawWarlockPose(ctx, pose, time, walkPhase, isMoving);
     case 'alchemist':
       return drawAlchemistPose(ctx, pose, time, walkPhase, isMoving);
+    case 'horus':
+      return drawIgnisPose(ctx, pose, time, walkPhase, isMoving);
+    case 'goku':
+      return drawKaiPose(ctx, pose, time, walkPhase, isMoving);
   }
 }
 

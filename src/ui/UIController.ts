@@ -2,12 +2,15 @@ import type { SoundManager } from '../audio/SoundManager';
 import {
   CONSUMABLE_LIST,
   CONSUMABLE_MAP,
+  ENEMY_MAP,
   EQUIPMENT_LIST,
   EQUIPMENT_MAP,
   HERO_LEVELING_CONFIG,
   HERO_LIST,
   HERO_MAP,
+  MAP_BY_ID,
   MAP_CONFIG,
+  MAP_LIST,
   REINFORCEMENT_CONFIG,
   TOWER_CONFIGS,
   TOWER_LIST,
@@ -204,11 +207,16 @@ export class UIController {
       }
     });
 
-    // Hero select modal clicks
+    // Hero & Map select modal clicks
     this.heroModalEl.addEventListener('click', (e) => {
-      const card = (e.target as HTMLElement).closest<HTMLElement>('[data-hero-id]');
-      if (card) {
-        this.engine.selectHeroForLobby(card.dataset.heroId as HeroId);
+      const heroCard = (e.target as HTMLElement).closest<HTMLElement>('[data-hero-id]');
+      if (heroCard) {
+        this.engine.selectHeroForLobby(heroCard.dataset.heroId as HeroId);
+        return;
+      }
+      const mapCard = (e.target as HTMLElement).closest<HTMLElement>('[data-map-id]');
+      if (mapCard) {
+        this.engine.selectMapForLobby(mapCard.dataset.mapId!);
         return;
       }
       const startBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="start-game"]');
@@ -307,6 +315,7 @@ export class UIController {
       state.lives,
       state.totalKills,
       state.selectedHeroId,
+      state.selectedMapId,
       state.wave.battleStarted,
       state.wave.currentWave,
       state.wave.inProgress,
@@ -316,6 +325,14 @@ export class UIController {
       state.enemies.length,
       state.towers.length,
       JSON.stringify(state.selection),
+      (() => {
+        if (state.selection.kind !== 'enemy') return '';
+        const id = state.selection.enemyId;
+        const e = state.enemies.find((en) => en.id === id && en.hp > 0);
+        return e
+          ? `${e.id}:${Math.round(e.hp)}:${e.statusEffects.map((s) => `${s.type}:${Math.ceil(s.remaining)}`).join(',')}`
+          : '';
+      })(),
       JSON.stringify(state.interactionMode),
       heroHpBucket,
       heroMaxHp,
@@ -444,6 +461,16 @@ export class UIController {
         src: 'assets/hero_alchemist.png',
         bg: 'radial-gradient(circle at 50% 35%, #14532d, #0f172a)',
         border: '#4ade80',
+      },
+      horus: {
+        src: 'assets/hero_horus.png',
+        bg: 'radial-gradient(circle at 50% 35%, #78350f, #0f172a)',
+        border: '#facc15',
+      },
+      goku: {
+        src: 'assets/hero_goku.png',
+        bg: 'radial-gradient(circle at 50% 35%, #0369a1, #090d16)',
+        border: '#38bdf8',
       },
     };
     const activePortrait = hero ? heroPortraitMap[hero.configId] : undefined;
@@ -901,17 +928,20 @@ export class UIController {
       sections.push(hoverCard);
     }
 
-    // 2. Selected Tower Detail Card in remaining right-menu space
+    // 2. Selected Tower or Enemy Detail Card in remaining right-menu space
     const selectedTowerCard = this.renderSelectedTowerCard(state);
+    const selectedEnemyCard = this.renderSelectedEnemyCard(state);
     if (selectedTowerCard) {
       sections.push(selectedTowerCard);
+    } else if (selectedEnemyCard) {
+      sections.push(selectedEnemyCard);
     } else if (!hoverCard) {
       sections.push(`
         <div class="panel-card tower-empty-card">
           <div class="panel-header">
-            <span class="panel-title">🏰 타워 정보</span>
+            <span class="panel-title">📋 대상 정보</span>
           </div>
-          <div class="desc-text">맵에서 타워를 선택하면 상세 능력치와 스킬 설명이 표시됩니다.</div>
+          <div class="desc-text">맵에서 타워 또는 적 유닛을 클릭하면 상세 정보가 표시됩니다.</div>
         </div>
       `);
     }
@@ -1041,6 +1071,72 @@ export class UIController {
         <div class="selected-tower-footer">
           <span>누적 투자 ${tower.totalInvestedGold}G</span>
           <span style="color:#fca5a5">철거 환급 +${refund}G</span>
+        </div>
+      </div>
+    `;
+  }
+
+  private renderSelectedEnemyCard(state: GameState): string | null {
+    if (state.selection.kind !== 'enemy') return null;
+    const selectedEnemyId = state.selection.enemyId;
+    const enemy = state.enemies.find((e) => e.id === selectedEnemyId && e.hp > 0);
+    if (!enemy) return null;
+
+    const cfg = ENEMY_MAP[enemy.configId];
+    const hpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
+    const dmgType = cfg?.damageType === 'magic' ? '마법' : '물리';
+    const domainTag = enemy.archetype === 'boss' ? '보스' : enemy.isFlying ? '공중' : '지상';
+    const icon = enemy.archetype === 'boss' ? '💀' : enemy.isFlying ? '🦇' : '👾';
+
+    const statusLabels: Record<string, string> = {
+      stun: '기절',
+      root: '속박',
+      freeze: '빙결',
+      slow: '둔화',
+      poison: '중독',
+      burn: '화상',
+      curse: '저주',
+      mr_shred: '마저↓',
+    };
+    const statusHtml =
+      enemy.statusEffects.length > 0
+        ? `
+          <div class="selected-tower-subbox">
+            <div class="selected-tower-subhead">⚡ 적용 중인 상태이상</div>
+            <div class="enemy-status-tags">
+              ${enemy.statusEffects
+                .map(
+                  (s) =>
+                    `<span class="enemy-status-tag">${statusLabels[s.type] ?? s.type} ${s.remaining.toFixed(1)}s</span>`,
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+    return `
+      <div class="panel-card selected-tower-card">
+        <div class="panel-header">
+          <span class="panel-title" style="color:${cfg?.accentColor ?? '#fca5a5'}">${icon} ${cfg?.name ?? enemy.configId}</span>
+          <span class="badge ${enemy.archetype === 'boss' ? 'tier4' : ''}">${domainTag} · W${enemy.waveNumber}</span>
+        </div>
+        <div class="enemy-hp-wrap">
+          <div class="enemy-hp-track">
+            <div class="enemy-hp-fill" style="width:${hpPct}%"></div>
+          </div>
+          <span class="enemy-hp-text">${Math.ceil(enemy.hp)} / ${enemy.maxHp}</span>
+        </div>
+        <div class="selected-tower-stats-grid">
+          <div class="selected-stat-pill"><span>공격력</span><strong>${enemy.damage} (${dmgType})</strong></div>
+          <div class="selected-stat-pill"><span>이동속도</span><strong>${Math.round(enemy.moveSpeed)}</strong></div>
+          <div class="selected-stat-pill"><span>물리방어</span><strong>${Math.round(enemy.armor * 100)}%</strong></div>
+          <div class="selected-stat-pill"><span>마법저항</span><strong>${Math.round(enemy.magicResist * 100)}%</strong></div>
+        </div>
+        ${statusHtml}
+        <div class="selected-tower-footer">
+          <span style="color:#fde047">처치 보상 +${enemy.goldReward}G</span>
+          <span style="color:#fca5a5">라이프 피해 -${enemy.livesCost}</span>
         </div>
       </div>
     `;
@@ -1478,6 +1574,16 @@ export class UIController {
         bg: 'radial-gradient(circle at 50% 35%, #14532d, #0f172a)',
         border: '#4ade80',
       },
+      horus: {
+        src: 'assets/hero_horus.png',
+        bg: 'radial-gradient(circle at 50% 35%, #78350f, #0f172a)',
+        border: '#facc15',
+      },
+      goku: {
+        src: 'assets/hero_goku.png',
+        bg: 'radial-gradient(circle at 50% 35%, #0369a1, #090d16)',
+        border: '#38bdf8',
+      },
     };
     const skillHotkeys = ['2', '3', '4'] as const;
     const rosterHtml = HERO_LIST.map((hero) => {
@@ -1554,17 +1660,93 @@ export class UIController {
       </div>
     `;
 
+    const chosenMap = MAP_BY_ID[state.selectedMapId] ?? MAP_CONFIG;
+    const mapMeta: Record<string, { badge: string; themeColor: string; desc: string; previewBg: string }> = {
+      shattered_ravine_citadel: {
+        badge: '2.5D 초원 요새',
+        themeColor: '#4ade80',
+        desc: '출구 1 · 입구 2 · 타워 스팟 23개 · 강물 협곡 & 흙길',
+        previewBg: 'linear-gradient(135deg, #4b781a 0%, #6ea32b 55%, #0e94a8 100%)',
+      },
+      mechanic_city: {
+        badge: '2.5D 메카닉 도시',
+        themeColor: '#38bdf8',
+        desc: '출구 2 · 입구 2 · 타워 스팟 25개 · 강철 아케이드 & 냉각 수로',
+        previewBg: 'linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #0284c7 100%)',
+      },
+    };
+    const mapCardsHtml = MAP_LIST.map((m) => {
+      const isSelected = m.id === chosenMap.id;
+      const meta = mapMeta[m.id] ?? {
+        badge: '무한 전장',
+        themeColor: '#facc15',
+        desc: `입구 ${m.spawnPortals.length} · 타워 스팟 ${m.buildNodes.length}개`,
+        previewBg: 'linear-gradient(135deg, #1e293b, #0f172a)',
+      };
+      const exits = m.exitPoints?.length ? m.exitPoints : [m.exitPoint];
+      const miniPaths = m.paths
+        .map(
+          (p) =>
+            `<polyline fill="none" stroke="${m.theme === 'mechanic' ? '#38bdf8' : '#e4cfa0'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${p.waypoints
+              .map((w) => `${((w.x / m.width) * 180).toFixed(1)},${((w.y / m.height) * 86).toFixed(1)}`)
+              .join(' ')}" />`,
+        )
+        .join('');
+      const miniStarts = m.spawnPortals
+        .map(
+          (sp) =>
+            `<circle cx="${((sp.position.x / m.width) * 180).toFixed(1)}" cy="${((sp.position.y / m.height) * 86).toFixed(1)}" r="4.5" fill="#ef4444" stroke="#fff" stroke-width="1.2" />`,
+        )
+        .join('');
+      const miniExits = exits
+        .map(
+          (ex) =>
+            `<circle cx="${((ex.x / m.width) * 180).toFixed(1)}" cy="${((ex.y / m.height) * 86).toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#fff" stroke-width="1.2" />`,
+        )
+        .join('');
+      return `
+        <div class="map-select-card ${isSelected ? 'selected' : ''}" data-map-id="${m.id}">
+          <div class="map-mini-preview" style="background:${meta.previewBg}">
+            <svg viewBox="0 0 180 86" class="map-mini-svg">
+              ${miniPaths}
+              ${miniStarts}
+              ${miniExits}
+            </svg>
+            <span class="map-theme-pill" style="border-color:${meta.themeColor};color:${meta.themeColor}">${meta.badge}</span>
+          </div>
+          <div class="map-card-body">
+            <div class="map-card-title">${m.name}</div>
+            <div class="map-card-desc">${meta.desc}</div>
+            <div class="map-card-chips">
+              <span class="badge">입구 ${m.spawnPortals.length}</span>
+              <span class="badge">피니시 ${exits.length}</span>
+              <span class="badge tier4">스팟 ${m.buildNodes.length}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
         <div class="modal-header hero-select-topbar">
-          <h1>🏰 KINGDOM ENDLESS — 영웅 선택 (${HERO_LIST.length}인)</h1>
-          <p>${MAP_CONFIG.name} · 동서남북 비대칭 무한 방어전</p>
+          <h1>🏰 KINGDOM ENDLESS — 영웅 & 전장 선택</h1>
+          <p>${chosenMap.name} · ${chosen.title} ${chosen.name}</p>
         </div>
-        <div class="hero-roster-grid">${rosterHtml}</div>
-        ${detailHtml}
+        <div class="lobby-dual-layout">
+          <div class="lobby-hero-pane">
+            <div class="lobby-section-label">⚔️ 영웅 선택 (${HERO_LIST.length}인)</div>
+            <div class="hero-roster-grid">${rosterHtml}</div>
+            ${detailHtml}
+          </div>
+          <div class="lobby-map-pane">
+            <div class="lobby-section-label">🗺️ 전장 맵 선택 (${MAP_LIST.length}종)</div>
+            <div class="map-select-list">${mapCardsHtml}</div>
+          </div>
+        </div>
         <div class="modal-footer">
           <button class="btn primary btn-start" data-action="start-game">
-            ⚔️ [${chosen.title} ${chosen.name}] 전장 출격하기
+            ⚔️ [${chosenMap.name}] · [${chosen.title} ${chosen.name}] 출격하기
           </button>
         </div>
       </div>

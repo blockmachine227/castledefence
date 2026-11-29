@@ -62,6 +62,7 @@ export interface TerrainObstacleConfig {
 export interface MapConfig {
   id: string;
   name: string;
+  theme?: 'highland' | 'mechanic';
   width: number;
   height: number;
   roadWidth: number;
@@ -69,6 +70,7 @@ export interface MapConfig {
   startingLives: number;
   heroSpawnPoint: Vec2;
   exitPoint: Vec2;
+  exitPoints?: Vec2[];
   spawnPortals: SpawnPortalConfig[];
   chokePoint: ChokePointConfig;
   chokePoints: ChokePointConfig[];

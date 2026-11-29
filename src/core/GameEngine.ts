@@ -5,6 +5,7 @@ import {
   EQUIPMENT_MAP,
   HERO_LEVELING_CONFIG,
   HERO_MAP,
+  MAP_BY_ID,
   MAP_CONFIG,
   REINFORCEMENT_CONFIG,
   ROGUELITE_CARDS,
@@ -69,7 +70,7 @@ export type JuiceListener = (event: JuiceEvent) => void;
 
 export class GameEngine {
   private state: GameState;
-  private readonly pathSystem: PathSystem;
+  private pathSystem: PathSystem;
   private readonly listeners = new Set<EngineListener>();
   private readonly soundListeners = new Set<SoundListener>();
   private readonly juiceListeners = new Set<JuiceListener>();
@@ -84,6 +85,8 @@ export class GameEngine {
     this.pathSystem = new PathSystem(MAP_CONFIG);
     this.state = this.createInitialState('baldur');
   }
+
+  private gokuAuraTickTimer = 0;
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -123,7 +126,12 @@ export class GameEngine {
     };
   }
 
-  private createInitialState(selectedHeroId: HeroId): GameState {
+  private createInitialState(
+    selectedHeroId: HeroId,
+    selectedMapId = 'shattered_ravine_citadel',
+  ): GameState {
+    const mapCfg = MAP_BY_ID[selectedMapId] ?? MAP_CONFIG;
+    this.pathSystem = new PathSystem(mapCfg);
     const warnDur = WAVE_SCALING_CONFIG.waveWarningSeconds;
     const northPreview = buildLaneWavePreview(1, 'north');
     const southPreview = buildLaneWavePreview(1, 'south');
@@ -133,12 +141,13 @@ export class GameEngine {
       activeOverlay: 'none',
       speed: 1,
       elapsedTime: 0,
-      gold: MAP_CONFIG.startingGold,
-      lives: MAP_CONFIG.startingLives,
-      maxLives: MAP_CONFIG.startingLives,
+      gold: mapCfg.startingGold,
+      lives: mapCfg.startingLives,
+      maxLives: mapCfg.startingLives,
       totalKills: 0,
       score: 0,
-      map: MAP_CONFIG,
+      map: mapCfg,
+      selectedMapId: mapCfg.id,
       selectedHeroId,
       hero: null,
       towers: [],
@@ -407,13 +416,26 @@ export class GameEngine {
     }
 
     const totalHpMult = (1 + lvlBonus * lc.hpPctPerLevel) * (1 + maxHpPct);
+    const horusDmgMult = hero.configId === 'horus' && hero.passiveBuffTimer > 0 ? 1.3 : 1.0;
+    const horusSpdMult = hero.configId === 'horus' && hero.passiveBuffTimer > 0 ? 1.45 : 1.0;
+    const gokuDmgMult = hero.configId === 'goku' && hero.passiveBuffTimer > 0 ? 1.35 : 1.0;
+    const gokuSpdMult = hero.configId === 'goku' && hero.passiveBuffTimer > 0 ? 1.5 : 1.0;
+    const isGokuMaxSsj = hero.configId === 'goku' && hero.level >= 100;
+    const gokuMaxMult = isGokuMaxSsj ? 11.0 : 1.0; // +1000%
     let totalDmgMult =
       (1 + lvlBonus * lc.damagePctPerLevel) *
       (1 + damagePct) *
       this.state.modifiers.heroDamageMult *
-      berserkerDmgMult;
+      berserkerDmgMult *
+      horusDmgMult *
+      gokuDmgMult *
+      gokuMaxMult;
     const totalSpeedMult =
-      (1 + lvlBonus * lc.attackSpeedPctPerLevel) * (1 + attackSpeedPct) * berserkerSpdMult;
+      (1 + lvlBonus * lc.attackSpeedPctPerLevel) *
+      (1 + attackSpeedPct) *
+      berserkerSpdMult *
+      horusSpdMult *
+      gokuSpdMult;
     let effectiveAttackInterval = Math.max(0.18, base.attackInterval / totalSpeedMult);
 
     // ⚖️ Scale of Equivalence: locks attack speed to 1.0 (1.00s interval), converting all excess attack speed ratio into damage!
@@ -434,7 +456,9 @@ export class GameEngine {
     const totalArmor = isTerrakWall ? Math.max(rawArmor, 0.99) : rawArmor;
     const rawMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
     const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.9) : rawMagicResist;
-    const totalMoveSpeed = Math.round(base.moveSpeed * (1 + moveSpeedPct));
+    const totalMoveSpeed = Math.round(
+      base.moveSpeed * (1 + moveSpeedPct) * (hero.configId === 'goku' && hero.level >= 100 ? 11.0 : 1.0),
+    );
     // Hero base HP regen compounds +15% per level and rounds to a natural number.
     const totalBaseRegen = Math.round(base.hpRegenPerSec * Math.pow(1.15, lvlBonus));
     const fixedEquipRegen = Math.round(equipRegen);
@@ -485,6 +509,9 @@ export class GameEngine {
     const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
     const baseSplash = stats.splashRadius ?? 0;
     if (baseSplash <= 0) return 0;
+    if (tower.specializationId === 'sorcerer') {
+      return baseSplash + Math.floor(tower.overclockLevel / 5) * 10;
+    }
     if (tower.type === 'artillery') {
       return Math.round(baseSplash * this.state.modifiers.artillerySplashMult);
     }
@@ -511,9 +538,19 @@ export class GameEngine {
     this.emit();
   }
 
-  startGame(heroId?: HeroId): void {
+  selectMapForLobby(mapId: string): void {
+    const mapCfg = MAP_BY_ID[mapId];
+    if (!mapCfg) return;
+    this.state.selectedMapId = mapCfg.id;
+    this.state.map = mapCfg;
+    this.pathSystem = new PathSystem(mapCfg);
+    this.emit();
+  }
+
+  startGame(heroId?: HeroId, mapId?: string): void {
     const chosenId = heroId ?? this.state.selectedHeroId;
-    this.state = this.createInitialState(chosenId);
+    const chosenMapId = mapId ?? this.state.selectedMapId;
+    this.state = this.createInitialState(chosenId, chosenMapId);
     this.state.hero = this.createHeroInstance(chosenId);
     this.recalculateHeroStats();
     this.state.hero.hp = this.state.hero.maxHp;
@@ -522,7 +559,7 @@ export class GameEngine {
   }
 
   returnToHeroSelect(): void {
-    this.state = this.createInitialState(this.state.selectedHeroId);
+    this.state = this.createInitialState(this.state.selectedHeroId, this.state.selectedMapId);
     this.emit();
   }
 
@@ -545,7 +582,7 @@ export class GameEngine {
       level: 1,
       xp: 0,
       xpToNext: getHeroXpToNext(1),
-      position: { ...MAP_CONFIG.heroSpawnPoint },
+      position: { ...this.state.map.heroSpawnPoint },
       moveTarget: null,
       hp: cfg.stats.maxHp,
       maxHp: cfg.stats.maxHp,
@@ -606,7 +643,12 @@ export class GameEngine {
     if (hero.level >= HERO_LEVELING_CONFIG.maxLevel) return;
 
     const computed = this.getHeroComputedStats();
-    const scaledAmount = Math.max(1, Math.round(amount * (computed?.xpGainMult ?? 1)));
+    const waveNum = Math.max(1, this.state.wave?.currentWave ?? 1);
+    const waveXpMult = 1 + (waveNum - 1) * HERO_LEVELING_CONFIG.xpWaveBonusPerWave;
+    const scaledAmount = Math.max(
+      1,
+      Math.round(amount * (computed?.xpGainMult ?? 1) * waveXpMult),
+    );
     hero.xp += scaledAmount;
     let leveledUp = false;
 
@@ -1912,6 +1954,13 @@ export class GameEngine {
       this.syncBarracksSoldiers(tower, false);
     } else if (tower.specializationId === 'sorcerer') {
       this.syncSorcererGolem(tower, false);
+      this.syncMageSecondGenHero(tower);
+    } else if (
+      tower.specializationId === 'arcane_wizard' ||
+      tower.specializationId === 'rangers' ||
+      tower.specializationId === 'musketeers'
+    ) {
+      this.syncMageSecondGenHero(tower);
     }
 
     this.spawnFloatingText(`⚡ 오버클럭 +${tower.overclockLevel}`, tower.position, '#38bdf8');
@@ -2051,6 +2100,35 @@ export class GameEngine {
 
     for (let idx = 0; idx < existing.length; idx++) {
       const soldier = existing[idx];
+      if (
+        idx === 0 &&
+        tower.overclockLevel >= 50 &&
+        (isPaladin || isBarbarian) &&
+        !soldier.heroCloneId
+      ) {
+        const cloneId: HeroId = isPaladin ? 'baldur' : 'sylvia';
+        const cloneName = isPaladin ? '발더 2세' : '실비아 2세';
+        soldier.heroCloneId = cloneId;
+        soldier.heroCloneName = cloneName;
+        soldier.heroCloneLevel = 1;
+        soldier.heroCloneXp = 0;
+        soldier.heroCloneXpToNext = getHeroXpToNext(1);
+        this.applyHeroCloneStats(soldier);
+        soldier.hp = soldier.maxHp;
+        this.spawnFloatingText(`👑 ${cloneName} 각성!`, soldier.position, '#fde047', {
+          fontSize: 16,
+          scalePop: true,
+        });
+        continue;
+      }
+
+      if (soldier.heroCloneId) {
+        soldier.slotIndex = idx;
+        soldier.homeOffset = getOffset(idx, desiredCount);
+        this.applyHeroCloneStats(soldier);
+        continue;
+      }
+
       const hpRatio = soldier.maxHp > 0 ? soldier.hp / soldier.maxHp : 1;
       soldier.slotIndex = idx;
       soldier.homeOffset = getOffset(idx, desiredCount);
@@ -2114,18 +2192,187 @@ export class GameEngine {
     }
   }
 
+  private applyHeroCloneStats(soldier: SoldierInstance): void {
+    if (!soldier.heroCloneId) return;
+    const cfg = HERO_MAP[soldier.heroCloneId];
+    if (!cfg) return;
+    const lvl = Math.max(1, soldier.heroCloneLevel ?? 1);
+    const lvlBonus = lvl - 1;
+    const lc = HERO_LEVELING_CONFIG;
+
+    const newMaxHp = Math.round(cfg.stats.maxHp * (1 + lvlBonus * lc.hpPctPerLevel));
+    const newDmg = Math.round(cfg.stats.damage * (1 + lvlBonus * lc.damagePctPerLevel));
+    const newInterval = Math.max(
+      0.18,
+      cfg.stats.attackInterval / (1 + lvlBonus * lc.attackSpeedPctPerLevel),
+    );
+    const newArmor = Math.min(0.9, cfg.stats.armor + lvlBonus * lc.armorPerLevel);
+    const hpRatio = soldier.maxHp > 0 ? soldier.hp / soldier.maxHp : 1;
+
+    soldier.maxHp = newMaxHp;
+    if (soldier.isAlive) {
+      soldier.hp = clamp(Math.round(newMaxHp * hpRatio), 1, newMaxHp);
+    }
+    soldier.damage = newDmg;
+    soldier.attackInterval = newInterval;
+    soldier.armor = newArmor;
+    soldier.moveSpeed = cfg.stats.moveSpeed;
+    soldier.canHitAir = cfg.stats.targetDomain === 'both';
+    soldier.heroCloneMagicDamage = cfg.stats.damageType === 'magic';
+    soldier.blockCapacity = cfg.stats.blockCapacity;
+    if (!cfg.stats.isMelee) {
+      soldier.isArcherUnit = true;
+      soldier.rangedAttackRange = cfg.stats.attackRange;
+      soldier.rangedDamage = newDmg;
+    } else {
+      soldier.isPaladin = soldier.heroCloneId === 'baldur';
+      soldier.rangedAttackRange = 0;
+      soldier.rangedDamage = 0;
+    }
+  }
+
+  private grantHeroCloneXp(soldier: SoldierInstance, amount: number): void {
+    if (!soldier.heroCloneId || !soldier.isAlive || amount <= 0) return;
+    const curLv = soldier.heroCloneLevel ?? 1;
+    if (curLv >= HERO_LEVELING_CONFIG.maxLevel) return;
+
+    const waveNum = Math.max(1, this.state.wave?.currentWave ?? 1);
+    const waveXpMult = 1 + (waveNum - 1) * HERO_LEVELING_CONFIG.xpWaveBonusPerWave;
+    soldier.heroCloneXp = (soldier.heroCloneXp ?? 0) + Math.max(1, Math.round(amount * waveXpMult));
+    soldier.heroCloneXpToNext = soldier.heroCloneXpToNext ?? getHeroXpToNext(curLv);
+
+    let lv = curLv;
+    let leveledUp = false;
+    while (
+      lv < HERO_LEVELING_CONFIG.maxLevel &&
+      (soldier.heroCloneXpToNext ?? 0) > 0 &&
+      (soldier.heroCloneXp ?? 0) >= (soldier.heroCloneXpToNext ?? 0)
+    ) {
+      soldier.heroCloneXp = (soldier.heroCloneXp ?? 0) - (soldier.heroCloneXpToNext ?? 0);
+      lv += 1;
+      soldier.heroCloneLevel = lv;
+      soldier.heroCloneXpToNext = getHeroXpToNext(lv);
+      leveledUp = true;
+      this.applyHeroCloneStats(soldier);
+      soldier.hp = Math.min(soldier.maxHp, soldier.hp + Math.round(soldier.maxHp * 0.35));
+    }
+
+    if (lv >= HERO_LEVELING_CONFIG.maxLevel) {
+      soldier.heroCloneXp = 0;
+      soldier.heroCloneXpToNext = 0;
+    }
+
+    if (leveledUp) {
+      this.spawnVisualEffect({
+        kind: 'horn_wave',
+        position: { ...soldier.position },
+        radius: 44,
+        color: '#facc15',
+        duration: 0.48,
+      });
+      this.spawnFloatingText(
+        `⭐ ${soldier.heroCloneName ?? '2세'} Lv.${lv}`,
+        { x: soldier.position.x, y: soldier.position.y - 22 },
+        '#fde047',
+        { fontSize: 13, scalePop: true },
+      );
+    }
+  }
+
+  private syncMageSecondGenHero(tower: TowerInstance): void {
+    if (tower.overclockLevel < 50 || !tower.specializationId) return;
+    const specMap: Partial<Record<TowerSpecializationId, { id: HeroId; name: string }>> = {
+      arcane_wizard: { id: 'ignis', name: '이그니스 2세' },
+      sorcerer: { id: 'warlock', name: '마하드 2세' },
+      rangers: { id: 'alchemist', name: '브론 2세' },
+      musketeers: { id: 'horus', name: '호루스 2세' },
+    };
+    const entry = specMap[tower.specializationId];
+    if (!entry) return;
+
+    const cloneId = entry.id;
+    const cloneName = entry.name;
+
+    const alreadyExists = this.state.soldiers.some(
+      (s) => s.towerId === tower.id && s.heroCloneId === cloneId,
+    );
+    if (alreadyExists) return;
+
+    if (!tower.rallyPoint) {
+      tower.rallyPoint = this.pathSystem.resolveRallyPoint(
+        tower.position,
+        this.getEffectiveTowerRange(tower),
+      ).point;
+    }
+
+    const cfg = HERO_MAP[cloneId];
+    const spawnAnchor = tower.rallyPoint ?? tower.position;
+    const offset: Vec2 = { x: 0, y: 12 };
+    const cloneSoldier: SoldierInstance = {
+      id: this.nextId('hero2'),
+      towerId: tower.id,
+      slotIndex: 99,
+      position: { x: spawnAnchor.x + offset.x, y: spawnAnchor.y + offset.y },
+      homeOffset: offset,
+      hp: cfg.stats.maxHp,
+      maxHp: cfg.stats.maxHp,
+      armor: cfg.stats.armor,
+      damage: cfg.stats.damage,
+      attackInterval: cfg.stats.attackInterval,
+      attackCooldown: 0,
+      moveSpeed: cfg.stats.moveSpeed,
+      respawnTimer: 0,
+      outOfCombatTimer: 0,
+      isAlive: true,
+      engagedEnemyId: null,
+      canHitAir: cfg.stats.targetDomain === 'both',
+      rangedAttackRange: cfg.stats.attackRange,
+      rangedDamage: cfg.stats.damage,
+      critChance: 0,
+      critMultiplier: 1.5,
+      healCooldown: 0,
+      isPaladin: false,
+      isBarbarian: false,
+      isArcherUnit: true,
+      blockCapacity: cfg.stats.blockCapacity,
+      heroCloneId: cloneId,
+      heroCloneName: cloneName,
+      heroCloneLevel: 1,
+      heroCloneXp: 0,
+      heroCloneXpToNext: getHeroXpToNext(1),
+      heroCloneMagicDamage: true,
+    };
+    this.applyHeroCloneStats(cloneSoldier);
+    cloneSoldier.hp = cloneSoldier.maxHp;
+    tower.soldierIds.push(cloneSoldier.id);
+    this.state.soldiers.push(cloneSoldier);
+
+    this.spawnVisualEffect({
+      kind: 'summon_burst',
+      position: { ...cloneSoldier.position },
+      radius: 48,
+      color: cfg.accentColor,
+      duration: 0.6,
+    });
+    this.spawnFloatingText(`👑 ${cloneName} 강림!`, cloneSoldier.position, cfg.accentColor, {
+      fontSize: 16,
+      scalePop: true,
+    });
+  }
+
   private syncSorcererGolem(tower: TowerInstance, initialSpawn: boolean): void {
     const oc = TOWER_CONFIGS.mage.overclock;
     const ocLv = tower.overclockLevel;
     const desiredCount = Math.min(3, 1 + ocLv);
-    const hpMult = 1 + ocLv * oc.hpBonusPerLevel;
+    const hpMult = 1 + ocLv * Math.max(oc.hpBonusPerLevel, 0.35);
     const dmgMult =
-      (1 + ocLv * oc.damageBonusPerLevel) *
+      (1 + ocLv * Math.max(oc.damageBonusPerLevel, 0.32)) *
       this.state.modifiers.towerDamageMult *
       this.state.modifiers.mageDamageMult;
-    const maxHp = Math.round(480 * hpMult);
-    const damage = Math.round(38 * dmgMult);
-    const armor = Math.min(0.85, 0.55 + ocLv * 0.04);
+    const maxHp = Math.round(560 * hpMult);
+    const damage = Math.round(46 * dmgMult);
+    const armor = Math.min(0.88, 0.58 + ocLv * 0.04);
+    const attackInterval = Math.max(0.68, 1.15 - ocLv * 0.03);
     const offsets = this.pathSystem.getSoldierFormationOffsets();
 
     const existingGolems = this.state.soldiers.filter(
@@ -2146,6 +2393,7 @@ export class GameEngine {
       }
       soldier.armor = armor;
       soldier.damage = damage;
+      soldier.attackInterval = attackInterval;
     });
 
     // Spawn additional golems up to desiredCount (max 3!)
@@ -2167,7 +2415,7 @@ export class GameEngine {
           maxHp,
           armor,
           damage,
-          attackInterval: 1.15,
+          attackInterval,
           attackCooldown: 0,
           moveSpeed: 102,
           respawnTimer: 0,
@@ -2239,6 +2487,385 @@ export class GameEngine {
 
     this.state.interactionMode = { type: 'cast_skill', skillSlot };
     this.emit();
+    return true;
+  }
+
+  private executeGokuRapidKiBlast(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['goku']['skills'][number],
+    worldPos: Vec2 | undefined,
+    skillDmgMult: number,
+  ): boolean {
+    const nearestTarget = this.state.enemies
+      .filter((e) => e.hp > 0 && dist(hero.position, e.position) <= skill.range + e.radius)
+      .sort((a, b) => dist(hero.position, a.position) - dist(hero.position, b.position))[0];
+    const targetPos = nearestTarget
+      ? { ...nearestTarget.position }
+      : worldPos
+        ? this.clampToRange(hero.position, worldPos, skill.range)
+        : { ...hero.position };
+    const radius = skill.radius ?? 95;
+    const dmg = Math.round((skill.damage ?? 155) * skillDmgMult);
+    const stunDur = skill.duration ?? 1.6;
+    const dashFrom = { ...hero.position };
+    hero.position = { ...targetPos };
+    hero.moveTarget = null;
+    let hits = 0;
+
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+          fromPos: dashFrom,
+          isCrit: true,
+          labelPrefix: '💥4연타',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+        }
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'dash_slash',
+      position: dashFrom,
+      endPosition: targetPos,
+      radius: 28,
+      color: '#38bdf8',
+      duration: 0.36,
+    });
+    this.spawnVisualEffect({
+      kind: 'ring',
+      position: targetPos,
+      radius,
+      color: '#38bdf8',
+      duration: 0.45,
+    });
+    this.spawnParticles(targetPos, 22, '#7dd3fc', 65, 200, 2.8, 5.5, 0.5, -25);
+    this.spawnFloatingText(`💥 돌진 4연타! (${hits}명 기절)`, targetPos, '#7dd3fc', {
+      fontSize: 16,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.055);
+    this.triggerScreenShake(9, 0.25, 0.016, targetPos);
+    this.emitSound('slash');
+    return true;
+  }
+
+  private executeGokuKamehameha(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['goku']['skills'][number],
+    worldPos: Vec2 | undefined,
+    skillDmgMult: number,
+  ): boolean {
+    if (!worldPos) return false;
+    const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+    const radius = skill.radius ?? 115;
+    const dmg = Math.round((skill.damage ?? 250) * skillDmgMult);
+    const dur = skill.duration ?? 2.5;
+    const slowRatio = skill.values?.slowRatio ?? 0.45;
+    const mrShred = skill.values?.mrShred ?? 0.3;
+    const hitPoints: Vec2[] = [];
+    let hits = 0;
+
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+          fromPos: hero.position,
+          isCrit: true,
+          labelPrefix: '⚡에네르기파',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'slow', dur, slowRatio);
+          this.applyStatusEffect(enemy, 'mr_shred', dur, mrShred);
+        }
+        hitPoints.push({ ...enemy.position });
+        this.spawnParticles(enemy.position, 14, '#fde047', 65, 210, 2.5, 5.2, 0.45, -15);
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'kamehameha_beam',
+      position: { x: hero.position.x, y: hero.position.y - 32 },
+      endPosition: targetPos,
+      points: hitPoints,
+      radius,
+      color: '#facc15',
+      duration: 0.72,
+    });
+    this.spawnVisualEffect({
+      kind: 'ring',
+      position: targetPos,
+      radius,
+      color: '#facc15',
+      duration: 0.62,
+    });
+    this.spawnParticles(targetPos, 28, '#fde047', 70, 220, 3.0, 6.2, 0.6, -20);
+    this.spawnFloatingText(`⚡ 금색 에네르기파! (${hits}명)`, targetPos, '#fef08a', {
+      fontSize: 17,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.068);
+    this.triggerScreenShake(12, 0.34, 0.02, targetPos);
+    this.emitSound('magic');
+    return true;
+  }
+
+  private executeGokuSpiritBomb(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['goku']['skills'][number],
+    skillDmgMult: number,
+  ): boolean {
+    const radius = skill.radius ?? 200;
+    const dmg = Math.round((skill.damage ?? 320) * skillDmgMult);
+    const buffDur = skill.duration ?? 6.0;
+    const stunDur = skill.values?.stunDuration ?? 2.0;
+    const healRatio = skill.values?.healRatio ?? 0.3;
+
+    hero.passiveBuffTimer = Math.max(hero.passiveBuffTimer, buffDur);
+    this.recalculateHeroStats();
+    hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * healRatio));
+
+    const isMaxSsj = hero.level >= 100;
+    let hits = 0;
+    if (isMaxSsj) {
+      const aliveEnemies = this.state.enemies
+        .filter((e) => e.hp > 0)
+        .sort(
+          (a, b) =>
+            b.distanceTraveled / Math.max(1, b.totalPathLength) -
+            a.distanceTraveled / Math.max(1, a.totalPathLength),
+        );
+      const wipeCount = aliveEnemies.length > 0 ? Math.max(1, Math.ceil(aliveEnemies.length * 0.5)) : 0;
+      const wipeIds = new Set(aliveEnemies.slice(0, wipeCount).map((e) => e.id));
+
+      for (const enemy of aliveEnemies) {
+        if (wipeIds.has(enemy.id)) {
+          this.applyDamageToEnemy(
+            enemy,
+            Math.max(dmg, Math.ceil(enemy.hp) + 99999),
+            'true',
+            'hero',
+            {
+              fromPos: hero.position,
+              isCrit: true,
+              labelPrefix: '💥소멸',
+            },
+          );
+          this.spawnParticles(enemy.position, 14, '#fef08a', 60, 190, 2.5, 5.2, 0.5, -20);
+          hits++;
+        } else if (dist(hero.position, enemy.position) <= radius + enemy.radius) {
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'hero', {
+            fromPos: hero.position,
+            isCrit: true,
+            labelPrefix: '🌐원기옥',
+          });
+          if (enemy.hp > 0) {
+            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+          }
+        }
+      }
+    } else {
+      for (const enemy of this.state.enemies) {
+        if (enemy.hp <= 0) continue;
+        if (dist(hero.position, enemy.position) <= radius + enemy.radius) {
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'hero', {
+            fromPos: hero.position,
+            isCrit: true,
+            labelPrefix: '🌐원기옥',
+          });
+          if (enemy.hp > 0) {
+            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+          }
+          hits++;
+        }
+      }
+    }
+
+    const fxRadius = isMaxSsj ? 520 : radius;
+    this.spawnVisualEffect({
+      kind: 'spirit_bomb_orb',
+      position: { ...hero.position },
+      radius: fxRadius,
+      color: isMaxSsj ? '#facc15' : '#38bdf8',
+      duration: 1.05,
+    });
+    this.spawnVisualEffect({
+      kind: 'horn_wave',
+      position: { ...hero.position },
+      radius: fxRadius,
+      color: isMaxSsj ? '#facc15' : '#38bdf8',
+      duration: 0.72,
+    });
+    this.spawnParticles(hero.position, isMaxSsj ? 44 : 32, isMaxSsj ? '#fef08a' : '#7dd3fc', 75, 240, 3.2, 6.5, 0.68, -35);
+    this.spawnFloatingText(
+      isMaxSsj
+        ? `🌟 초사이어인 원기옥! 적군 절반 소멸 (${hits}명)`
+        : `🌐 원기옥 · 계왕권! (${hits}명)`,
+      hero.position,
+      isMaxSsj ? '#fef08a' : '#bae6fd',
+      {
+        fontSize: 17,
+        scalePop: true,
+      },
+    );
+    if (hits > 0) this.triggerHitStop(0.075);
+    this.triggerScreenShake(13, 0.36, 0.024, hero.position);
+    this.emitSound('evolve');
+    return true;
+  }
+
+  private executeHorusSolarDive(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['horus']['skills'][number],
+    worldPos: Vec2 | undefined,
+    skillDmgMult: number,
+  ): boolean {
+    if (!worldPos) return false;
+    const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+    const radius = skill.radius ?? 105;
+    const dmg = Math.round((skill.damage ?? 165) * skillDmgMult);
+    const stunDur = skill.duration ?? 2.0;
+    let hits = 0;
+
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+          fromPos: hero.position,
+          isCrit: true,
+          labelPrefix: '☀️태양창',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+        }
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'ring',
+      position: targetPos,
+      radius,
+      color: '#facc15',
+      duration: 0.48,
+    });
+    this.spawnParticles(targetPos, 20, '#fde047', 65, 190, 2.8, 5.8, 0.55, -30);
+    this.spawnFloatingText(`☀️ 태양의 심판! (${hits}명 기절)`, targetPos, '#fef08a', {
+      fontSize: 16,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.055);
+    this.triggerScreenShake(9, 0.25, 0.016, targetPos);
+    this.emitSound('lightning');
+    return true;
+  }
+
+  private executeHorusEyeOfRa(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['horus']['skills'][number],
+    worldPos: Vec2 | undefined,
+    skillDmgMult: number,
+  ): boolean {
+    if (!worldPos) return false;
+    const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+    const radius = skill.radius ?? 125;
+    const dmg = Math.round((skill.damage ?? 130) * skillDmgMult);
+    const dur = skill.duration ?? 4.5;
+    const shred = skill.values?.shred ?? 0.3;
+    const burnDps = Math.round((skill.values?.burnDps ?? 45) * skillDmgMult);
+    let hits = 0;
+
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'true', 'hero', {
+          fromPos: hero.position,
+          isCrit: true,
+          labelPrefix: '👁️라의눈',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'armor_shred', dur, shred);
+          this.applyStatusEffect(enemy, 'mr_shred', dur, shred);
+          this.applyStatusEffect(enemy, 'burn', dur, burnDps);
+        }
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'ring',
+      position: targetPos,
+      radius,
+      color: '#f59e0b',
+      duration: 0.65,
+    });
+    this.spawnParticles(targetPos, 24, '#fbbf24', 50, 175, 2.5, 5.5, 0.6, -20);
+    this.spawnFloatingText(`👁️ 라의 눈! (${hits}명)`, targetPos, '#fde047', {
+      fontSize: 16,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.05);
+    this.emitSound('magic');
+    return true;
+  }
+
+  private executeHorusWingsOfHorus(
+    hero: NonNullable<GameState['hero']>,
+    skill: (typeof HERO_MAP)['horus']['skills'][number],
+    skillDmgMult: number,
+  ): boolean {
+    const radius = skill.radius ?? 190;
+    const dmg = Math.round((skill.damage ?? 260) * skillDmgMult);
+    const buffDur = skill.duration ?? 6.0;
+    const slowDur = skill.values?.slowDuration ?? 3.0;
+    const slowRatio = skill.values?.slowRatio ?? 0.5;
+    const healRatio = skill.values?.healRatio ?? 0.35;
+
+    hero.passiveBuffTimer = Math.max(hero.passiveBuffTimer, buffDur);
+    this.recalculateHeroStats();
+    hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * healRatio));
+
+    for (const s of this.state.soldiers) {
+      if (s.isAlive && dist(hero.position, s.position) <= radius) {
+        s.hp = Math.min(s.maxHp, s.hp + Math.round(s.maxHp * healRatio));
+      }
+    }
+
+    let hits = 0;
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      if (dist(hero.position, enemy.position) <= radius + enemy.radius) {
+        this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
+          fromPos: hero.position,
+          isCrit: true,
+          labelPrefix: '🪽천공',
+        });
+        if (enemy.hp > 0) {
+          this.applyStatusEffect(enemy, 'slow', slowDur, slowRatio);
+        }
+        hits++;
+      }
+    }
+
+    this.spawnVisualEffect({
+      kind: 'horn_wave',
+      position: { ...hero.position },
+      radius,
+      color: '#facc15',
+      duration: 0.7,
+    });
+    this.spawnParticles(hero.position, 28, '#fef08a', 70, 220, 3.0, 6.2, 0.65, -35);
+    this.spawnFloatingText(`🪽 천공의 날개! (${hits}명)`, hero.position, '#fef08a', {
+      fontSize: 17,
+      scalePop: true,
+    });
+    if (hits > 0) this.triggerHitStop(0.065);
+    this.triggerScreenShake(11, 0.3, 0.02, hero.position);
+    this.emitSound('evolve');
     return true;
   }
 
@@ -2890,6 +3517,18 @@ export class GameEngine {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
       executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'solar_dive') {
+      executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'eye_of_ra') {
+      executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'wings_of_horus') {
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+    } else if (skill.id === 'rapid_ki_blast') {
+      executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'kamehameha') {
+      executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'spirit_bomb') {
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
     } else if (skill.id === 'carnivorous_bloom') {
       if (!worldPos) return false;
       const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
@@ -3200,6 +3839,18 @@ export class GameEngine {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
       executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'solar_dive') {
+      executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'eye_of_ra') {
+      executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'wings_of_horus') {
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+    } else if (skill.id === 'rapid_ki_blast') {
+      executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'kamehameha') {
+      executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'spirit_bomb') {
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
     } else if (skill.id === 'sacred_bastion') {
       const radius = skill.radius ?? 175;
       const dmg = Math.round((skill.damage ?? 95) * skillDmgMult);
@@ -4168,6 +4819,18 @@ export class GameEngine {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
       executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'solar_dive') {
+      executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'eye_of_ra') {
+      executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'wings_of_horus') {
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+    } else if (skill.id === 'rapid_ki_blast') {
+      executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'kamehameha') {
+      executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
+    } else if (skill.id === 'spirit_bomb') {
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
     }
 
     if (!executed) return false;
@@ -4432,6 +5095,26 @@ export class GameEngine {
       return;
     }
 
+    // Check Enemy unit direct click (supports both ground & flying offset)
+    let hitEnemy: EnemyInstance | null = null;
+    let bestEnemyDist = Infinity;
+    for (const enemy of this.state.enemies) {
+      if (enemy.hp <= 0) continue;
+      const visualY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
+      const d = Math.hypot(worldPos.x - enemy.position.x, worldPos.y - visualY);
+      const hitRadius = Math.max(22, enemy.radius + 10);
+      if (d <= hitRadius && d < bestEnemyDist) {
+        bestEnemyDist = d;
+        hitEnemy = enemy;
+      }
+    }
+    if (hitEnemy) {
+      this.state.selection = { kind: 'enemy', enemyId: hitEnemy.id };
+      this.state.interactionMode = { type: 'default' };
+      this.emit();
+      return;
+    }
+
     this.state.selection = { kind: 'none' };
     this.state.interactionMode = { type: 'default' };
     this.emit();
@@ -4498,6 +5181,42 @@ export class GameEngine {
 
     this.updateWaveSpawner(dt);
     this.updateHero(dt);
+    if (
+      this.state.hero &&
+      this.state.hero.isAlive &&
+      this.state.hero.configId === 'goku' &&
+      this.state.hero.level >= 100
+    ) {
+      this.gokuAuraTickTimer += dt;
+      if (this.gokuAuraTickTimer >= 1.0) {
+        this.gokuAuraTickTimer -= 1.0;
+        const hero = this.state.hero;
+        const auraRadius = 100;
+        let hitAny = false;
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0) continue;
+          if (dist(hero.position, enemy.position) <= auraRadius + enemy.radius) {
+            this.applyDamageToEnemy(enemy, 1000, 'magic', 'hero', {
+              fromPos: hero.position,
+              labelPrefix: '⚡광에너지',
+            });
+            hitAny = true;
+          }
+        }
+        if (hitAny) {
+          this.spawnVisualEffect({
+            kind: 'ring',
+            position: { ...hero.position },
+            radius: auraRadius,
+            color: '#facc15',
+            duration: 0.42,
+          });
+        }
+      }
+    } else {
+      this.gokuAuraTickTimer = 0;
+    }
+
     this.updateSoldiers(dt);
     this.updateTowers(dt);
     this.updateZones(dt);
@@ -4525,6 +5244,11 @@ export class GameEngine {
       const clearBonus = Math.round((20 + checkWave * 5) * 1.5);
       this.state.gold += clearBonus;
       this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerWaveClear);
+      for (const s of this.state.soldiers) {
+        if (s.isAlive && s.heroCloneId) {
+          this.grantHeroCloneXp(s, HERO_LEVELING_CONFIG.xpPerWaveClear);
+        }
+      }
       this.spawnFloatingText(
         `WAVE ${checkWave} 클리어! +${clearBonus}G`,
         { x: MAP_CONFIG.chokePoint.position.x, y: 120 },
@@ -4794,7 +5518,7 @@ export class GameEngine {
         hero.isAlive = true;
         hero.maxHp = computed.maxHp;
         hero.hp = computed.maxHp;
-        hero.position = { ...MAP_CONFIG.heroSpawnPoint };
+        hero.position = { ...this.state.map.heroSpawnPoint };
         hero.moveTarget = null;
         hero.engagedEnemyIds = [];
         this.spawnFloatingText(`${cfg.name} 부활!`, hero.position, cfg.accentColor);
@@ -5024,7 +5748,8 @@ export class GameEngine {
       if (
         cfg.stats.isMelee &&
         !isTerrakWall &&
-        (hero.configId !== 'baldur' || hero.retaliateEnemyId === target.id) &&
+        ((hero.configId !== 'baldur' && hero.configId !== 'vulcan') ||
+          hero.retaliateEnemyId === target.id) &&
         dist(hero.position, target.position) > 26
       ) {
         const prevPos = { ...hero.position };
@@ -5129,6 +5854,39 @@ export class GameEngine {
             labelPrefix: isCompassStrike ? '🧭돌진일격' : isHeroCrit ? '치명타' : undefined,
           });
 
+          // 💠 Goku Passive (Saiyan Spirit): every 3rd basic hit unleashes a Blue Ki shockwave!
+          if (hero.configId === 'goku') {
+            hero.consecutiveHits = (hero.consecutiveHits ?? 0) + 1;
+            const triggerHits = cfg.passive.values.triggerHits ?? 3;
+            if (hero.consecutiveHits >= triggerHits) {
+              hero.consecutiveHits = 0;
+              const splashR = cfg.passive.values.splashRadius ?? 80;
+              const bonusDmg = Math.max(
+                1,
+                Math.round(rawDmg * (cfg.passive.values.bonusMultiplier ?? 1.7)),
+              );
+              for (const other of this.state.enemies) {
+                if (other.hp <= 0) continue;
+                if (dist(target.position, other.position) <= splashR + other.radius) {
+                  this.applyDamageToEnemy(other, bonusDmg, 'magic', 'hero', {
+                    fromPos: hero.position,
+                    isCrit: true,
+                    labelPrefix: '💠블루기공',
+                  });
+                }
+              }
+              this.spawnVisualEffect({
+                kind: 'ring',
+                position: { ...target.position },
+                radius: splashR,
+                color: '#38bdf8',
+                duration: 0.36,
+              });
+              this.spawnParticles(target.position, 14, '#7dd3fc', 55, 165, 2.2, 4.6, 0.36, -20);
+              this.emitSound('magic');
+            }
+          }
+
           // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s on melee basic hit
           if (this.hasEquipped('mana_siphon_crystal')) {
             const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
@@ -5207,20 +5965,10 @@ export class GameEngine {
                 }
               }
             }
-            this.spawnParticles(target.position, 10, '#f97316', 50, 145, 2.4, 4.8, 0.38, -45);
-            this.spawnParticles(target.position, 5, '#fef08a', 35, 110, 1.8, 3.6, 0.32, -55);
-          } else if (hero.configId === 'baldur') {
-            this.spawnParticles(target.position, 10, '#facc15', 55, 165, 2.4, 4.8, 0.36, 35);
-            this.spawnParticles(target.position, 6, '#93c5fd', 45, 130, 2.0, 3.8, 0.32, 15);
-            this.spawnParticles(target.position, 5, '#fef9c3', 35, 110, 1.8, 3.2, 0.28, 5);
-          } else if (hero.configId === 'kai') {
-            this.spawnParticles(target.position, 6, '#38bdf8', 45, 130, 2, 3.8, 0.28, 20);
           } else if (hero.configId === 'thor') {
-            // Mjolnir electric impact sparks + Storm Conduit passive every 3rd hit!
+            // Storm Conduit passive every 3rd hit!
             hero.consecutiveHits = (hero.consecutiveHits ?? 0) + 1;
             const triggerHits = cfg.passive.values.triggerHits ?? 3;
-            this.spawnParticles(target.position, 8, '#38bdf8', 45, 145, 2.2, 4.4, 0.34, -20);
-            this.spawnParticles(target.position, 4, '#e0f2fe', 35, 110, 1.8, 3.2, 0.28, -35);
 
             if (hero.consecutiveHits >= triggerHits) {
               hero.consecutiveHits = 0;
@@ -5728,10 +6476,19 @@ export class GameEngine {
           if (isCrit) {
             dmg = Math.round(dmg * soldier.critMultiplier);
           }
-          this.applyDamageToEnemy(engaged, dmg, 'physical', soldier.id, {
-            isCrit,
-            fromPos: soldier.position,
-          });
+          this.applyDamageToEnemy(
+            engaged,
+            dmg,
+            soldier.heroCloneMagicDamage ? 'magic' : 'physical',
+            soldier.id,
+            {
+              isCrit,
+              fromPos: soldier.position,
+            },
+          );
+          if (soldier.heroCloneId) {
+            this.grantHeroCloneXp(soldier, HERO_LEVELING_CONFIG.xpPerBasicAttack);
+          }
           this.emitJuice({
             type: 'melee_attack',
             attackerId: soldier.id,
@@ -5767,19 +6524,26 @@ export class GameEngine {
                 soldierDmgMult,
             );
             this.spawnProjectile({
-              kind: soldier.isArcherUnit ? 'arrow' : 'axe',
+              kind: soldier.heroCloneMagicDamage ? 'bolt' : soldier.isArcherUnit ? 'arrow' : 'axe',
               origin: { ...soldier.position },
               targetPos: { ...rangedTarget.position },
               targetEnemyId: rangedTarget.id,
               speed: soldier.isArcherUnit ? 620 : 480,
               damage: dmg,
-              damageType: 'physical',
+              damageType: soldier.heroCloneMagicDamage ? 'magic' : 'physical',
               splashRadius: 0,
-              color: soldier.isArcherUnit ? '#86efac' : '#fca5a5',
-              arcHeight: soldier.isArcherUnit ? 20 : 16,
+              color: soldier.heroCloneId
+                ? HERO_MAP[soldier.heroCloneId].accentColor
+                : soldier.isArcherUnit
+                  ? '#86efac'
+                  : '#fca5a5',
+              arcHeight: soldier.heroCloneMagicDamage ? 6 : soldier.isArcherUnit ? 20 : 16,
               sourceId: soldier.id,
               isCrit,
             });
+            if (soldier.heroCloneId) {
+              this.grantHeroCloneXp(soldier, HERO_LEVELING_CONFIG.xpPerBasicAttack);
+            }
             this.emitJuice({
               type: 'ranged_attack',
               attackerId: soldier.id,
@@ -5820,8 +6584,132 @@ export class GameEngine {
         0,
         tower.specialCooldown - dt * (tower.specializationId === 'big_bertha' ? speedMult : 1),
       );
+      tower.ultimateCooldown = Math.max(0, (tower.ultimateCooldown ?? 0) - dt * speedMult);
 
       const ocLv = tower.overclockLevel;
+
+      // Big Bertha Lv.50+: Tactical Nuclear Missile (24s CD, Range 400, 50000 DMG, 10s 5%/2s fallout!)
+      if (tower.specializationId === 'big_bertha' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const nukeTarget = this.state.enemies
+          .filter((e) => e.hp > 0)
+          .sort(
+            (a, b) =>
+              b.distanceTraveled / Math.max(1, b.totalPathLength) -
+              a.distanceTraveled / Math.max(1, a.totalPathLength),
+          )[0];
+        if (nukeTarget) {
+          tower.ultimateCooldown = 24.0;
+          this.spawnProjectile({
+            kind: 'nuke_missile',
+            origin: { x: tower.position.x, y: tower.position.y - 24 },
+            targetPos: { ...nukeTarget.position },
+            targetEnemyId: nukeTarget.id,
+            speed: 380,
+            damage: 50000,
+            damageType: 'true',
+            splashRadius: 400,
+            color: '#facc15',
+            arcHeight: 165,
+            sourceId: tower.id,
+          });
+          this.spawnFloatingText('☢️ 핵 미사일 발사!', tower.position, '#fef08a', {
+            fontSize: 15,
+            scalePop: true,
+          });
+          this.emitSound('explosion');
+        }
+      }
+
+      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 5s Stun!)
+      if (tower.specializationId === 'tesla' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const empRadius = 400;
+        const empTargets = this.state.enemies.filter(
+          (e) => e.hp > 0 && dist(tower.position, e.position) <= empRadius + e.radius,
+        );
+        if (empTargets.length > 0) {
+          tower.ultimateCooldown = 16.0;
+          for (const enemy of empTargets) {
+            this.applyDamageToEnemy(enemy, 5000, 'magic', tower.id, {
+              fromPos: tower.position,
+              isCrit: true,
+              labelPrefix: '⚡EMP',
+            });
+            if (enemy.hp > 0) {
+              this.applyStatusEffect(enemy, 'stun', 5.0, 1);
+            }
+          }
+          this.spawnVisualEffect({
+            kind: 'emp_pulse',
+            position: { ...tower.position },
+            radius: empRadius,
+            color: '#38bdf8',
+            duration: 0.95,
+          });
+          this.spawnParticles(tower.position, 28, '#bae6fd', 75, 240, 3.0, 6.2, 0.6, -20);
+          this.spawnFloatingText(
+            `⚡ EMP 발사! (${empTargets.length}명 5초 기절)`,
+            tower.position,
+            '#7dd3fc',
+            { fontSize: 16, scalePop: true },
+          );
+          this.triggerScreenShake(10, 0.35, 0.02, tower.position);
+          this.emitSound('lightning');
+        }
+      }
+
+      // Musketeer Lv.50+: Depleted Uranium Armor-Piercing Shell (14s CD, infinite pierce, instakill / 50% boss HP)
+      if (tower.specializationId === 'musketeers' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const duTarget = findBestTarget(
+          tower.position,
+          effectiveRange,
+          'both',
+          this.state.enemies,
+        );
+        if (duTarget) {
+          tower.ultimateCooldown = 14.0;
+          const origin = { x: tower.position.x, y: tower.position.y - 36 };
+          const dx = duTarget.position.x - origin.x;
+          const dy = duTarget.position.y - origin.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const lineLen = Math.max(len + 260, effectiveRange + 360);
+          const endPos: Vec2 = {
+            x: origin.x + (dx / len) * lineLen,
+            y: origin.y + (dy / len) * lineLen,
+          };
+
+          this.spawnProjectile({
+            kind: 'du_bullet',
+            origin,
+            targetPos: endPos,
+            targetEnemyId: null,
+            speed: 1350,
+            damage: 0,
+            damageType: 'true',
+            splashRadius: 0,
+            color: '#84cc16',
+            arcHeight: 0,
+            sourceId: tower.id,
+            armorPenetration: 1.0,
+            isCrit: true,
+            pierceRemaining: 999,
+            hitEnemyIds: [],
+          });
+
+          this.spawnParticles(origin, 10, '#bef264', 55, 165, 2.2, 4.5, 0.24, -15);
+          this.spawnFloatingText('☢️ 열화우라늄탄 발사!', tower.position, '#bef264', {
+            fontSize: 15,
+            scalePop: true,
+          });
+          this.emitJuice({
+            type: 'tower_fire',
+            towerId: tower.id,
+            towerPos: { ...tower.position },
+            targetPos: { ...duTarget.position },
+            isHeavy: true,
+          });
+          this.emitSound('crit');
+        }
+      }
 
       // Big Bertha: Ground cannon (attackCooldown = 2.4s) & Unlimited-Range Anti-Air Missiles (specialCooldown = 6.0s) execute independently!
       let target: EnemyInstance | null = null;
@@ -5895,16 +6783,24 @@ export class GameEngine {
         if (vineTarget) {
           tower.specialCooldown = 14.0;
           const vineRadius = 88; // -20% from 110
-          const vineDuration = 2.2 + ocLv * 0.45;
-          let rooted = 0;
-          for (const enemy of this.state.enemies) {
-            if (enemy.hp <= 0 || enemy.isFlying) continue;
-            if (dist(vineTarget.position, enemy.position) <= vineRadius + enemy.radius) {
-              this.applyStatusEffect(enemy, 'root', vineDuration, 1);
-              this.applyDamageToEnemy(enemy, Math.round(effectiveDamage * 0.8), 'physical', tower.id);
-              rooted++;
-            }
-          }
+          const vineDuration = 2.5 + ocLv * 0.45;
+          const tickDamage = Math.round(effectiveDamage * 0.65);
+
+          this.state.zones.push({
+            id: this.nextId('zone'),
+            kind: 'vines',
+            position: { ...vineTarget.position },
+            radius: vineRadius,
+            remaining: vineDuration,
+            duration: vineDuration,
+            tickTimer: 0,
+            tickInterval: 0.5,
+            damagePerTick: tickDamage,
+            damageType: 'physical',
+            slowRatio: 0,
+            sourceId: tower.id,
+          });
+
           this.spawnVisualEffect({
             kind: 'vines',
             position: { ...vineTarget.position },
@@ -5914,14 +6810,12 @@ export class GameEngine {
           });
           this.spawnParticles(vineTarget.position, 22, '#4ade80', 45, 165, 3, 5.8, 0.75, 45);
           this.spawnParticles(vineTarget.position, 12, '#bef264', 35, 120, 2.2, 4.2, 0.9, -25);
-          if (rooted > 0) {
-            this.spawnFloatingText(
-              `🌿 덩굴 속박 ${vineDuration.toFixed(1)}s! (${rooted}명)`,
-              vineTarget.position,
-              '#6ee7b7',
-              { fontSize: 15, scalePop: true },
-            );
-          }
+          this.spawnFloatingText(
+            `🌿 덩굴 지대 생성 ${vineDuration.toFixed(1)}s!`,
+            vineTarget.position,
+            '#6ee7b7',
+            { fontSize: 15, scalePop: true },
+          );
         }
       }
 
@@ -5934,7 +6828,7 @@ export class GameEngine {
           .slice(0, maxTeleport);
 
         if (teleportTargets.length > 0) {
-          tower.specialCooldown = 20.0;
+          tower.specialCooldown = 14.0;
           for (const tpEnemy of teleportTargets) {
             const oldPos = { ...tpEnemy.position };
             const pushBack = tpEnemy.archetype === 'boss' ? 150 : 330;
@@ -6103,18 +6997,64 @@ export class GameEngine {
         continue;
       }
 
+      if (tower.specializationId === 'arcane_wizard') {
+        const beamCount = 1 + Math.floor(ocLv / 5);
+        const candidates = this.state.enemies
+          .filter(
+            (e) =>
+              e.hp > 0 &&
+              e.id !== target!.id &&
+              canTargetEnemy(stats.targetDomain, e) &&
+              dist(tower.position, e.position) <= effectiveRange + e.radius,
+          )
+          .sort((a, b) => b.distanceTraveled - a.distanceTraveled);
+        const beamTargets: EnemyInstance[] = [target];
+        for (let b = 1; b < beamCount; b++) {
+          beamTargets.push(candidates[b - 1] ?? target);
+        }
+        for (let b = 0; b < beamTargets.length; b++) {
+          const bt = beamTargets[b];
+          const spreadX = beamTargets.length > 1 ? (b - (beamTargets.length - 1) / 2) * 8 : 0;
+          this.spawnProjectile({
+            kind: 'beam',
+            origin: { x: tower.position.x + spreadX, y: tower.position.y - 10 },
+            targetPos: { ...bt.position },
+            targetEnemyId: bt.id,
+            speed: stats.projectileSpeed ?? 900,
+            damage: effectiveDamage,
+            damageType: stats.damageType,
+            splashRadius: 0,
+            color: stats.accentColor,
+            arcHeight: 4,
+            sourceId: tower.id,
+            applyMrShred: true,
+            maxHpPctDamage: 0.03,
+            maxHpBossPctDamage: 0.015,
+          });
+        }
+        this.emitJuice({
+          type: 'tower_fire',
+          towerId: tower.id,
+          towerPos: { ...tower.position },
+          targetPos: { ...target.position },
+          isHeavy: true,
+        });
+        continue;
+      }
+
       const projKind =
         tower.type === 'archer'
           ? 'arrow'
           : tower.type === 'mage'
-            ? tower.specializationId === 'arcane_wizard'
-              ? 'beam'
-              : 'bolt'
+            ? 'bolt'
             : 'shell';
 
       const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.6 : undefined;
       const rangerPoisonDps =
         tower.specializationId === 'rangers' ? Math.round(14 * (1 + ocLv * 0.28)) : undefined;
+      const sorcererCurseDur = tower.specializationId === 'sorcerer' ? 4.0 + ocLv * 0.5 : undefined;
+      const sorcererCurseDps =
+        tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.28)) : undefined;
 
       this.spawnProjectile({
         kind: projKind,
@@ -6131,9 +7071,11 @@ export class GameEngine {
         applyPoison: tower.specializationId === 'rangers',
         poisonDuration: rangerPoisonDur,
         poisonDps: rangerPoisonDps,
-        applyMrShred: tower.specializationId === 'arcane_wizard',
+        applyMrShred: false,
         applyCurse: tower.specializationId === 'sorcerer',
-        curseSplashRadius: tower.specializationId === 'sorcerer' ? 68 : 0,
+        curseSplashRadius: tower.specializationId === 'sorcerer' ? effectiveSplash : 0,
+        curseDuration: sorcererCurseDur,
+        curseDps: sorcererCurseDps,
       });
 
       this.emitJuice({
@@ -6159,7 +7101,22 @@ export class GameEngine {
         zone.radius = zone.startRadius + (zone.endRadius - zone.startRadius) * ease;
       }
 
-      if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
+      if (zone.kind === 'nuke_zone') {
+        if (zone.tickTimer <= 0) {
+          zone.tickTimer = zone.tickInterval;
+          const pct = zone.hpPctPerTick ?? 0.05;
+          for (const enemy of this.state.enemies) {
+            if (enemy.hp <= 0) continue;
+            if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
+              const falloutDmg = Math.max(1, Math.round(enemy.maxHp * pct));
+              this.applyDamageToEnemy(enemy, falloutDmg, 'true', zone.sourceId, {
+                fromPos: zone.position,
+                labelPrefix: '☢️방사능',
+              });
+            }
+          }
+        }
+      } else if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
         const halfThick = zone.wallHalfThickness ?? 18;
         // Continuously block/root ground enemies touching the straight thorn barricade!
         for (const enemy of this.state.enemies) {
@@ -6272,9 +7229,12 @@ export class GameEngine {
         zone.tickTimer = zone.tickInterval;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
-          if (zone.kind === 'magma_zone' && enemy.isFlying) continue;
+          if ((zone.kind === 'magma_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId);
+            if (enemy.hp > 0 && zone.kind === 'vines') {
+              this.applyStatusEffect(enemy, 'root', zone.tickInterval + 0.35, 1);
+            }
             if (enemy.hp > 0 && zone.slowRatio > 0) {
               this.applyStatusEffect(enemy, 'slow', zone.tickInterval + 0.4, zone.slowRatio);
             }
@@ -6423,6 +7383,8 @@ export class GameEngine {
               this.spawnFloatingText('⚡ 대지 강타 준비!', enemy.position, '#fde047');
             } else if (enemy.configId === 'pirate_lord') {
               this.spawnFloatingText('☠️ 영혼 포격 준비!', enemy.position, '#67e8f9');
+            } else if (enemy.configId === 'medusa') {
+              this.spawnFloatingText('🐍 석화의 눈빛 준비!', enemy.position, '#6ee7b7');
             } else {
               this.spawnFloatingText('🌀 심연의 의식!', enemy.position, '#e879f9');
             }
@@ -6565,6 +7527,48 @@ export class GameEngine {
   }
 
   private executeBossSkill(boss: EnemyInstance): void {
+    if (boss.configId === 'medusa') {
+      const gazeRadius = 210;
+      let stunnedTowers = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= gazeRadius) {
+          tower.stunTimer = Math.max(tower.stunTimer, 2.4);
+          stunnedTowers++;
+        }
+      }
+
+      let petrifiedAllies = 0;
+      const hero = this.state.hero;
+      if (hero && hero.isAlive && dist(boss.position, hero.position) <= gazeRadius) {
+        this.applyDamageToHero(boss, true);
+        petrifiedAllies++;
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && dist(boss.position, soldier.position) <= gazeRadius) {
+          this.applyDamageToSoldier(soldier, boss, true);
+          petrifiedAllies++;
+        }
+      }
+
+      this.spawnVisualEffect({
+        kind: 'ring',
+        position: { ...boss.position },
+        radius: gazeRadius,
+        color: '#10b981',
+        duration: 0.72,
+      });
+      this.spawnParticles(boss.position, 24, '#6ee7b7', 55, 185, 2.6, 5.4, 0.58, -25);
+      this.triggerScreenShake(10, 0.32, 0.018, boss.position);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `🐍 석화의 눈빛! (타워 ${stunnedTowers}기 · 아군 ${petrifiedAllies}명 피격)`,
+        boss.position,
+        '#6ee7b7',
+        { fontSize: 15, scalePop: true },
+      );
+      return;
+    }
+
     if (boss.configId === 'pirate_lord') {
       const blastRadius = 195;
       let stunnedCount = 0;
@@ -7004,7 +8008,9 @@ export class GameEngine {
       soldier.hp = 0;
       soldier.isAlive = false;
       if (!soldier.isTemporary) {
-        if (soldier.isGolem) {
+        if (soldier.heroCloneId) {
+          soldier.respawnTimer = HERO_MAP[soldier.heroCloneId]?.stats.respawnTime ?? 14;
+        } else if (soldier.isGolem) {
           soldier.respawnTimer = 14.0;
         } else {
           const tower = this.state.towers.find((t) => t.id === soldier.towerId);
@@ -7075,9 +8081,10 @@ export class GameEngine {
     const baseArmorAfterCurse = hasCurse ? enemy.armor * 0.5 : enemy.armor;
     const effectiveArmor = Math.max(0, baseArmorAfterCurse - maxArmorShred);
     const effectiveMr = Math.max(0, enemy.magicResist - maxMrShred);
+    const curseDmgMult = hasCurse && damageType === 'magic' ? 1.2 : 1.0;
 
     const finalDmg = computeDamage(
-      rawDamage,
+      Math.round(rawDamage * curseDmgMult),
       damageType,
       effectiveArmor,
       effectiveMr,
@@ -7176,6 +8183,23 @@ export class GameEngine {
             ? Math.round(HERO_LEVELING_CONFIG.xpPerBossKill * 0.5)
             : HERO_LEVELING_CONFIG.xpPerNearbyKill;
         this.grantHeroXp(xp);
+      }
+    }
+
+    for (const s of this.state.soldiers) {
+      if (!s.isAlive || !s.heroCloneId) continue;
+      if (killerSourceId === s.id) {
+        const xp =
+          enemy.archetype === 'boss'
+            ? HERO_LEVELING_CONFIG.xpPerBossKill
+            : HERO_LEVELING_CONFIG.xpPerDirectKill;
+        this.grantHeroCloneXp(s, xp);
+      } else if (dist(s.position, enemy.position) <= HERO_LEVELING_CONFIG.nearbyKillRadius) {
+        const xp =
+          enemy.archetype === 'boss'
+            ? Math.round(HERO_LEVELING_CONFIG.xpPerBossKill * 0.5)
+            : HERO_LEVELING_CONFIG.xpPerNearbyKill;
+        this.grantHeroCloneXp(s, xp);
       }
     }
 
@@ -7349,15 +8373,16 @@ export class GameEngine {
         p.trail.shift();
       }
 
-      // Piercing Sniper Rifle Bullet: hits enemies in real time along its straight flight path!
-      if (p.kind === 'bullet') {
+      // Piercing Sniper Rifle Bullet & Lv.50+ Depleted Uranium Shell: hits enemies in real time along straight flight path!
+      if (p.kind === 'bullet' || p.kind === 'du_bullet') {
+        const isDuShell = p.kind === 'du_bullet';
         const alreadyHit = p.hitEnemyIds ?? (p.hitEnemyIds = []);
         let pierceLeft = p.pierceRemaining ?? 1;
         const crossed = this.state.enemies
           .filter((e) => {
             if (e.hp <= 0 || alreadyHit.includes(e.id)) return false;
             const seg = projectPointToSegment(e.position, prevPos, p.position);
-            return seg.distance <= 20 + e.radius;
+            return seg.distance <= (isDuShell ? 24 : 20) + e.radius;
           })
           .sort((a, b) => dist(prevPos, a.position) - dist(prevPos, b.position));
 
@@ -7366,6 +8391,27 @@ export class GameEngine {
           const isFirstHit = alreadyHit.length === 0;
           alreadyHit.push(hitEnemy.id);
           pierceLeft--;
+
+          if (isDuShell) {
+            this.spawnParticles(hitEnemy.position, 10, '#bef264', 55, 165, 2.2, 4.4, 0.32, 10);
+            if (hitEnemy.archetype === 'boss') {
+              const bossDmg = Math.max(5000, Math.round(hitEnemy.hp * 0.5));
+              this.applyDamageToEnemy(hitEnemy, bossDmg, 'true', p.sourceId, {
+                isCrit: true,
+                labelPrefix: '☢️우라늄50%',
+                fromPos: prevPos,
+              });
+            } else {
+              hitEnemy.hp = 0;
+              this.spawnFloatingText('☢️ 즉사!', hitEnemy.position, '#bef264', {
+                fontSize: 16,
+                scalePop: true,
+              });
+              this.emitSound('crit');
+              this.handleEnemyKilled(hitEnemy, p.sourceId);
+            }
+            continue;
+          }
 
           // Crisp metallic impact sparks
           this.spawnParticles(hitEnemy.position, 5, p.isHeadshot ? '#fde047' : '#fb923c', 45, 130, 1.6, 3.2, 0.22, 15);
@@ -7470,36 +8516,113 @@ export class GameEngine {
       return;
     }
 
-    if (p.splashRadius > 0) {
-      this.spawnVisualEffect({
-        kind: 'explosion',
-        position: { ...p.targetPos },
-        radius: p.splashRadius,
-        color: p.color,
-        duration: 0.34,
-      });
-      this.spawnParticles(
-        p.targetPos,
-        p.splashRadius >= 95 ? 16 : 9,
-        '#fb923c',
-        55,
-        175,
-        2.5,
-        5.5,
-        0.45,
-        120,
-      );
-      const isAirburst = p.kind === 'missile';
-      this.emitJuice({
-        type: 'explosion',
-        position: { ...p.targetPos },
-        radius: p.splashRadius,
-        isMeteor: false,
-        isHeavy: p.splashRadius >= 95,
-        isAirburst,
-      });
-      this.emitSound('explosion');
+    if (p.kind === 'nuke_missile') {
+      const nukeRadius = p.splashRadius || 400;
+      let hitCount = 0;
+      for (const enemy of [...this.state.enemies]) {
+        if (enemy.hp <= 0) continue;
+        if (dist(p.targetPos, enemy.position) <= nukeRadius + enemy.radius) {
+          this.applyDamageToEnemy(enemy, p.damage, p.damageType, p.sourceId, {
+            fromPos: p.targetPos,
+            isCrit: true,
+            labelPrefix: '☢️핵폭발',
+          });
+          hitCount++;
+        }
+      }
 
+      const existingFallout = this.state.zones.find(
+        (z) => z.kind === 'nuke_zone' && z.sourceId === p.sourceId,
+      );
+      if (existingFallout) {
+        existingFallout.position = { ...p.targetPos };
+        existingFallout.radius = nukeRadius;
+        existingFallout.remaining = 10.0;
+        existingFallout.duration = 10.0;
+        existingFallout.tickTimer = 2.0;
+        existingFallout.tickInterval = 2.0;
+      } else {
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'nuke_zone',
+          position: { ...p.targetPos },
+          radius: nukeRadius,
+          remaining: 10.0,
+          duration: 10.0,
+          tickTimer: 2.0,
+          tickInterval: 2.0,
+          damagePerTick: 0,
+          hpPctPerTick: 0.05,
+          damageType: 'true',
+          slowRatio: 0,
+          sourceId: p.sourceId,
+        });
+      }
+
+      this.spawnVisualEffect({
+        kind: 'nuke_explosion',
+        position: { ...p.targetPos },
+        radius: nukeRadius,
+        color: '#facc15',
+        duration: 1.65,
+      });
+      this.spawnParticles(p.targetPos, 48, '#fb923c', 80, 260, 4.0, 9.0, 0.9, 60);
+      this.spawnParticles(p.targetPos, 32, '#bef264', 55, 190, 3.0, 6.5, 0.85, -35);
+      this.spawnFloatingText(
+        `☢️ 핵 미사일 착탄! (${hitCount}명 · 10초 방사능)`,
+        p.targetPos,
+        '#fde047',
+        { fontSize: 18, scalePop: true },
+      );
+      this.triggerHitStop(0.08);
+      this.triggerScreenShake(18, 0.65, 0.035, p.targetPos);
+      this.emitSound('explosion');
+      return;
+    }
+
+    if (p.splashRadius > 0) {
+      if (p.kind === 'bolt') {
+        this.spawnVisualEffect({
+          kind: 'ring',
+          position: { ...p.targetPos },
+          radius: p.splashRadius,
+          color: '#fb923c',
+          duration: 0.36,
+        });
+        this.spawnParticles(p.targetPos, 10, '#fb923c', 45, 135, 2.2, 4.5, 0.38, 40);
+        this.emitSound('magic');
+      } else {
+        this.spawnVisualEffect({
+          kind: 'explosion',
+          position: { ...p.targetPos },
+          radius: p.splashRadius,
+          color: p.color,
+          duration: 0.34,
+        });
+        this.spawnParticles(
+          p.targetPos,
+          p.splashRadius >= 95 ? 16 : 9,
+          '#fb923c',
+          55,
+          175,
+          2.5,
+          5.5,
+          0.45,
+          120,
+        );
+        const isAirburst = p.kind === 'missile';
+        this.emitJuice({
+          type: 'explosion',
+          position: { ...p.targetPos },
+          radius: p.splashRadius,
+          isMeteor: false,
+          isHeavy: p.splashRadius >= 95,
+          isAirburst,
+        });
+        this.emitSound('explosion');
+      }
+
+      const isAirburst = p.kind === 'missile';
       const domain = p.kind === 'shell' ? 'ground' : isAirburst ? 'air' : 'both';
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
@@ -7514,6 +8637,14 @@ export class GameEngine {
             p.sourceId,
             { armorPen: p.armorPenetration ?? 0, fromPos: p.targetPos },
           );
+          if (p.applyCurse && enemy.hp > 0) {
+            this.applyStatusEffect(
+              enemy,
+              'curse',
+              p.curseDuration ?? 4.0,
+              p.curseDps ?? 18,
+            );
+          }
         }
       }
       return;
@@ -7546,7 +8677,17 @@ export class GameEngine {
         return;
       }
 
-      this.applyDamageToEnemy(target, p.damage, p.damageType, p.sourceId, {
+      let hitDamage = p.damage;
+      if (p.maxHpPctDamage && p.maxHpPctDamage > 0) {
+        const pct =
+          target.archetype === 'boss'
+            ? (p.maxHpBossPctDamage ?? p.maxHpPctDamage * 0.5)
+            : p.maxHpPctDamage;
+        const maxHpBonus = Math.min(Math.round(p.damage * 2.0), Math.round(target.maxHp * pct));
+        hitDamage += maxHpBonus;
+      }
+
+      this.applyDamageToEnemy(target, hitDamage, p.damageType, p.sourceId, {
         isCrit: p.isCrit,
         armorPen: p.armorPenetration ?? 0,
         labelPrefix: p.isCrit ? '헤드샷' : undefined,
@@ -7596,6 +8737,30 @@ export class GameEngine {
             }
           }
           this.spawnParticles(target.position, 8, '#4ade80', 40, 125, 2.0, 4.0, 0.32, -20);
+        }
+        // ☀️ Horus 1st Passive (Sun Disc Radiance): 45% solar splash + 25% slow in 65px!
+        if (h.configId === 'horus') {
+          const hCfg = HERO_MAP.horus;
+          const splashR = hCfg.passive.values.splashRadius ?? 65;
+          const splashDmg = Math.max(1, Math.round(p.damage * (hCfg.passive.values.splashRatio ?? 0.45)));
+          const slowRatio = hCfg.passive.values.slowRatio ?? 0.25;
+          const slowDur = hCfg.passive.values.slowDuration ?? 2.0;
+          if (target.hp > 0) {
+            this.applyStatusEffect(target, 'slow', slowDur, slowRatio);
+          }
+          for (const other of this.state.enemies) {
+            if (other.id === target.id || other.hp <= 0) continue;
+            if (dist(target.position, other.position) <= splashR + other.radius) {
+              this.applyDamageToEnemy(other, splashDmg, 'magic', 'hero', {
+                fromPos: target.position,
+                labelPrefix: '☀️태양',
+              });
+              if (other.hp > 0) {
+                this.applyStatusEffect(other, 'slow', slowDur, slowRatio);
+              }
+            }
+          }
+          this.spawnParticles(target.position, 8, '#facc15', 40, 130, 2.0, 4.2, 0.3, -20);
         }
         if (this.hasEquipped('shadow_step_charm')) {
           this.equipDoubleStrikeCounter++;
@@ -7729,13 +8894,16 @@ export class GameEngine {
         this.applyStatusEffect(target, 'mr_shred', 4.0, 0.2);
       }
 
-      // Sorcerer AoE Curse of Weakness (-50% physical armor + 14 magic DPS for 4s)
+      // Sorcerer AoE Curse of Weakness (-50% physical armor + +20% magic dmg + scaling magic DPS)
       if (p.applyCurse) {
         const curseRadius = p.curseSplashRadius ?? 68;
+        const curseDur = p.curseDuration ?? 4.0;
+        const curseDps = p.curseDps ?? 18;
         for (const enemy of this.state.enemies) {
-          if (enemy.hp <= 0) continue;
-          if (dist(target.position, enemy.position) <= curseRadius + enemy.radius) {
-            this.applyStatusEffect(enemy, 'curse', 4.0, 14);
+          if (enemy.hp > 0) {
+            if (dist(target.position, enemy.position) <= curseRadius + enemy.radius) {
+              this.applyStatusEffect(enemy, 'curse', curseDur, curseDps);
+            }
           }
         }
         this.spawnVisualEffect({

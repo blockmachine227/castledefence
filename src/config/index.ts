@@ -1,4 +1,5 @@
 import mapRaw from '../data/map.json';
+import mechanicMapRaw from '../data/mechanic_map.json';
 import towersRaw from '../data/towers.json';
 import heroesRaw from '../data/heroes.json';
 import itemsRaw from '../data/items.json';
@@ -25,6 +26,15 @@ import type {
 } from '../types';
 
 export const MAP_CONFIG: MapConfig = mapRaw as MapConfig;
+export const MECHANIC_MAP_CONFIG: MapConfig = mechanicMapRaw as MapConfig;
+export const MAP_LIST: MapConfig[] = [MAP_CONFIG, MECHANIC_MAP_CONFIG];
+export const MAP_BY_ID: Record<string, MapConfig> = MAP_LIST.reduce(
+  (acc, m) => {
+    acc[m.id] = m;
+    return acc;
+  },
+  {} as Record<string, MapConfig>,
+);
 
 export const TOWER_CONFIGS: Record<TowerBaseType, TowerFamilyConfig> =
   towersRaw as unknown as Record<TowerBaseType, TowerFamilyConfig>;
@@ -195,20 +205,21 @@ export function getReinforcementStats(
 
 export const HERO_LEVELING_CONFIG = {
   maxLevel: 100,
-  /** XP required to advance from level i (1-indexed) to i+1 (2x faster leveling across Lv.1~100) */
-  xpTable: [0, 70, 120, 190, 280, 390, 520, 680, 880, 1120],
+  /** XP required to advance from level i (1-indexed) to i+1 */
+  xpTable: [0, 45, 70, 100, 140, 185, 235, 290, 350, 420],
   hpPctPerLevel: 0.16,
   damagePctPerLevel: 0.16,
   skillDamagePctPerLevel: 0.14,
   attackSpeedPctPerLevel: 0.035,
   armorPerLevel: 0.018,
   regenPctPerLevel: 0.14,
-  xpPerBasicAttack: 4,
-  xpPerSkillCast: 12,
-  xpPerDirectKill: 24,
-  xpPerNearbyKill: 10,
-  xpPerBossKill: 120,
-  xpPerWaveClear: 18,
+  xpPerBasicAttack: 6,
+  xpPerSkillCast: 20,
+  xpPerDirectKill: 36,
+  xpPerNearbyKill: 18,
+  xpPerBossKill: 220,
+  xpPerWaveClear: 40,
+  xpWaveBonusPerWave: 0.08,
   nearbyKillRadius: 230,
 };
 
@@ -218,7 +229,7 @@ export function getHeroXpToNext(level: number): number {
     return HERO_LEVELING_CONFIG.xpTable[level];
   }
   const extra = level - 9;
-  return Math.round(1120 + extra * 180 + extra * extra * 4);
+  return Math.round(420 + extra * 65 + extra * extra * 0.8);
 }
 
 export const CONSUMABLE_LIST: ConsumableConfig[] =

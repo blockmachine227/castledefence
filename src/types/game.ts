@@ -8,7 +8,7 @@ import type { RogueliteCardConfig, WaveState } from './wave';
 
 export interface Projectile {
   id: string;
-  kind: 'arrow' | 'bullet' | 'bolt' | 'shell' | 'axe' | 'beam' | 'lightning' | 'missile' | 'hero_shot' | 'boulder';
+  kind: 'arrow' | 'bullet' | 'du_bullet' | 'bolt' | 'shell' | 'axe' | 'beam' | 'lightning' | 'missile' | 'nuke_missile' | 'hero_shot' | 'boulder';
   origin: Vec2;
   position: Vec2;
   targetPos: Vec2;
@@ -29,7 +29,11 @@ export interface Projectile {
   poisonDps?: number;
   applyCurse?: boolean;
   curseSplashRadius?: number;
+  curseDuration?: number;
+  curseDps?: number;
   applyMrShred?: boolean;
+  maxHpPctDamage?: number;
+  maxHpBossPctDamage?: number;
   canExecuteNonBoss?: boolean;
   isCrit?: boolean;
   isHeroBasicAttack?: boolean;
@@ -68,7 +72,7 @@ export interface ScreenShakeState {
 
 export interface GroundZone {
   id: string;
-  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone';
+  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone' | 'nuke_zone';
   position: Vec2;
   radius: number;
   remaining: number;
@@ -76,6 +80,7 @@ export interface GroundZone {
   tickTimer: number;
   tickInterval: number;
   damagePerTick: number;
+  hpPctPerTick?: number;
   damageType: DamageType;
   slowRatio: number;
   sourceId: string;
@@ -129,6 +134,10 @@ export interface VisualEffect {
     | 'thunder_slam'
     | 'scythe_whirl'
     | 'hellgate_portal'
+    | 'kamehameha_beam'
+    | 'spirit_bomb_orb'
+    | 'nuke_explosion'
+    | 'emp_pulse'
     | 'boulder_shatter'
     | 'void_portal';
   position: Vec2;
@@ -174,6 +183,7 @@ export type SelectionState =
   | { kind: 'none' }
   | { kind: 'node'; nodeId: string }
   | { kind: 'tower'; towerId: string }
+  | { kind: 'enemy'; enemyId: string }
   | { kind: 'hero' };
 
 export interface GlobalModifiers {
@@ -203,6 +213,7 @@ export interface GameState {
   totalKills: number;
   score: number;
   map: MapConfig;
+  selectedMapId: string;
   selectedHeroId: HeroId;
   hero: HeroInstance | null;
   towers: TowerInstance[];

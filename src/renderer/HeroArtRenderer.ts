@@ -7,6 +7,8 @@ import { KaiRigRenderer } from './KaiRigRenderer';
 import { MordredRigRenderer } from './MordredRigRenderer';
 import { SylviaRigRenderer } from './SylviaRigRenderer';
 import { AlchemistRigRenderer } from './AlchemistRigRenderer';
+import { GokuRigRenderer } from './GokuRigRenderer';
+import { HorusRigRenderer } from './HorusRigRenderer';
 import { TerrakRigRenderer } from './TerrakRigRenderer';
 import { ThorRigRenderer } from './ThorRigRenderer';
 import { VulcanRigRenderer } from './VulcanRigRenderer';
@@ -59,6 +61,8 @@ export class HeroArtRenderer {
   private readonly terrakRig = new TerrakRigRenderer();
   private readonly warlockRig = new WarlockRigRenderer();
   private readonly alchemistRig = new AlchemistRigRenderer();
+  private readonly horusRig = new HorusRigRenderer();
+  private readonly gokuRig = new GokuRigRenderer();
   private readonly afterimages: HeroAfterimage[] = [];
   private readonly motes: HeroMoveMote[] = [];
   private lastAfterimageTime = 0;
@@ -506,6 +510,25 @@ export class HeroArtRenderer {
         anim.isMoving,
         effectProgress,
       );
+    } else if (hero.configId === 'horus' && this.horusRig.isReady()) {
+      topOffset = this.horusRig.draw(
+        ctx,
+        activePose,
+        time,
+        anim.walkPhase,
+        anim.isMoving,
+        effectProgress,
+      );
+    } else if (hero.configId === 'goku' && this.gokuRig.isReady()) {
+      topOffset = this.gokuRig.draw(
+        ctx,
+        activePose,
+        time,
+        anim.walkPhase,
+        anim.isMoving,
+        effectProgress,
+        hero.level >= 100,
+      );
     } else if (originalSprite) {
       const sz =
         hero.configId === 'mordred'
@@ -544,7 +567,7 @@ export class HeroArtRenderer {
     ctx.save();
     ctx.translate(0, -floatLift);
     ctx.scale(facingDir, 1);
-    if (activePose !== 'idle' && effectIntensity > 0.03) {
+    if (activePose !== 'idle' && activePose !== 'attack' && effectIntensity > 0.03) {
       this.drawForegroundActionVfx(
         ctx,
         hero.configId,
@@ -2090,6 +2113,101 @@ export class HeroArtRenderer {
         ctx.ellipse(0, 2, 16 + t * 28, 7 + t * 11, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
+      }
+    } else if (heroId === 'horus') {
+      if (pose === 'skill1') {
+        // Solar Dive: golden sunbeam lance descending with radiant ring
+        ctx.strokeStyle = `rgba(250, 204, 21, ${intensity})`;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(14, -85 + t * 40);
+        ctx.lineTo(14, -10);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(14, -4, 16 + t * 22, 7 + t * 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (pose === 'skill2') {
+        // Eye of Ra: floating solar disc above Horus
+        ctx.strokeStyle = `rgba(250, 204, 21, ${intensity})`;
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.arc(0, -68, 12 + t * 8, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (pose === 'skill3') {
+        // Wings of Horus: expanding twin golden solar shockwaves
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const rp = (t + rIdx * 0.25) % 1;
+          ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - rp) * 0.95})`;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 24 + rp * 54, 10 + rp * 22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    } else if (heroId === 'goku') {
+      if (pose === 'skill1') {
+        // 4-hit Rush Combo sparks (Punch -> Kick -> Punch -> Kick)
+        const stage = Math.min(3, Math.floor(t * 4));
+        const sp = (t * 4) % 1;
+        const strike = Math.sin(sp * Math.PI);
+        const hitY = stage % 2 === 1 ? -22 : -36;
+        const hitX = 24 + stage * 4;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${strike * 0.95})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(hitX, hitY, 10 + sp * 12, -0.9, 0.9);
+        ctx.stroke();
+      } else if (pose === 'skill2') {
+        // Golden Kamehameha: gather at chest (0..0.38) -> blast golden beam forward (0.38..1.0)
+        if (t < 0.38) {
+          const cp = t / 0.38;
+          ctx.fillStyle = `rgba(250, 204, 21, ${0.85 * cp + 0.15})`;
+          ctx.beginPath();
+          ctx.arc(8, -36, 4 + cp * 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(254, 249, 195, ${intensity})`;
+          ctx.beginPath();
+          ctx.arc(8, -36, 2 + cp * 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const bp = (t - 0.38) / 0.62;
+          const beamLen = 20 + bp * 125;
+          ctx.strokeStyle = `rgba(250, 204, 21, ${intensity})`;
+          ctx.lineWidth = 12 * (1 - bp * 0.45);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(16, -34);
+          ctx.lineTo(16 + beamLen, -34);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(254, 249, 195, ${intensity})`;
+          ctx.lineWidth = 5 * (1 - bp * 0.4);
+          ctx.stroke();
+        }
+      } else if (pose === 'skill3') {
+        // Spirit Bomb: charge overhead (0..0.58) -> huge energy burst (0.58..1.0)
+        if (t < 0.58) {
+          const cp = t / 0.58;
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.88})`;
+          ctx.beginPath();
+          ctx.arc(0, -86, 6 + cp * 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(224, 242, 254, ${0.95})`;
+          ctx.beginPath();
+          ctx.arc(0, -86, 3 + cp * 8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const bp = (t - 0.58) / 0.42;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - bp) * 0.95})`;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 24 + bp * 72, 10 + bp * 30, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - bp) * 0.85})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 14 + bp * 54, 6 + bp * 22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     }
 

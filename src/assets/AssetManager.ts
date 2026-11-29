@@ -41,6 +41,8 @@ export type SpriteKey =
   | 'hero_terrak'
   | 'hero_warlock'
   | 'hero_alchemist'
+  | 'hero_horus'
+  | 'hero_goku'
   | 'enemy_goblin'
   | 'enemy_knight'
   | 'enemy_acolyte'
@@ -49,9 +51,11 @@ export type SpriteKey =
   | 'boss_phantom_lord'
   | 'boss_archmage_lord'
   | 'boss_pirate_lord'
+  | 'boss_medusa'
   | 'unit_soldier'
   | 'unit_golem'
-  | 'castle';
+  | 'castle'
+  | 'du_bullet';
 
 interface SpriteManifestEntry {
   localPath: string;
@@ -238,6 +242,14 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
     localPath: 'assets/hero_alchemist.png',
     onlineFallbackUrl: iconify('potion-ball', '#22c55e'),
   },
+  hero_horus: {
+    localPath: 'assets/hero_horus.png',
+    onlineFallbackUrl: iconify('sun', '#facc15'),
+  },
+  hero_goku: {
+    localPath: 'assets/hero_goku.png',
+    onlineFallbackUrl: iconify('fire', '#38bdf8'),
+  },
 
   // Enemies (5 archetypes)
   enemy_goblin: {
@@ -272,6 +284,10 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
     localPath: 'assets/boss_pirate_lord.png',
     onlineFallbackUrl: iconify('pirate-skull', '#22d3ee'),
   },
+  boss_medusa: {
+    localPath: 'assets/boss_medusa.png',
+    onlineFallbackUrl: iconify('snake', '#6ee7b7'),
+  },
 
   // Allied units & Castle
   unit_soldier: {
@@ -281,6 +297,10 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   unit_golem: {
     localPath: 'assets/unit_golem.png',
     onlineFallbackUrl: iconify('golem-head', '#fed7aa'),
+  },
+  du_bullet: {
+    localPath: 'assets/du_bullet.png',
+    onlineFallbackUrl: iconify('bullet', '#84cc16'),
   },
   castle: {
     localPath: 'assets/castle.png',

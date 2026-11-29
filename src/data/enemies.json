@@ -38,6 +38,25 @@
     "accentColor": "#cbd5e1"
   },
   {
+    "id": "wolf_knight",
+    "name": "늑대 기수 다크나이트 (Wolf Dark Knight)",
+    "shortLabel": "기병",
+    "archetype": "armored",
+    "maxHp": 175,
+    "moveSpeed": 74,
+    "damage": 22,
+    "attackInterval": 1.15,
+    "damageType": "physical",
+    "armor": 0.45,
+    "magicResist": 0.1,
+    "isFlying": false,
+    "goldReward": 34,
+    "livesCost": 2,
+    "radius": 17,
+    "color": "#334155",
+    "accentColor": "#f87171"
+  },
+  {
     "id": "dark_acolyte",
     "name": "비전 주술사 (Magic Weaver)",
     "shortLabel": "마저",
@@ -171,5 +190,25 @@
     "radius": 28,
     "color": "#06b6d4",
     "accentColor": "#67e8f9"
+  },
+  {
+    "id": "medusa",
+    "name": "메두사 (Medusa)",
+    "shortLabel": "BOSS",
+    "archetype": "boss",
+    "maxHp": 600,
+    "moveSpeed": 32,
+    "damage": 50,
+    "attackInterval": 1.3,
+    "attackRange": 195,
+    "damageType": "physical",
+    "armor": 0.3,
+    "magicResist": 0.4,
+    "isFlying": false,
+    "goldReward": 360,
+    "livesCost": 7,
+    "radius": 27,
+    "color": "#10b981",
+    "accentColor": "#6ee7b7"
   }
 ]

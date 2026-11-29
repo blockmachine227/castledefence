@@ -241,7 +241,7 @@
           {
             "id": "wrath_of_forest",
             "name": "덩굴 속박",
-            "description": "14초마다 주변 적을 덩굴로 속박 (오버클럭 시 속박 지속 시간 계속 상승)",
+            "description": "14초마다 적 위치에 덩굴 지대를 생성해 지속 피해와 속박 적용 (오버클럭 시 지속 시간 상승)",
             "cooldown": 14,
             "duration": 2.2,
             "radius": 88
@@ -254,7 +254,7 @@
         "branch": "B",
         "name": "저격수 (Musketeers)",
         "shortLabel": "저격수",
-        "roleSummary": "초장거리 관통 저격(최대 10명) + 방어 관통/즉사 헤드샷(최대 50%)",
+        "roleSummary": "초장거리 관통 저격(최대 10명) + 헤드샷 · Lv.50+ 14초마다 열화우라늄탄(관통 즉사/보스 50%)",
         "cost": 240,
         "damage": 92,
         "attackInterval": 1.35,
@@ -338,10 +338,10 @@
         "branch": "A",
         "name": "아케인 위자드 (Arcane)",
         "shortLabel": "아케인",
-        "roleSummary": "단일 초고화력 빔 + 마법 저항 감소 + 적 후방 텔레포트",
+        "roleSummary": "단일 초고화력 빔(체력 비례 피해·OC 5마다 빔 +1) + 마저 감소 + 14초 차원 추방",
         "cost": 280,
-        "damage": 135,
-        "attackInterval": 1.45,
+        "damage": 165,
+        "attackInterval": 1.25,
         "range": 235,
         "damageType": "magic",
         "targetDomain": "both",
@@ -352,8 +352,8 @@
           {
             "id": "arcane_teleport",
             "name": "차원 추방",
-            "description": "20초마다 적을 뒤로 텔레포트 (오버클럭 시 동시 추방 적 수 계속 상승)",
-            "cooldown": 20,
+            "description": "14초마다 적을 뒤로 텔레포트 (오버클럭 시 동시 추방 적 수 계속 상승)",
+            "cooldown": 14,
             "value": 320
           }
         ]
@@ -364,11 +364,12 @@
         "branch": "B",
         "name": "소서러 (Sorcerer)",
         "shortLabel": "소서러",
-        "roleSummary": "광역 방어 감소 저주 + 오버클럭 시 바위 정령 스탯·개체수(최대 3기) 상승",
+        "roleSummary": "광역 마법(OC 5마다 범위 +10) + 쇠약의 저주(물방 -50%·마법피해 +20%) + 바위 정령",
         "cost": 280,
-        "damage": 84,
-        "attackInterval": 1.1,
+        "damage": 95,
+        "attackInterval": 1.05,
         "range": 215,
+        "splashRadius": 68,
         "damageType": "magic",
         "targetDomain": "both",
         "projectileSpeed": 480,
@@ -378,16 +379,16 @@
           {
             "id": "curse_of_weakness",
             "name": "쇠약의 저주",
-            "description": "적의 물리 방어력 50% 감소 + 지속 마법 피해",
+            "description": "광역 적의 물리 방어력 50% 감소·받는 마법 피해 20% 증폭 + 지속 마법 피해 (오버클럭 비례)",
             "duration": 4,
             "value": 0.5
           },
           {
             "id": "rock_golem",
             "name": "바위 정령 소환",
-            "description": "길목을 막는 바위 정령 소환 (오버클럭 시 스탯 및 개체수 최대 3기까지 상승)",
+            "description": "길목을 막는 바위 정령 소환 (오버클럭 시 스탯 대폭 상승 및 개체수 최대 3기)",
             "cooldown": 14,
-            "value": 480
+            "value": 560
           }
         ]
       }
@@ -458,7 +459,7 @@
         "branch": "A",
         "name": "빅 베르타 (Big Bertha)",
         "shortLabel": "베르타",
-        "roleSummary": "지상 포탄(100%) + 전 맵 사거리 무제한 대공 스플래시 미사일(50%, 최대 3발)",
+        "roleSummary": "지상 포탄(100%) + 전 맵 대공 미사일(최대 3발) · Lv.50+ 핵 미사일(범위 400, 50000 피해, 10초 방사능)",
         "cost": 320,
         "damage": 130,
         "attackInterval": 2.4,
@@ -484,7 +485,7 @@
         "branch": "B",
         "name": "테슬라 (Tesla)",
         "shortLabel": "테슬라",
-        "roleSummary": "연쇄 번개(최대 20명) + 오버클럭 3부터 주변 전자기장(반경 100+, 2초 주기) 형성",
+        "roleSummary": "연쇄 번개(최대 20명) + OC 3+ 전자기장 · Lv.50+ EMP(범위 400, 5000 피해, 전원 5초 기절)",
         "cost": 320,
         "damage": 85,
         "attackInterval": 1.45,

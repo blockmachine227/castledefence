@@ -1,6 +1,6 @@
 import type { ActiveStatusEffect, DamageType, TargetDomain, Vec2 } from './common';
 
-export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai' | 'vulcan' | 'thor' | 'mordred' | 'terrak' | 'warlock' | 'alchemist';
+export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai' | 'vulcan' | 'thor' | 'mordred' | 'terrak' | 'warlock' | 'alchemist' | 'horus' | 'goku';
 
 export type HeroClassRole =
   | 'tank'
@@ -12,7 +12,9 @@ export type HeroClassRole =
   | 'deathknight'
   | 'golem'
   | 'warlock'
-  | 'alchemist';
+  | 'alchemist'
+  | 'horus'
+  | 'goku';
 
 export type SkillTargetMode = 'self' | 'point' | 'direction' | 'enemy_or_point';
 
