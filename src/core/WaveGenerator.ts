@@ -138,7 +138,7 @@ export function generateLaneWaveSpawns(
     pushGroup('harpy', secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
   }
 
-  // Bosses ONLY on 10n waves (10: Phantom Lord / 20: Abyssal Archmage / 30: Pirate Lord / 40: Medusa)
+  // Bosses on 5n waves (5: Iron Overlord / 10: Abyssal Archmage / 15: Pirate Lord / 20: Medusa, cycling)
   if (w % cfg.bossEveryNWaves === 0) {
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
