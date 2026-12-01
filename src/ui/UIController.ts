@@ -38,6 +38,8 @@ import type {
   TowerSpecializationId,
 } from '../types';
 
+declare const __LAST_UPDATED__: string;
+
 export class UIController {
   private readonly engine: GameEngine;
   private readonly sound: SoundManager;
@@ -1843,13 +1845,22 @@ export class UIController {
             <div class="hof-compact-list">${hofRowsHtml}</div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer hero-select-footer">
           <button class="btn primary btn-start" data-action="start-game">
             ⚔️ [${chosenMap.name}] · [${chosen.title} ${chosen.name}] 출격하기
           </button>
+          <div class="hero-last-updated">Last Updated: ${this.formatLastUpdated()}</div>
         </div>
       </div>
     `;
+  }
+
+  private formatLastUpdated(): string {
+    const raw = typeof __LAST_UPDATED__ !== 'undefined' ? __LAST_UPDATED__ : '';
+    const d = raw ? new Date(raw) : new Date();
+    if (Number.isNaN(d.getTime())) return raw || '-';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   private renderGameOverModal(state: GameState): void {

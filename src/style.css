@@ -2126,6 +2126,20 @@ body {
   border: 0;
 }
 
+.hero-select-footer {
+  flex-direction: column;
+}
+
+.hero-last-updated {
+  text-align: right;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #94a3b8;
+  background: #0b0f17;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==================== INVENTORY & SHOP GRIDS ==================== */
 .inv-columns {
   display: grid;
