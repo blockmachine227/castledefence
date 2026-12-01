@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-import { attachScoresApi } from './server/scoresDb.mjs';
 
 export default defineConfig({
   base: './',
@@ -10,10 +9,12 @@ export default defineConfig({
   plugins: [
     {
       name: 'hall-of-fame-api',
-      configureServer(server) {
+      async configureServer(server) {
+        const { attachScoresApi } = await import('./server/scoresDb.mjs');
         attachScoresApi(server.middlewares);
       },
-      configurePreviewServer(server) {
+      async configurePreviewServer(server) {
+        const { attachScoresApi } = await import('./server/scoresDb.mjs');
         attachScoresApi(server.middlewares);
       },
     },
