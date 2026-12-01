@@ -1837,7 +1837,9 @@ export class UIController {
           <div class="lobby-map-pane">
             <div class="lobby-section-label">🗺️ 전장 맵 선택 (${MAP_LIST.length}종)</div>
             <div class="map-select-list">${mapCardsHtml}</div>
-            <div class="lobby-section-label hof-section-label">🏆 명예의 전당 (TOP 10)</div>
+          </div>
+          <div class="lobby-hof-pane">
+            <div class="lobby-section-label">🏆 명예의 전당 (TOP 10)</div>
             <div class="hof-compact-list">${hofRowsHtml}</div>
           </div>
         </div>
