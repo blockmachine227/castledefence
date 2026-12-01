@@ -470,7 +470,7 @@ export class GameEngine {
       (1 + lvlBonus * lc.skillDamagePctPerLevel) * (1 + skillDmgPct + terrakSkillBonus);
 
     return {
-      maxHp: Math.round(base.maxHp * totalHpMult) + (hero.waveBonusMaxHp ?? 0),
+      maxHp: Math.round(base.maxHp * totalHpMult) + (hero.waveBonusMaxHp ?? 0) + (hero.absorbedMaxHp ?? 0),
       damage: Math.round(base.damage * totalDmgMult) + terrakFlatDmg,
       attackInterval: effectiveAttackInterval,
       moveSpeed: totalMoveSpeed,
@@ -2167,12 +2167,13 @@ export class GameEngine {
         continue;
       }
 
+      const effectiveMaxHp = soldier.divineHpBoosted ? maxHp * 100 : maxHp;
       const hpRatio = soldier.maxHp > 0 ? soldier.hp / soldier.maxHp : 1;
       soldier.slotIndex = idx;
       soldier.homeOffset = getOffset(idx, desiredCount);
-      soldier.maxHp = maxHp;
+      soldier.maxHp = effectiveMaxHp;
       if (soldier.isAlive) {
-        soldier.hp = Math.min(maxHp, Math.max(Math.round(maxHp * hpRatio), soldier.hp + Math.round(maxHp * 0.25)));
+        soldier.hp = Math.min(effectiveMaxHp, Math.max(Math.round(effectiveMaxHp * hpRatio), soldier.hp + Math.round(effectiveMaxHp * 0.25)));
       }
       soldier.armor = unit.armor;
       soldier.damage = damage;
@@ -2885,7 +2886,7 @@ export class GameEngine {
       }
 
       if (absorbedHp > 0) {
-        hero.waveBonusMaxHp = (hero.waveBonusMaxHp ?? 0) + absorbedHp;
+        hero.absorbedMaxHp = (hero.absorbedMaxHp ?? 0) + absorbedHp;
         this.recalculateHeroStats();
         hero.hp = Math.min(hero.maxHp, hero.hp + absorbedHp);
       }
@@ -3223,20 +3224,23 @@ export class GameEngine {
     skillDmgMult: number,
   ): boolean {
     if (!worldPos) return false;
+    const isLv100 = hero.level >= 100;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-    const radius = skill.radius ?? 135;
+    const radius = isLv100 ? 300 : (skill.radius ?? 135);
     const dur = skill.duration ?? 5.0;
     const zoneDps = Math.round((skill.values?.zoneDps ?? 40) * skillDmgMult);
     const slowRatio = skill.values?.slowRatio ?? 0.5;
     const tickInterval = 0.5;
+    const maxFrogs = isLv100 ? Infinity : 3;
     let frogs = 0;
 
     for (const enemy of this.state.enemies) {
-      if (enemy.hp <= 0 || enemy.isFlying) continue;
+      if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
       if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-        // Polymorph up to 3 non-boss ground enemies into 50 HP frogs (no initial burst damage)
-        if (enemy.archetype !== 'boss' && !enemy.isFrog && frogs < 3) {
+        // Polymorph non-boss enemies into 50 HP frogs (all enemies in radius 300 at Lv.100, up to 3 before Lv.100)
+        if (enemy.archetype !== 'boss' && !enemy.isFrog && frogs < maxFrogs) {
           enemy.isFrog = true;
+          enemy.isFlying = false;
           enemy.maxHp = 50;
           enemy.hp = 50;
           enemy.armor = 0;
@@ -3284,11 +3288,15 @@ export class GameEngine {
     this.spawnParticles(targetPos, 32, '#22c55e', 70, 230, 3.0, 6.2, 0.62, -40);
     this.spawnParticles(targetPos, 20, '#facc15', 55, 175, 2.4, 5.0, 0.52, -30);
     this.spawnFloatingText(
-      frogs > 0 ? `⚗️ 대연금 폭발! (${frogs}명 개구리 변신)` : '⚗️ 대연금 폭발! (부식 지대)',
+      isLv100
+        ? `⚗️ Lv.100 대연금 폭발! (반경 300 · ${frogs}명 개구리 변신)`
+        : frogs > 0
+          ? `⚗️ 대연금 폭발! (${frogs}명 개구리 변신)`
+          : '⚗️ 대연금 폭발! (부식 지대)',
       targetPos,
       '#fde047',
       {
-        fontSize: 17,
+        fontSize: isLv100 ? 18 : 17,
         scalePop: true,
       },
     );
@@ -4902,7 +4910,7 @@ export class GameEngine {
             id: this.nextId('zone'),
             kind: 'terrak_wall_zone',
             position: wallPos,
-            radius: 75,
+            radius: 95,
             remaining: 10.0,
             duration: 10.0,
             tickTimer: 0,
@@ -4915,50 +4923,28 @@ export class GameEngine {
           this.spawnVisualEffect({
             kind: 'summon_burst',
             position: { ...wallPos },
-            radius: 75,
+            radius: 95,
             color: '#c084fc',
             duration: 0.7,
           });
         }
 
-        const boulderSkill = HERO_MAP.terrak.skills[2];
-        const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * skillDmgMult);
-        const aliveEnemies = this.state.enemies.filter((e) => e.hp > 0);
-        if (aliveEnemies.length > 0) {
-          for (let b = 0; b < 20; b++) {
-            const randTarget = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
-            this.spawnProjectile({
-              kind: 'boulder',
-              origin: { x: hero.position.x + ((b % 5) - 2) * 8, y: hero.position.y - 36 },
-              targetPos: { ...randTarget.position },
-              targetEnemyId: randTarget.id,
-              speed: 480 + (b % 4) * 40,
-              damage: boulderDmg,
-              damageType: 'magic',
-              splashRadius: boulderSkill?.radius ?? 85,
-              color: '#a855f7',
-              arcHeight: 110 + (b % 3) * 28,
-              sourceId: 'hero',
-              boulderStunDuration: 1.0,
-              boulderZoneDuration: 4.0,
-              boulderZoneDps: Math.round(32 * skillDmgMult),
-              boulderSlowRatio: 0.45,
-            });
-          }
-        }
+        hero.terrakBoulderBarrageTimer = 10.0;
+        hero.terrakBoulderBarrageAcc = 0;
+        hero.terrakBoulderSkillDmgMult = skillDmgMult;
         this.spawnFloatingText(
-          '🧱 Lv.100 최후의 벽! 출구 앞 도로 봉쇄 + 무제한 마력바위 20발!',
+          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 20발 난사!',
           hero.position,
           '#e9d5ff',
           { fontSize: 17, scalePop: true },
         );
       }
 
-      // Immediately intercept up to blockCap ground enemies within pullRadius!
+      // Immediately intercept up to blockCap enemies (including air units at Lv.100!) within pullRadius
       let blockedCount = hero.engagedEnemyIds.length;
       for (const enemy of this.state.enemies) {
         if (hero.engagedEnemyIds.length >= blockCap) break;
-        if (enemy.hp <= 0 || enemy.isFlying) continue;
+        if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
         if (enemy.blockedById !== null) continue;
         if (dist(hero.position, enemy.position) <= pullRadius + enemy.radius) {
           enemy.blockedById = 'hero';
@@ -5877,6 +5863,39 @@ export class GameEngine {
         if (en && en.blockedById === 'hero') {
           en.blockedById = null;
           en.blockedByKind = null;
+        }
+      }
+    }
+
+    if (hero.isAlive && hero.configId === 'terrak' && (hero.terrakBoulderBarrageTimer ?? 0) > 0) {
+      hero.terrakBoulderBarrageTimer = Math.max(0, (hero.terrakBoulderBarrageTimer ?? 0) - dt);
+      hero.terrakBoulderBarrageAcc = (hero.terrakBoulderBarrageAcc ?? 0) + dt;
+      const boulderSkill = HERO_MAP.terrak.skills[2];
+      const mult = hero.terrakBoulderSkillDmgMult ?? 1;
+      const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * mult);
+      const interval = 0.05; // 20 boulders per second
+      while (hero.terrakBoulderBarrageAcc >= interval) {
+        hero.terrakBoulderBarrageAcc -= interval;
+        const aliveEnemies = this.state.enemies.filter((e) => e.hp > 0);
+        if (aliveEnemies.length > 0) {
+          const randTarget = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+          this.spawnProjectile({
+            kind: 'boulder',
+            origin: { x: hero.position.x + (Math.random() - 0.5) * 28, y: hero.position.y - 36 },
+            targetPos: { ...randTarget.position },
+            targetEnemyId: randTarget.id,
+            speed: 520 + Math.random() * 140,
+            damage: boulderDmg,
+            damageType: 'magic',
+            splashRadius: boulderSkill?.radius ?? 85,
+            color: '#a855f7',
+            arcHeight: 110 + Math.random() * 65,
+            sourceId: 'hero',
+            boulderStunDuration: 1.0,
+            boulderZoneDuration: 4.0,
+            boulderZoneDps: Math.round(32 * mult),
+            boulderSlowRatio: 0.45,
+          });
         }
       }
     }
@@ -6864,10 +6883,16 @@ export class GameEngine {
       }
       if ((soldier.divineMightTimer ?? 0) > 0) {
         soldier.divineMightTimer = Math.max(0, (soldier.divineMightTimer ?? 0) - dt);
+        if (soldier.divineMightTimer <= 0 && soldier.divineHpBoosted) {
+          soldier.divineHpBoosted = false;
+          soldier.maxHp = Math.max(1, Math.round(soldier.maxHp / 100));
+          soldier.hp = Math.min(soldier.maxHp, Math.max(1, Math.round(soldier.hp / 100)));
+        }
       }
-      const soldierSpeedMult = soldierBerserk ? 1.25 : 1.0;
+      const hasDivineMight = (soldier.divineMightTimer ?? 0) > 0;
+      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 5.0 : 1.0);
       const soldierDmgMult =
-        (soldierBerserk ? 1.4 : 1.0) * ((soldier.divineMightTimer ?? 0) > 0 ? 100 : 1);
+        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 100 : 1);
       soldier.attackCooldown = Math.max(0, soldier.attackCooldown - dt * soldierSpeedMult);
 
       if (engaged) {

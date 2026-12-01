@@ -131,6 +131,7 @@ export interface SoldierInstance {
   heroCloneMagicDamage?: boolean;
   invulnerableTimer?: number;
   divineMightTimer?: number;
+  divineHpBoosted?: boolean;
   convertedFromEnemy?: boolean;
 }
 

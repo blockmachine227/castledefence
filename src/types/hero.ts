@@ -98,6 +98,7 @@ export interface HeroInstance {
   bladeDanceTickTimer: number;
   invulnerableTimer?: number;
   waveBonusMaxHp?: number;
+  absorbedMaxHp?: number;
   berserkerTimer: number;
   compassCharge: number;
   rewindHistory: Array<{ time: number; pos: Vec2; hp: number }>;
@@ -109,6 +110,9 @@ export interface HeroInstance {
   terrakBonusDamage: number;
   terrakBonusSkillPct: number;
   terrakWallTimer: number;
+  terrakBoulderBarrageTimer?: number;
+  terrakBoulderBarrageAcc?: number;
+  terrakBoulderSkillDmgMult?: number;
   autoSkillTimer: number;
   autoSkillNextSlot: HeroSkillSlot;
   statusEffects: ActiveStatusEffect[];
