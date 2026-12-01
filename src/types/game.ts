@@ -213,6 +213,7 @@ export interface GameState {
   maxLives: number;
   totalKills: number;
   score: number;
+  victory: boolean;
   map: MapConfig;
   selectedMapId: string;
   selectedHeroId: HeroId;

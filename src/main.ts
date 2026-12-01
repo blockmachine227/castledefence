@@ -127,6 +127,13 @@ canvas.addEventListener('contextmenu', (e) => {
 
 // Keyboard shortcuts
 window.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  ) {
+    return;
+  }
   sound.unlock();
   if (e.key === ' ') {
     e.preventDefault();

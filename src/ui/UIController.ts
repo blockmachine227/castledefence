@@ -14,11 +14,18 @@ import {
   REINFORCEMENT_CONFIG,
   TOWER_CONFIGS,
   TOWER_LIST,
+  WAVE_SCALING_CONFIG,
   getOverclockCost,
   getReinforcementStats,
   getTowerStats,
 } from '../config';
 import type { GameEngine } from '../core/GameEngine';
+import {
+  type HallOfFameEntry,
+  fetchHallOfFame,
+  getSavedNickname,
+  submitHallOfFameScore,
+} from '../core/HallOfFameService';
 import type {
   ConsumableId,
   EquipmentId,
@@ -49,12 +56,19 @@ export class UIController {
   private lastRadialSignature = '';
   private hoveredRadialKey: string | null = null;
   private reinforceUpgradeOpen = false;
+  private hallOfFame: HallOfFameEntry[] = [];
+  private hallOfFameLoaded = false;
+  private scoreSubmitted = false;
+  private scoreSubmitting = false;
+  private scoreSubmitMessage: string | null = null;
+  private nicknameDraft = getSavedNickname();
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
     this.root = root;
     this.engine = engine;
     this.sound = sound;
     this.buildShell();
+    void this.refreshHallOfFame();
   }
 
   getCanvas(): HTMLCanvasElement {
@@ -268,7 +282,19 @@ export class UIController {
       this.engine.selectRewardCard(card.dataset.rewardCardId!);
     });
 
-    // Game Over modal clicks
+    // Game Over modal clicks & score submission
+    this.gameOverModalEl.addEventListener('input', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (input && input.id === 'hall-nickname-input') {
+        this.nicknameDraft = input.value;
+      }
+    });
+
+    this.gameOverModalEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void this.handleScoreSubmit();
+    });
+
     this.gameOverModalEl.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!target) return;
@@ -276,8 +302,55 @@ export class UIController {
         this.engine.startGame();
       } else if (target.dataset.action === 'change-hero') {
         this.engine.returnToHeroSelect();
+        void this.refreshHallOfFame();
       }
     });
+  }
+
+  private async refreshHallOfFame(): Promise<void> {
+    this.hallOfFame = await fetchHallOfFame();
+    this.hallOfFameLoaded = true;
+    this.sync(this.engine.getState(), true);
+  }
+
+  private async handleScoreSubmit(): Promise<void> {
+    if (this.scoreSubmitted || this.scoreSubmitting) return;
+    const state = this.engine.getState();
+    if (state.phase !== 'game_over') return;
+
+    const inputEl = this.gameOverModalEl.querySelector<HTMLInputElement>('#hall-nickname-input');
+    const nickname = (inputEl?.value ?? this.nicknameDraft).trim().slice(0, 16) || '무명 용사';
+    this.nicknameDraft = nickname;
+    this.scoreSubmitting = true;
+    this.sync(state, true);
+
+    const heroCfg = HERO_MAP[state.selectedHeroId];
+    const result = await submitHallOfFameScore({
+      nickname,
+      score: state.score,
+      wave: state.wave.currentWave,
+      kills: state.totalKills,
+      heroId: state.selectedHeroId,
+      heroName: heroCfg ? heroCfg.name.split(' ')[0] : state.selectedHeroId,
+      mapId: state.selectedMapId,
+      victory: state.victory,
+    });
+
+    this.hallOfFame = result.scores;
+    this.hallOfFameLoaded = true;
+    this.scoreSubmitting = false;
+    this.scoreSubmitted = true;
+    this.scoreSubmitMessage = `✅ [${result.entry.nickname}] 명예의 전당 ${result.rank}위 기록 완료!`;
+    this.sync(this.engine.getState(), true);
+  }
+
+  private escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   sync(state: GameState, force = false): void {
@@ -392,7 +465,7 @@ export class UIController {
           <span class="map-hud-item gold">💰 ${state.gold}</span>
           <span class="map-hud-item kills">☠️ ${state.totalKills}</span>
           <span class="map-hud-sep"></span>
-          <span class="map-hud-wave">💀 WAVE ${state.wave.currentWave}</span>
+          <span class="map-hud-wave">💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 200}</span>
           <span class="map-hud-sub">${waveSub}</span>
         </div>
       </div>
@@ -1727,11 +1800,33 @@ export class UIController {
       `;
     }).join('');
 
+    const hofRowsHtml = !this.hallOfFameLoaded
+      ? `<div class="hof-empty">불러오는 중...</div>`
+      : this.hallOfFame.length === 0
+        ? `<div class="hof-empty">아직 기록된 영웅이 없습니다.</div>`
+        : this.hallOfFame
+            .slice(0, 10)
+            .map((entry, idx) => {
+              const rank = idx + 1;
+              const rankLabel = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}`;
+              const rankCls = rank <= 3 ? `top-${rank}` : '';
+              const titleTip = `${entry.nickname} · ${entry.heroName} · WAVE ${entry.wave} · ${entry.score.toLocaleString()}점`;
+              return `
+                <div class="hof-row ${rankCls}" title="${this.escapeHtml(titleTip)}">
+                  <span class="hof-rank">${rankLabel}</span>
+                  <span class="hof-nick">${this.escapeHtml(entry.nickname)}</span>
+                  <span class="hof-wave">${entry.victory ? '👑' : ''}W${entry.wave}</span>
+                  <span class="hof-score">${entry.score.toLocaleString()}</span>
+                </div>
+              `;
+            })
+            .join('');
+
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
         <div class="modal-header hero-select-topbar">
           <h1>🏰 KINGDOM ENDLESS — 영웅 & 전장 선택</h1>
-          <p>${chosenMap.name} · ${chosen.title} ${chosen.name}</p>
+          <p>${chosenMap.name} · ${chosen.title} ${chosen.name} · 목표 200 WAVE</p>
         </div>
         <div class="lobby-dual-layout">
           <div class="lobby-hero-pane">
@@ -1742,6 +1837,8 @@ export class UIController {
           <div class="lobby-map-pane">
             <div class="lobby-section-label">🗺️ 전장 맵 선택 (${MAP_LIST.length}종)</div>
             <div class="map-select-list">${mapCardsHtml}</div>
+            <div class="lobby-section-label hof-section-label">🏆 명예의 전당 (TOP 10)</div>
+            <div class="hof-compact-list">${hofRowsHtml}</div>
           </div>
         </div>
         <div class="modal-footer">
@@ -1755,20 +1852,48 @@ export class UIController {
 
   private renderGameOverModal(state: GameState): void {
     if (state.phase !== 'game_over') {
+      this.scoreSubmitted = false;
+      this.scoreSubmitting = false;
+      this.scoreSubmitMessage = null;
       this.gameOverModalEl.classList.add('hidden');
       return;
     }
     this.gameOverModalEl.classList.remove('hidden');
 
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const isVictory = state.victory;
+    const titleText = isVictory
+      ? `🏆 최종 승리! (${maxWaves} WAVE 정복)`
+      : '성채 함락 (GAME OVER)';
+
+    const recordSectionHtml = this.scoreSubmitted
+      ? `<div class="score-record-done">${this.escapeHtml(this.scoreSubmitMessage ?? '✅ 명예의 전당에 기록되었습니다!')}</div>`
+      : `
+        <form class="score-record-form">
+          <input
+            id="hall-nickname-input"
+            type="text"
+            maxlength="16"
+            placeholder="닉네임 입력 (최대 16자)"
+            value="${this.escapeHtml(this.nicknameDraft)}"
+            ${this.scoreSubmitting ? 'disabled' : ''}
+          />
+          <button type="submit" class="btn primary" ${this.scoreSubmitting ? 'disabled' : ''}>
+            ${this.scoreSubmitting ? '저장 중...' : '🏆 점수 기록'}
+          </button>
+        </form>
+      `;
+
     this.gameOverModalEl.innerHTML = `
-      <div class="gameover-modal">
-        <h2>성채 함락 (GAME OVER)</h2>
+      <div class="gameover-modal ${isVictory ? 'victory' : ''}">
+        <h2>${titleText}</h2>
         <div class="stats-grid">
-          <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave}</strong></div>
-          <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills}</strong></div>
+          <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${maxWaves}</strong></div>
+          <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
           <div class="stat-box"><span>건설 타워</span><strong>${state.towers.length}</strong></div>
         </div>
+        ${recordSectionHtml}
         <div class="action-row">
           <button class="btn primary" data-action="restart">다시 도전</button>
           <button class="btn" data-action="change-hero">영웅 재선택</button>

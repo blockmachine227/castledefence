@@ -18,6 +18,7 @@ export interface EndlessScalingConfig {
   goldGrowthPerWave: number;
   bossEveryNWaves: number;
   rewardCardEveryNWaves: number;
+  maxWaves?: number;
   wavePrepSeconds: number;
   waveWarningSeconds: number;
   laneIntervalMinSeconds: number;

@@ -147,6 +147,7 @@ export class GameEngine {
       maxLives: mapCfg.startingLives,
       totalKills: 0,
       score: 0,
+      victory: false,
       map: mapCfg,
       selectedMapId: mapCfg.id,
       selectedHeroId,
@@ -1740,6 +1741,9 @@ export class GameEngine {
 
   deployLaneWave(side: LaneSide, isEarlyCall = false): void {
     if (this.state.phase !== 'playing') return;
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    if (this.state.wave.currentWave >= maxWaves) return;
+
     const isInitialBattleStart = !this.state.wave.battleStarted;
     const lane = this.state.wave.lanes[side];
     if (!isInitialBattleStart && isEarlyCall && !lane.warningActive) return;
@@ -1778,10 +1782,18 @@ export class GameEngine {
       (a, b) => a.spawnAtWaveTime - b.spawnAtWaveTime,
     );
 
-    // Roll a fresh independent random schedule for THIS lane!
-    const nextInterval = this.rollLaneInterval();
-    lane.countdown = nextInterval;
-    lane.warningActive = nextInterval <= this.state.wave.warningDuration;
+    // Roll a fresh independent random schedule for THIS lane (unless final wave reached)!
+    if (nextWaveNum < maxWaves) {
+      const nextInterval = this.rollLaneInterval();
+      lane.countdown = nextInterval;
+      lane.warningActive = nextInterval <= this.state.wave.warningDuration;
+    } else {
+      lane.countdown = 0;
+      lane.warningActive = false;
+      const otherSide: LaneSide = side === 'north' ? 'south' : 'north';
+      this.state.wave.lanes[otherSide].countdown = 0;
+      this.state.wave.lanes[otherSide].warningActive = false;
+    }
 
     this.state.wave.currentWave = nextWaveNum;
     this.state.wave.inProgress = true;
@@ -1802,17 +1814,32 @@ export class GameEngine {
     this.spawnFloatingText(
       isInitialBattleStart
         ? `💀 전투 시작! WAVE ${nextWaveNum} [${sideLabel}] 출격!`
-        : `⚔️ WAVE ${nextWaveNum} [${sideLabel}] 출격!`,
+        : nextWaveNum === maxWaves
+          ? `🔥 최종 WAVE ${nextWaveNum} [${sideLabel}] 출격!`
+          : `⚔️ WAVE ${nextWaveNum} [${sideLabel}] 출격!`,
       { x: MAP_CONFIG.chokePoint.position.x, y: 88 },
-      '#fef08a',
+      nextWaveNum === maxWaves ? '#fb7185' : '#fef08a',
       { fontSize: 16, scalePop: true },
     );
     this.emit();
   }
 
   private refreshWaveScheduleSummary(): void {
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
     const wave = this.state.wave;
     const { north, south } = wave.lanes;
+
+    if (wave.currentWave >= maxWaves) {
+      north.preview = null;
+      south.preview = null;
+      north.warningActive = false;
+      south.warningActive = false;
+      wave.nextWaveCountdown = 0;
+      wave.warningActive = false;
+      wave.upcomingPreview = null;
+      return;
+    }
+
     const northFirst = north.countdown <= south.countdown;
     const firstWaveNum = wave.currentWave + 1;
     const secondWaveNum = wave.currentWave + 2;
@@ -1820,12 +1847,18 @@ export class GameEngine {
     const northWaveNum = northFirst ? firstWaveNum : secondWaveNum;
     const southWaveNum = northFirst ? secondWaveNum : firstWaveNum;
 
-    if (!north.preview || north.preview.waveNumber !== northWaveNum) {
-      north.preview = buildLaneWavePreview(northWaveNum, 'north');
-    }
-    if (!south.preview || south.preview.waveNumber !== southWaveNum) {
-      south.preview = buildLaneWavePreview(southWaveNum, 'south');
-    }
+    north.preview =
+      northWaveNum <= maxWaves
+        ? !north.preview || north.preview.waveNumber !== northWaveNum
+          ? buildLaneWavePreview(northWaveNum, 'north')
+          : north.preview
+        : null;
+    south.preview =
+      southWaveNum <= maxWaves
+        ? !south.preview || south.preview.waveNumber !== southWaveNum
+          ? buildLaneWavePreview(southWaveNum, 'south')
+          : south.preview
+        : null;
 
     const sooner = northFirst ? north : south;
     wave.nextWaveCountdown = sooner.countdown;
@@ -5575,6 +5608,7 @@ export class GameEngine {
   }
 
   private checkWaveCompletions(): void {
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
     const wave = this.state.wave;
     let triggerReward = false;
 
@@ -5600,6 +5634,10 @@ export class GameEngine {
         { fontSize: 14, scalePop: true },
       );
 
+      if (checkWave >= maxWaves) {
+        break;
+      }
+
       // Every 5 waves: trigger Roguelite 3-Card Reward Selection!
       if (checkWave > 0 && checkWave % WAVE_SCALING_CONFIG.rewardCardEveryNWaves === 0) {
         triggerReward = true;
@@ -5610,8 +5648,17 @@ export class GameEngine {
 
     wave.inProgress = wave.pendingSpawns.length > 0 || this.state.enemies.length > 0;
 
+    if (wave.highestCompletedWave >= maxWaves && !wave.inProgress && this.state.phase === 'playing') {
+      this.state.score += this.state.lives * 500;
+      this.state.victory = true;
+      this.state.phase = 'game_over';
+      this.emitSound('horn');
+      this.emit();
+      return;
+    }
+
     // If battlefield is completely cleared, skip long wait and jump straight to 10s pre-wave warning!
-    if (wave.battleStarted && !wave.inProgress) {
+    if (wave.battleStarted && !wave.inProgress && wave.currentWave < maxWaves) {
       const { north, south } = wave.lanes;
       const warnDur = wave.warningDuration;
       if (north.countdown > warnDur && south.countdown > warnDur) {
@@ -5645,6 +5692,7 @@ export class GameEngine {
   }
 
   private updateWaveSpawner(dt: number): void {
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
     const wave = this.state.wave;
 
     // Wait for player to click a Skull medallion / START BATTLE button before starting waves!
@@ -5667,6 +5715,15 @@ export class GameEngine {
         next.goldScale,
       );
       wave.spawnedCount += 1;
+    }
+
+    if (wave.currentWave >= maxWaves) {
+      wave.lanes.north.countdown = 0;
+      wave.lanes.north.warningActive = false;
+      wave.lanes.south.countdown = 0;
+      wave.lanes.south.warningActive = false;
+      this.refreshWaveScheduleSummary();
+      return;
     }
 
     // 2. Independently tick North and South lane schedules (each rolling random 15-30s!)
