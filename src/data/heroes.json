@@ -604,21 +604,21 @@
         "id": "last_bastion",
         "slot": 1,
         "name": "최후의 벽",
-        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 최대 10명(지상) 저지, 적 근접 공격의 50%를 반사합니다.",
-        "cooldown": 15,
+        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 반경 200 내 최대 10명(지상) 저지, 적의 모든 공격의 50%를 반사합니다.",
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 56,
-        "radius": 125,
+        "radius": 200,
         "duration": 5.0,
         "values": { "armorFloor": 0.99, "magicResistFloor": 0.9, "blockCapacity": 10, "reflectRatio": 0.5 }
       },
       {
         "id": "shatter_burst",
         "slot": 2,
-        "name": "연쇄 파편",
-        "description": "즉시 발동: 두 손으로 지면을 강타해 좁은 범위(반경 88) 지상 적에게 175 물리 피해 + 3초 기절, 튀어오른 파편이 넓은 범위(반경 168) 지상·공중 적에게 4초간 초당 30 지속 피해.",
-        "cooldown": 14,
+        "name": "대지진",
+        "description": "즉시 발동: 지면을 강타해 반경 168 지상 적에게 175 물리 피해 + 3초 기절, 파편이 반경 168 내 모든 적에게 4초간 초당 30 지속 피해.",
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 56,
@@ -626,22 +626,22 @@
         "damage": 175,
         "damageType": "physical",
         "duration": 3.0,
-        "values": { "innerRadius": 88, "outerRadius": 168, "shrapnelDps": 30, "shrapnelDuration": 4.0 }
+        "values": { "innerRadius": 168, "outerRadius": 168, "shrapnelDps": 30, "shrapnelDuration": 4.0 }
       },
       {
         "id": "arcane_boulder",
         "slot": 3,
         "name": "마력 바위",
-        "description": "사거리 150 내 지정 위치로 마력 바위를 투척해 반경 85 지상·공중 적에게 175 마법 피해 + 1초 기절 + 7초간 수정 구역(초당 25 지속 피해, 이속 60% 감소) 생성.",
+        "description": "사거리 200 내 지정 위치로 마력 바위를 투척해 반경 150 지상·공중 적에게 175 마법 피해 + 1초 기절 + 7초간 수정 구역(초당 25 지속 피해, 이속 70% 감소) 생성.",
         "cooldown": 17,
         "targetMode": "point",
         "targetDomain": "both",
-        "range": 150,
-        "radius": 85,
+        "range": 200,
+        "radius": 150,
         "damage": 175,
         "damageType": "magic",
         "duration": 7.0,
-        "values": { "stunDuration": 1.0, "zoneDps": 25, "slowRatio": 0.6 }
+        "values": { "stunDuration": 1.0, "zoneDps": 25, "slowRatio": 0.7 }
       }
     ]
   },

@@ -4994,8 +4994,8 @@ export class GameEngine {
       this.emitSound('build');
       executed = true;
     } else if (skill.id === 'shatter_burst') {
-      // Shatter Burst: two-handed ground slam — narrow 88px heavy hit (175 dmg + 3s stun) + wide 168px flying crystal shrapnel (30/s for 4s)!
-      const innerR = skill.values?.innerRadius ?? 88;
+      // Earthquake (대지진): ground slam radius 168 (175 dmg + 3s stun) + crystal shrapnel radius 168 all enemies (30/s for 4s)!
+      const innerR = skill.values?.innerRadius ?? 168;
       const outerR = skill.values?.outerRadius ?? 168;
       const slamDmg = Math.round((skill.damage ?? 175) * skillDmgMult);
       const stunDur = skill.duration ?? 3.0;
@@ -5011,7 +5011,7 @@ export class GameEngine {
           this.applyDamageToEnemy(enemy, slamDmg, 'physical', 'hero', {
             fromPos: hero.position,
             isCrit: true,
-            labelPrefix: '💥강타',
+            labelPrefix: '💥대지진',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5052,7 +5052,7 @@ export class GameEngine {
       this.spawnParticles(hero.position, 36, '#c084fc', 85, 260, 3.0, 6.4, 0.62, -45);
       this.spawnParticles(hero.position, 24, '#f0abfc', 75, 230, 2.5, 5.5, 0.56, -35);
       this.spawnFloatingText(
-        `💥 연쇄 파편! (강타 ${slamHits} · 파편 ${shrapnelHits})`,
+        `💥 대지진! (강타 ${slamHits} · 파편 ${shrapnelHits})`,
         hero.position,
         '#f5d0fe',
         { fontSize: 17, scalePop: true },
@@ -5062,15 +5062,15 @@ export class GameEngine {
       this.emitSound('explosion');
       executed = true;
     } else if (skill.id === 'arcane_boulder') {
-      // Arcane Boulder: range 150! Hurls an arcing giant amethyst boulder that impacts radius 85 (175 dmg + 1s stun + 7s crystal zone: 25/s, 60% slow)!
+      // Arcane Boulder: range 200! Hurls an arcing giant amethyst boulder that impacts radius 150 (175 dmg + 1s stun + 7s crystal zone: 25/s, 70% slow)!
       if (!worldPos) return false;
       const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
-      const radius = skill.radius ?? 85;
+      const radius = skill.radius ?? 150;
       const dmg = Math.round((skill.damage ?? 175) * skillDmgMult);
       const dur = skill.duration ?? 7.0;
       const stunDur = skill.values?.stunDuration ?? 1.0;
       const zoneDps = (skill.values?.zoneDps ?? 25) * skillDmgMult;
-      const slowRatio = skill.values?.slowRatio ?? 0.6;
+      const slowRatio = skill.values?.slowRatio ?? 0.7;
 
       this.spawnProjectile({
         kind: 'boulder',
@@ -8292,16 +8292,16 @@ export class GameEngine {
         this.applyStatusEffect(attacker, 'slow', thornsSlowDur, thornsSlow);
       }
       this.spawnParticles(attacker.position, 5, '#c084fc', 35, 110, 1.8, 3.6, 0.28, -18);
+    }
 
-      if (hero.terrakWallTimer > 0 && attacker.hp > 0) {
-        const reflectRatio = cfg.skills[0]?.values?.reflectRatio ?? 0.5;
-        const reflectDmg = Math.max(1, Math.round(attacker.damage * reflectRatio));
-        this.applyDamageToEnemy(attacker, reflectDmg, 'magic', 'hero', {
-          fromPos: hero.position,
-          labelPrefix: '🪞반사',
-        });
-        this.spawnParticles(attacker.position, 6, '#e879f9', 45, 130, 2.0, 4.0, 0.3, -20);
-      }
+    if (hero.configId === 'terrak' && hero.terrakWallTimer > 0 && attacker.hp > 0) {
+      const reflectRatio = cfg.skills[0]?.values?.reflectRatio ?? 0.5;
+      const reflectDmg = Math.max(1, Math.round(attacker.damage * reflectRatio));
+      this.applyDamageToEnemy(attacker, reflectDmg, 'magic', 'hero', {
+        fromPos: hero.position,
+        labelPrefix: '🪞반사',
+      });
+      this.spawnParticles(attacker.position, 6, '#e879f9', 45, 130, 2.0, 4.0, 0.3, -20);
     }
 
     // 🧬 Adaptive Carapace: immediately adapt +45% resistance to incoming physical or magic damage type!
