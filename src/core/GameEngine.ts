@@ -3541,7 +3541,7 @@ export class GameEngine {
       const isLv100 = hero.level >= 100;
       if (isLv100) {
         const stormRadius = 400;
-        let blownAway = 0;
+        let affected = 0;
         this.spawnVisualEffect({
           kind: 'leaf_storm',
           position: { x: hero.position.x - 180, y: hero.position.y },
@@ -3559,25 +3559,39 @@ export class GameEngine {
         });
         this.spawnParticles(hero.position, 44, '#4ade80', 95, 290, 2.8, 6.0, 0.75, -45);
         for (const enemy of [...this.state.enemies]) {
-          if (enemy.hp <= 0) continue;
+          if (enemy.hp <= 0 || enemy.archetype === 'boss') continue;
           if (dist(hero.position, enemy.position) <= stormRadius + enemy.radius) {
-            this.applyDamageToEnemy(
-              enemy,
-              Math.max(1000, Math.ceil(enemy.hp) + 99999),
-              'true',
-              'hero',
-              {
-                fromPos: hero.position,
-                isCrit: true,
-                labelPrefix: '🍃태풍소멸',
-              },
-            );
+            const cutDmg = Math.max(1, Math.round(enemy.hp * 0.7));
+            this.applyDamageToEnemy(enemy, cutDmg, 'true', 'hero', {
+              fromPos: hero.position,
+              isCrit: true,
+              labelPrefix: '🍃70%',
+            });
+            if (enemy.hp > 0) {
+              if (enemy.blockedById) {
+                if (enemy.blockedByKind === 'soldier') {
+                  const s = this.state.soldiers.find((sol) => sol.id === enemy.blockedById);
+                  if (s && s.engagedEnemyId === enemy.id) s.engagedEnemyId = null;
+                } else if (enemy.blockedByKind === 'hero' && this.state.hero) {
+                  this.state.hero.engagedEnemyIds = this.state.hero.engagedEnemyIds.filter(
+                    (id) => id !== enemy.id,
+                  );
+                }
+                enemy.blockedById = null;
+                enemy.blockedByKind = null;
+              }
+              enemy.distanceTraveled = Math.max(0, enemy.distanceTraveled - 400);
+              enemy.position = this.pathSystem.samplePosition(
+                enemy.pathId,
+                enemy.distanceTraveled,
+              );
+            }
             this.spawnParticles(enemy.position, 12, '#86efac', 75, 210, 2.2, 4.6, 0.5, -20);
-            blownAway++;
+            affected++;
           }
         }
         this.spawnFloatingText(
-          `🍃 Lv.100 잎날 태풍! 반경 400 적 ${blownAway}명 맵 밖 소멸!`,
+          `🍃 Lv.100 잎날 태풍! 일반 적 ${affected}명 체력 70% 감소 · 400 넉백!`,
           hero.position,
           '#4ade80',
           { fontSize: 17, scalePop: true },
