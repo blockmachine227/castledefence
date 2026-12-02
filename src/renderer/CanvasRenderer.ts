@@ -457,7 +457,9 @@ export class CanvasRenderer {
             const cloneImg =
               soldier.heroCloneId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
                 ? this.assets.getSprite('hero_tank')
-                : null;
+                : soldier.heroCloneId === 'alchemist' && this.assets.getSource('hero_alchemist') === 'local'
+                  ? this.assets.getSprite('hero_alchemist')
+                  : null;
             const bounds = this.heroArt.drawHero(c, cloneHeroLike, sAnim, false, time, cloneImg);
             drawX = bounds.drawX;
             topY = bounds.topY;
@@ -2409,7 +2411,9 @@ export class CanvasRenderer {
     const originalHeroImg =
       hero.configId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
         ? this.assets.getSprite('hero_tank')
-        : null;
+        : hero.configId === 'alchemist' && this.assets.getSource('hero_alchemist') === 'local'
+          ? this.assets.getSprite('hero_alchemist')
+          : null;
     const bounds = this.heroArt.drawHero(
       ctx,
       hero,
