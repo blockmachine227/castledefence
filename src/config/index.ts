@@ -225,7 +225,7 @@ export const HERO_LEVELING_CONFIG = {
   damagePctPerLevel: 0.16,
   skillDamagePctPerLevel: 0.16,
   skillCooldownPctPerLevel: 0.005,
-  skillRadiusPctPerLevel: 0.006,
+  skillRadiusPctPerLevel: 0,
   skillDurationPctPerLevel: 0.007,
   attackSpeedPctPerLevel: 0.035,
   armorPerLevel: 0.018,
