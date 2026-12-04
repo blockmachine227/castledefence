@@ -1,0 +1,640 @@
+{
+  "id": "shattered_ravine_citadel",
+  "name": "부서진 협곡 요새 (Shattered Ravine Citadel)",
+  "width": 1572,
+  "height": 800,
+  "roadWidth": 42,
+  "startingGold": 1000,
+  "startingLives": 20,
+  "heroSpawnPoint": {
+    "x": 850,
+    "y": 340
+  },
+  "exitPoint": {
+    "x": 1448,
+    "y": 275
+  },
+  "spawnPortals": [
+    {
+      "id": "portal_north",
+      "name": "북서 협곡 입구",
+      "position": {
+        "x": 42,
+        "y": 130
+      }
+    },
+    {
+      "id": "portal_south",
+      "name": "남서 늪지 입구",
+      "position": {
+        "x": 42,
+        "y": 595
+      }
+    }
+  ],
+  "chokePoint": {
+    "id": "central_choke",
+    "label": "제1 요충지: 석교 교차로",
+    "position": {
+      "x": 850,
+      "y": 340
+    },
+    "radius": 50
+  },
+  "chokePoints": [
+    {
+      "id": "central_choke",
+      "label": "제1 요충지: 석교 교차로",
+      "position": {
+        "x": 850,
+        "y": 340
+      },
+      "radius": 50
+    },
+    {
+      "id": "east_gate_choke",
+      "label": "제2 요충지: 동북 성채 관문",
+      "position": {
+        "x": 1232,
+        "y": 305
+      },
+      "radius": 46
+    }
+  ],
+  "rivers": [
+    {
+      "id": "diagonal_ravine_river",
+      "name": "사선 협곡 강",
+      "width": 44,
+      "points": [
+        {
+          "x": 652,
+          "y": -20
+        },
+        {
+          "x": 709,
+          "y": 155
+        },
+        {
+          "x": 786,
+          "y": 340
+        },
+        {
+          "x": 858,
+          "y": 515
+        },
+        {
+          "x": 927,
+          "y": 645
+        },
+        {
+          "x": 979,
+          "y": 820
+        }
+      ]
+    }
+  ],
+  "bridges": [
+    {
+      "id": "north_stone_bridge",
+      "label": "북중앙 석교",
+      "position": {
+        "x": 786,
+        "y": 340
+      },
+      "width": 52,
+      "length": 86,
+      "angleRad": 0
+    },
+    {
+      "id": "south_flank_bridge",
+      "label": "남동 하류 석교",
+      "position": {
+        "x": 927,
+        "y": 645
+      },
+      "width": 52,
+      "length": 92,
+      "angleRad": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obs_nw_cliff",
+      "kind": "cliff",
+      "position": {
+        "x": 129,
+        "y": 355
+      },
+      "radiusX": 62,
+      "radiusY": 40,
+      "rotation": -0.22
+    },
+    {
+      "id": "obs_north_woods",
+      "kind": "trees",
+      "position": {
+        "x": 569,
+        "y": 38
+      },
+      "radiusX": 48,
+      "radiusY": 22,
+      "rotation": 0.14
+    },
+    {
+      "id": "obs_sw_marsh_trees",
+      "kind": "trees",
+      "position": {
+        "x": 122,
+        "y": 730
+      },
+      "radiusX": 54,
+      "radiusY": 28,
+      "rotation": -0.18
+    },
+    {
+      "id": "obs_ne_crag",
+      "kind": "cliff",
+      "position": {
+        "x": 1216,
+        "y": 88
+      },
+      "radiusX": 56,
+      "radiusY": 30,
+      "rotation": 0.24
+    },
+    {
+      "id": "obs_south_ruin",
+      "kind": "ruin",
+      "position": {
+        "x": 854,
+        "y": 758
+      },
+      "radiusX": 38,
+      "radiusY": 24,
+      "rotation": -0.15
+    },
+    {
+      "id": "obs_se_ruin",
+      "kind": "ruin",
+      "position": {
+        "x": 1293,
+        "y": 585
+      },
+      "radiusX": 44,
+      "radiusY": 32,
+      "rotation": 0.3
+    },
+    {
+      "id": "obs_se_forest",
+      "kind": "trees",
+      "position": {
+        "x": 1196,
+        "y": 695
+      },
+      "radiusX": 58,
+      "radiusY": 30,
+      "rotation": -0.12
+    }
+  ],
+  "paths": [
+    {
+      "id": "north_upper",
+      "name": "북서 협곡→북동 고지대",
+      "color": "#9c7c56",
+      "waypoints": [
+        {
+          "x": 42,
+          "y": 130
+        },
+        {
+          "x": 263,
+          "y": 130
+        },
+        {
+          "x": 263,
+          "y": 305
+        },
+        {
+          "x": 434,
+          "y": 305
+        },
+        {
+          "x": 434,
+          "y": 105
+        },
+        {
+          "x": 602,
+          "y": 105
+        },
+        {
+          "x": 602,
+          "y": 340
+        },
+        {
+          "x": 850,
+          "y": 340
+        },
+        {
+          "x": 891,
+          "y": 225
+        },
+        {
+          "x": 891,
+          "y": 105
+        },
+        {
+          "x": 1080,
+          "y": 105
+        },
+        {
+          "x": 1080,
+          "y": 235
+        },
+        {
+          "x": 1188,
+          "y": 248
+        },
+        {
+          "x": 1232,
+          "y": 305
+        },
+        {
+          "x": 1448,
+          "y": 275
+        }
+      ]
+    },
+    {
+      "id": "north_lower",
+      "name": "북서 협곡→동부 중앙 계곡",
+      "color": "#9c7c56",
+      "waypoints": [
+        {
+          "x": 42,
+          "y": 130
+        },
+        {
+          "x": 263,
+          "y": 130
+        },
+        {
+          "x": 263,
+          "y": 305
+        },
+        {
+          "x": 434,
+          "y": 305
+        },
+        {
+          "x": 434,
+          "y": 105
+        },
+        {
+          "x": 602,
+          "y": 105
+        },
+        {
+          "x": 602,
+          "y": 340
+        },
+        {
+          "x": 850,
+          "y": 340
+        },
+        {
+          "x": 951,
+          "y": 385
+        },
+        {
+          "x": 951,
+          "y": 485
+        },
+        {
+          "x": 1204,
+          "y": 485
+        },
+        {
+          "x": 1232,
+          "y": 305
+        },
+        {
+          "x": 1448,
+          "y": 275
+        }
+      ]
+    },
+    {
+      "id": "south_upper",
+      "name": "남서 늪지→북중앙 석교 우회",
+      "color": "#9c7c56",
+      "waypoints": [
+        {
+          "x": 42,
+          "y": 595
+        },
+        {
+          "x": 212,
+          "y": 595
+        },
+        {
+          "x": 212,
+          "y": 455
+        },
+        {
+          "x": 416,
+          "y": 455
+        },
+        {
+          "x": 416,
+          "y": 705
+        },
+        {
+          "x": 639,
+          "y": 705
+        },
+        {
+          "x": 639,
+          "y": 515
+        },
+        {
+          "x": 690,
+          "y": 445
+        },
+        {
+          "x": 690,
+          "y": 340
+        },
+        {
+          "x": 850,
+          "y": 340
+        },
+        {
+          "x": 891,
+          "y": 225
+        },
+        {
+          "x": 891,
+          "y": 105
+        },
+        {
+          "x": 1080,
+          "y": 105
+        },
+        {
+          "x": 1080,
+          "y": 235
+        },
+        {
+          "x": 1188,
+          "y": 248
+        },
+        {
+          "x": 1232,
+          "y": 305
+        },
+        {
+          "x": 1448,
+          "y": 275
+        }
+      ]
+    },
+    {
+      "id": "south_lower",
+      "name": "남서 늪지→남동 하류 우회로",
+      "color": "#9c7c56",
+      "waypoints": [
+        {
+          "x": 42,
+          "y": 595
+        },
+        {
+          "x": 212,
+          "y": 595
+        },
+        {
+          "x": 212,
+          "y": 455
+        },
+        {
+          "x": 416,
+          "y": 455
+        },
+        {
+          "x": 416,
+          "y": 705
+        },
+        {
+          "x": 822,
+          "y": 705
+        },
+        {
+          "x": 862,
+          "y": 645
+        },
+        {
+          "x": 1076,
+          "y": 645
+        },
+        {
+          "x": 1381,
+          "y": 645
+        },
+        {
+          "x": 1381,
+          "y": 455
+        },
+        {
+          "x": 1448,
+          "y": 275
+        }
+      ]
+    }
+  ],
+  "buildNodes": [
+    {
+      "id": "N1",
+      "label": "N1",
+      "position": {
+        "x": 154,
+        "y": 250
+      }
+    },
+    {
+      "id": "N2",
+      "label": "N2",
+      "position": {
+        "x": 358,
+        "y": 250
+      }
+    },
+    {
+      "id": "N3",
+      "label": "N3",
+      "position": {
+        "x": 518,
+        "y": 240
+      }
+    },
+    {
+      "id": "N4",
+      "label": "N4",
+      "position": {
+        "x": 371,
+        "y": 400
+      }
+    },
+    {
+      "id": "N5",
+      "label": "N5",
+      "position": {
+        "x": 547,
+        "y": 430
+      }
+    },
+    {
+      "id": "N6",
+      "label": "N6",
+      "position": {
+        "x": 116,
+        "y": 540
+      }
+    },
+    {
+      "id": "N7",
+      "label": "N7",
+      "position": {
+        "x": 314,
+        "y": 575
+      }
+    },
+    {
+      "id": "N9",
+      "label": "N9",
+      "position": {
+        "x": 531,
+        "y": 645
+      }
+    },
+    {
+      "id": "N10",
+      "label": "N10",
+      "position": {
+        "x": 754,
+        "y": 645
+      }
+    },
+    {
+      "id": "N11",
+      "label": "N11",
+      "position": {
+        "x": 769,
+        "y": 470
+      }
+    },
+    {
+      "id": "N13",
+      "label": "N13",
+      "position": {
+        "x": 816,
+        "y": 222
+      }
+    },
+    {
+      "id": "N15",
+      "label": "N15",
+      "position": {
+        "x": 989,
+        "y": 220
+      }
+    },
+    {
+      "id": "N16",
+      "label": "N16",
+      "position": {
+        "x": 971,
+        "y": 325
+      }
+    },
+    {
+      "id": "N17",
+      "label": "N17",
+      "position": {
+        "x": 1158,
+        "y": 183
+      }
+    },
+    {
+      "id": "N18",
+      "label": "N18",
+      "position": {
+        "x": 1140,
+        "y": 340
+      }
+    },
+    {
+      "id": "N20",
+      "label": "N20",
+      "position": {
+        "x": 1011,
+        "y": 590
+      }
+    },
+    {
+      "id": "N21",
+      "label": "N21",
+      "position": {
+        "x": 1120,
+        "y": 590
+      }
+    },
+    {
+      "id": "N23",
+      "label": "N23",
+      "position": {
+        "x": 1281,
+        "y": 205
+      }
+    },
+    {
+      "id": "N24",
+      "label": "N24",
+      "position": {
+        "x": 1296,
+        "y": 427
+      }
+    },
+    {
+      "id": "N25",
+      "label": "N25",
+      "position": {
+        "x": 1092,
+        "y": 428
+      }
+    },
+    {
+      "id": "N27",
+      "label": "N27",
+      "position": {
+        "x": 676,
+        "y": 277
+      }
+    },
+    {
+      "id": "N28",
+      "label": "N28",
+      "position": {
+        "x": 1232,
+        "y": 590
+      }
+    },
+    {
+      "id": "N29",
+      "label": "N29",
+      "position": {
+        "x": 1466,
+        "y": 565
+      }
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "mechanic_city",
+  "name": "메카닉 시티 (Mechanic City)",
+  "theme": "mechanic",
+  "width": 1572,
+  "height": 800,
+  "roadWidth": 44,
+  "startingGold": 1000,
+  "startingLives": 20,
+  "heroSpawnPoint": {
+    "x": 760,
+    "y": 430
+  },
+  "exitPoint": {
+    "x": 1486,
+    "y": 185
+  },
+  "exitPoints": [
+    {
+      "x": 1486,
+      "y": 185
+    },
+    {
+      "x": 1486,
+      "y": 635
+    }
+  ],
+  "spawnPortals": [
+    {
+      "id": "portal_north",
+      "name": "북서 메카 게이트",
+      "position": {
+        "x": 46,
+        "y": 115
+      }
+    },
+    {
+      "id": "portal_south",
+      "name": "남서 메카 게이트",
+      "position": {
+        "x": 46,
+        "y": 675
+      }
+    }
+  ],
+  "chokePoint": {
+    "id": "center_spine_hub",
+    "label": "중앙 남북 연결 교차로",
+    "position": {
+      "x": 760,
+      "y": 430
+    },
+    "radius": 52
+  },
+  "chokePoints": [
+    {
+      "id": "west_spine_hub",
+      "label": "서부 남북 연결 교차로",
+      "position": {
+        "x": 230,
+        "y": 430
+      },
+      "radius": 48
+    },
+    {
+      "id": "center_spine_hub",
+      "label": "중앙 남북 연결 교차로",
+      "position": {
+        "x": 760,
+        "y": 430
+      },
+      "radius": 52
+    },
+    {
+      "id": "east_spine_hub",
+      "label": "동부 남북 연결 교차로",
+      "position": {
+        "x": 1300,
+        "y": 430
+      },
+      "radius": 52
+    }
+  ],
+  "rivers": [],
+  "bridges": [],
+  "obstacles": [
+    {
+      "id": "mech_nw_reactor",
+      "kind": "cliff",
+      "position": { "x": 100, "y": 295 },
+      "radiusX": 42,
+      "radiusY": 30,
+      "rotation": 0
+    },
+    {
+      "id": "mech_sw_reactor",
+      "kind": "cliff",
+      "position": { "x": 100, "y": 485 },
+      "radiusX": 42,
+      "radiusY": 30,
+      "rotation": 0
+    },
+    {
+      "id": "mech_ne_turbine",
+      "kind": "ruin",
+      "position": { "x": 1170, "y": 48 },
+      "radiusX": 46,
+      "radiusY": 24,
+      "rotation": 0
+    },
+    {
+      "id": "mech_se_turbine",
+      "kind": "ruin",
+      "position": { "x": 1390, "y": 730 },
+      "radiusX": 46,
+      "radiusY": 24,
+      "rotation": 0
+    },
+    {
+      "id": "mech_north_pylons",
+      "kind": "trees",
+      "position": { "x": 625, "y": 45 },
+      "radiusX": 48,
+      "radiusY": 22,
+      "rotation": 0
+    },
+    {
+      "id": "mech_south_pylons",
+      "kind": "trees",
+      "position": { "x": 360, "y": 745 },
+      "radiusX": 48,
+      "radiusY": 22,
+      "rotation": 0
+    }
+  ],
+  "paths": [
+    {
+      "id": "north_upper",
+      "name": "북서→중앙→북동 하이웨이",
+      "color": "#38bdf8",
+      "waypoints": [
+        { "x": 46, "y": 115 },
+        { "x": 230, "y": 115 },
+        { "x": 230, "y": 235 },
+        { "x": 490, "y": 235 },
+        { "x": 490, "y": 115 },
+        { "x": 760, "y": 115 },
+        { "x": 760, "y": 255 },
+        { "x": 1040, "y": 255 },
+        { "x": 1040, "y": 120 },
+        { "x": 1300, "y": 120 },
+        { "x": 1300, "y": 185 },
+        { "x": 1486, "y": 185 }
+      ]
+    },
+    {
+      "id": "north_lower",
+      "name": "북서→서부·중앙·동부 남북도로→남동",
+      "color": "#38bdf8",
+      "waypoints": [
+        { "x": 46, "y": 115 },
+        { "x": 230, "y": 115 },
+        { "x": 230, "y": 430 },
+        { "x": 760, "y": 430 },
+        { "x": 1300, "y": 430 },
+        { "x": 1300, "y": 635 },
+        { "x": 1486, "y": 635 }
+      ]
+    },
+    {
+      "id": "south_upper",
+      "name": "남서→서부·중앙·동부 남북도로→북동",
+      "color": "#38bdf8",
+      "waypoints": [
+        { "x": 46, "y": 675 },
+        { "x": 230, "y": 675 },
+        { "x": 230, "y": 430 },
+        { "x": 760, "y": 430 },
+        { "x": 760, "y": 255 },
+        { "x": 1300, "y": 255 },
+        { "x": 1300, "y": 185 },
+        { "x": 1486, "y": 185 }
+      ]
+    },
+    {
+      "id": "south_lower",
+      "name": "남서→중앙→남동 하이웨이",
+      "color": "#38bdf8",
+      "waypoints": [
+        { "x": 46, "y": 675 },
+        { "x": 490, "y": 675 },
+        { "x": 490, "y": 565 },
+        { "x": 760, "y": 565 },
+        { "x": 760, "y": 675 },
+        { "x": 1040, "y": 675 },
+        { "x": 1040, "y": 580 },
+        { "x": 1300, "y": 580 },
+        { "x": 1300, "y": 635 },
+        { "x": 1486, "y": 635 }
+      ]
+    }
+  ],
+  "buildNodes": [
+    { "id": "M1", "label": "M1", "position": { "x": 140, "y": 200 } },
+    { "id": "M2", "label": "M2", "position": { "x": 140, "y": 390 } },
+    { "id": "M3", "label": "M3", "position": { "x": 140, "y": 580 } },
+    { "id": "M4", "label": "M4", "position": { "x": 360, "y": 145 } },
+    { "id": "M5", "label": "M5", "position": { "x": 360, "y": 330 } },
+    { "id": "M6", "label": "M6", "position": { "x": 360, "y": 550 } },
+    { "id": "M7", "label": "M7", "position": { "x": 625, "y": 205 } },
+    { "id": "M8", "label": "M8", "position": { "x": 625, "y": 335 } },
+    { "id": "M9", "label": "M9", "position": { "x": 625, "y": 498 } },
+    { "id": "M10", "label": "M10", "position": { "x": 625, "y": 650 } },
+    { "id": "M11", "label": "M11", "position": { "x": 900, "y": 165 } },
+    { "id": "M12", "label": "M12", "position": { "x": 850, "y": 342 } },
+    { "id": "M13", "label": "M13", "position": { "x": 955, "y": 342 } },
+    { "id": "M14", "label": "M14", "position": { "x": 850, "y": 550 } },
+    { "id": "M15", "label": "M15", "position": { "x": 955, "y": 550 } },
+    { "id": "M16", "label": "M16", "position": { "x": 1170, "y": 187 } },
+    { "id": "M17", "label": "M17", "position": { "x": 1125, "y": 342 } },
+    { "id": "M18", "label": "M18", "position": { "x": 1220, "y": 342 } },
+    { "id": "M19", "label": "M19", "position": { "x": 1125, "y": 505 } },
+    { "id": "M20", "label": "M20", "position": { "x": 1220, "y": 505 } },
+    { "id": "M21", "label": "M21", "position": { "x": 1170, "y": 670 } },
+    { "id": "M22", "label": "M22", "position": { "x": 1390, "y": 275 } },
+    { "id": "M23", "label": "M23", "position": { "x": 1390, "y": 365 } },
+    { "id": "M24", "label": "M24", "position": { "x": 1390, "y": 455 } },
+    { "id": "M25", "label": "M25", "position": { "x": 1390, "y": 545 } }
+  ]
+}

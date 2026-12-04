@@ -1,0 +1,147 @@
+{
+  "scaling": {
+    "hpGrowthPerWave": 1.15,
+    "damageGrowthPerWave": 1.09,
+    "countGrowthPerWave": 1.08,
+    "goldGrowthPerWave": 1.04,
+    "bossEveryNWaves": 5,
+    "rewardCardEveryNWaves": 5,
+    "maxWaves": 200,
+    "wavePrepSeconds": 8,
+    "waveWarningSeconds": 8,
+    "laneIntervalMinSeconds": 20,
+    "laneIntervalMaxSeconds": 30,
+    "earlyCallBonusBase": 23,
+    "earlyCallBonusPerSecond": 3
+  },
+  "rewardCards": [
+    {
+      "id": "card_archer_range",
+      "title": "명사수의 조준경",
+      "icon": "🏹",
+      "description": "모든 궁수 타워의 사거리가 영구적으로 +15% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "archerRangeMult",
+      "effectValue": 0.15
+    },
+    {
+      "id": "card_barracks_respawn",
+      "title": "신속 징집령",
+      "icon": "🛡️",
+      "description": "병영 병사들의 부활 대기 시간이 영구적으로 20% 감소합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "barracksRespawnMult",
+      "effectValue": 0.2
+    },
+    {
+      "id": "card_t4_discount",
+      "title": "왕실 기술 지원",
+      "icon": "👑",
+      "description": "모든 타워의 4티어 최종 진화 비용이 영구적으로 20% 감소합니다.",
+      "category": "stat_boost",
+      "rarity": "epic",
+      "effectKey": "t4EvolutionDiscount",
+      "effectValue": 0.2
+    },
+    {
+      "id": "card_mage_dmg",
+      "title": "비전 공명",
+      "icon": "🔮",
+      "description": "모든 마법사 타워의 공격력이 영구적으로 +20% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "mageDamageMult",
+      "effectValue": 0.2
+    },
+    {
+      "id": "card_artillery_splash",
+      "title": "대구경 포탄",
+      "icon": "💣",
+      "description": "모든 포병 타워의 폭발 스플래시 범위가 영구적으로 +25% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "artillerySplashMult",
+      "effectValue": 0.25
+    },
+    {
+      "id": "card_tower_dmg",
+      "title": "전초기지 화력 증강",
+      "icon": "⚔️",
+      "description": "모든 타워의 공격력이 영구적으로 +12% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "common",
+      "effectKey": "towerDamageMult",
+      "effectValue": 0.12
+    },
+    {
+      "id": "card_tower_spd",
+      "title": "정밀 장전 기어",
+      "icon": "⚙️",
+      "description": "모든 타워의 공격 속도가 영구적으로 +10% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "common",
+      "effectKey": "towerAttackSpeedMult",
+      "effectValue": 0.1
+    },
+    {
+      "id": "card_gold_bonus",
+      "title": "왕실 보급선 확충",
+      "icon": "💰",
+      "description": "적 처치 시 골드 획득량이 영구적으로 +15% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "goldGainMult",
+      "effectValue": 0.15
+    },
+    {
+      "id": "card_potion_pack",
+      "title": "치유의 물약 보급",
+      "icon": "🧪",
+      "description": "전장 소모품 [치유의 물약] 2개를 보관함으로 획득합니다.",
+      "category": "consumable",
+      "rarity": "common",
+      "grantConsumableId": "healing_potion",
+      "grantConsumableCharges": 2
+    },
+    {
+      "id": "card_frost_pack",
+      "title": "빙결 폭탄 보급",
+      "icon": "❄️",
+      "description": "전장 소모품 [빙결 폭탄] 2개를 보관함으로 획득합니다.",
+      "category": "consumable",
+      "rarity": "rare",
+      "grantConsumableId": "frost_bomb",
+      "grantConsumableCharges": 2
+    },
+    {
+      "id": "card_horn_pack",
+      "title": "황금의 나팔 보급",
+      "icon": "🎺",
+      "description": "전장 소모품 [황금의 나팔] 1개를 보관함으로 획득합니다.",
+      "category": "consumable",
+      "rarity": "rare",
+      "grantConsumableId": "golden_horn",
+      "grantConsumableCharges": 1
+    },
+    {
+      "id": "card_thunder_pack",
+      "title": "천둥 심판서 보급",
+      "icon": "⚡",
+      "description": "전장 소모품 [천둥 심판서] 2개를 보관함으로 획득합니다.",
+      "category": "consumable",
+      "rarity": "rare",
+      "grantConsumableId": "thunder_scroll",
+      "grantConsumableCharges": 2
+    },
+    {
+      "id": "card_random_equip",
+      "title": "고대 영웅 유물 상자",
+      "icon": "🎁",
+      "description": "무작위 영웅 장비 1종을 즉시 획득합니다. (이미 보유한 장비 획득 시 자동 레벨업!)",
+      "category": "random_equipment",
+      "rarity": "epic"
+    }
+  ]
+}
