@@ -125,6 +125,8 @@ export interface HeroComputedStats {
   passiveCombatRegenPerSec: number;
   skillCooldownMult: number;
   skillDamageMult: number;
+  skillRadiusMult: number;
+  skillDurationMult: number;
   xpGainMult: number;
   auraGoldBonus: number;
   auraGoldRadius: number;

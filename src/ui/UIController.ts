@@ -15,9 +15,11 @@ import {
   TOWER_CONFIGS,
   TOWER_LIST,
   WAVE_SCALING_CONFIG,
+  getHeroSkillUnlockLevel,
   getOverclockCost,
   getReinforcementStats,
   getTowerStats,
+  isHeroSkillUnlocked,
 } from '../config';
 import type { GameEngine } from '../core/GameEngine';
 import {
@@ -664,19 +666,27 @@ export class UIController {
             .map((sk, idx) => {
               const slotNum = (idx + 1) as HeroSkillSlot;
               const hotkey = skillHotkeys[idx] ?? String(slotNum);
+              const unlockLv = getHeroSkillUnlockLevel(slotNum);
+              const unlocked = isHeroSkillUnlocked(hero.level, slotNum);
               const cd = hero.skillCooldowns[idx];
-              const onCd = cd > 0 || !hero.isAlive;
+              const baseCd = sk.id === 'sacred_bastion' && hero.level >= 100 ? 12 : sk.cooldown;
+              const effectiveCd = Math.max(1, Math.round(baseCd * computed.skillCooldownMult));
+              const disabled = !unlocked || cd > 0 || !hero.isAlive;
               const isTargeting =
+                unlocked &&
                 state.interactionMode.type === 'cast_skill' &&
                 state.interactionMode.skillSlot === slotNum;
+              const titleText = unlocked
+                ? `[${hotkey}] ${sk.name}: ${sk.description}`
+                : `[잠금 · Lv.${unlockLv} 해금] ${sk.name}: ${sk.description}`;
               return `
-                <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${onCd ? 'disabled' : ''} title="[${hotkey}] ${sk.name}: ${sk.description}">
+                <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''} ${unlocked ? '' : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${disabled ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
                   <span class="hotkey-badge">${hotkey}</span>
-                  <span class="charge-badge" style="background:#1e3a8a">${sk.cooldown}s</span>
-                  <span class="slot-icon">${slotNum === 3 ? '🌟' : '⚡'}</span>
-                  <span class="slot-name" style="color:${heroCfg.accentColor}">${sk.name}</span>
-                  <span class="slot-desc">${summarizeDesc(sk.description)}</span>
-                  ${cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : ''}
+                  <span class="charge-badge" style="background:${unlocked ? '#1e3a8a' : '#334155'}">${unlocked ? `${effectiveCd}s` : `Lv.${unlockLv}`}</span>
+                  <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
+                  <span class="slot-name" style="color:${unlocked ? heroCfg.accentColor : '#94a3b8'}">${sk.name}</span>
+                  <span class="slot-desc">${unlocked ? summarizeDesc(sk.description) : `${unlockLv}레벨 해금`}</span>
+                  ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒 Lv.${unlockLv}</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : ''}
                 </button>
               `;
             })
@@ -1719,17 +1729,18 @@ export class UIController {
             <div class="desc-text">${chosen.passive.description}</div>
           </div>
           ${chosen.skills
-            .map(
-              (sk, idx) => `
+            .map((sk, idx) => {
+              const unlockLv = getHeroSkillUnlockLevel((idx + 1) as HeroSkillSlot);
+              return `
               <div class="skill-item">
                 <div class="build-option-top">
                   <strong>[${skillHotkeys[idx]}] ${sk.name}</strong>
-                  <span class="badge">CD ${sk.cooldown}s</span>
+                  <span class="badge">Lv.${unlockLv} 해금 · CD ${sk.cooldown}s</span>
                 </div>
                 <div class="desc-text">${sk.description}</div>
               </div>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       </div>

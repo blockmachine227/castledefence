@@ -203,13 +203,30 @@ export function getReinforcementStats(
   return branch === 'archer' ? REINFORCEMENT_CONFIG.lv3Archer : REINFORCEMENT_CONFIG.lv3Tank;
 }
 
+export const HERO_SKILL_UNLOCK_LEVELS: Record<1 | 2 | 3, number> = {
+  1: 5,
+  2: 10,
+  3: 15,
+};
+
+export function getHeroSkillUnlockLevel(slot: 1 | 2 | 3): number {
+  return HERO_SKILL_UNLOCK_LEVELS[slot];
+}
+
+export function isHeroSkillUnlocked(heroLevel: number, slot: 1 | 2 | 3): boolean {
+  return heroLevel >= HERO_SKILL_UNLOCK_LEVELS[slot];
+}
+
 export const HERO_LEVELING_CONFIG = {
   maxLevel: 100,
   /** XP required to advance from level i (1-indexed) to i+1 */
   xpTable: [0, 45, 70, 100, 140, 185, 235, 290, 350, 420],
   hpPctPerLevel: 0.16,
   damagePctPerLevel: 0.16,
-  skillDamagePctPerLevel: 0.14,
+  skillDamagePctPerLevel: 0.16,
+  skillCooldownPctPerLevel: 0.005,
+  skillRadiusPctPerLevel: 0.006,
+  skillDurationPctPerLevel: 0.007,
   attackSpeedPctPerLevel: 0.035,
   armorPerLevel: 0.018,
   regenPctPerLevel: 0.14,

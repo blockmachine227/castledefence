@@ -12,10 +12,12 @@ import {
   SHOP_CONFIG,
   TOWER_CONFIGS,
   WAVE_SCALING_CONFIG,
+  getHeroSkillUnlockLevel,
   getHeroXpToNext,
   getOverclockCost,
   getReinforcementStats,
   getTowerStats,
+  isHeroSkillUnlocked,
 } from '../config';
 import type {
   ConsumableId,
@@ -469,6 +471,10 @@ export class GameEngine {
     const totalSkillDmgMult =
       (1 + lvlBonus * lc.skillDamagePctPerLevel) * (1 + skillDmgPct + terrakSkillBonus);
 
+    const levelCdr = Math.min(0.4, lvlBonus * lc.skillCooldownPctPerLevel);
+    const skillRadiusMult = 1 + Math.min(0.5, lvlBonus * lc.skillRadiusPctPerLevel);
+    const skillDurationMult = 1 + Math.min(0.6, lvlBonus * lc.skillDurationPctPerLevel);
+
     return {
       maxHp: Math.round(base.maxHp * totalHpMult) + (hero.waveBonusMaxHp ?? 0) + (hero.absorbedMaxHp ?? 0),
       damage: Math.round(base.damage * totalDmgMult) + terrakFlatDmg,
@@ -480,8 +486,10 @@ export class GameEngine {
       critChance: clamp(critChanceBonus, 0, 0.8),
       hpRegenPerSec: Math.round(totalBaseRegen + equipRegen),
       passiveCombatRegenPerSec: fixedEquipRegen,
-      skillCooldownMult: Math.max(0.3, 1 - skillCdr),
+      skillCooldownMult: Math.max(0.25, (1 - skillCdr) * (1 - levelCdr)),
       skillDamageMult: totalSkillDmgMult,
+      skillRadiusMult,
+      skillDurationMult,
       xpGainMult: 1 + xpGainPct,
       auraGoldBonus,
       auraGoldRadius,
@@ -684,6 +692,16 @@ export class GameEngine {
         '#fde047',
         { fontSize: 16, scalePop: true, vy: -34 },
       );
+      const unlockedSlot = hero.level === 5 ? 1 : hero.level === 10 ? 2 : hero.level === 15 ? 3 : null;
+      if (unlockedSlot) {
+        const unlockedSk = HERO_MAP[hero.configId].skills[unlockedSlot - 1];
+        this.spawnFloatingText(
+          `🔓 [${unlockedSlot}번 스킬] ${unlockedSk.name} 해금!`,
+          { x: hero.position.x, y: hero.position.y - 46 },
+          '#4ade80',
+          { fontSize: 15, scalePop: true, vy: -30 },
+        );
+      }
       this.emitSound('evolve');
     }
 
@@ -2506,6 +2524,11 @@ export class GameEngine {
     if (this.state.phase !== 'playing') return false;
     const hero = this.state.hero;
     if (!hero || !hero.isAlive) return false;
+    if (!isHeroSkillUnlocked(hero.level, skillSlot)) {
+      const reqLv = getHeroSkillUnlockLevel(skillSlot);
+      this.spawnFloatingText(`🔒 ${reqLv}레벨에 해금됩니다!`, hero.position, '#fca5a5');
+      return false;
+    }
     if (hero.skillCooldowns[skillSlot - 1] > 0) return false;
 
     this.state.activeOverlay = 'none';
@@ -3320,12 +3343,31 @@ export class GameEngine {
       return false;
     }
     const idx = skillSlot - 1;
+    if (!isHeroSkillUnlocked(hero.level, skillSlot)) {
+      if (!isAutoCast) {
+        const reqLv = getHeroSkillUnlockLevel(skillSlot);
+        this.spawnFloatingText(`🔒 ${reqLv}레벨에 해금됩니다!`, hero.position, '#fca5a5');
+      }
+      return false;
+    }
     if (hero.skillCooldowns[idx] > 0) return false;
 
     const cfg = HERO_MAP[hero.configId];
-    const skill = cfg.skills[idx];
+    const rawSkill = cfg.skills[idx];
     const computed = this.getHeroComputedStats();
     if (!computed) return false;
+
+    const skill = {
+      ...rawSkill,
+      radius:
+        rawSkill.radius !== undefined
+          ? Math.round(rawSkill.radius * computed.skillRadiusMult)
+          : undefined,
+      duration:
+        rawSkill.duration !== undefined
+          ? Number((rawSkill.duration * computed.skillDurationMult).toFixed(2))
+          : undefined,
+    };
 
     const ignisPassiveBoost =
       hero.configId === 'ignis' && hero.passiveBuffTimer > 0
@@ -6047,6 +6089,7 @@ export class GameEngine {
           (((hero.autoSkillNextSlot + 1) % 3) + 1) as HeroSkillSlot,
         ];
         for (const slot of order) {
+          if (!isHeroSkillUnlocked(hero.level, slot)) continue;
           if (hero.skillCooldowns[slot - 1] > 0) continue;
           const sk = cfg.skills[slot - 1];
           // Terrak's Last Bastion is manual-only (never auto-cast)
