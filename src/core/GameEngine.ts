@@ -5264,9 +5264,7 @@ export class GameEngine {
       );
     }
 
-    const baseCooldown =
-      skill.id === 'sacred_bastion' && hero.level >= 100 ? 12 : skill.cooldown;
-    hero.skillCooldowns[idx] = baseCooldown * computed.skillCooldownMult;
+    hero.skillCooldowns[idx] = skill.cooldown * computed.skillCooldownMult;
     this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerSkillCast);
     if (!isAutoCast) {
       this.state.interactionMode = { type: 'default' };

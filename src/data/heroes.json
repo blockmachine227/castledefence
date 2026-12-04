@@ -39,36 +39,42 @@
         "slot": 1,
         "name": "방패 강타",
         "description": "즉시 발동: 반경 105 내 적들에게 140 물리 피해 + 3초 기절 + 4초간 물리 방어 25% 감소.",
-        "cooldown": 8,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 42,
         "radius": 105,
         "damage": 140,
         "damageType": "physical",
-        "duration": 3.0,
-        "values": { "armorShred": 0.25 }
+        "duration": 3,
+        "values": {
+          "armorShred": 0.25
+        }
       },
       {
         "id": "unyielding_shout",
         "slot": 2,
         "name": "불굴의 외침",
         "description": "즉시 발동: 반경 145 내 최대 5명 강제 도발 + 90 충격파 피해 + 5초간 받는 피해 50% 감소 + 본인 체력 15% 회복.",
-        "cooldown": 15,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 42,
         "radius": 145,
         "damage": 90,
         "damageType": "physical",
-        "duration": 5.0,
-        "values": { "maxTargets": 5, "damageReduction": 0.5, "healRatio": 0.15 }
+        "duration": 5,
+        "values": {
+          "maxTargets": 5,
+          "damageReduction": 0.5,
+          "healRatio": 0.15
+        }
       },
       {
         "id": "sacred_bastion",
         "slot": 3,
         "name": "신성한 결계",
-        "description": "즉시 발동: 반경 180 내 적들에게 205 방어 무시 신성 폭발 + 2.5초 둔화(50%), 5초간 최대 5명 저지 및 범위 내 아군 체력 60% 회복 (Lv.100 시 쿨타임 12초, 10초간 모든 아군 병사 체력 100배·공격력 100배·공속 5배).",
+        "description": "즉시 발동: 반경 180 내 적들에게 205 방어 무시 신성 폭발 + 2.5초 둔화(50%), 5초간 최대 5명 저지 및 범위 내 아군 체력 60% 회복 (Lv.100 시 10초간 모든 아군 병사 체력 100배·공격력 100배·공속 5배).",
         "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
@@ -77,7 +83,12 @@
         "damage": 205,
         "damageType": "true",
         "duration": 2.5,
-        "values": { "healRatio": 0.6, "slowRatio": 0.5, "blockDuration": 5.0, "blockCapacity": 5 }
+        "values": {
+          "healRatio": 0.6,
+          "slowRatio": 0.5,
+          "blockDuration": 5,
+          "blockCapacity": 5
+        }
       }
     ]
   },
@@ -122,7 +133,7 @@
         "slot": 1,
         "name": "화살비",
         "description": "사거리 220 내 지정 위치에 3.5초간 광역 물리 피해(초당 72) + 이동속도 50% 감소.",
-        "cooldown": 10,
+        "cooldown": 12,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 220,
@@ -130,14 +141,16 @@
         "damage": 72,
         "damageType": "physical",
         "duration": 3.5,
-        "values": { "slowRatio": 0.5 }
+        "values": {
+          "slowRatio": 0.5
+        }
       },
       {
         "id": "piercing_shot",
         "slot": 2,
         "name": "관통 사격",
         "description": "즉시 발동: 사거리 220 내 가장 가까운 적 방향으로 일직선상의 모든 적을 꿰뚫는 방어 무시 치명타 화살(195) 발사.",
-        "cooldown": 11,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 220,
@@ -149,14 +162,18 @@
         "slot": 3,
         "name": "폭풍 일제사격",
         "description": "즉시 발동: 사거리 220 내 적을 향해 방관 50% 치명타 독화살(145 피해 + 3.5초 중독 초당 24) 4발을 동시에 일제 발사.",
-        "cooldown": 15,
+        "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 220,
         "damage": 145,
         "damageType": "physical",
         "duration": 3.5,
-        "values": { "maxTargets": 4, "poisonDps": 24, "armorPen": 0.5 }
+        "values": {
+          "maxTargets": 4,
+          "poisonDps": 24,
+          "armorPen": 0.5
+        }
       }
     ]
   },
@@ -189,7 +206,7 @@
       "name": "마력 증폭",
       "description": "스킬 사용 시 4초간 마법 공격력이 45% 증가합니다.",
       "values": {
-        "duration": 4.0,
+        "duration": 4,
         "damageBonus": 0.45,
         "autoCastInterval": 15
       }
@@ -200,30 +217,36 @@
         "slot": 1,
         "name": "잎날 폭풍",
         "description": "사거리 180 내 지정 위치(반경 105)로 날카로운 나뭇잎 회오리를 발사해 경로 및 범위 내 적(지상·공중)에게 145 마법 피해 + 3초 출혈 독(초당 24).",
-        "cooldown": 9,
+        "cooldown": 12,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 180,
         "radius": 105,
         "damage": 145,
         "damageType": "magic",
-        "duration": 3.0,
-        "values": { "poisonDps": 24 }
+        "duration": 3,
+        "values": {
+          "poisonDps": 24
+        }
       },
       {
         "id": "bramble_wall",
         "slot": 2,
         "name": "가시나무 장벽",
         "description": "사거리 180 내 지정 위치에 5초간 일직선 가시덤불 벽(폭 124)을 생성해 지상 적의 이동을 차단(속박)하고 즉시 85 + 접촉 시 초당 75 마법 피해.",
-        "cooldown": 14,
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "ground",
         "range": 180,
         "radius": 62,
         "damage": 85,
         "damageType": "magic",
-        "duration": 5.0,
-        "values": { "tickDps": 75, "wallLength": 124, "wallThickness": 36 }
+        "duration": 5,
+        "values": {
+          "tickDps": 75,
+          "wallLength": 124,
+          "wallThickness": 36
+        }
       },
       {
         "id": "carnivorous_bloom",
@@ -238,7 +261,12 @@
         "damage": 175,
         "damageType": "magic",
         "duration": 4.2,
-        "values": { "pullDuration": 1.25, "devourDps": 58, "mrShred": 0.35, "executeThreshold": 0.18 }
+        "values": {
+          "pullDuration": 1.25,
+          "devourDps": 58,
+          "mrShred": 0.35,
+          "executeThreshold": 0.18
+        }
       }
     ]
   },
@@ -281,7 +309,7 @@
         "slot": 1,
         "name": "질풍참",
         "description": "즉시 발동: 사거리 42 내 전방 급습하며 경로(폭 72)의 적들에게 155 치명타 물리 피해.",
-        "cooldown": 8,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 42,
@@ -294,22 +322,24 @@
         "slot": 2,
         "name": "검무 (Blade Dance)",
         "description": "즉시 발동: 3초간 무적 상태로 반경 115 주변 적들에게 6회 연속 베기(회당 62 물리 피해).",
-        "cooldown": 15,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 42,
         "radius": 115,
         "damage": 62,
         "damageType": "physical",
-        "duration": 3.0,
-        "values": { "slashes": 6 }
+        "duration": 3,
+        "values": {
+          "slashes": 6
+        }
       },
       {
         "id": "crimson_crescent",
         "slot": 3,
         "name": "참격파",
         "description": "즉시 발동: 전방으로 거대한 붉은 검기(폭 95)를 날려 지상·공중 적에게 225 방어 무시 치명타 + 1.8초 기절.",
-        "cooldown": 16,
+        "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 42,
@@ -351,7 +381,7 @@
         "splashRadius": 40,
         "splashRatio": 0.5,
         "burnDps": 14,
-        "burnDuration": 3.0,
+        "burnDuration": 3,
         "autoCastInterval": 20
       }
     },
@@ -361,30 +391,36 @@
         "slot": 1,
         "name": "화염 대검격",
         "description": "즉시 발동: 용암 대검을 휘둘러 반경 95 내 지상 모든 적에게 145 마법 피해 + 4초간 초당 28 화상 부여.",
-        "cooldown": 8,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 42,
         "radius": 95,
         "damage": 145,
         "damageType": "magic",
-        "duration": 4.0,
-        "values": { "burnDps": 28 }
+        "duration": 4,
+        "values": {
+          "burnDps": 28
+        }
       },
       {
         "id": "magma_eruption",
         "slot": 2,
         "name": "용암 분출",
         "description": "사거리 42 내 지정 위치(반경 130)에 용암을 분출시켜 지상 적에게 155 마법 피해 + 4초간 용암 지대(초당 46 피해, 이속 40% 감소) 생성.",
-        "cooldown": 14,
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "ground",
         "range": 42,
         "radius": 130,
         "damage": 155,
         "damageType": "magic",
-        "duration": 4.0,
-        "values": { "zoneDps": 46, "slowRatio": 0.4, "burnDps": 24 }
+        "duration": 4,
+        "values": {
+          "zoneDps": 46,
+          "slowRatio": 0.4,
+          "burnDps": 24
+        }
       },
       {
         "id": "supernova_burst",
@@ -399,7 +435,11 @@
         "damage": 155,
         "damageType": "magic",
         "duration": 2.2,
-        "values": { "burnDps": 36, "burnDuration": 5.0, "healRatio": 0.3 }
+        "values": {
+          "burnDps": 36,
+          "burnDuration": 5,
+          "healRatio": 0.3
+        }
       }
     ]
   },
@@ -445,7 +485,7 @@
         "slot": 1,
         "name": "묠니르 투척",
         "description": "즉시 발동: 사거리 300 내 전방(폭 85) 지상·공중 적들에게 140 마법 피해 + 1.4초 감전 기절.",
-        "cooldown": 8,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 300,
@@ -459,15 +499,17 @@
         "slot": 2,
         "name": "천둥 강타",
         "description": "즉시 발동: 묠니르로 지면을 강타해 반경 145 내 지상 모든 적에게 135 마법 피해 + 2.0초 기절 + 물리 방어 30% 감소.",
-        "cooldown": 13,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 46,
         "radius": 145,
         "damage": 135,
         "damageType": "magic",
-        "duration": 2.0,
-        "values": { "armorShred": 0.3 }
+        "duration": 2,
+        "values": {
+          "armorShred": 0.3
+        }
       },
       {
         "id": "bifrost_tempest",
@@ -523,7 +565,7 @@
         "slot": 1,
         "name": "지옥마 돌진",
         "description": "즉시 발동: 사거리 200 내 전방 돌진하며 경로(폭 82)의 지상 적들에게 145 마법 피해 + 1.4초 기절 + 지옥화상 부여.",
-        "cooldown": 8,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 200,
@@ -531,22 +573,28 @@
         "damage": 145,
         "damageType": "magic",
         "duration": 1.4,
-        "values": { "burnDps": 24, "burnDuration": 3.5 }
+        "values": {
+          "burnDps": 24,
+          "burnDuration": 3.5
+        }
       },
       {
         "id": "soul_scythe",
         "slot": 2,
         "name": "사신의 낫 베기",
         "description": "즉시 발동: 사슬 낫을 360° 휘둘러 반경 100 내 지상 모든 적에게 140 마법 피해 + 마법 저항 35% 감소 + 적중당 체력 40 흡수.",
-        "cooldown": 13,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "ground",
         "range": 54,
         "radius": 100,
         "damage": 140,
         "damageType": "magic",
-        "duration": 4.0,
-        "values": { "mrShred": 0.35, "healPerHit": 40 }
+        "duration": 4,
+        "values": {
+          "mrShred": 0.35,
+          "healPerHit": 40
+        }
       },
       {
         "id": "hellgate_stampede",
@@ -561,7 +609,12 @@
         "damage": 215,
         "damageType": "magic",
         "duration": 4.5,
-        "values": { "stunDuration": 2.0, "zoneDps": 42, "slowRatio": 0.4, "burnDps": 26 }
+        "values": {
+          "stunDuration": 2,
+          "zoneDps": 42,
+          "slowRatio": 0.4,
+          "burnDps": 26
+        }
       }
     ]
   },
@@ -610,38 +663,52 @@
         "targetDomain": "ground",
         "range": 56,
         "radius": 200,
-        "duration": 5.0,
-        "values": { "armorFloor": 0.99, "magicResistFloor": 0.9, "blockCapacity": 10, "reflectRatio": 0.5 }
+        "duration": 5,
+        "values": {
+          "armorFloor": 0.99,
+          "magicResistFloor": 0.9,
+          "blockCapacity": 10,
+          "reflectRatio": 0.5
+        }
       },
       {
         "id": "shatter_burst",
         "slot": 2,
         "name": "대지진",
         "description": "즉시 발동: 지면을 강타해 반경 168 지상 적에게 175 물리 피해 + 3초 기절, 파편이 반경 168 내 모든 적에게 4초간 초당 30 지속 피해.",
-        "cooldown": 12,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 56,
         "radius": 168,
         "damage": 175,
         "damageType": "physical",
-        "duration": 3.0,
-        "values": { "innerRadius": 168, "outerRadius": 168, "shrapnelDps": 30, "shrapnelDuration": 4.0 }
+        "duration": 3,
+        "values": {
+          "innerRadius": 168,
+          "outerRadius": 168,
+          "shrapnelDps": 30,
+          "shrapnelDuration": 4
+        }
       },
       {
         "id": "arcane_boulder",
         "slot": 3,
         "name": "마력 바위",
         "description": "사거리 200 내 지정 위치로 마력 바위를 투척해 반경 150 지상·공중 적에게 175 마법 피해 + 1초 기절 + 7초간 수정 구역(초당 25 지속 피해, 이속 70% 감소) 생성.",
-        "cooldown": 17,
+        "cooldown": 20,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 200,
         "radius": 150,
         "damage": 175,
         "damageType": "magic",
-        "duration": 7.0,
-        "values": { "stunDuration": 1.0, "zoneDps": 25, "slowRatio": 0.7 }
+        "duration": 7,
+        "values": {
+          "stunDuration": 1,
+          "zoneDps": 25,
+          "slowRatio": 0.7
+        }
       }
     ]
   },
@@ -687,7 +754,7 @@
         "slot": 1,
         "name": "흑마도",
         "description": "사거리 185 내 지정 위치 반경 105에 암흑 마력탄을 폭격해 지상·공중 적에게 165 마법 피해 + 2.5초간 방어·마저 25% 감소.",
-        "cooldown": 9,
+        "cooldown": 12,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 185,
@@ -695,14 +762,16 @@
         "damage": 165,
         "damageType": "magic",
         "duration": 2.5,
-        "values": { "shred": 0.25 }
+        "values": {
+          "shred": 0.25
+        }
       },
       {
         "id": "shadow_binding_circle",
         "slot": 2,
         "name": "어둠의 주술진",
         "description": "사거리 185 내 지정 위치에 3.5초간 어둠의 마법진을 펼쳐 반경 115 지상 적들을 속박(이속 80% 둔화 + 초당 40 마법 피해).",
-        "cooldown": 14,
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "ground",
         "range": 185,
@@ -710,7 +779,9 @@
         "damage": 40,
         "damageType": "magic",
         "duration": 3.5,
-        "values": { "slowRatio": 0.8 }
+        "values": {
+          "slowRatio": 0.8
+        }
       },
       {
         "id": "dimension_obliterate",
@@ -724,7 +795,7 @@
         "radius": 140,
         "damage": 225,
         "damageType": "magic",
-        "duration": 2.0
+        "duration": 2
       }
     ]
   },
@@ -770,28 +841,33 @@
         "slot": 1,
         "name": "독성 플라스크",
         "description": "사거리 175 내 지정 위치 반경 105에 산성 플라스크를 투척해 지상·공중 적에게 135 마법 피해 + 4초간 초당 32 맹독 피해 + 이속 35% 둔화.",
-        "cooldown": 9,
+        "cooldown": 12,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 175,
         "radius": 105,
         "damage": 135,
         "damageType": "magic",
-        "duration": 4.0,
-        "values": { "poisonDps": 32, "slowRatio": 0.35 }
+        "duration": 4,
+        "values": {
+          "poisonDps": 32,
+          "slowRatio": 0.35
+        }
       },
       {
         "id": "vitality_elixir",
         "slot": 2,
         "name": "활력의 비약",
         "description": "즉시 발동: 연금 비약을 터뜨려 본인과 반경 190 내 모든 아군 병사의 체력을 최대 체력의 35% 즉시 회복.",
-        "cooldown": 14,
+        "cooldown": 16,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 175,
         "radius": 190,
-        "duration": 5.0,
-        "values": { "healRatio": 0.35 }
+        "duration": 5,
+        "values": {
+          "healRatio": 0.35
+        }
       },
       {
         "id": "transmutation_nova",
@@ -805,8 +881,11 @@
         "radius": 135,
         "damage": 0,
         "damageType": "magic",
-        "duration": 5.0,
-        "values": { "zoneDps": 40, "slowRatio": 0.5 }
+        "duration": 5,
+        "values": {
+          "zoneDps": 40,
+          "slowRatio": 0.5
+        }
       }
     ]
   },
@@ -842,7 +921,7 @@
         "splashRadius": 65,
         "splashRatio": 0.45,
         "slowRatio": 0.25,
-        "slowDuration": 2.0,
+        "slowDuration": 2,
         "autoCastInterval": 20
       }
     },
@@ -852,21 +931,21 @@
         "slot": 1,
         "name": "태양의 심판",
         "description": "사거리 165 내 지정 위치 반경 105에 태양 창을 내리꽂아 지상·공중 적에게 165 마법 피해 + 2초 기절.",
-        "cooldown": 7,
+        "cooldown": 12,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 165,
         "radius": 105,
         "damage": 165,
         "damageType": "magic",
-        "duration": 2.0
+        "duration": 2
       },
       {
         "id": "eye_of_ra",
         "slot": 2,
         "name": "라의 눈",
         "description": "사거리 165 내 지정 위치 반경 125에 4.5초간 태양 결계를 소환해 즉시 130 고정 피해 + 적 방어·마저 30% 감소 + 초당 45 태양 화상.",
-        "cooldown": 13,
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 165,
@@ -874,22 +953,31 @@
         "damage": 130,
         "damageType": "true",
         "duration": 4.5,
-        "values": { "shred": 0.3, "burnDps": 45 }
+        "values": {
+          "shred": 0.3,
+          "burnDps": 45
+        }
       },
       {
         "id": "wings_of_horus",
         "slot": 3,
         "name": "천공의 날개",
         "description": "즉시 발동: 황금 날개를 펼쳐 반경 190 적에게 260 마법 피해 + 3초 50% 둔화, 아군 체력 35% 회복 + 6초간 공속 +45%·공격력 +30%.",
-        "cooldown": 19,
+        "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 165,
         "radius": 190,
         "damage": 260,
         "damageType": "magic",
-        "duration": 6.0,
-        "values": { "healRatio": 0.35, "slowRatio": 0.5, "slowDuration": 3.0, "speedBonus": 0.45, "damageBonus": 0.3 }
+        "duration": 6,
+        "values": {
+          "healRatio": 0.35,
+          "slowRatio": 0.5,
+          "slowDuration": 3,
+          "speedBonus": 0.45,
+          "damageBonus": 0.3
+        }
       }
     ]
   },
@@ -933,7 +1021,7 @@
         "slot": 1,
         "name": "연속기탄",
         "description": "타겟팅 없이 사거리 180 내 가장 가까운 적에게 돌진해 펀치·발차기·펀치·발차기 4단 연속 동작으로 반경 95 적에게 155 마법 피해 + 1.6초 기절.",
-        "cooldown": 6,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 180,
@@ -947,7 +1035,7 @@
         "slot": 2,
         "name": "에네르기파",
         "description": "사거리 210 내 지정 위치 반경 115로 금색 에네르기파를 발사해 250 마법 피해 + 2.5초간 이속 45% 둔화·마법 저항 30% 감소.",
-        "cooldown": 12,
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "both",
         "range": 210,
@@ -955,22 +1043,30 @@
         "damage": 250,
         "damageType": "magic",
         "duration": 2.5,
-        "values": { "slowRatio": 0.45, "mrShred": 0.3 }
+        "values": {
+          "slowRatio": 0.45,
+          "mrShred": 0.3
+        }
       },
       {
         "id": "spirit_bomb",
         "slot": 3,
         "name": "원기옥",
         "description": "즉시 발동: 손을 머리 위로 모아 기를 충전한 뒤 반경 200 내 에너지 폭발로 320 고정 피해 + 2초 기절, 체력 30% 회복 + 6초간 공속 +50%·공격력 +35% (Lv.100 초사이어인 모드 시 맵 전체 적군 절반 소멸).",
-        "cooldown": 19,
+        "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 180,
         "radius": 200,
         "damage": 320,
         "damageType": "true",
-        "duration": 6.0,
-        "values": { "stunDuration": 2.0, "healRatio": 0.3, "speedBonus": 0.5, "damageBonus": 0.35 }
+        "duration": 6,
+        "values": {
+          "stunDuration": 2,
+          "healRatio": 0.3,
+          "speedBonus": 0.5,
+          "damageBonus": 0.35
+        }
       }
     ]
   }

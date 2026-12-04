@@ -669,8 +669,7 @@ export class UIController {
               const unlockLv = getHeroSkillUnlockLevel(slotNum);
               const unlocked = isHeroSkillUnlocked(hero.level, slotNum);
               const cd = hero.skillCooldowns[idx];
-              const baseCd = sk.id === 'sacred_bastion' && hero.level >= 100 ? 12 : sk.cooldown;
-              const effectiveCd = Math.max(1, Math.round(baseCd * computed.skillCooldownMult));
+              const effectiveCd = Math.max(1, Math.round(sk.cooldown * computed.skillCooldownMult));
               const disabled = !unlocked || cd > 0 || !hero.isAlive;
               const isTargeting =
                 unlocked &&
