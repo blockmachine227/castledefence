@@ -4934,8 +4934,7 @@ export class GameEngine {
       const isLv100 = hero.level >= 100;
       // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (99% physical armor, 90% magic resist, blocks up to 10 enemies)!
       const dur = isLv100 ? 10.0 : (skill.duration ?? 5.0);
-      const blockCap = skill.values?.blockCapacity ?? 10;
-      const pullRadius = skill.radius ?? 125;
+      const pullRadius = skill.radius ?? 200;
 
       hero.terrakWallTimer = Math.max(hero.terrakWallTimer, dur);
       hero.moveTarget = null;
@@ -4996,10 +4995,9 @@ export class GameEngine {
         );
       }
 
-      // Immediately intercept up to blockCap enemies (including air units at Lv.100!) within pullRadius
+      // Immediately intercept ALL enemies in radius 200 (including air units at Lv.100!) with no count limit
       let blockedCount = hero.engagedEnemyIds.length;
       for (const enemy of this.state.enemies) {
-        if (hero.engagedEnemyIds.length >= blockCap) break;
         if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
         if (enemy.blockedById !== null) continue;
         if (dist(hero.position, enemy.position) <= pullRadius + enemy.radius) {
@@ -5027,7 +5025,7 @@ export class GameEngine {
       this.spawnParticles(hero.position, 28, '#c084fc', 55, 185, 2.8, 5.8, 0.56, -45);
       this.spawnParticles(hero.position, 16, '#e9d5ff', 45, 145, 2.2, 4.6, 0.48, -35);
       this.spawnFloatingText(
-        `🧱 최후의 벽! (${dur}s 물방 99%·마저 90% · ${blockedCount}/${blockCap} 저지)`,
+        `🧱 최후의 벽! (${dur}s 물방 99%·마저 90% · ${blockedCount}명 전원 저지)`,
         hero.position,
         '#f5d0fe',
         { fontSize: 16, scalePop: true },
@@ -6151,26 +6149,26 @@ export class GameEngine {
       return;
     }
 
-    const effectiveBlockCap =
-      hero.configId === 'terrak' && hero.terrakWallTimer > 0
-        ? 10
-        : hero.configId === 'baldur' && hero.passiveBuffTimer > 0
-          ? 5
-          : cfg.stats.blockCapacity;
+    const isTerrakWallActive = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
+    const effectiveBlockCap = isTerrakWallActive
+      ? Infinity
+      : hero.configId === 'baldur' && hero.passiveBuffTimer > 0
+        ? 5
+        : cfg.stats.blockCapacity;
     if (effectiveBlockCap > 0) {
-      const interceptRadius =
-        hero.configId === 'terrak' && hero.terrakWallTimer > 0
-          ? 125
-          : hero.configId === 'baldur' && hero.passiveBuffTimer > 0
-            ? 110
-            : cfg.stats.isMelee
-              ? 68
-              : 50;
+      const interceptRadius = isTerrakWallActive
+        ? 200
+        : hero.configId === 'baldur' && hero.passiveBuffTimer > 0
+          ? 110
+          : cfg.stats.isMelee
+            ? 68
+            : 50;
+      const canInterceptAir = isTerrakWallActive && hero.level >= 100;
       while (hero.engagedEnemyIds.length < effectiveBlockCap) {
         const candidate = this.state.enemies.find(
           (e) =>
             e.hp > 0 &&
-            !e.isFlying &&
+            (canInterceptAir || !e.isFlying) &&
             e.blockedById === null &&
             dist(hero.position, e.position) <= interceptRadius,
         );

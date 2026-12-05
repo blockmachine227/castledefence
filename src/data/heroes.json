@@ -102,7 +102,7 @@
     "accentColor": "#dcfce7",
     "stats": {
       "maxHp": 400,
-      "damage": 31,
+      "damage": 34,
       "damageType": "physical",
       "attackInterval": 1.2,
       "attackRange": 220,
@@ -124,7 +124,7 @@
         "speedPerStack": 0.15,
         "armorPenPerStack": 0.1,
         "maxStacks": 5,
-        "autoCastInterval": 18
+        "autoCastInterval": 17
       }
     },
     "skills": [
@@ -187,7 +187,7 @@
     "accentColor": "#f3e8ff",
     "stats": {
       "maxHp": 380,
-      "damage": 29,
+      "damage": 32,
       "damageType": "magic",
       "attackInterval": 1.31,
       "attackRange": 180,
@@ -630,7 +630,7 @@
       "maxHp": 740,
       "damage": 75,
       "damageType": "physical",
-      "attackInterval": 1.5,
+      "attackInterval": 1.3,
       "attackRange": 56,
       "targetDomain": "ground",
       "moveSpeed": 105,
@@ -657,7 +657,7 @@
         "id": "last_bastion",
         "slot": 1,
         "name": "최후의 벽",
-        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 반경 200 내 최대 10명(지상) 저지, 적의 모든 공격의 50%를 반사합니다.",
+        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 반경 200 내 모든 적(숫자 제한 없음) 저지, 적의 모든 공격의 50%를 반사합니다.",
         "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "ground",
@@ -667,7 +667,7 @@
         "values": {
           "armorFloor": 0.99,
           "magicResistFloor": 0.9,
-          "blockCapacity": 10,
+          "blockCapacity": 9999,
           "reflectRatio": 0.5
         }
       },
@@ -722,9 +722,9 @@
     "accentColor": "#34d399",
     "stats": {
       "maxHp": 420,
-      "damage": 34,
+      "damage": 37,
       "damageType": "magic",
-      "attackInterval": 1.22,
+      "attackInterval": 1.2,
       "attackRange": 185,
       "targetDomain": "both",
       "moveSpeed": 185,
@@ -809,7 +809,7 @@
     "accentColor": "#bbf7d0",
     "stats": {
       "maxHp": 480,
-      "damage": 32,
+      "damage": 35,
       "damageType": "magic",
       "attackInterval": 1.15,
       "attackRange": 175,
@@ -899,7 +899,7 @@
     "accentColor": "#fef08a",
     "stats": {
       "maxHp": 620,
-      "damage": 46,
+      "damage": 51,
       "damageType": "magic",
       "attackInterval": 0.85,
       "attackRange": 165,
