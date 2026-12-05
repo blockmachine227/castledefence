@@ -20,7 +20,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 18,
       "blockCapacity": 2,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 140,
+      "mpRegenPerSec": 5.5
     },
     "passive": {
       "id": "aegis_aura",
@@ -49,7 +51,8 @@
         "duration": 3,
         "values": {
           "armorShred": 0.25
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "unyielding_shout",
@@ -68,7 +71,8 @@
           "maxTargets": 5,
           "damageReduction": 0.5,
           "healRatio": 0.15
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "sacred_bastion",
@@ -88,7 +92,8 @@
           "slowRatio": 0.5,
           "blockDuration": 5,
           "blockCapacity": 5
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -114,7 +119,9 @@
       "hpRegenPerSec": 15,
       "blockCapacity": 1,
       "isMelee": false,
-      "projectileSpeed": 740
+      "projectileSpeed": 740,
+      "maxMp": 150,
+      "mpRegenPerSec": 6
     },
     "passive": {
       "id": "wind_focus",
@@ -143,7 +150,8 @@
         "duration": 3.5,
         "values": {
           "slowRatio": 0.5
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "piercing_shot",
@@ -155,7 +163,8 @@
         "targetDomain": "both",
         "range": 220,
         "damage": 195,
-        "damageType": "true"
+        "damageType": "true",
+        "manaCost": 55
       },
       {
         "id": "tempest_volley",
@@ -173,7 +182,8 @@
           "maxTargets": 10,
           "poisonDps": 24,
           "armorPen": 0.5
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -199,7 +209,9 @@
       "hpRegenPerSec": 17,
       "blockCapacity": 1,
       "isMelee": false,
-      "projectileSpeed": 520
+      "projectileSpeed": 520,
+      "maxMp": 240,
+      "mpRegenPerSec": 9
     },
     "passive": {
       "id": "arcane_surge",
@@ -227,7 +239,8 @@
         "duration": 3,
         "values": {
           "poisonDps": 24
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "bramble_wall",
@@ -246,7 +259,8 @@
           "tickDps": 75,
           "wallLength": 124,
           "wallThickness": 36
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "carnivorous_bloom",
@@ -266,7 +280,8 @@
           "devourDps": 58,
           "mrShred": 0.35,
           "executeThreshold": 0.18
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -291,7 +306,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 12,
       "blockCapacity": 1,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 145,
+      "mpRegenPerSec": 6
     },
     "passive": {
       "id": "parry_counter",
@@ -315,7 +332,8 @@
         "range": 42,
         "radius": 72,
         "damage": 155,
-        "damageType": "physical"
+        "damageType": "physical",
+        "manaCost": 35
       },
       {
         "id": "blade_dance",
@@ -332,7 +350,8 @@
         "duration": 3,
         "values": {
           "slashes": 6
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "crimson_crescent",
@@ -346,7 +365,8 @@
         "radius": 95,
         "damage": 225,
         "damageType": "true",
-        "duration": 1.8
+        "duration": 1.8,
+        "manaCost": 80
       }
     ]
   },
@@ -371,7 +391,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 15,
       "blockCapacity": 1,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 165,
+      "mpRegenPerSec": 6.2
     },
     "passive": {
       "id": "inferno_aura",
@@ -401,7 +423,8 @@
         "duration": 4,
         "values": {
           "burnDps": 28
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "magma_eruption",
@@ -420,7 +443,8 @@
           "zoneDps": 46,
           "slowRatio": 0.4,
           "burnDps": 24
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "supernova_burst",
@@ -439,7 +463,8 @@
           "burnDps": 36,
           "burnDuration": 5,
           "healRatio": 0.3
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -464,7 +489,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 14,
       "blockCapacity": 1,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 180,
+      "mpRegenPerSec": 7
     },
     "passive": {
       "id": "storm_conduit",
@@ -492,7 +519,8 @@
         "radius": 85,
         "damage": 140,
         "damageType": "magic",
-        "duration": 1.4
+        "duration": 1.4,
+        "manaCost": 35
       },
       {
         "id": "thunderclap_slam",
@@ -509,7 +537,8 @@
         "duration": 2,
         "values": {
           "armorShred": 0.3
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "bifrost_tempest",
@@ -523,7 +552,8 @@
         "radius": 155,
         "damage": 215,
         "damageType": "magic",
-        "duration": 2.2
+        "duration": 2.2,
+        "manaCost": 80
       }
     ]
   },
@@ -548,7 +578,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 15,
       "blockCapacity": 2,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 170,
+      "mpRegenPerSec": 6.5
     },
     "passive": {
       "id": "soul_harvest",
@@ -576,7 +608,8 @@
         "values": {
           "burnDps": 24,
           "burnDuration": 3.5
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "soul_scythe",
@@ -594,7 +627,8 @@
         "values": {
           "mrShred": 0.35,
           "healPerHit": 40
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "hellgate_stampede",
@@ -614,7 +648,8 @@
           "zoneDps": 42,
           "slowRatio": 0.4,
           "burnDps": 26
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -639,7 +674,9 @@
       "respawnTime": 14,
       "hpRegenPerSec": 10,
       "blockCapacity": 2,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 160,
+      "mpRegenPerSec": 6
     },
     "passive": {
       "id": "crystal_carapace",
@@ -669,7 +706,8 @@
           "magicResistFloor": 0.9,
           "blockCapacity": 9999,
           "reflectRatio": 0.5
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "shatter_burst",
@@ -689,7 +727,8 @@
           "outerRadius": 168,
           "shrapnelDps": 30,
           "shrapnelDuration": 4
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "arcane_boulder",
@@ -708,7 +747,8 @@
           "stunDuration": 1,
           "zoneDps": 25,
           "slowRatio": 0.7
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -734,7 +774,9 @@
       "hpRegenPerSec": 16,
       "blockCapacity": 1,
       "isMelee": false,
-      "projectileSpeed": 580
+      "projectileSpeed": 580,
+      "maxMp": 250,
+      "mpRegenPerSec": 9.5
     },
     "passive": {
       "id": "dark_resonance",
@@ -764,7 +806,8 @@
         "duration": 2.5,
         "values": {
           "shred": 0.25
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "shadow_binding_circle",
@@ -781,7 +824,8 @@
         "duration": 3.5,
         "values": {
           "slowRatio": 0.8
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "dimension_obliterate",
@@ -795,7 +839,8 @@
         "radius": 140,
         "damage": 225,
         "damageType": "magic",
-        "duration": 2
+        "duration": 2,
+        "manaCost": 80
       }
     ]
   },
@@ -821,7 +866,9 @@
       "hpRegenPerSec": 16,
       "blockCapacity": 1,
       "isMelee": false,
-      "projectileSpeed": 540
+      "projectileSpeed": 540,
+      "maxMp": 220,
+      "mpRegenPerSec": 8.5
     },
     "passive": {
       "id": "acid_corrosion",
@@ -852,7 +899,8 @@
         "values": {
           "poisonDps": 32,
           "slowRatio": 0.35
-        }
+        },
+        "manaCost": 35
       },
       {
         "id": "vitality_elixir",
@@ -867,7 +915,8 @@
         "duration": 5,
         "values": {
           "healRatio": 0.35
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "transmutation_nova",
@@ -885,7 +934,8 @@
         "values": {
           "zoneDps": 40,
           "slowRatio": 0.5
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -911,7 +961,9 @@
       "hpRegenPerSec": 16,
       "blockCapacity": 0,
       "isMelee": false,
-      "projectileSpeed": 680
+      "projectileSpeed": 680,
+      "maxMp": 190,
+      "mpRegenPerSec": 7.5
     },
     "passive": {
       "id": "sun_disc_radiance",
@@ -938,7 +990,8 @@
         "radius": 105,
         "damage": 165,
         "damageType": "magic",
-        "duration": 2
+        "duration": 2,
+        "manaCost": 35
       },
       {
         "id": "eye_of_ra",
@@ -956,7 +1009,8 @@
         "values": {
           "shred": 0.3,
           "burnDps": 45
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "wings_of_horus",
@@ -977,7 +1031,8 @@
           "slowDuration": 3,
           "speedBonus": 0.45,
           "damageBonus": 0.3
-        }
+        },
+        "manaCost": 80
       }
     ]
   },
@@ -1002,7 +1057,9 @@
       "respawnTime": 12,
       "hpRegenPerSec": 17,
       "blockCapacity": 2,
-      "isMelee": true
+      "isMelee": true,
+      "maxMp": 200,
+      "mpRegenPerSec": 8
     },
     "passive": {
       "id": "saiyan_spirit",
@@ -1028,7 +1085,8 @@
         "radius": 95,
         "damage": 155,
         "damageType": "magic",
-        "duration": 1.6
+        "duration": 1.6,
+        "manaCost": 35
       },
       {
         "id": "kamehameha",
@@ -1046,7 +1104,8 @@
         "values": {
           "slowRatio": 0.45,
           "mrShred": 0.3
-        }
+        },
+        "manaCost": 55
       },
       {
         "id": "spirit_bomb",
@@ -1066,7 +1125,8 @@
           "healRatio": 0.3,
           "speedBonus": 0.5,
           "damageBonus": 0.35
-        }
+        },
+        "manaCost": 80
       }
     ]
   }

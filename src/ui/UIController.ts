@@ -360,7 +360,9 @@ export class UIController {
   sync(state: GameState, force = false): void {
     const heroHpBucket = state.hero ? Math.round(state.hero.hp) : -1;
     const heroMaxHp = state.hero ? state.hero.maxHp : -1;
-    const heroLevelSig = state.hero ? `${state.hero.level}:${state.hero.xp}` : '';
+    const heroLevelSig = state.hero
+      ? `${state.hero.level}:${state.hero.xp}:${Math.floor(state.hero.mp)}:${state.hero.maxMp}:${Math.ceil(state.hero.manaBoostTimer ?? 0)}`
+      : '';
     const heroRespawnBucket = state.hero ? Math.ceil(state.hero.respawnTimer) : 0;
     const skillCdSig = state.hero
       ? `${Math.ceil(state.hero.skillCooldowns[0])}:${Math.ceil(state.hero.skillCooldowns[1])}:${Math.ceil(state.hero.skillCooldowns[2])}:${Math.ceil(state.hero.bladeDanceTimer)}:${Math.ceil(state.hero.damageReductionTimer)}:${Math.ceil(state.hero.berserkerTimer * 5)}:${Math.floor(state.hero.compassCharge / 10)}:${state.hero.tyrantStacks}:${state.hero.rewindUsedThisWave ? 1 : 0}:${state.hero.eclipseDarkForm ? 1 : 0}:${state.hero.adaptiveResistType ?? ''}:${state.hero.terrakBonusDamage}:${Math.round(state.hero.terrakBonusSkillPct * 100)}:${Math.ceil(state.hero.terrakWallTimer * 5)}`
@@ -569,11 +571,14 @@ export class UIController {
               <div class="hp-bar-track">
                 <div class="hp-bar-fill" style="width:${hero.isAlive ? Math.round((hero.hp / hero.maxHp) * 100) : 0}%"></div>
               </div>
+              <div class="mp-bar-track" title="MP ${Math.floor(hero.mp)} / ${computed.maxMp} (+${computed.mpRegenPerSec.toFixed(1)}/s)">
+                <div class="mp-bar-fill" style="width:${hero.isAlive && computed.maxMp > 0 ? Math.round((hero.mp / computed.maxMp) * 100) : 0}%"></div>
+              </div>
               <div class="xp-bar-track" title="${hero.xpToNext > 0 ? `경험치 ${hero.xp} / ${hero.xpToNext}` : `최고 레벨 (Lv.${HERO_LEVELING_CONFIG.maxLevel})`}">
                 <div class="xp-bar-fill" style="width:${heroXpPct}%"></div>
               </div>
               <div class="hero-mini-sub">
-                ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} (+${Math.round(computed.hpRegenPerSec)}/s)` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`} · ${hero.xpToNext > 0 ? `EXP ${heroXpPct}%` : 'MAX'}
+                ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} · MP ${Math.floor(hero.mp)}/${computed.maxMp} (+${computed.mpRegenPerSec.toFixed(1)}/s)` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`} · ${hero.xpToNext > 0 ? `EXP ${heroXpPct}%` : 'MAX'}
               </div>
             </div>
           </div>
@@ -670,22 +675,25 @@ export class UIController {
               const unlocked = isHeroSkillUnlocked(hero.level, slotNum);
               const cd = hero.skillCooldowns[idx];
               const effectiveCd = Math.max(1, Math.round(sk.cooldown * computed.skillCooldownMult));
-              const disabled = !unlocked || cd > 0 || !hero.isAlive;
+              const manaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
+              const noMana = unlocked && hero.mp < manaCost;
+              const disabled = !unlocked || cd > 0 || noMana || !hero.isAlive;
               const isTargeting =
                 unlocked &&
+                !noMana &&
                 state.interactionMode.type === 'cast_skill' &&
                 state.interactionMode.skillSlot === slotNum;
               const titleText = unlocked
-                ? `[${hotkey}] ${sk.name}: ${sk.description}`
+                ? `[${hotkey}] ${sk.name} (마나 ${manaCost} · CD ${effectiveCd}s): ${sk.description}`
                 : `[잠금 · Lv.${unlockLv} 해금] ${sk.name}: ${sk.description}`;
               return `
-                <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''} ${unlocked ? '' : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${disabled ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
+                <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''} ${unlocked ? (noMana ? 'no-mana' : '') : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${disabled ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
                   <span class="hotkey-badge">${hotkey}</span>
-                  <span class="charge-badge" style="background:${unlocked ? '#1e3a8a' : '#334155'}">${unlocked ? `${effectiveCd}s` : `Lv.${unlockLv}`}</span>
+                  <span class="charge-badge" style="background:${unlocked ? (noMana ? '#1e293b' : '#1d4ed8') : '#334155'}">${unlocked ? `💧${manaCost}` : `Lv.${unlockLv}`}</span>
                   <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
                   <span class="slot-name" style="color:${unlocked ? heroCfg.accentColor : '#94a3b8'}">${sk.name}</span>
                   <span class="slot-desc">${unlocked ? summarizeDesc(sk.description) : `${unlockLv}레벨 해금`}</span>
-                  ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒 Lv.${unlockLv}</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : ''}
+                  ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒 Lv.${unlockLv}</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : noMana ? `<div class="cd-overlay mana-overlay">💧 ${manaCost}</div>` : ''}
                 </button>
               `;
             })
@@ -1712,11 +1720,11 @@ export class UIController {
           </div>
           <div class="stats-grid compact">
             <div class="stat-box"><span>체력 / 초당 재생</span><strong>${cs.maxHp} (+${cs.hpRegenPerSec}/s)</strong></div>
+            <div class="stat-box"><span>마나 / 초당 재생</span><strong>${cs.maxMp ?? 160} (+${(cs.mpRegenPerSec ?? 6).toFixed(1)}/s)</strong></div>
             <div class="stat-box"><span>공격력 (${dmgTypeLabel})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
             <div class="stat-box"><span>공격 속도</span><strong>${cs.attackInterval.toFixed(2)}s (${aps}회/s)</strong></div>
             <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(cs.armor * 100)}% / ${Math.round(cs.magicResist * 100)}%</strong></div>
-            <div class="stat-box"><span>사거리 / 타격</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel}</strong></div>
-            <div class="stat-box"><span>저지 / 이속 / 부활</span><strong>${cs.blockCapacity}명 · ${cs.moveSpeed} · ${cs.respawnTime}s</strong></div>
+            <div class="stat-box"><span>사거리 / 타격 / 저지</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel} · ${cs.blockCapacity}명</strong></div>
           </div>
         </div>
         <div class="hero-detail-skills">
@@ -1734,7 +1742,7 @@ export class UIController {
               <div class="skill-item">
                 <div class="build-option-top">
                   <strong>[${skillHotkeys[idx]}] ${sk.name}</strong>
-                  <span class="badge">Lv.${unlockLv} 해금 · CD ${sk.cooldown}s</span>
+                  <span class="badge">Lv.${unlockLv} 해금 · 💧${sk.manaCost ?? 40} · CD ${sk.cooldown}s</span>
                 </div>
                 <div class="desc-text">${sk.description}</div>
               </div>

@@ -1,5 +1,6 @@
 export type ConsumableId =
   | 'healing_potion'
+  | 'mana_potion'
   | 'frost_bomb'
   | 'golden_horn'
   | 'thunder_scroll'
@@ -40,7 +41,9 @@ export type EquipmentId =
   | 'inferno_cloak'
   | 'thunder_armor'
   | 'soul_reaper_relic'
-  | 'earthshaker_gauntlet';
+  | 'earthshaker_gauntlet'
+  | 'sapphire_chalice'
+  | 'mana_font_ring';
 
 export type EquipmentSlotIndex = 0 | 1 | 2 | 3;
 
@@ -66,6 +69,9 @@ export interface EquipmentStatBonuses {
   damagePct?: number;
   attackSpeedPct?: number;
   maxHpPct?: number;
+  maxMpPct?: number;
+  mpRegenPerSec?: number;
+  manaCostReductionPct?: number;
   armorBonus?: number;
   magicResistBonus?: number;
   moveSpeedPct?: number;
@@ -114,6 +120,9 @@ export interface InventoryState {
 
 export interface HeroComputedStats {
   maxHp: number;
+  maxMp: number;
+  mpRegenPerSec: number;
+  manaCostMult: number;
   damage: number;
   attackInterval: number;
   moveSpeed: number;

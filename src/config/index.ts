@@ -222,6 +222,8 @@ export const HERO_LEVELING_CONFIG = {
   /** XP required to advance from level i (1-indexed) to i+1 */
   xpTable: [0, 45, 70, 100, 140, 185, 235, 290, 350, 420],
   hpPctPerLevel: 0.16,
+  mpPctPerLevel: 0.05,
+  mpRegenPctPerLevel: 0.04,
   damagePctPerLevel: 0.16,
   skillDamagePctPerLevel: 0.16,
   skillCooldownPctPerLevel: 0.005,

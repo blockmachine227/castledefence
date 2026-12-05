@@ -15,7 +15,26 @@
       "targetMode": "instant",
       "radius": 260,
       "color": "#22c55e",
-      "values": { "healRatio": 0.5 }
+      "values": {
+        "healRatio": 0.5
+      }
+    },
+    {
+      "id": "mana_potion",
+      "name": "마나의 물약",
+      "shortLabel": "마나 물약",
+      "icon": "🔷",
+      "description": "즉시 발동: 영웅의 마나를 최대 마나의 60% 즉시 회복하고 6초간 마나 재생력 +100% 증가.",
+      "shopCost": 80,
+      "maxStack": 5,
+      "cooldown": 8,
+      "targetMode": "instant",
+      "duration": 6,
+      "color": "#38bdf8",
+      "values": {
+        "manaRatio": 0.6,
+        "regenMult": 2
+      }
     },
     {
       "id": "frost_bomb",
@@ -28,7 +47,7 @@
       "cooldown": 10,
       "targetMode": "point",
       "radius": 130,
-      "duration": 4.0,
+      "duration": 4,
       "color": "#38bdf8",
       "values": {}
     },
@@ -42,9 +61,12 @@
       "maxStack": 3,
       "cooldown": 18,
       "targetMode": "instant",
-      "duration": 10.0,
+      "duration": 10,
       "color": "#f59e0b",
-      "values": { "attackSpeedBonus": 0.3, "goldMultiplier": 2.0 }
+      "values": {
+        "attackSpeedBonus": 0.3,
+        "goldMultiplier": 2
+      }
     },
     {
       "id": "thunder_scroll",
@@ -59,7 +81,9 @@
       "radius": 155,
       "duration": 2.5,
       "color": "#facc15",
-      "values": { "damage": 220 }
+      "values": {
+        "damage": 220
+      }
     },
     {
       "id": "meteor_flask",
@@ -72,9 +96,12 @@
       "cooldown": 11,
       "targetMode": "point",
       "radius": 145,
-      "duration": 5.0,
+      "duration": 5,
       "color": "#fb923c",
-      "values": { "damage": 180, "burnDps": 35 }
+      "values": {
+        "damage": 180,
+        "burnDps": 35
+      }
     },
     {
       "id": "time_hourglass",
@@ -100,9 +127,13 @@
       "cooldown": 12,
       "targetMode": "point",
       "radius": 110,
-      "duration": 8.0,
+      "duration": 8,
       "color": "#60a5fa",
-      "values": { "hp": 600, "auraArmorBonus": 0.2, "blockCapacity": 5 }
+      "values": {
+        "hp": 600,
+        "auraArmorBonus": 0.2,
+        "blockCapacity": 5
+      }
     },
     {
       "id": "corrosive_poison",
@@ -115,9 +146,13 @@
       "cooldown": 10,
       "targetMode": "point",
       "radius": 150,
-      "duration": 6.0,
+      "duration": 6,
       "color": "#84cc16",
-      "values": { "poisonDps": 25, "armorShred": 0.35, "mrShred": 0.35 }
+      "values": {
+        "poisonDps": 25,
+        "armorShred": 0.35,
+        "mrShred": 0.35
+      }
     },
     {
       "id": "gravity_singularity",
@@ -130,9 +165,11 @@
       "cooldown": 14,
       "targetMode": "point",
       "radius": 180,
-      "duration": 3.0,
+      "duration": 3,
       "color": "#8b5cf6",
-      "values": { "slowRatio": 0.6 }
+      "values": {
+        "slowRatio": 0.6
+      }
     },
     {
       "id": "berserker_elixir",
@@ -145,9 +182,13 @@
       "cooldown": 15,
       "targetMode": "instant",
       "radius": 260,
-      "duration": 8.0,
+      "duration": 8,
       "color": "#ef4444",
-      "values": { "damageBonus": 0.4, "attackSpeedBonus": 0.25, "damageTakenBonus": 0.15 }
+      "values": {
+        "damageBonus": 0.4,
+        "attackSpeedBonus": 0.25,
+        "damageTakenBonus": 0.15
+      }
     },
     {
       "id": "gale_scroll",
@@ -162,7 +203,11 @@
       "radius": 160,
       "duration": 1.5,
       "color": "#2dd4bf",
-      "values": { "knockbackDistance": 145, "bossKnockbackDistance": 65, "slowRatio": 0.45 }
+      "values": {
+        "knockbackDistance": 145,
+        "bossKnockbackDistance": 65,
+        "slowRatio": 0.45
+      }
     }
   ],
   "equipment": [
@@ -383,7 +428,7 @@
       "name": "마력 흡수 수정",
       "shortLabel": "마력 흡수 수정",
       "icon": "🔮",
-      "description": "영웅의 일반 공격이 적을 때릴 때마다 모든 스킬 쿨타임 0.4초 감소, 대신 기본 공격 피해량 25% 감소.",
+      "description": "영웅의 일반 공격이 적을 때릴 때마다 마나 +4 회복 및 모든 스킬 쿨타임 0.4초 감소, 대신 기본 공격 피해량 25% 감소.",
       "shopCost": 230,
       "color": "#a855f7",
       "bonuses": {}
@@ -497,6 +542,34 @@
       "shopCost": 260,
       "color": "#c084fc",
       "bonuses": {}
+    },
+    {
+      "id": "sapphire_chalice",
+      "name": "마력의 성배",
+      "shortLabel": "마력 성배",
+      "icon": "🏺",
+      "description": "영웅 최대 마나 +35%, 마나 재생 +4/s, 스킬 피해량 +15% 증가.",
+      "shopCost": 220,
+      "color": "#38bdf8",
+      "bonuses": {
+        "maxMpPct": 0.35,
+        "mpRegenPerSec": 4,
+        "skillDamagePct": 0.15
+      }
+    },
+    {
+      "id": "mana_font_ring",
+      "name": "마나 샘의 반지",
+      "shortLabel": "마나 반지",
+      "icon": "💍",
+      "description": "영웅 마나 재생 +6/s, 스킬 마나 소모량 20% 감소, 스킬 쿨타임 10% 감소.",
+      "shopCost": 240,
+      "color": "#60a5fa",
+      "bonuses": {
+        "mpRegenPerSec": 6,
+        "manaCostReductionPct": 0.2,
+        "skillCooldownReductionPct": 0.1
+      }
     }
   ]
 }

@@ -40,11 +40,14 @@ export interface HeroActiveSkillConfig {
   damage?: number;
   damageType?: DamageType;
   duration?: number;
+  manaCost?: number;
   values?: Record<string, number>;
 }
 
 export interface HeroBaseStats {
   maxHp: number;
+  maxMp?: number;
+  mpRegenPerSec?: number;
   damage: number;
   damageType: DamageType;
   attackInterval: number;
@@ -82,6 +85,9 @@ export interface HeroInstance {
   moveTarget: Vec2 | null;
   hp: number;
   maxHp: number;
+  mp: number;
+  maxMp: number;
+  manaBoostTimer?: number;
   isAlive: boolean;
   respawnTimer: number;
   attackCooldown: number;

@@ -113,6 +113,7 @@ export class GameEngine {
       equipmentSlots: [null, null, null, null],
       stashConsumables: {
         healing_potion: 0,
+        mana_potion: 0,
         frost_bomb: 0,
         golden_horn: 0,
         thunder_scroll: 0,
@@ -335,6 +336,9 @@ export class GameEngine {
     let damagePct = 0;
     let attackSpeedPct = 0;
     let maxHpPct = 0;
+    let maxMpPct = 0;
+    let mpRegenBonus = 0;
+    let manaCostReductionPct = 0;
     let armorBonus = 0;
     let magicResistBonus = 0;
     let moveSpeedPct = 0;
@@ -355,6 +359,9 @@ export class GameEngine {
       damagePct += (b.damagePct ?? 0) * mult;
       attackSpeedPct += (b.attackSpeedPct ?? 0) * mult;
       maxHpPct += (b.maxHpPct ?? 0) * mult;
+      maxMpPct += (b.maxMpPct ?? 0) * mult;
+      mpRegenBonus += (b.mpRegenPerSec ?? 0) * mult;
+      manaCostReductionPct += (b.manaCostReductionPct ?? 0) * mult;
       armorBonus += (b.armorBonus ?? 0) * mult;
       magicResistBonus += (b.magicResistBonus ?? 0) * mult;
       moveSpeedPct += (b.moveSpeedPct ?? 0) * mult;
@@ -475,8 +482,20 @@ export class GameEngine {
     const skillRadiusMult = 1 + Math.min(0.5, lvlBonus * lc.skillRadiusPctPerLevel);
     const skillDurationMult = 1 + Math.min(0.6, lvlBonus * lc.skillDurationPctPerLevel);
 
+    const baseMaxMp = base.maxMp ?? 160;
+    const baseMpRegen = base.mpRegenPerSec ?? 6.0;
+    const maxMp = Math.round(baseMaxMp * (1 + lvlBonus * lc.mpPctPerLevel) * (1 + maxMpPct));
+    const manaBoostMult = (hero.manaBoostTimer ?? 0) > 0 ? 2.0 : 1.0;
+    const mpRegenPerSec = Number(
+      ((baseMpRegen * (1 + lvlBonus * lc.mpRegenPctPerLevel) + mpRegenBonus) * manaBoostMult).toFixed(2),
+    );
+    const manaCostMult = Math.max(0.3, 1 - manaCostReductionPct);
+
     return {
       maxHp: Math.round(base.maxHp * totalHpMult) + (hero.waveBonusMaxHp ?? 0) + (hero.absorbedMaxHp ?? 0),
+      maxMp,
+      mpRegenPerSec,
+      manaCostMult,
       damage: Math.round(base.damage * totalDmgMult) + terrakFlatDmg,
       attackInterval: effectiveAttackInterval,
       moveSpeed: totalMoveSpeed,
@@ -596,6 +615,9 @@ export class GameEngine {
       moveTarget: null,
       hp: cfg.stats.maxHp,
       maxHp: cfg.stats.maxHp,
+      mp: cfg.stats.maxMp ?? 160,
+      maxMp: cfg.stats.maxMp ?? 160,
+      manaBoostTimer: 0,
       isAlive: true,
       respawnTimer: 0,
       attackCooldown: 0,
@@ -636,8 +658,12 @@ export class GameEngine {
     const prevMax = hero.maxHp;
     const hpRatio = prevMax > 0 ? hero.hp / prevMax : 1;
     hero.maxHp = computed.maxHp;
+    const prevMaxMp = hero.maxMp;
+    const mpRatio = prevMaxMp > 0 ? hero.mp / prevMaxMp : 1;
+    hero.maxMp = computed.maxMp;
     if (hero.isAlive) {
       hero.hp = clamp(Math.round(computed.maxHp * hpRatio), 1, computed.maxHp);
+      hero.mp = clamp(Math.round(computed.maxMp * mpRatio), 0, computed.maxMp);
     }
     hero.equippedItemIds = [
       this.state.inventory.equipmentSlots[0],
@@ -673,8 +699,9 @@ export class GameEngine {
       leveledUp = true;
 
       this.recalculateHeroStats();
-      // Heal 35% of new Max HP on Level Up!
+      // Heal 35% of new Max HP and Max MP on Level Up!
       hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * 0.35));
+      hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(hero.maxMp * 0.35));
 
       this.spawnVisualEffect({
         kind: 'horn_wave',
@@ -899,6 +926,31 @@ export class GameEngine {
         `🧪 치유의 물약! (${healedCount}명 회복)`,
         { x: origin.x, y: origin.y - 24 },
         '#86efac',
+      );
+      this.emitSound('heal');
+    } else if (itemId === 'mana_potion') {
+      const hero = this.state.hero;
+      if (!hero || !hero.isAlive) {
+        this.spawnFloatingText('영웅이 생존해 있어야 사용할 수 있습니다', MAP_CONFIG.chokePoint.position, '#93c5fd');
+        return false;
+      }
+      const manaRatio = cfg.values.manaRatio ?? 0.6;
+      const amt = Math.round(hero.maxMp * manaRatio);
+      hero.mp = Math.min(hero.maxMp, hero.mp + amt);
+      hero.manaBoostTimer = Math.max(hero.manaBoostTimer ?? 0, cfg.duration ?? 6.0);
+      this.spawnVisualEffect({
+        kind: 'ring',
+        position: { ...hero.position },
+        radius: 54,
+        color: '#38bdf8',
+        duration: 0.6,
+      });
+      this.spawnParticles(hero.position, 22, '#38bdf8', 45, 140, 2.2, 4.4, 0.55, -25);
+      this.spawnFloatingText(
+        `🔷 마나의 물약! (+${amt} MP · 재생 2배)`,
+        { x: hero.position.x, y: hero.position.y - 26 },
+        '#7dd3fc',
+        { fontSize: 15, scalePop: true },
       );
       this.emitSound('heal');
     } else if (itemId === 'frost_bomb') {
@@ -2531,8 +2583,22 @@ export class GameEngine {
     }
     if (hero.skillCooldowns[skillSlot - 1] > 0) return false;
 
-    this.state.activeOverlay = 'none';
     const skill = HERO_MAP[hero.configId].skills[skillSlot - 1];
+    const computed = this.getHeroComputedStats();
+    const manaCost = Math.max(
+      0,
+      Math.round((skill.manaCost ?? 40) * (computed?.manaCostMult ?? 1)),
+    );
+    if (hero.mp < manaCost) {
+      this.spawnFloatingText(
+        `💧 마나 부족! (${Math.floor(hero.mp)}/${manaCost})`,
+        hero.position,
+        '#93c5fd',
+      );
+      return false;
+    }
+
+    this.state.activeOverlay = 'none';
 
     if (skill.targetMode === 'self') {
       return this.executeHeroSkill(skillSlot);
@@ -3356,6 +3422,18 @@ export class GameEngine {
     const rawSkill = cfg.skills[idx];
     const computed = this.getHeroComputedStats();
     if (!computed) return false;
+
+    const manaCost = Math.max(0, Math.round((rawSkill.manaCost ?? 40) * computed.manaCostMult));
+    if (hero.mp < manaCost) {
+      if (!isAutoCast) {
+        this.spawnFloatingText(
+          `💧 마나 부족! (${Math.floor(hero.mp)}/${manaCost})`,
+          hero.position,
+          '#93c5fd',
+        );
+      }
+      return false;
+    }
 
     const skill = {
       ...rawSkill,
@@ -5262,6 +5340,7 @@ export class GameEngine {
       );
     }
 
+    hero.mp = Math.max(0, hero.mp - manaCost);
     hero.skillCooldowns[idx] = skill.cooldown * computed.skillCooldownMult;
     this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerSkillCast);
     if (!isAutoCast) {
@@ -5990,12 +6069,18 @@ export class GameEngine {
       }
     }
 
+    if ((hero.manaBoostTimer ?? 0) > 0) {
+      hero.manaBoostTimer = Math.max(0, (hero.manaBoostTimer ?? 0) - dt);
+    }
+
     if (!hero.isAlive) {
       hero.respawnTimer -= dt;
       if (hero.respawnTimer <= 0) {
         hero.isAlive = true;
         hero.maxHp = computed.maxHp;
         hero.hp = computed.maxHp;
+        hero.maxMp = computed.maxMp;
+        hero.mp = computed.maxMp;
         hero.position = { ...this.state.map.heroSpawnPoint };
         hero.moveTarget = null;
         hero.engagedEnemyIds = [];
@@ -6005,9 +6090,12 @@ export class GameEngine {
       return;
     }
 
-    // Continuous passive HP regen from equipment (e.g. Guardian Cuirass, Eclipse Cuirass <50% HP)
+    // Continuous passive HP and MP regen
     if (computed.passiveCombatRegenPerSec > 0 && hero.hp < hero.maxHp) {
       hero.hp = Math.min(hero.maxHp, hero.hp + computed.passiveCombatRegenPerSec * dt);
+    }
+    if (computed.mpRegenPerSec > 0 && hero.mp < hero.maxMp) {
+      hero.mp = Math.min(hero.maxMp, hero.mp + computed.mpRegenPerSec * dt);
     }
 
     // ⏳ Rewind Ring: record position & HP history every 0.25s for 3s time-rewind
@@ -6088,6 +6176,8 @@ export class GameEngine {
           if (!isHeroSkillUnlocked(hero.level, slot)) continue;
           if (hero.skillCooldowns[slot - 1] > 0) continue;
           const sk = cfg.skills[slot - 1];
+          const autoManaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
+          if (hero.mp < autoManaCost) continue;
           // Terrak's Last Bastion is manual-only (never auto-cast)
           if (sk.id === 'last_bastion') continue;
           const domain =
@@ -6365,13 +6455,14 @@ export class GameEngine {
             }
           }
 
-          // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s on melee basic hit
+          // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s and restore +4 MP on melee basic hit
           if (this.hasEquipped('mana_siphon_crystal')) {
             const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
             const cdDrop = 0.4 * sMult;
             for (let si = 0; si < 3; si++) {
               hero.skillCooldowns[si] = Math.max(0, hero.skillCooldowns[si] - cdDrop);
             }
+            hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(4 * sMult));
           }
 
           // 🧲 Repulsion Gauntlet: melee attacks push target backward; hitting another enemy or wall deals collision damage + 0.5s stun!
@@ -9207,6 +9298,10 @@ export class GameEngine {
             this.state.hero.skillCooldowns[si] - cdDrop,
           );
         }
+        this.state.hero.mp = Math.min(
+          this.state.hero.maxMp,
+          this.state.hero.mp + Math.round(4 * sMult),
+        );
       }
 
       if (p.isHeroBasicAttack && p.sourceId === 'hero' && this.state.hero) {
