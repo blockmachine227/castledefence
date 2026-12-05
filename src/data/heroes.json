@@ -120,8 +120,8 @@
       "blockCapacity": 1,
       "isMelee": false,
       "projectileSpeed": 740,
-      "maxMp": 150,
-      "mpRegenPerSec": 6
+      "maxMp": 210,
+      "mpRegenPerSec": 8.2
     },
     "passive": {
       "id": "wind_focus",
