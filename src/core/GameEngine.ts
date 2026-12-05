@@ -2385,9 +2385,9 @@ export class GameEngine {
   private syncMageSecondGenHero(tower: TowerInstance): void {
     if (tower.overclockLevel < 50 || !tower.specializationId) return;
     const specMap: Partial<Record<TowerSpecializationId, { id: HeroId; name: string }>> = {
-      arcane_wizard: { id: 'ignis', name: '이그니스 2세' },
+      arcane_wizard: { id: 'alchemist', name: '브론 2세' },
       sorcerer: { id: 'warlock', name: '마하드 2세' },
-      rangers: { id: 'alchemist', name: '브론 2세' },
+      rangers: { id: 'ignis', name: '이그니스 2세' },
     };
     const entry = specMap[tower.specializationId];
     if (!entry) return;
