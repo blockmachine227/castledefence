@@ -2423,14 +2423,14 @@ export class CanvasRenderer {
       originalHeroImg,
     );
 
-    this.drawHealthBar(bounds.drawX, bounds.topY - 12, 46, 4.8, hero.hp / hero.maxHp, '#22c55e');
+    this.drawHealthBar(bounds.drawX, bounds.topY - 12, 46, 4.8, hero.hp / hero.maxHp, '#facc15');
     this.drawHealthBar(
       bounds.drawX,
       bounds.topY - 6,
       46,
       3.4,
       hero.maxMp > 0 ? hero.mp / hero.maxMp : 0,
-      '#38bdf8',
+      '#a855f7',
     );
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
