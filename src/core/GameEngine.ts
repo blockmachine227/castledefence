@@ -7306,13 +7306,13 @@ export class GameEngine {
 
         if (tower.specialCooldown <= 0 && flyers.length > 0) {
           tower.specialCooldown = stats.attackInterval / 0.4; // Independent 6.0s air interval
-          const maxMissiles = Math.min(3, 1 + ocLv);
-          const actualCount = Math.min(maxMissiles, flyers.length);
+          const maxMissiles = 1 + Math.floor(ocLv / 10);
+          const actualCount = maxMissiles;
           const missileDmg = Math.round(effectiveDamage * 0.5);
           const missileSplash = Math.round(effectiveSplash * 0.75);
 
           for (let m = 0; m < actualCount; m++) {
-            const mTarget = flyers[m];
+            const mTarget = flyers[m % flyers.length];
             const spreadOff = (m - (actualCount - 1) / 2) * 14;
             this.spawnProjectile({
               kind: 'missile',
