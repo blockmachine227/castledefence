@@ -794,15 +794,11 @@ export class GameEngine {
     const stashCount = this.state.inventory.stashConsumables[itemId] ?? 0;
     if (stashCount <= 0) return false;
 
-    const cfg = CONSUMABLE_MAP[itemId];
     const slot = this.state.inventory.quickSlots[slotIndex];
 
     if (slot.itemId === itemId) {
-      const space = Math.max(0, cfg.maxStack - slot.charges);
-      if (space <= 0) return false;
-      const move = Math.min(space, stashCount);
-      slot.charges += move;
-      this.state.inventory.stashConsumables[itemId] -= move;
+      slot.charges += stashCount;
+      this.state.inventory.stashConsumables[itemId] = 0;
       this.emit();
       return true;
     }
@@ -813,11 +809,10 @@ export class GameEngine {
         (this.state.inventory.stashConsumables[slot.itemId] ?? 0) + slot.charges;
     }
 
-    const move = Math.min(cfg.maxStack, stashCount);
     slot.itemId = itemId;
-    slot.charges = move;
+    slot.charges = stashCount;
     slot.cooldownRemaining = 0;
-    this.state.inventory.stashConsumables[itemId] -= move;
+    this.state.inventory.stashConsumables[itemId] = 0;
     this.emit();
     return true;
   }
