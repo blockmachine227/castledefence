@@ -4839,8 +4839,8 @@ export class GameEngine {
           kind: 'hellgate_zone',
           position: gatePos,
           radius: gateRadius,
-          remaining: 10.0,
-          duration: 10.0,
+          remaining: 3.0,
+          duration: 3.0,
           tickTimer: 0,
           tickInterval: 0.5,
           damagePerTick: 0,
@@ -4853,11 +4853,11 @@ export class GameEngine {
           position: gatePos,
           radius: gateRadius,
           color: '#a855f7',
-          duration: 10.0,
+          duration: 3.0,
         });
         this.spawnParticles(gatePos, 38, '#c084fc', 65, 220, 2.8, 5.8, 0.8, -35);
         this.spawnFloatingText(
-          `🌀 Lv.100 지옥문 강림! (10초간 반경 300 소멸)`,
+          `🌀 Lv.100 지옥문 강림! (3초간 반경 300 소멸)`,
           hero.position,
           '#d8b4fe',
           { fontSize: 17, scalePop: true },
