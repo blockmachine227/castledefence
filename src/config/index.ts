@@ -159,7 +159,7 @@ export const REINFORCEMENT_CONFIG: {
     attackInterval: 0.72,
     moveSpeed: 165,
     canHitAir: true,
-    rangedAttackRange: 195,
+    rangedAttackRange: 234,
     rangedDamage: 48,
     critChance: 0.24,
     critMultiplier: 1.8,

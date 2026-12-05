@@ -143,7 +143,7 @@
           "critChance": 0.25,
           "critMultiplier": 1.8,
           "canHitAir": true,
-          "rangedAttackRange": 160,
+          "rangedAttackRange": 192,
           "rangedDamage": 28
         },
         "abilities": [
