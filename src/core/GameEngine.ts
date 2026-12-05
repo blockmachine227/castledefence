@@ -7374,7 +7374,7 @@ export class GameEngine {
             tickInterval: 0.5,
             damagePerTick: tickDamage,
             damageType: 'physical',
-            slowRatio: 0.7,
+            slowRatio: 0.5,
             sourceId: tower.id,
           });
 

@@ -220,7 +220,7 @@
         "branch": "A",
         "name": "레인저 (Rangers)",
         "shortLabel": "레인저",
-        "roleSummary": "극한의 공속 + 중독(지속 피해) + 주기적 덩굴 속박(이동 불가)",
+        "roleSummary": "극한의 공속 + 중독(지속 피해) + 주기적 덩굴 둔화(이속 50% 감소)",
         "cost": 230,
         "damage": 30,
         "attackInterval": 0.28,
@@ -241,7 +241,7 @@
           {
             "id": "wrath_of_forest",
             "name": "덩굴 속박",
-            "description": "14초마다 적 위치에 덩굴 지대를 생성해 지속 피해와 속박 적용 (오버클럭 시 지속 시간 상승)",
+            "description": "14초마다 적 위치에 덩굴 지대를 생성해 지속 피해와 이동속도 50% 감소 적용 (오버클럭 시 지속 시간 상승)",
             "cooldown": 14,
             "duration": 2.2,
             "radius": 88
