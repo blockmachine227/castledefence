@@ -161,7 +161,7 @@
         "id": "tempest_volley",
         "slot": 3,
         "name": "폭풍 일제사격",
-        "description": "즉시 발동: 사거리 220 내 적을 향해 방관 50% 치명타 독화살(145 피해 + 3.5초 중독 초당 24) 4발을 동시에 일제 발사.",
+        "description": "즉시 발동: 사거리 220 내 적을 향해 방관 50% 치명타 독화살(145 피해 + 3.5초 중독 초당 24) 10발을 동시에 일제 발사.",
         "cooldown": 20,
         "targetMode": "self",
         "targetDomain": "both",
@@ -170,7 +170,7 @@
         "damageType": "physical",
         "duration": 3.5,
         "values": {
-          "maxTargets": 4,
+          "maxTargets": 10,
           "poisonDps": 24,
           "armorPen": 0.5
         }

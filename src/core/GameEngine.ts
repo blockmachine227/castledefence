@@ -4225,7 +4225,7 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'tempest_volley') {
       const range = skill.range ?? 380;
-      const maxTargets = skill.values?.maxTargets ?? 4;
+      const maxTargets = skill.values?.maxTargets ?? 10;
       const armorPen = skill.values?.armorPen ?? 0.45;
       const dmg = Math.round((skill.damage ?? 145) * skillDmgMult);
       const targets = this.state.enemies
@@ -4238,14 +4238,14 @@ export class GameEngine {
         return false;
       }
 
-      // Exactly FOUR heavy poison arrows nocked & released in the same instant (fan spread)
+      const arrowCount = maxTargets;
       const volleyOrigin: Vec2 = { x: hero.position.x, y: hero.position.y - 26 };
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < arrowCount; i++) {
         const t = targets[i % targets.length];
-        const spread = i - 1.5;
+        const spread = i - (arrowCount - 1) / 2;
         this.spawnProjectile({
           kind: 'hero_shot',
-          origin: { x: volleyOrigin.x, y: volleyOrigin.y + spread * 3.5 },
+          origin: { x: volleyOrigin.x, y: volleyOrigin.y + spread * 2.2 },
           targetPos: { ...t.position },
           targetEnemyId: t.id,
           speed: 820,
@@ -4253,7 +4253,7 @@ export class GameEngine {
           damageType: 'physical',
           splashRadius: 0,
           color: '#4ade80',
-          arcHeight: 16 + Math.abs(spread) * 12,
+          arcHeight: 16 + Math.abs(spread) * 6,
           sourceId: 'hero',
           armorPenetration: armorPen,
           isCrit: true,
@@ -4271,7 +4271,7 @@ export class GameEngine {
       });
       this.spawnParticles(volleyOrigin, 14, '#bbf7d0', 60, 200, 1.6, 3.4, 0.34, -12);
       this.spawnFloatingText(
-        '🌪️ 폭풍 일제사격! (4발)',
+        `🌪️ 폭풍 일제사격! (${arrowCount}발)`,
         { x: hero.position.x, y: hero.position.y - 22 },
         '#bbf7d0',
         { fontSize: 15, scalePop: true },
