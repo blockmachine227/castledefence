@@ -2060,8 +2060,7 @@ export class GameEngine {
       this.syncMageSecondGenHero(tower);
     } else if (
       tower.specializationId === 'arcane_wizard' ||
-      tower.specializationId === 'rangers' ||
-      tower.specializationId === 'musketeers'
+      tower.specializationId === 'rangers'
     ) {
       this.syncMageSecondGenHero(tower);
     }
@@ -2389,7 +2388,6 @@ export class GameEngine {
       arcane_wizard: { id: 'ignis', name: '이그니스 2세' },
       sorcerer: { id: 'warlock', name: '마하드 2세' },
       rangers: { id: 'alchemist', name: '브론 2세' },
-      musketeers: { id: 'horus', name: '호루스 2세' },
     };
     const entry = specMap[tower.specializationId];
     if (!entry) return;
