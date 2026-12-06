@@ -2513,7 +2513,7 @@ export class CanvasRenderer {
 
       topY = drawY - bossTopOffset;
       bottomY = drawY + 22;
-    } else if (this.assets.getSource(enemyKey) === 'local') {
+    } else if (!enemy.isFrog && this.assets.getSource(enemyKey) === 'local') {
       const img = this.assets.getSprite(enemyKey);
       if (img) {
         const isPhantomBoss = enemy.configId === 'iron_overlord';

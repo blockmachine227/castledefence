@@ -8232,7 +8232,7 @@ export class GameEngine {
       // 🏹 Ranged enemies (Dark Acolyte & Shadow Crossbowman) stop in range to attack Hero / Soldiers
       const enemyCfg = ENEMY_MAP[enemy.configId];
       const rangedAttackRange = enemyCfg?.attackRange ?? 0;
-      if (rangedAttackRange > 0) {
+      if (rangedAttackRange > 0 && !enemy.isFrog) {
         let rangedTargetKind: 'hero' | 'soldier' | null = null;
         let rangedTargetSoldier: SoldierInstance | null = null;
         let bestTargetDist = Infinity;
