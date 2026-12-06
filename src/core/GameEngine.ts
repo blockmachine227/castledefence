@@ -6603,13 +6603,27 @@ export class GameEngine {
             this.spawnParticles(target.position, 8, '#4ade80', 40, 130, 2.2, 4.4, 0.34, -25);
             this.spawnParticles(target.position, 5, '#a855f7', 35, 110, 2.0, 3.8, 0.32, -15);
           } else if (hero.configId === 'terrak') {
-            // Crystal Carapace 1st Passive impact sparks
+            // Crystal Carapace Passive: physical shockwave spreads in radius 105 dealing 30% AoE damage!
+            const shockR = cfg.passive.values.shockwaveRadius ?? 105;
+            const shockDmg = Math.max(
+              1,
+              Math.round(rawDmg * (cfg.passive.values.shockwaveRatio ?? 0.3)),
+            );
+            for (const other of this.state.enemies) {
+              if (other.id === target.id || other.hp <= 0 || other.isFlying) continue;
+              if (dist(target.position, other.position) <= shockR + other.radius) {
+                this.applyDamageToEnemy(other, shockDmg, 'physical', 'hero', {
+                  fromPos: target.position,
+                  labelPrefix: '💎충격파',
+                });
+              }
+            }
             this.spawnVisualEffect({
               kind: 'ring',
               position: { ...target.position },
-              radius: 40,
+              radius: shockR,
               color: '#c084fc',
-              duration: 0.3,
+              duration: 0.32,
             });
             this.spawnParticles(target.position, 9, '#c084fc', 45, 140, 2.4, 4.6, 0.34, -20);
             this.spawnParticles(target.position, 4, '#f0abfc', 35, 100, 1.8, 3.4, 0.28, -30);

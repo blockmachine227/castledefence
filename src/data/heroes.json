@@ -681,11 +681,13 @@
     "passive": {
       "id": "crystal_carapace",
       "name": "수정 갑주",
-      "description": "근접 피격 시 수정 가시로 공격자에게 공격력의 25% 마법 반사 피해 + 1.5초간 이속 30% 둔화.",
+      "description": "근접 피격 시 수정 가시로 공격자에게 공격력의 25% 마법 반사 피해 + 1.5초간 이속 30% 둔화. 일반 공격 시 반경 105 물리 충격파로 주변 적에게 30% 광역 피해.",
       "values": {
         "thornsRatio": 0.25,
         "thornsSlow": 0.3,
         "thornsSlowDuration": 1.5,
+        "shockwaveRadius": 105,
+        "shockwaveRatio": 0.3,
         "autoCastInterval": 20
       }
     },
