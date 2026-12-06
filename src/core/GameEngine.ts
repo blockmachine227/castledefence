@@ -2804,62 +2804,10 @@ export class GameEngine {
     worldPos: Vec2 | undefined,
     skillDmgMult: number,
   ): boolean {
-    const isLv100 = hero.level >= 100;
-    if (isLv100) {
-      const absorbRadius = 300;
-      let absorbedHp = 0;
-      let absorbedCount = 0;
-      for (const enemy of [...this.state.enemies]) {
-        if (enemy.hp <= 0) continue;
-        if (dist(hero.position, enemy.position) <= absorbRadius + enemy.radius) {
-          const enemyHp = Math.max(1, Math.round(enemy.hp));
-          absorbedHp += enemyHp;
-          this.applyDamageToEnemy(enemy, enemyHp + 99999, 'true', 'hero', {
-            fromPos: hero.position,
-            isCrit: true,
-            labelPrefix: '🌑체력흡수',
-          });
-          this.spawnVisualEffect({
-            kind: 'line_beam',
-            position: { ...enemy.position },
-            endPosition: { ...hero.position },
-            radius: 10,
-            color: '#a855f7',
-            duration: 0.48,
-          });
-          absorbedCount++;
-        }
-      }
-
-      if (absorbedHp > 0) {
-        hero.absorbedMaxHp = (hero.absorbedMaxHp ?? 0) + absorbedHp;
-        this.recalculateHeroStats();
-        hero.hp = Math.min(hero.maxHp, hero.hp + absorbedHp);
-      }
-
-      this.spawnVisualEffect({
-        kind: 'void_portal',
-        position: { ...hero.position },
-        radius: absorbRadius,
-        color: '#9333ea',
-        duration: 1.0,
-      });
-      this.spawnParticles(hero.position, 36, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
-      this.spawnFloatingText(
-        `🌑 Lv.100 차원 흡수! (${absorbedCount}명 소멸 · +${absorbedHp} HP)`,
-        hero.position,
-        '#f0abfc',
-        { fontSize: 17, scalePop: true },
-      );
-      if (absorbedCount > 0) this.triggerHitStop(0.068);
-      this.triggerScreenShake(12, 0.34, 0.022, hero.position);
-      this.emitSound('explosion');
-      return true;
-    }
-
     if (!worldPos) return false;
+    const isLv100 = hero.level >= 100;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
-    const radius = skill.radius ?? 140;
+    const radius = isLv100 ? 500 : (skill.radius ?? 140);
     const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
     const stunDur = skill.duration ?? 2.0;
     let hits = 0;
@@ -2874,6 +2822,10 @@ export class GameEngine {
         });
         if (enemy.hp > 0) {
           this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+          if (isLv100) {
+            this.applyStatusEffect(enemy, 'armor_shred', 10.0, 0.8);
+            this.applyStatusEffect(enemy, 'mr_shred', 10.0, 0.8);
+          }
         }
         hits++;
       }
@@ -2886,12 +2838,19 @@ export class GameEngine {
       color: '#9333ea',
       duration: 0.9,
     });
-    this.spawnParticles(targetPos, 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
+    this.spawnParticles(targetPos, isLv100 ? 40 : 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
     this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
-    this.spawnFloatingText(`🌌 차원의 흑마법! (${hits}명 기절)`, targetPos, '#f0abfc', {
-      fontSize: 17,
-      scalePop: true,
-    });
+    this.spawnFloatingText(
+      isLv100
+        ? `🌌 Lv.100 차원의 흑마법! (${hits}명 기절 · 물방/마저 -80%)`
+        : `🌌 차원의 흑마법! (${hits}명 기절)`,
+      targetPos,
+      '#f0abfc',
+      {
+        fontSize: 17,
+        scalePop: true,
+      },
+    );
     if (hits > 0) this.triggerHitStop(0.068);
     this.triggerScreenShake(12, 0.34, 0.022, targetPos);
     this.emitSound('explosion');
