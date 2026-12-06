@@ -8276,7 +8276,9 @@ export class GameEngine {
               this.applyDamageToSoldier(rangedTargetSoldier, enemy, true);
             }
           }
-          continue;
+          if (enemy.configId !== 'medusa') {
+            continue;
+          }
         }
       }
 
