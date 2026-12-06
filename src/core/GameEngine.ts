@@ -4882,7 +4882,7 @@ export class GameEngine {
         hero.terrakBoulderBarrageAcc = 0;
         hero.terrakBoulderSkillDmgMult = skillDmgMult;
         this.spawnFloatingText(
-          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 10발 난사!',
+          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 6발 난사!',
           hero.position,
           '#e9d5ff',
           { fontSize: 17, scalePop: true },
@@ -5809,7 +5809,7 @@ export class GameEngine {
       const boulderSkill = HERO_MAP.terrak.skills.find((s) => s.id === 'arcane_boulder');
       const mult = hero.terrakBoulderSkillDmgMult ?? 1;
       const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * mult);
-      const interval = 0.1; // 10 boulders per second
+      const interval = 1 / 6; // 6 boulders per second
       while (hero.terrakBoulderBarrageAcc >= interval) {
         hero.terrakBoulderBarrageAcc -= interval;
         const aliveEnemies = this.state.enemies.filter((e) => e.hp > 0);
