@@ -231,7 +231,7 @@ export class HeroArtRenderer {
     } else if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
       // 🧱 LAST BASTION: Terrak's Granite-Slate Rock Monolith Fortress Wall (matching Terrak's exact stone texture)
       const pulse = 0.78 + Math.sin(time * 5.2) * 0.22;
-      const ratio = Math.min(1, hero.terrakWallTimer / 5.0);
+      const ratio = Math.min(1, hero.terrakWallTimer / 10.0);
       ctx.save();
       // Wide ground shadow & scattered rock rubble around the monolith base
       ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';

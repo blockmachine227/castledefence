@@ -691,30 +691,11 @@
     },
     "skills": [
       {
-        "id": "last_bastion",
-        "slot": 1,
-        "name": "최후의 벽",
-        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 5초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 90%, 반경 200 내 모든 적(숫자 제한 없음) 저지, 적의 모든 공격의 50%를 반사합니다.",
-        "cooldown": 12,
-        "targetMode": "self",
-        "targetDomain": "ground",
-        "range": 56,
-        "radius": 200,
-        "duration": 5,
-        "values": {
-          "armorFloor": 0.99,
-          "magicResistFloor": 0.9,
-          "blockCapacity": 9999,
-          "reflectRatio": 0.5
-        },
-        "manaCost": 35
-      },
-      {
         "id": "shatter_burst",
-        "slot": 2,
+        "slot": 1,
         "name": "대지진",
         "description": "즉시 발동: 지면을 강타해 반경 168 지상 적에게 175 물리 피해 + 3초 기절, 파편이 반경 168 내 모든 적에게 4초간 초당 30 지속 피해.",
-        "cooldown": 16,
+        "cooldown": 12,
         "targetMode": "self",
         "targetDomain": "both",
         "range": 56,
@@ -728,17 +709,17 @@
           "shrapnelDps": 30,
           "shrapnelDuration": 4
         },
-        "manaCost": 55
+        "manaCost": 35
       },
       {
         "id": "arcane_boulder",
-        "slot": 3,
+        "slot": 2,
         "name": "마력 바위",
-        "description": "사거리 200 내 지정 위치로 마력 바위를 투척해 반경 150 지상·공중 적에게 175 마법 피해 + 1초 기절 + 7초간 수정 구역(초당 25 지속 피해, 이속 70% 감소) 생성.",
-        "cooldown": 20,
+        "description": "사거리 250 내 지정 위치로 마력 바위를 투척해 반경 150 지상·공중 적에게 175 마법 피해 + 1초 기절 + 7초간 수정 구역(초당 25 지속 피해, 이속 70% 감소) 생성.",
+        "cooldown": 16,
         "targetMode": "point",
         "targetDomain": "both",
-        "range": 200,
+        "range": 250,
         "radius": 150,
         "damage": 175,
         "damageType": "magic",
@@ -747,6 +728,26 @@
           "stunDuration": 1,
           "zoneDps": 25,
           "slowRatio": 0.7
+        },
+        "manaCost": 55
+      },
+      {
+        "id": "last_bastion",
+        "slot": 3,
+        "name": "최후의 벽",
+        "description": "즉시 발동(자동 시전 제외): 테라크가 거대한 수정 성벽으로 변신해 10초간 이동·공격 불가 대신 물리 방어력 99%, 마법 방어력 99%, 체력 회복 3배, 반경 200 내 모든 적(숫자 제한 없음) 저지, 적의 모든 공격의 50%를 반사합니다.",
+        "cooldown": 20,
+        "targetMode": "self",
+        "targetDomain": "ground",
+        "range": 56,
+        "radius": 200,
+        "duration": 10,
+        "values": {
+          "armorFloor": 0.99,
+          "magicResistFloor": 0.99,
+          "blockCapacity": 9999,
+          "reflectRatio": 0.5,
+          "regenMultiplier": 3
         },
         "manaCost": 80
       }

@@ -466,13 +466,14 @@ export class GameEngine {
     const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
     const totalArmor = isTerrakWall ? Math.max(rawArmor, 0.99) : rawArmor;
     const rawMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
-    const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.9) : rawMagicResist;
+    const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.99) : rawMagicResist;
     const totalMoveSpeed = Math.round(
       base.moveSpeed * (1 + moveSpeedPct) * (hero.configId === 'goku' && hero.level >= 100 ? 11.0 : 1.0),
     );
     // Hero base HP regen compounds +15% per level and rounds to a natural number.
     const totalBaseRegen = Math.round(base.hpRegenPerSec * Math.pow(1.15, lvlBonus));
     const fixedEquipRegen = Math.round(equipRegen);
+    const terrakWallRegenMult = isTerrakWall ? 3 : 1;
     const terrakFlatDmg = hero.configId === 'terrak' ? hero.terrakBonusDamage : 0;
     const terrakSkillBonus = hero.configId === 'terrak' ? hero.terrakBonusSkillPct : 0;
     const totalSkillDmgMult =
@@ -503,8 +504,8 @@ export class GameEngine {
       magicResist: totalMagicResist,
       lifestealPct: clamp(lifestealPct, 0, 0.65),
       critChance: clamp(critChanceBonus, 0, 0.8),
-      hpRegenPerSec: Math.round(totalBaseRegen + equipRegen),
-      passiveCombatRegenPerSec: fixedEquipRegen,
+      hpRegenPerSec: Math.round(totalBaseRegen + equipRegen) * terrakWallRegenMult,
+      passiveCombatRegenPerSec: fixedEquipRegen * terrakWallRegenMult,
       skillCooldownMult: Math.max(0.25, (1 - skillCdr) * (1 - levelCdr)),
       skillDamageMult: totalSkillDmgMult,
       skillRadiusMult,
@@ -5004,7 +5005,7 @@ export class GameEngine {
     } else if (skill.id === 'last_bastion') {
       const isLv100 = hero.level >= 100;
       // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (99% physical armor, 90% magic resist, blocks up to 10 enemies)!
-      const dur = isLv100 ? 10.0 : (skill.duration ?? 5.0);
+      const dur = isLv100 ? 10.0 : (skill.duration ?? 10.0);
       const pullRadius = skill.radius ?? 200;
 
       hero.terrakWallTimer = Math.max(hero.terrakWallTimer, dur);
@@ -5096,7 +5097,7 @@ export class GameEngine {
       this.spawnParticles(hero.position, 28, '#c084fc', 55, 185, 2.8, 5.8, 0.56, -45);
       this.spawnParticles(hero.position, 16, '#e9d5ff', 45, 145, 2.2, 4.6, 0.48, -35);
       this.spawnFloatingText(
-        `🧱 최후의 벽! (${dur}s 물방 99%·마저 90% · ${blockedCount}명 전원 저지)`,
+        `🧱 최후의 벽! (${dur}s 물방99%·마저99%·회복3배 · ${blockedCount}명 전원 저지)`,
         hero.position,
         '#f5d0fe',
         { fontSize: 16, scalePop: true },
@@ -5996,7 +5997,7 @@ export class GameEngine {
     if (hero.isAlive && hero.configId === 'terrak' && (hero.terrakBoulderBarrageTimer ?? 0) > 0) {
       hero.terrakBoulderBarrageTimer = Math.max(0, (hero.terrakBoulderBarrageTimer ?? 0) - dt);
       hero.terrakBoulderBarrageAcc = (hero.terrakBoulderBarrageAcc ?? 0) + dt;
-      const boulderSkill = HERO_MAP.terrak.skills[2];
+      const boulderSkill = HERO_MAP.terrak.skills.find((s) => s.id === 'arcane_boulder');
       const mult = hero.terrakBoulderSkillDmgMult ?? 1;
       const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * mult);
       const interval = 0.05; // 20 boulders per second
@@ -6083,8 +6084,10 @@ export class GameEngine {
       return;
     }
 
-    // Continuous passive HP and MP regen
-    if (computed.passiveCombatRegenPerSec > 0 && hero.hp < hero.maxHp) {
+    // Continuous passive HP and MP regen (Terrak Last Bastion grants 3x total HP regen even in combat!)
+    if (hero.configId === 'terrak' && hero.terrakWallTimer > 0 && hero.hp < hero.maxHp) {
+      hero.hp = Math.min(hero.maxHp, hero.hp + computed.hpRegenPerSec * dt);
+    } else if (computed.passiveCombatRegenPerSec > 0 && hero.hp < hero.maxHp) {
       hero.hp = Math.min(hero.maxHp, hero.hp + computed.passiveCombatRegenPerSec * dt);
     }
     if (computed.mpRegenPerSec > 0 && hero.mp < hero.maxMp) {
@@ -8420,7 +8423,8 @@ export class GameEngine {
     }
 
     if (hero.configId === 'terrak' && hero.terrakWallTimer > 0 && attacker.hp > 0) {
-      const reflectRatio = cfg.skills[0]?.values?.reflectRatio ?? 0.5;
+      const lbSkill = cfg.skills.find((s) => s.id === 'last_bastion');
+      const reflectRatio = lbSkill?.values?.reflectRatio ?? 0.5;
       const reflectDmg = Math.max(1, Math.round(attacker.damage * reflectRatio));
       this.applyDamageToEnemy(attacker, reflectDmg, 'magic', 'hero', {
         fromPos: hero.position,
