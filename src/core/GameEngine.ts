@@ -7,7 +7,6 @@ import {
   HERO_MAP,
   MAP_BY_ID,
   MAP_CONFIG,
-  REINFORCEMENT_CONFIG,
   ROGUELITE_CARDS,
   SHOP_CONFIG,
   TOWER_CONFIGS,
@@ -15,7 +14,6 @@ import {
   getHeroSkillUnlockLevel,
   getHeroXpToNext,
   getOverclockCost,
-  getReinforcementStats,
   getTowerStats,
   isHeroSkillUnlocked,
 } from '../config';
@@ -34,7 +32,6 @@ import type {
   OverlayModal,
   PathBranchId,
   Projectile,
-  ReinforcementBranch,
   RogueliteCardConfig,
   SoldierInstance,
   TowerBaseType,
@@ -194,12 +191,6 @@ export class GameEngine {
         totalWaveEnemies: 0,
         spawnedCount: 0,
         killedInWave: 0,
-      },
-      reinforcement: {
-        level: 1,
-        branch: null,
-        cooldownRemaining: 0,
-        maxCooldown: REINFORCEMENT_CONFIG.lv1.cooldown,
       },
       inventory: this.createStarterFullSetInventory(selectedHeroId),
       modifiers: {
@@ -1483,135 +1474,7 @@ export class GameEngine {
     return { isLevelUp: false, newLevel: 1 };
   }
 
-  // ==================== PASSIVE COOLDOWN REINFORCEMENTS & UPGRADES ====================
-
-  activateReinforcement(): boolean {
-    if (this.state.phase !== 'playing') return false;
-    if (this.state.reinforcement.cooldownRemaining > 0) return false;
-
-    this.state.activeOverlay = 'none';
-    if (this.state.interactionMode.type === 'cast_reinforcement') {
-      this.state.interactionMode = { type: 'default' };
-      this.emit();
-      return true;
-    }
-
-    this.state.interactionMode = { type: 'cast_reinforcement' };
-    this.emit();
-    return true;
-  }
-
-  private executeReinforcement(worldPos: Vec2): boolean {
-    const rf = this.state.reinforcement;
-    if (rf.cooldownRemaining > 0) return false;
-
-    const cfg = getReinforcementStats(rf.level, rf.branch);
-    const projected = this.pathSystem.projectToNearestPath(worldPos);
-    const anchor = projected.distanceFromQuery <= 65 ? projected.point : { ...worldPos };
-    const offsets = this.pathSystem.getSoldierFormationOffsets();
-
-    for (let i = 0; i < cfg.count; i++) {
-      const offset = offsets[i % offsets.length];
-      const merc: SoldierInstance = {
-        id: this.nextId('merc'),
-        towerId: '__reinforcement__',
-        slotIndex: i,
-        position: { x: anchor.x + offset.x, y: anchor.y + offset.y },
-        homeOffset: offset,
-        hp: cfg.hp,
-        maxHp: cfg.hp,
-        armor: cfg.armor,
-        damage: cfg.damage,
-        attackInterval: cfg.attackInterval,
-        attackCooldown: 0,
-        moveSpeed: cfg.moveSpeed,
-        respawnTimer: 0,
-        outOfCombatTimer: 0,
-        isAlive: true,
-        engagedEnemyId: null,
-        canHitAir: cfg.canHitAir,
-        rangedAttackRange: cfg.rangedAttackRange,
-        rangedDamage: cfg.rangedDamage,
-        critChance: cfg.critChance,
-        critMultiplier: cfg.critMultiplier,
-        healCooldown: 0,
-        isPaladin: cfg.isPaladin,
-        isBarbarian: false,
-        isArcherUnit: cfg.isArcherUnit,
-        isTemporary: true,
-        remainingLifetime: cfg.duration,
-        maxLifetime: cfg.duration,
-        rallyAnchor: { ...anchor },
-      };
-      this.state.soldiers.push(merc);
-    }
-
-    rf.maxCooldown = cfg.cooldown;
-    rf.cooldownRemaining = cfg.cooldown;
-    this.state.interactionMode = { type: 'default' };
-
-    this.spawnVisualEffect({
-      kind: 'summon_burst',
-      position: anchor,
-      radius: 66,
-      color: cfg.color,
-      duration: 0.58,
-    });
-    this.spawnFloatingText(
-      `${cfg.icon} ${cfg.shortLabel} ${cfg.count}명 출동! (${cfg.duration}s)`,
-      anchor,
-      cfg.color,
-      { fontSize: 14, scalePop: true },
-    );
-    this.spawnParticles(anchor, 16, cfg.color, 45, 145, 3, 5.5, 0.5, 45);
-    this.emitSound('horn');
-    this.emit();
-    return true;
-  }
-
-  upgradeReinforcement(branch?: ReinforcementBranch): boolean {
-    const rf = this.state.reinforcement;
-    if (rf.level >= 3) return false;
-
-    if (rf.level === 1) {
-      const nextCfg = REINFORCEMENT_CONFIG.lv2;
-      if (this.state.gold < nextCfg.upgradeCost) return false;
-      this.state.gold -= nextCfg.upgradeCost;
-      rf.level = 2;
-      rf.maxCooldown = nextCfg.cooldown;
-      rf.cooldownRemaining = Math.min(rf.cooldownRemaining, nextCfg.cooldown);
-      this.spawnFloatingText(
-        `⬆️ ${nextCfg.name} 업그레이드!`,
-        { x: MAP_CONFIG.chokePoint.position.x, y: 112 },
-        nextCfg.color,
-        { fontSize: 15, scalePop: true },
-      );
-      this.emitSound('evolve');
-      this.emit();
-      return true;
-    }
-
-    // Level 2 -> Level 3 Specialization: Archer OR Tank!
-    if (!branch) return false;
-    const specCfg =
-      branch === 'archer' ? REINFORCEMENT_CONFIG.lv3Archer : REINFORCEMENT_CONFIG.lv3Tank;
-    if (this.state.gold < specCfg.upgradeCost) return false;
-
-    this.state.gold -= specCfg.upgradeCost;
-    rf.level = 3;
-    rf.branch = branch;
-    rf.maxCooldown = specCfg.cooldown;
-    rf.cooldownRemaining = Math.min(rf.cooldownRemaining, specCfg.cooldown);
-    this.spawnFloatingText(
-      `★ ${specCfg.name} 진화 완료!`,
-      { x: MAP_CONFIG.chokePoint.position.x, y: 112 },
-      specCfg.color,
-      { fontSize: 16, scalePop: true },
-    );
-    this.emitSound('evolve');
-    this.emit();
-    return true;
-  }
+  // ==================== HERO SKILL TARGETING ====================
 
   // ==================== TACTICAL SHOP ====================
 
@@ -5461,7 +5324,6 @@ export class GameEngine {
       if (
         this.state.interactionMode.type === 'set_rally' ||
         this.state.interactionMode.type === 'use_consumable' ||
-        this.state.interactionMode.type === 'cast_reinforcement' ||
         this.state.interactionMode.type === 'cast_skill'
       ) {
         this.state.interactionMode = { type: 'default' };
@@ -5475,12 +5337,6 @@ export class GameEngine {
     // Left-click while targeting a Hero active skill
     if (this.state.interactionMode.type === 'cast_skill') {
       this.executeHeroSkill(this.state.interactionMode.skillSlot, worldPos);
-      return;
-    }
-
-    // Left-click while summoning Passive Reinforcements
-    if (this.state.interactionMode.type === 'cast_reinforcement') {
-      this.executeReinforcement(worldPos);
       return;
     }
 
@@ -5620,12 +5476,6 @@ export class GameEngine {
       if (slot.cooldownRemaining > 0) {
         slot.cooldownRemaining = Math.max(0, slot.cooldownRemaining - dt);
       }
-    }
-    if (this.state.reinforcement.cooldownRemaining > 0) {
-      this.state.reinforcement.cooldownRemaining = Math.max(
-        0,
-        this.state.reinforcement.cooldownRemaining - dt,
-      );
     }
 
     this.updateWaveSpawner(dt);

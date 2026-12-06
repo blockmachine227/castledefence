@@ -154,10 +154,6 @@ window.addEventListener('keydown', (e) => {
     engine.activateQuickSlot(1);
   } else if (e.key === '7') {
     engine.activateQuickSlot(2);
-  } else if (e.key === '8') {
-    engine.activateReinforcement();
-  } else if (e.key === '9') {
-    ui.toggleReinforceUpgrade();
   } else if (e.key.toLowerCase() === 'q') {
     engine.openOverlay('inventory');
   } else if (e.key.toLowerCase() === 'w') {

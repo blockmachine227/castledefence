@@ -11,13 +11,11 @@ import {
   MAP_BY_ID,
   MAP_CONFIG,
   MAP_LIST,
-  REINFORCEMENT_CONFIG,
   TOWER_CONFIGS,
   TOWER_LIST,
   WAVE_SCALING_CONFIG,
   getHeroSkillUnlockLevel,
   getOverclockCost,
-  getReinforcementStats,
   getTowerStats,
   isHeroSkillUnlocked,
 } from '../config';
@@ -35,7 +33,6 @@ import type {
   GameState,
   HeroId,
   HeroSkillSlot,
-  ReinforcementBranch,
   TowerBaseType,
   TowerSpecializationId,
 } from '../types';
@@ -59,7 +56,6 @@ export class UIController {
   private lastUiSignature = '';
   private lastRadialSignature = '';
   private hoveredRadialKey: string | null = null;
-  private reinforceUpgradeOpen = false;
   private hallOfFame: HallOfFameEntry[] = [];
   private hallOfFameLoaded = false;
   private scoreSubmitted = false;
@@ -77,11 +73,6 @@ export class UIController {
 
   getCanvas(): HTMLCanvasElement {
     return this.canvasEl;
-  }
-
-  toggleReinforceUpgrade(): void {
-    this.reinforceUpgradeOpen = !this.reinforceUpgradeOpen;
-    this.sync(this.engine.getState(), true);
   }
 
   private buildShell(): void {
@@ -175,23 +166,9 @@ export class UIController {
         } else {
           this.engine.activateQuickSlot(idx);
         }
-      } else if (action === 'cast-reinforcement') {
-        this.reinforceUpgradeOpen = false;
-        this.engine.activateReinforcement();
-      } else if (action === 'toggle-reinforce-upgrade') {
-        this.reinforceUpgradeOpen = !this.reinforceUpgradeOpen;
-        this.sync(this.engine.getState(), true);
-      } else if (action === 'upgrade-reinforce') {
-        const branch = target.dataset.branch as ReinforcementBranch | undefined;
-        if (this.engine.upgradeReinforcement(branch)) {
-          this.reinforceUpgradeOpen = false;
-          this.sync(this.engine.getState(), true);
-        }
       } else if (action === 'open-inventory') {
-        this.reinforceUpgradeOpen = false;
         this.engine.openOverlay('inventory');
       } else if (action === 'open-shop') {
-        this.reinforceUpgradeOpen = false;
         this.engine.openOverlay('shop');
       }
     });
@@ -372,7 +349,6 @@ export class UIController {
     const qsSig = state.inventory.quickSlots
       .map((s) => `${s.itemId}:${s.charges}:${Math.ceil(s.cooldownRemaining)}`)
       .join(',');
-    const rfSig = `${state.reinforcement.level}:${state.reinforcement.branch ?? ''}:${Math.ceil(state.reinforcement.cooldownRemaining)}:${this.reinforceUpgradeOpen ? 1 : 0}`;
     const eqSig =
       state.inventory.equipmentSlots.join(',') +
       ':' +
@@ -419,7 +395,6 @@ export class UIController {
       heroRespawnBucket,
       skillCdSig,
       qsSig,
-      rfSig,
       eqSig,
       stashSig,
       state.modifiers.appliedCards.length,
@@ -700,95 +675,6 @@ export class UIController {
             .join('')
         : '';
 
-    const rf = state.reinforcement;
-    const rfCfg = getReinforcementStats(rf.level, rf.branch);
-    const rfOnCd = rf.cooldownRemaining > 0;
-    const rfTargeting = state.interactionMode.type === 'cast_reinforcement';
-    const nextUpgradeCost =
-      rf.level === 1
-        ? REINFORCEMENT_CONFIG.lv2.upgradeCost
-        : rf.level === 2
-          ? REINFORCEMENT_CONFIG.lv3Archer.upgradeCost
-          : 0;
-    const canAffordRfUpgrade = rf.level < 3 && state.gold >= nextUpgradeCost;
-
-    let rfPopoverHtml = '';
-    if (this.reinforceUpgradeOpen) {
-      if (rf.level === 1) {
-        const lv2 = REINFORCEMENT_CONFIG.lv2;
-        const ok = state.gold >= lv2.upgradeCost;
-        rfPopoverHtml = `
-          <div class="reinforce-popover">
-            <div class="rf-pop-title">⬆️ 지원군 강화 (Lv.1 → Lv.2)</div>
-            <button class="rf-pop-option" data-action="upgrade-reinforce" ${ok ? '' : 'disabled'}>
-              <div class="build-option-top">
-                <span style="color:${lv2.color}">${lv2.icon} ${lv2.name}</span>
-                <span class="cost-tag">${lv2.upgradeCost}G</span>
-              </div>
-              <div class="desc-text">${lv2.description}</div>
-              <div class="desc-text">3명 · HP ${lv2.hp} · 공 ${lv2.damage} · 방어 ${Math.round(lv2.armor * 100)}% · CD ${lv2.cooldown}s</div>
-            </button>
-          </div>
-        `;
-      } else if (rf.level === 2) {
-        const arc = REINFORCEMENT_CONFIG.lv3Archer;
-        const tnk = REINFORCEMENT_CONFIG.lv3Tank;
-        const okArc = state.gold >= arc.upgradeCost;
-        const okTnk = state.gold >= tnk.upgradeCost;
-        rfPopoverHtml = `
-          <div class="reinforce-popover wide">
-            <div class="rf-pop-title">★ Lv.3 지원군 최종 병과 선택 (택1)</div>
-            <div class="rf-pop-choices">
-              <button class="rf-pop-option archer" data-action="upgrade-reinforce" data-branch="archer" ${okArc ? '' : 'disabled'}>
-                <div class="build-option-top">
-                  <span style="color:${arc.color}">${arc.icon} 궁수 지원군</span>
-                  <span class="cost-tag">${arc.upgradeCost}G</span>
-                </div>
-                <div class="desc-text">3명 · 공중+지상 원거리 사격</div>
-                <div class="desc-text">HP ${arc.hp} · 사격 ${arc.rangedDamage} · 사거리 ${arc.rangedAttackRange} · 치명타 ${Math.round(arc.critChance * 100)}%</div>
-              </button>
-              <button class="rf-pop-option tank" data-action="upgrade-reinforce" data-branch="tank" ${okTnk ? '' : 'disabled'}>
-                <div class="build-option-top">
-                  <span style="color:${tnk.color}">${tnk.icon} 탱커 지원군</span>
-                  <span class="cost-tag">${tnk.upgradeCost}G</span>
-                </div>
-                <div class="desc-text">3명 · 중갑 보스 저지 · 자가치유</div>
-                <div class="desc-text">HP ${tnk.hp} · 공 ${tnk.damage} · 방어 ${Math.round(tnk.armor * 100)}% · CD ${tnk.cooldown}s</div>
-              </button>
-            </div>
-          </div>
-        `;
-      } else {
-        rfPopoverHtml = `
-          <div class="reinforce-popover">
-            <div class="rf-pop-title" style="color:${rfCfg.color}">★ ${rfCfg.name} (MAX)</div>
-            <div class="desc-text">${rfCfg.description}</div>
-            <div class="desc-text">${rfCfg.count}명 · HP ${rfCfg.hp} · ${rfCfg.isArcherUnit ? `사격 ${rfCfg.rangedDamage} (공중+지상)` : `공 ${rfCfg.damage} · 방어 ${Math.round(rfCfg.armor * 100)}%`} · CD ${rfCfg.cooldown}s</div>
-          </div>
-        `;
-      }
-    }
-
-    const reinforceBtnHtml = `
-      <button class="quickslot-btn reinforce-btn ${rfTargeting ? 'targeting' : ''}" data-action="cast-reinforcement" ${rfOnCd ? 'disabled' : ''} title="[단축키 8] ${rfCfg.name}: ${rfCfg.description}">
-        <span class="hotkey-badge">8</span>
-        <span class="charge-badge">Lv.${rf.level}</span>
-        <span class="slot-icon">${rfCfg.icon}</span>
-        <span class="slot-name" style="color:${rfCfg.color}">${rfCfg.shortLabel}</span>
-        <span class="slot-desc">${rfCfg.count}명 소환 · ${rfCfg.cooldown}s</span>
-        ${rfOnCd ? `<div class="cd-overlay">${Math.ceil(rf.cooldownRemaining)}s</div>` : ''}
-      </button>
-    `;
-
-    const reinforceUpgradeBtnHtml = `
-      <button class="rf-upgrade-btn ${this.reinforceUpgradeOpen ? 'active' : ''} ${canAffordRfUpgrade ? 'ready' : ''}" data-action="toggle-reinforce-upgrade" title="[단축키 9] ${rf.level < 3 ? `지원군 레벨업 (${nextUpgradeCost}G)` : '지원군 최대 강화 정보 보기'}">
-        <span class="hotkey-badge">9</span>
-        <span class="slot-icon">${rf.level < 3 ? '⬆️' : '★'}</span>
-        <span class="rf-up-label">${rf.level === 1 ? `${nextUpgradeCost}G` : rf.level === 2 ? '전직' : 'MAX'}</span>
-        <span class="slot-desc">${rf.level < 3 ? '지원군 강화' : '최대 강화'}</span>
-      </button>
-    `;
-
     const stashCount = this.engine.getTotalStashCount();
     const invBtnHtml = `
       <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory" title="[단축키 Q] 보관함">
@@ -814,12 +700,9 @@ export class UIController {
       <div class="right-action-grid">
         ${heroSkillsHtml}
         ${quickSlotsHtml}
-        ${reinforceBtnHtml}
-        ${reinforceUpgradeBtnHtml}
         ${invBtnHtml}
         ${shopBtnHtml}
       </div>
-      ${rfPopoverHtml}
     `;
   }
 
@@ -829,7 +712,6 @@ export class UIController {
       state.activeOverlay !== 'none' ||
       state.interactionMode.type === 'set_rally' ||
       state.interactionMode.type === 'use_consumable' ||
-      state.interactionMode.type === 'cast_reinforcement' ||
       state.interactionMode.type === 'cast_skill'
     ) {
       if (this.lastRadialSignature !== 'hidden') {

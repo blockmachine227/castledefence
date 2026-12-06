@@ -4,7 +4,6 @@ import {
   ENEMY_MAP,
   EQUIPMENT_MAP,
   HERO_MAP,
-  getReinforcementStats,
   getTowerStats,
 } from '../config';
 import type { PathSystem } from '../core/PathSystem';
@@ -132,7 +131,6 @@ export class CanvasRenderer {
     this.drawSelectionRanges(state);
     this.drawRallyPreview(state);
     this.drawConsumablePreview(state);
-    this.drawReinforcementPreview(state);
     this.drawSkillPreview(state);
     this.drawZones(state);
     this.drawProjectileGroundShadowsAndTelegraphs(state);
@@ -933,53 +931,6 @@ export class CanvasRenderer {
     ctx.strokeText(txt, pos.x, pos.y - radius - 8);
     ctx.fillStyle = '#ffffff';
     ctx.fillText(txt, pos.x, pos.y - radius - 8);
-    ctx.restore();
-  }
-
-  private drawReinforcementPreview(state: GameState): void {
-    if (state.interactionMode.type !== 'cast_reinforcement' || !state.hoveredWorldPos) return;
-    const rf = state.reinforcement;
-    const cfg = getReinforcementStats(rf.level, rf.branch);
-    let pos = state.hoveredWorldPos;
-    const proj = this.pathSystem.projectToNearestPath(pos);
-    if (proj.distanceFromQuery <= 65) {
-      pos = proj.point;
-    }
-
-    const ctx = this.ctx;
-    ctx.save();
-
-    if (cfg.rangedAttackRange > 0) {
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, cfg.rangedAttackRange, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(74, 222, 128, 0.12)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.65)';
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([6, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    const summonR = 54;
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, summonR, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(167, 139, 250, 0.26)';
-    ctx.fill();
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = cfg.color;
-    ctx.setLineDash([7, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.font = 'bold 12px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    ctx.lineWidth = 3;
-    const txt = `${cfg.icon} ${cfg.name} 배치`;
-    ctx.strokeText(txt, pos.x, pos.y - summonR - 8);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillText(txt, pos.x, pos.y - summonR - 8);
     ctx.restore();
   }
 
@@ -5801,9 +5752,6 @@ export class CanvasRenderer {
       const slot = state.inventory.quickSlots[state.interactionMode.slotIndex];
       const itemName = slot?.itemId ? CONSUMABLE_MAP[slot.itemId].name : '소모품';
       banner = `🎯 [${itemName}] 위치 지정 모드 — 목표 지점을 좌클릭하세요 (우클릭 / ESC 취소)`;
-    } else if (state.interactionMode.type === 'cast_reinforcement') {
-      const cfg = getReinforcementStats(state.reinforcement.level, state.reinforcement.branch);
-      banner = `${cfg.icon} [${cfg.name}] 배치 모드 — 길목을 좌클릭하세요 (우클릭 / ESC 취소)`;
     } else if (state.interactionMode.type === 'move_hero') {
       banner = '🧭 영웅 선택됨 — 도로(길) 위를 좌클릭 또는 우클릭하여 영웅 이동';
     }

@@ -163,21 +163,11 @@ export interface FloatingText {
   scalePop?: boolean;
 }
 
-export type ReinforcementBranch = 'archer' | 'tank';
-
-export interface ReinforcementState {
-  level: 1 | 2 | 3;
-  branch: ReinforcementBranch | null;
-  cooldownRemaining: number;
-  maxCooldown: number;
-}
-
 export type InteractionMode =
   | { type: 'default' }
   | { type: 'set_rally'; towerId: string }
   | { type: 'move_hero' }
   | { type: 'cast_skill'; skillSlot: 1 | 2 | 3 }
-  | { type: 'cast_reinforcement' }
   | { type: 'use_consumable'; slotIndex: 0 | 1 | 2 };
 
 export type SelectionState =
@@ -230,7 +220,6 @@ export interface GameState {
   bossAlertTimer: number;
   bossAlertName: string | null;
   wave: WaveState;
-  reinforcement: ReinforcementState;
   inventory: InventoryState;
   modifiers: GlobalModifiers;
   selection: SelectionState;
