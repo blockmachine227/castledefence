@@ -352,7 +352,7 @@
           {
             "id": "arcane_teleport",
             "name": "차원 추방",
-            "description": "14초마다 적을 뒤로 텔레포트 (오버클럭 시 동시 추방 적 수 계속 상승)",
+            "description": "14초마다 적을 뒤로 텔레포트 (오버클럭 2레벨당 동시 추방 적 +1명)",
             "cooldown": 14,
             "value": 320
           }

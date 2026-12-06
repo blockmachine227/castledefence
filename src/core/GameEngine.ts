@@ -7261,9 +7261,9 @@ export class GameEngine {
         }
       }
 
-      // Arcane Wizard T4-A special: Arcane Teleport (count = 1 + overclockLevel!)
+      // Arcane Wizard T4-A special: Arcane Teleport (count = 1 + floor(overclockLevel / 2))
       if (tower.specializationId === 'arcane_wizard' && tower.specialCooldown <= 0 && target) {
-        const maxTeleport = 1 + ocLv;
+        const maxTeleport = 1 + Math.floor(ocLv / 2);
         const teleportTargets = this.state.enemies
           .filter((e) => e.hp > 0 && dist(tower.position, e.position) <= effectiveRange + e.radius)
           .sort((a, b) => b.distanceTraveled - a.distanceTraveled)
