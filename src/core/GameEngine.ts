@@ -6842,6 +6842,10 @@ export class GameEngine {
         }
       }
 
+      if (soldier.heroCloneId) {
+        this.updateHeroCloneSkills(soldier, dt);
+      }
+
       let engaged: EnemyInstance | null = null;
       if (soldier.engagedEnemyId) {
         engaged =
@@ -7001,6 +7005,352 @@ export class GameEngine {
         if (soldier.outOfCombatTimer >= 3.0 && soldier.hp < soldier.maxHp) {
           soldier.hp = Math.min(soldier.maxHp, soldier.hp + soldier.maxHp * 0.08 * dt);
         }
+      }
+    }
+  }
+
+  private updateHeroCloneSkills(soldier: SoldierInstance, dt: number): void {
+    if (!soldier.heroCloneId || !soldier.isAlive) return;
+    const cfg = HERO_MAP[soldier.heroCloneId];
+    if (!cfg) return;
+
+    if (!soldier.heroCloneSkillCooldowns) {
+      soldier.heroCloneSkillCooldowns = [0, 0, 0];
+    }
+    for (let i = 0; i < 3; i++) {
+      if (soldier.heroCloneSkillCooldowns[i] > 0) {
+        soldier.heroCloneSkillCooldowns[i] = Math.max(0, soldier.heroCloneSkillCooldowns[i] - dt);
+      }
+    }
+
+    if (soldier.heroCloneAutoSkillTimer === undefined) {
+      soldier.heroCloneAutoSkillTimer = 3.0;
+    }
+    if (soldier.heroCloneAutoSkillNextSlot === undefined) {
+      soldier.heroCloneAutoSkillNextSlot = 1;
+    }
+
+    if (!this.state.wave.battleStarted) return;
+    soldier.heroCloneAutoSkillTimer = Math.max(0, soldier.heroCloneAutoSkillTimer - dt);
+    if (soldier.heroCloneAutoSkillTimer > 0) return;
+
+    const next = soldier.heroCloneAutoSkillNextSlot;
+    const order: HeroSkillSlot[] = [
+      next,
+      ((next % 3) + 1) as HeroSkillSlot,
+      (((next + 1) % 3) + 1) as HeroSkillSlot,
+    ];
+
+    const lvl = Math.max(1, soldier.heroCloneLevel ?? 1);
+    const skillDmgMult =
+      (1 + (lvl - 1) * HERO_LEVELING_CONFIG.skillDamagePctPerLevel) *
+      this.state.modifiers.heroDamageMult;
+
+    for (const slot of order) {
+      if (soldier.heroCloneSkillCooldowns[slot - 1] > 0) continue;
+      const sk = cfg.skills[slot - 1];
+      if (!sk) continue;
+
+      const autoRange = Math.max(sk.range ?? 0, cfg.stats.attackRange, 160);
+      const domain = sk.targetDomain === 'ground' ? 'ground' : 'both';
+      const autoTarget =
+        findBestTarget(soldier.position, autoRange, domain, this.state.enemies) ??
+        (soldier.engagedEnemyId
+          ? this.state.enemies.find((e) => e.id === soldier.engagedEnemyId && e.hp > 0) ?? null
+          : null);
+      if (!autoTarget) continue;
+
+      const targetPos = this.clampToRange(soldier.position, autoTarget.position, Math.max(sk.range, 160));
+      let executed = false;
+
+      if (sk.id === 'shield_slam') {
+        const radius = sk.radius ?? 105;
+        const dmg = Math.round((sk.damage ?? 140) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0 || e.isFlying) continue;
+          if (dist(soldier.position, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'physical', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) this.applyStatusEffect(e, 'stun', sk.duration ?? 3, 1);
+          }
+        }
+        this.spawnVisualEffect({ kind: 'ring', position: { ...soldier.position }, radius, color: '#facc15', duration: 0.45 });
+        this.emitSound('explosion');
+        executed = true;
+      } else if (sk.id === 'unyielding_shout') {
+        const radius = sk.radius ?? 145;
+        const dmg = Math.round((sk.damage ?? 90) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0 || e.isFlying) continue;
+          if (dist(soldier.position, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'physical', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) this.applyStatusEffect(e, 'slow', 2.5, 0.4);
+          }
+        }
+        soldier.hp = Math.min(soldier.maxHp, soldier.hp + Math.round(soldier.maxHp * 0.2));
+        this.spawnVisualEffect({ kind: 'horn_wave', position: { ...soldier.position }, radius, color: '#fde047', duration: 0.5 });
+        this.emitSound('horn');
+        executed = true;
+      } else if (sk.id === 'sacred_bastion') {
+        const radius = sk.radius ?? 180;
+        const dmg = Math.round((sk.damage ?? 205) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(soldier.position, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'true', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) this.applyStatusEffect(e, 'slow', 2.5, 0.5);
+          }
+        }
+        for (const ally of this.state.soldiers) {
+          if (ally.isAlive && dist(soldier.position, ally.position) <= radius) {
+            ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.6));
+          }
+        }
+        this.spawnVisualEffect({ kind: 'horn_wave', position: { ...soldier.position }, radius, color: '#fef08a', duration: 0.55 });
+        this.emitSound('heal');
+        executed = true;
+      } else if (sk.id === 'arrow_rain') {
+        const dur = sk.duration ?? 3.5;
+        const radius = sk.radius ?? 115;
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'arrow_rain',
+          position: targetPos,
+          radius,
+          remaining: dur,
+          duration: dur,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: Math.round((sk.damage ?? 72) * skillDmgMult * 0.5),
+          damageType: 'physical',
+          slowRatio: 0.35,
+          sourceId: soldier.id,
+        });
+        this.emitSound('arrow');
+        executed = true;
+      } else if (sk.id === 'piercing_shot') {
+        const dmg = Math.round((sk.damage ?? 195) * skillDmgMult);
+        this.spawnProjectile({
+          kind: 'arrow',
+          origin: { ...soldier.position },
+          targetPos: { ...autoTarget.position },
+          targetEnemyId: autoTarget.id,
+          speed: 950,
+          damage: dmg,
+          damageType: 'physical',
+          splashRadius: 0,
+          color: '#86efac',
+          arcHeight: 4,
+          sourceId: soldier.id,
+          isCrit: true,
+        });
+        this.emitSound('arrow');
+        executed = true;
+      } else if (sk.id === 'tempest_volley') {
+        const dmg = Math.round((sk.damage ?? 145) * skillDmgMult);
+        const targets = this.state.enemies
+          .filter((e) => e.hp > 0 && dist(soldier.position, e.position) <= 260)
+          .slice(0, 8);
+        for (const t of targets) {
+          this.spawnProjectile({
+            kind: 'arrow',
+            origin: { ...soldier.position },
+            targetPos: { ...t.position },
+            targetEnemyId: t.id,
+            speed: 780,
+            damage: dmg,
+            damageType: 'physical',
+            splashRadius: 0,
+            color: '#4ade80',
+            arcHeight: 24,
+            sourceId: soldier.id,
+          });
+        }
+        this.emitSound('arrow');
+        executed = targets.length > 0;
+      } else if (sk.id === 'razor_leaf_storm') {
+        const radius = sk.radius ?? 105;
+        const dmg = Math.round((sk.damage ?? 145) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+          }
+        }
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'vines',
+          position: targetPos,
+          radius,
+          remaining: sk.duration ?? 3,
+          duration: sk.duration ?? 3,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: Math.round(45 * skillDmgMult * 0.5),
+          damageType: 'magic',
+          slowRatio: 0.4,
+          sourceId: soldier.id,
+        });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'bramble_wall') {
+        const wallStart = { x: targetPos.x - 42, y: targetPos.y - 24 };
+        const wallEnd = { x: targetPos.x + 42, y: targetPos.y + 24 };
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'bramble_wall',
+          position: targetPos,
+          radius: sk.radius ?? 62,
+          wallStart,
+          wallEnd,
+          wallHalfThickness: 18,
+          remaining: sk.duration ?? 5,
+          duration: sk.duration ?? 5,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: Math.round((sk.damage ?? 85) * skillDmgMult * 0.5),
+          damageType: 'magic',
+          slowRatio: 0.5,
+          sourceId: soldier.id,
+        });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'carnivorous_bloom') {
+        const radius = sk.radius ?? 125;
+        const dmg = Math.round((sk.damage ?? 260) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) {
+              this.applyStatusEffect(e, 'stun', 2.0, 1);
+              this.applyStatusEffect(e, 'poison', 3.0, Math.round(35 * skillDmgMult));
+            }
+          }
+        }
+        this.spawnVisualEffect({ kind: 'ring', position: targetPos, radius, color: '#4ade80', duration: 0.5 });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'dark_magic_attack') {
+        const radius = sk.radius ?? 105;
+        const dmg = Math.round((sk.damage ?? 165) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) {
+              this.applyStatusEffect(e, 'slow', 2.5, 0.45);
+              this.applyStatusEffect(e, 'mr_shred', 3.0, 0.2);
+            }
+          }
+        }
+        this.spawnVisualEffect({ kind: 'ring', position: targetPos, radius, color: '#a855f7', duration: 0.45 });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'shadow_binding_circle') {
+        const dur = sk.duration ?? 3.5;
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'vines',
+          position: targetPos,
+          radius: sk.radius ?? 115,
+          remaining: dur,
+          duration: dur,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: Math.round((sk.damage ?? 40) * skillDmgMult * 0.5),
+          damageType: 'magic',
+          slowRatio: 0.6,
+          sourceId: soldier.id,
+        });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'dimension_obliterate') {
+        const radius = sk.radius ?? 115;
+        const dmg = Math.round((sk.damage ?? 320) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) this.applyStatusEffect(e, 'stun', 2.0, 1);
+          }
+        }
+        this.spawnVisualEffect({ kind: 'explosion', position: targetPos, radius, color: '#9333ea', duration: 0.55 });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'acid_flask') {
+        const radius = sk.radius ?? 105;
+        const dmg = Math.round((sk.damage ?? 135) * skillDmgMult);
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            if (e.hp > 0) this.applyStatusEffect(e, 'armor_shred', 4.0, 0.35);
+          }
+        }
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'crystal_zone',
+          position: targetPos,
+          radius,
+          remaining: sk.duration ?? 4,
+          duration: sk.duration ?? 4,
+          tickTimer: 0,
+          tickInterval: 0.5,
+          damagePerTick: Math.round(35 * skillDmgMult * 0.5),
+          damageType: 'magic',
+          slowRatio: 0.3,
+          sourceId: soldier.id,
+        });
+        this.emitSound('magic');
+        executed = true;
+      } else if (sk.id === 'vitality_elixir') {
+        const radius = sk.radius ?? 190;
+        for (const ally of this.state.soldiers) {
+          if (ally.isAlive && dist(soldier.position, ally.position) <= radius) {
+            ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.45));
+          }
+        }
+        this.spawnVisualEffect({ kind: 'ring', position: { ...soldier.position }, radius, color: '#4ade80', duration: 0.48 });
+        this.emitSound('heal');
+        executed = true;
+      } else if (sk.id === 'transmutation_nova') {
+        const radius = sk.radius ?? 135;
+        const dmg = Math.round((sk.damage ?? 240) * skillDmgMult);
+        let frogs = 0;
+        for (const e of this.state.enemies) {
+          if (e.hp <= 0 || e.isFlying) continue;
+          if (dist(targetPos, e.position) <= radius + e.radius) {
+            if (e.archetype !== 'boss' && !e.isFrog && frogs < 3) {
+              e.isFrog = true;
+              e.maxHp = 50;
+              e.hp = 50;
+              e.armor = 0;
+              e.magicResist = 0;
+              e.damage = Math.min(e.damage, 4);
+              e.moveSpeed = Math.min(e.moveSpeed, 42);
+              frogs++;
+              this.spawnVisualEffect({ kind: 'frog_transform', position: { ...e.position }, radius: 32, color: '#4ade80', duration: 0.6 });
+            } else {
+              this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            }
+          }
+        }
+        this.spawnVisualEffect({ kind: 'ring', position: targetPos, radius, color: '#86efac', duration: 0.5 });
+        this.emitSound('magic');
+        executed = true;
+      }
+
+      if (executed) {
+        soldier.heroCloneSkillCooldowns[slot - 1] = sk.cooldown;
+        soldier.heroCloneAutoSkillTimer = 12;
+        soldier.heroCloneAutoSkillNextSlot = ((slot % 3) + 1) as 1 | 2 | 3;
+        this.spawnFloatingText(
+          `✨ ${soldier.heroCloneName ?? cfg.name}: ${sk.name}`,
+          { x: soldier.position.x, y: soldier.position.y - 26 },
+          cfg.accentColor,
+          { fontSize: 12, scalePop: true },
+        );
+        break;
       }
     }
   }

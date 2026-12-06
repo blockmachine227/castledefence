@@ -129,6 +129,9 @@ export interface SoldierInstance {
   heroCloneXp?: number;
   heroCloneXpToNext?: number;
   heroCloneMagicDamage?: boolean;
+  heroCloneSkillCooldowns?: [number, number, number];
+  heroCloneAutoSkillTimer?: number;
+  heroCloneAutoSkillNextSlot?: 1 | 2 | 3;
   invulnerableTimer?: number;
   divineMightTimer?: number;
   divineHpBoosted?: boolean;
