@@ -4036,7 +4036,7 @@ export class GameEngine {
           duration: 0.85,
         });
         this.spawnFloatingText(
-          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 100배!',
+          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 10배·공속 3배!',
           hero.position,
           '#fef08a',
           { fontSize: 17, scalePop: true },
@@ -6859,9 +6859,9 @@ export class GameEngine {
         }
       }
       const hasDivineMight = (soldier.divineMightTimer ?? 0) > 0;
-      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 5.0 : 1.0);
+      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 3.0 : 1.0);
       const soldierDmgMult =
-        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 100 : 1);
+        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 10 : 1);
       soldier.attackCooldown = Math.max(0, soldier.attackCooldown - dt * soldierSpeedMult);
 
       if (engaged) {
