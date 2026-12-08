@@ -7705,10 +7705,10 @@ export class GameEngine {
         continue;
       }
 
-      // Musketeer T4-B: High-velocity piercing rifle bullet (Headshot up to 50% + Pierce up to 10 targets!)
+      // Musketeer T4-B: High-velocity piercing rifle bullet (Headshot +1%/OC up to 50% + Pierce +1 per 5 OC up to 10!)
       if (tower.specializationId === 'musketeers') {
-        const headshotChance = Math.min(0.5, 0.2 + ocLv * 0.05);
-        const maxPierce = Math.min(10, 2 + ocLv);
+        const headshotChance = Math.min(0.5, 0.2 + ocLv * 0.01);
+        const maxPierce = Math.min(10, 2 + Math.floor(ocLv / 5));
         const isHeadshot = Math.random() < headshotChance;
         const shotDmg = isHeadshot ? Math.round(effectiveDamage * 2.2) : effectiveDamage;
         const armorPen = isHeadshot ? 1.0 : 0.25;
