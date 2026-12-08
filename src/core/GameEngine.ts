@@ -3942,7 +3942,7 @@ export class GameEngine {
         duration: 0.55,
       });
       this.spawnFloatingText(
-        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적)' : '🌪️ 검무! (3초 무적 연참)',
+        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적 · 피해 20배)' : '🌪️ 검무! (3초 무적 연참)',
         hero.position,
         '#fecaca',
         { fontSize: isLv100 ? 17 : 14, scalePop: isLv100 },
@@ -5852,8 +5852,12 @@ export class GameEngine {
         hero.bladeDanceTickTimer = 0.5;
         const skill2 = cfg.skills[1];
         const radius = hero.level >= 100 ? 300 : (skill2.radius ?? 110);
+        const lv100Mult = hero.level >= 100 ? 20 : 1;
         const slashDmg = Math.round(
-          (skill2.damage ?? 48) * computed.skillDamageMult * this.state.modifiers.heroDamageMult,
+          (skill2.damage ?? 48) *
+            computed.skillDamageMult *
+            this.state.modifiers.heroDamageMult *
+            lv100Mult,
         );
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0 || enemy.isFlying) continue;
