@@ -87,6 +87,7 @@ export class GameEngine {
 
   private gokuAuraTickTimer = 0;
   private vulcanAuraTickTimer = 0;
+  private vulcanStoredHeatDamage = 0;
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -5486,14 +5487,16 @@ export class GameEngine {
         this.vulcanAuraTickTimer -= 1.0;
         const hero = this.state.hero;
         const heatRadius = 500;
+        const storedBonus = Math.round(this.vulcanStoredHeatDamage);
+        this.vulcanStoredHeatDamage = 0;
         let burned = false;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
           if (dist(hero.position, enemy.position) <= heatRadius + enemy.radius) {
-            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.05));
+            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.05) + storedBonus);
             this.applyDamageToEnemy(enemy, burnDmg, 'magic', 'hero', {
               fromPos: hero.position,
-              labelPrefix: '🔥열기5%',
+              labelPrefix: storedBonus > 0 ? `🔥열기5%+${storedBonus}` : '🔥열기5%',
             });
             this.spawnParticles(enemy.position, 5, '#fb923c', 25, 80, 1.8, 3.6, 0.35, -35);
             burned = true;
@@ -5514,6 +5517,7 @@ export class GameEngine {
       }
     } else {
       this.vulcanAuraTickTimer = 0;
+      this.vulcanStoredHeatDamage = 0;
     }
 
     this.updateSoldiers(dt);
@@ -8659,6 +8663,9 @@ export class GameEngine {
       dmg = Math.max(1, Math.round(dmg * 1.15));
     }
     hero.hp -= dmg;
+    if (hero.configId === 'vulcan' && hero.level >= 100 && dmg > 0) {
+      this.vulcanStoredHeatDamage += dmg * 0.5;
+    }
     hero.outOfCombatTimer = 0;
 
     if (
