@@ -7379,7 +7379,7 @@ export class GameEngine {
         }
       }
 
-      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 4s Stun!)
+      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 3s Stun!)
       if (tower.specializationId === 'tesla' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
         const empRadius = 400;
         const empTargets = this.state.enemies.filter(
@@ -7394,7 +7394,7 @@ export class GameEngine {
               labelPrefix: '⚡EMP',
             });
             if (enemy.hp > 0) {
-              this.applyStatusEffect(enemy, 'stun', 4.0, 1);
+              this.applyStatusEffect(enemy, 'stun', 3.0, 1);
             }
           }
           this.spawnVisualEffect({
@@ -7406,7 +7406,7 @@ export class GameEngine {
           });
           this.spawnParticles(tower.position, 28, '#bae6fd', 75, 240, 3.0, 6.2, 0.6, -20);
           this.spawnFloatingText(
-            `⚡ EMP 발사! (${empTargets.length}명 4초 기절)`,
+            `⚡ EMP 발사! (${empTargets.length}명 3초 기절)`,
             tower.position,
             '#7dd3fc',
             { fontSize: 16, scalePop: true },

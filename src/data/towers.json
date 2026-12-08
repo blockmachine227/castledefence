@@ -485,7 +485,7 @@
         "branch": "B",
         "name": "테슬라 (Tesla)",
         "shortLabel": "테슬라",
-        "roleSummary": "연쇄 번개(최대 20명) + OC 3+ 전자기장 · Lv.50+ EMP(범위 400, 5000 피해, 전원 5초 기절)",
+        "roleSummary": "연쇄 번개(최대 20명) + OC 3+ 전자기장 · Lv.50+ EMP(범위 400, 5000 피해, 전원 3초 기절)",
         "cost": 320,
         "damage": 85,
         "attackInterval": 1.45,
