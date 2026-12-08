@@ -270,10 +270,10 @@ export class EnemyArtRenderer {
     flash: boolean,
     isFrozen: boolean,
   ): void {
-    const hopPhase = Math.abs(Math.sin(time * 8.5 + enemy.distanceTraveled * 0.14));
-    const hopY = -hopPhase * 9;
-    const stretchY = 1 + hopPhase * 0.16;
-    const squashX = 1 - hopPhase * 0.1;
+    const hopPhase = Math.abs(Math.sin(time * 7.5 + enemy.distanceTraveled * 0.12));
+    const hopY = -hopPhase * 14;
+    const stretchY = (1 + hopPhase * 0.22) * 1.65;
+    const squashX = (1 - hopPhase * 0.14) * 1.65;
 
     ctx.save();
     ctx.translate(0, hopY);

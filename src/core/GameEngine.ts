@@ -8020,6 +8020,7 @@ export class GameEngine {
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
           if ((zone.kind === 'magma_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
+          if (zone.kind === 'magma_zone' && enemy.isFrog && this.state.hero?.configId === 'alchemist') continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId);
             if (enemy.hp > 0 && zone.slowRatio > 0) {
