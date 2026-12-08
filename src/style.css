@@ -2003,26 +2003,33 @@ body {
 }
 
 .hero-select-modal .btn-start {
-  width: 100%;
-  font-size: 16px;
+  flex: 1;
+  width: auto;
+  font-size: 15px;
   font-weight: 900;
   letter-spacing: 0.02em;
-  padding: 13px 20px;
+  padding: 11px 18px;
   border-radius: 0;
   border: 0;
 }
 
 .hero-select-footer {
-  flex-direction: column;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  background: #0b0f17;
 }
 
 .hero-last-updated {
-  text-align: right;
-  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+  padding: 0 14px;
   font-size: 11px;
   color: #94a3b8;
   background: #0b0f17;
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  border-left: 1px solid rgba(148, 163, 184, 0.16);
   font-variant-numeric: tabular-nums;
 }
 
