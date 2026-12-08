@@ -3669,7 +3669,7 @@ export class GameEngine {
 
       this.state.zones.push({
         id: this.nextId('zone'),
-        kind: 'crystal_zone',
+        kind: 'shadow_bind_zone',
         position: targetPos,
         radius,
         remaining: dur,
@@ -3963,7 +3963,7 @@ export class GameEngine {
 
       this.state.zones.push({
         id: this.nextId('zone'),
-        kind: 'crystal_zone',
+        kind: 'shadow_bind_zone',
         position: targetPos,
         radius,
         remaining: dur,
@@ -5055,7 +5055,7 @@ export class GameEngine {
 
       this.state.zones.push({
         id: this.nextId('zone'),
-        kind: 'crystal_zone',
+        kind: 'shadow_bind_zone',
         position: targetPos,
         radius,
         remaining: dur,
@@ -7217,7 +7217,7 @@ export class GameEngine {
         const dur = sk.duration ?? 3.5;
         this.state.zones.push({
           id: this.nextId('zone'),
-          kind: 'vines',
+          kind: 'shadow_bind_zone',
           position: targetPos,
           radius: sk.radius ?? 115,
           remaining: dur,

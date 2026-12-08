@@ -72,7 +72,7 @@ export interface ScreenShakeState {
 
 export interface GroundZone {
   id: string;
-  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone' | 'nuke_zone' | 'hellgate_zone' | 'terrak_wall_zone';
+  kind: 'arrow_rain' | 'vines' | 'magma_zone' | 'bramble_wall' | 'carnivorous_bloom' | 'crystal_zone' | 'nuke_zone' | 'hellgate_zone' | 'terrak_wall_zone' | 'shadow_bind_zone';
   position: Vec2;
   radius: number;
   remaining: number;

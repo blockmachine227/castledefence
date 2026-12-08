@@ -1808,6 +1808,150 @@ export class CanvasRenderer {
         continue;
       }
 
+      if (zone.kind === 'shadow_bind_zone') {
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const elapsed = Math.max(0, zone.duration - zone.remaining);
+        const fade = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const grow = Math.min(1, elapsed / 0.28);
+        const easeGrow = 1 - Math.pow(1 - grow, 3);
+        const pulse = 0.78 + Math.sin(tNow * 5.6) * 0.22;
+
+        // 1. 2.5D Abyssal Shadow Pool
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(easeGrow, easeGrow * 0.66);
+
+        const poolGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
+        poolGrad.addColorStop(0, `rgba(12, 4, 24, ${0.86 * fade})`);
+        poolGrad.addColorStop(0.5, `rgba(76, 29, 149, ${0.58 * fade})`);
+        poolGrad.addColorStop(0.84, `rgba(147, 51, 234, ${0.34 * fade})`);
+        poolGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+        ctx.fillStyle = poolGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Outer Rotating Arcane Ring + 12 Engraved Runes
+        ctx.save();
+        ctx.rotate(tNow * 0.75);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${0.88 * fade * pulse})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(232, 121, 249, ${0.65 * fade})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([10, 7]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const runes = ['ᛉ', 'ᛟ', 'ᚦ', 'ᛊ', 'ᛞ', 'ᛇ', 'ᛈ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᛗ', 'ᛒ'];
+        ctx.font = `bold ${Math.max(11, Math.round(r * 0.14))}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let ri = 0; ri < runes.length; ri++) {
+          const ra = (ri / runes.length) * Math.PI * 2;
+          const rx = Math.cos(ra) * r * 0.88;
+          const ry = Math.sin(ra) * r * 0.88;
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(ra + Math.PI / 2);
+          ctx.fillStyle = `rgba(245, 208, 254, ${(0.68 + 0.32 * Math.sin(tNow * 6 + ri)) * fade})`;
+          ctx.fillText(runes[ri], 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // 3. Counter-Rotating Hexagram (Dual Overlapping Triangles)
+        ctx.save();
+        ctx.rotate(-tNow * 1.15);
+        ctx.strokeStyle = `rgba(232, 121, 249, ${0.85 * fade * pulse})`;
+        ctx.lineWidth = 2.2;
+        const hexR = r * 0.74;
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const va = (v / 3) * Math.PI * 2 + tri * Math.PI;
+            const vx = Math.cos(va) * hexR;
+            const vy = Math.sin(va) * hexR;
+            if (v === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Inner Sigil Core & Orbiting Shadow Wisps
+        ctx.strokeStyle = `rgba(168, 85, 247, ${0.9 * fade})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        for (let w = 0; w < 3; w++) {
+          const wa = tNow * 2.8 + (w * Math.PI * 2) / 3;
+          const wx = Math.cos(wa) * r * 0.44;
+          const wy = Math.sin(wa) * r * 0.44;
+          ctx.fillStyle = `rgba(240, 171, 252, ${0.9 * fade})`;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // 4. Rising Vertical Binding Shadow Chains / Tendrils (2.5D upright)
+        for (let c = 0; c < 6; c++) {
+          const ca = (c / 6) * Math.PI * 2 + tNow * 0.35;
+          const baseX = cx + Math.cos(ca) * r * 0.72 * easeGrow;
+          const baseY = cy + Math.sin(ca) * r * 0.72 * 0.66 * easeGrow;
+          const h = (26 + Math.sin(tNow * 6.5 + c * 1.4) * 9) * easeGrow * fade;
+          const sway = Math.cos(tNow * 5.2 + c * 1.7) * 7;
+
+          ctx.strokeStyle = `rgba(147, 51, 234, ${0.72 * fade})`;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(baseX, baseY);
+          ctx.quadraticCurveTo(baseX + sway * 0.6, baseY - h * 0.55, baseX + sway, baseY - h);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(240, 171, 252, ${0.85 * fade})`;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(245, 208, 254, ${0.9 * fade})`;
+          ctx.beginPath();
+          ctx.arc(baseX + sway, baseY - h, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Remaining duration arc
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          cy,
+          r * 0.98,
+          r * 0.98 * 0.66,
+          0,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * ratio,
+        );
+        ctx.strokeStyle = `rgba(232, 121, 249, ${0.85 * fade})`;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.restore();
+        continue;
+      }
+
       if (zone.kind === 'crystal_zone') {
         // Glowing Amethyst Crystal Field (Expanding Crystal Surge & Arcane Boulder slowing crystal zone!)
         const pulse = 0.75 + Math.sin(state.elapsedTime * 5.2) * 0.25;
