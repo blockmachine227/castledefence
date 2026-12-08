@@ -5485,7 +5485,7 @@ export class GameEngine {
       if (this.vulcanAuraTickTimer >= 1.0) {
         this.vulcanAuraTickTimer -= 1.0;
         const hero = this.state.hero;
-        const heatRadius = 300;
+        const heatRadius = 500;
         let burned = false;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
