@@ -106,6 +106,8 @@ export class EnemyArtRenderer {
 
     if (enemy.isFrog) {
       this.drawFrog(ctx, enemy, time, flash, isFrozen);
+    } else if (this.drawMapThemedEnemy(ctx, enemy, anim, time, flash, isFrozen)) {
+      // Rendered by custom map-themed enemy art
     } else if (enemy.configId === 'iron_overlord') {
       this.drawIronOverlord(ctx, enemy, time, flash, isFrozen);
     } else if (enemy.configId === 'abyssal_archmage') {
@@ -261,6 +263,278 @@ export class EnemyArtRenderer {
     ctx.arc(10, 0, 7.5, -Math.PI * 0.45, Math.PI * 0.45);
     ctx.stroke();
     ctx.restore();
+  }
+
+  private drawMapThemedEnemy(
+    ctx: CanvasRenderingContext2D,
+    enemy: EnemyInstance,
+    anim: UnitAnimState,
+    time: number,
+    flash: boolean,
+    isFrozen: boolean,
+  ): boolean {
+    const id = enemy.configId;
+    const c = (col: string) => (flash ? '#ffffff' : isFrozen ? '#7dd3fc' : col);
+    const pulse = 0.72 + Math.sin(time * 6 + enemy.distanceTraveled * 0.1) * 0.28;
+    const swing =
+      enemy.attackSwingTimer > 0
+        ? Math.sin((1 - enemy.attackSwingTimer / 0.35) * Math.PI) * 0.7
+        : 0;
+
+    // 1. VOLCANIC UNITS
+    if (id === 'magma_slime') {
+      const squish = 1 + Math.sin(time * 8 + enemy.distanceTraveled * 0.12) * 0.14;
+      ctx.save();
+      ctx.scale(squish, 2 - squish);
+      ctx.fillStyle = c('#ea580c');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 13, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#fde047');
+      ctx.beginPath();
+      ctx.arc(-4, -3, 2.3, 0, Math.PI * 2);
+      ctx.arc(4, -3, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+    if (id === 'obsidian_golem' || id === 'ignis_colossus') {
+      const isBoss = id === 'ignis_colossus';
+      const s = isBoss ? 1.55 : 1.0;
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.fillStyle = c('#292524');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-13, 10);
+      ctx.lineTo(-15, -10);
+      ctx.lineTo(-6, -22);
+      ctx.lineTo(7, -22);
+      ctx.lineTo(15, -10);
+      ctx.lineTo(12, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Glowing magma cracks
+      ctx.strokeStyle = c(isBoss ? '#fde047' : '#f97316');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -14);
+      ctx.lineTo(0, -6);
+      ctx.lineTo(6, -13);
+      ctx.moveTo(0, -6);
+      ctx.lineTo(0, 4);
+      ctx.stroke();
+      // Fiery eyes
+      ctx.fillStyle = c('#fde047');
+      ctx.fillRect(-6, -18, 4, 3);
+      ctx.fillRect(2, -18, 4, 3);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'flame_acolyte' || id === 'pyro_bomber') {
+      const isBomber = id === 'pyro_bomber';
+      ctx.save();
+      ctx.fillStyle = c(isBomber ? '#b91c1c' : '#dc2626');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, 10);
+      ctx.lineTo(-7, -14);
+      ctx.lineTo(0, -24);
+      ctx.lineTo(7, -14);
+      ctx.lineTo(10, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#fde047');
+      ctx.beginPath();
+      ctx.arc(0, isBomber ? -24 : -15, isBomber ? 5 * pulse : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+    if (id === 'ash_drake' || id === 'blizzard_hawk' || id === 'gargoyle_fiend') {
+      const wing = Math.sin(time * 11 + enemy.distanceTraveled * 0.1) * 9;
+      const bodyCol = id === 'ash_drake' ? '#78350f' : id === 'blizzard_hawk' ? '#38bdf8' : '#475569';
+      const trimCol = id === 'ash_drake' ? '#fb923c' : id === 'blizzard_hawk' ? '#f0f9ff' : '#c084fc';
+      ctx.save();
+      ctx.fillStyle = c(bodyCol);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      // Wings
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.quadraticCurveTo(-16, -14 + wing, -22, -2 + wing);
+      ctx.lineTo(-6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.quadraticCurveTo(16, -14 + wing, 22, -2 + wing);
+      ctx.lineTo(6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Body & glowing eyes
+      ctx.fillStyle = c(trimCol);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    }
+
+    // 2. GLACIAL UNITS
+    if (id === 'frost_goblin' || id === 'ice_witch') {
+      const isWitch = id === 'ice_witch';
+      ctx.save();
+      ctx.fillStyle = c(isWitch ? '#0369a1' : '#0284c7');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-9, -12, 18, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Ice crown / hood
+      ctx.fillStyle = c('#bae6fd');
+      ctx.beginPath();
+      ctx.moveTo(-9, -12);
+      ctx.lineTo(0, isWitch ? -28 : -22);
+      ctx.lineTo(9, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#e0f2fe');
+      ctx.fillRect(-5, -10, 3, 3);
+      ctx.fillRect(2, -10, 3, 3);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'glacier_guard' || id === 'frost_emperor') {
+      const isBoss = id === 'frost_emperor';
+      const s = isBoss ? 1.55 : 1.05;
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.fillStyle = c('#1e40af');
+      ctx.strokeStyle = c('#bae6fd');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-13, -18, 26, 28, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Crystal ice shoulder spikes
+      ctx.fillStyle = c('#7dd3fc');
+      ctx.beginPath();
+      ctx.moveTo(-14, -14);
+      ctx.lineTo(-20, -26);
+      ctx.lineTo(-8, -18);
+      ctx.moveTo(14, -14);
+      ctx.lineTo(20, -26);
+      ctx.lineTo(8, -18);
+      ctx.fill();
+      ctx.fillStyle = c('#e0f2fe');
+      ctx.fillRect(-6, -15, 4, 3);
+      ctx.fillRect(2, -15, 4, 3);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'frost_wolf_rider') {
+      ctx.save();
+      ctx.rotate(swing * 0.25);
+      ctx.fillStyle = c('#1d4ed8');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 15, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#a5f3fc');
+      ctx.beginPath();
+      ctx.arc(0, -10, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    }
+
+    // 3. NECROPOLIS UNITS
+    if (id === 'skeleton_warrior') {
+      ctx.save();
+      ctx.fillStyle = c('#e2e8f0');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.roundRect(-7, -8, 14, 18, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -15, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-4, -16, 2.5, 2.5);
+      ctx.fillRect(1.5, -16, 2.5, 2.5);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'crypt_knight' || id === 'necrolord') {
+      const isBoss = id === 'necrolord';
+      const s = isBoss ? 1.55 : 1.05;
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.fillStyle = c('#3b0764');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-12, -18, 24, 28, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Glowing necromantic horns & eyes
+      ctx.fillStyle = c('#4ade80');
+      ctx.beginPath();
+      ctx.moveTo(-8, -18);
+      ctx.lineTo(-14, -29);
+      ctx.lineTo(-4, -20);
+      ctx.moveTo(8, -18);
+      ctx.lineTo(14, -29);
+      ctx.lineTo(4, -20);
+      ctx.fill();
+      ctx.fillRect(-5, -14, 3.5, 3);
+      ctx.fillRect(1.5, -14, 3.5, 3);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'plague_mage' || id === 'wraith_stalker') {
+      const isWraith = id === 'wraith_stalker';
+      ctx.save();
+      ctx.globalAlpha = isWraith ? 0.85 : 1;
+      ctx.fillStyle = c(isWraith ? '#6b21a8' : '#15803d');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-11, 10);
+      ctx.quadraticCurveTo(-8, -16, 0, -22);
+      ctx.quadraticCurveTo(8, -16, 11, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c(isWraith ? '#e879f9' : '#bbf7d0');
+      ctx.beginPath();
+      ctx.arc(0, -11, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    void anim;
+    return false;
   }
 
   private drawFrog(

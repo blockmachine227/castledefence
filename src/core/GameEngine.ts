@@ -135,8 +135,8 @@ export class GameEngine {
     const mapCfg = MAP_BY_ID[selectedMapId] ?? MAP_CONFIG;
     this.pathSystem = new PathSystem(mapCfg);
     const warnDur = WAVE_SCALING_CONFIG.waveWarningSeconds;
-    const northPreview = buildLaneWavePreview(1, 'north');
-    const southPreview = buildLaneWavePreview(1, 'south');
+    const northPreview = buildLaneWavePreview(1, 'north', mapCfg.theme);
+    const southPreview = buildLaneWavePreview(1, 'south', mapCfg.theme);
 
     return {
       phase: 'hero_select',
@@ -1707,7 +1707,12 @@ export class GameEngine {
     }
 
     const nextWaveNum = this.state.wave.currentWave + 1;
-    const newSpawns = generateLaneWaveSpawns(nextWaveNum, side, this.state.elapsedTime);
+    const newSpawns = generateLaneWaveSpawns(
+      nextWaveNum,
+      side,
+      this.state.elapsedTime,
+      this.state.map.theme,
+    );
     const mergedSpawns = [...this.state.wave.pendingSpawns, ...newSpawns].sort(
       (a, b) => a.spawnAtWaveTime - b.spawnAtWaveTime,
     );
@@ -1780,13 +1785,13 @@ export class GameEngine {
     north.preview =
       northWaveNum <= maxWaves
         ? !north.preview || north.preview.waveNumber !== northWaveNum
-          ? buildLaneWavePreview(northWaveNum, 'north')
+          ? buildLaneWavePreview(northWaveNum, 'north', this.state.map.theme)
           : north.preview
         : null;
     south.preview =
       southWaveNum <= maxWaves
         ? !south.preview || south.preview.waveNumber !== southWaveNum
-          ? buildLaneWavePreview(southWaveNum, 'south')
+          ? buildLaneWavePreview(southWaveNum, 'south', this.state.map.theme)
           : south.preview
         : null;
 
@@ -8464,6 +8469,117 @@ export class GameEngine {
         '#5eead4',
         { fontSize: 15, scalePop: true },
       );
+      return;
+    }
+
+    if (boss.configId === 'ignis_colossus') {
+      const slamRadius = 230;
+      let stunnedCount = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= slamRadius) {
+          tower.stunTimer = Math.max(tower.stunTimer, 2.6);
+          stunnedCount++;
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'fire_wave',
+        position: { ...boss.position },
+        radius: slamRadius,
+        color: '#f97316',
+        duration: 0.78,
+      });
+      this.spawnParticles(boss.position, 24, '#fb923c', 70, 220, 2.8, 5.5, 0.55, -30);
+      this.triggerScreenShake(12, 0.38, 0.022, boss.position);
+      this.emitSound('explosion');
+      this.spawnFloatingText(
+        stunnedCount > 0 ? `🌋 용암 대분출! (타워 ${stunnedCount}기 기절)` : '🌋 용암 대분출!',
+        boss.position,
+        '#fed7aa',
+        { fontSize: 16, scalePop: true },
+      );
+      return;
+    }
+
+    if (boss.configId === 'frost_emperor') {
+      const frostRadius = 240;
+      let frozenCount = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= frostRadius) {
+          tower.stunTimer = Math.max(tower.stunTimer, 2.8);
+          frozenCount++;
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'frost_burst',
+        position: { ...boss.position },
+        radius: frostRadius,
+        color: '#7dd3fc',
+        duration: 0.8,
+      });
+      this.spawnParticles(boss.position, 24, '#bae6fd', 65, 200, 2.6, 5.2, 0.55, -25);
+      this.triggerScreenShake(10, 0.34, 0.02, boss.position);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        frozenCount > 0 ? `❄️ 절대 영도! (타워 ${frozenCount}기 빙결)` : '❄️ 절대 영도!',
+        boss.position,
+        '#bae6fd',
+        { fontSize: 16, scalePop: true },
+      );
+      return;
+    }
+
+    if (boss.configId === 'necrolord') {
+      const healAmt = Math.round(boss.maxHp * 0.06);
+      boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+      const summonCfg = ENEMY_MAP.skeleton_warrior;
+      if (summonCfg) {
+        for (let k = 0; k < 2; k++) {
+          const spawnDist = Math.max(0, boss.distanceTraveled - 22 * (k + 1));
+          const pos = this.pathSystem.samplePosition(boss.pathId, spawnDist);
+          this.state.enemies.push({
+            id: this.nextId('enemy'),
+            configId: summonCfg.id,
+            archetype: summonCfg.archetype,
+            waveNumber: boss.waveNumber,
+            pathId: boss.pathId,
+            distanceTraveled: spawnDist,
+            totalPathLength: boss.totalPathLength,
+            position: pos,
+            hp: Math.round(summonCfg.maxHp * 1.4),
+            maxHp: Math.round(summonCfg.maxHp * 1.4),
+            moveSpeed: summonCfg.moveSpeed,
+            damage: summonCfg.damage,
+            attackInterval: summonCfg.attackInterval,
+            attackCooldown: 0.3,
+            armor: summonCfg.armor,
+            magicResist: summonCfg.magicResist,
+            isFlying: false,
+            goldReward: Math.round(summonCfg.goldReward * 0.4),
+            livesCost: 1,
+            radius: summonCfg.radius,
+            blockedById: null,
+            blockedByKind: null,
+            statusEffects: [],
+            hitFlashTimer: 0,
+            attackSwingTimer: 0,
+            bossSkillCooldown: 0,
+            bossSkillWindup: 0,
+            bossSkillMaxWindup: 0,
+          });
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'summon_burst',
+        position: { ...boss.position },
+        radius: 130,
+        color: '#4ade80',
+        duration: 0.7,
+      });
+      this.spawnFloatingText(`💀 사령 소환! (+${healAmt} HP)`, boss.position, '#bbf7d0', {
+        fontSize: 15,
+        scalePop: true,
+      });
+      this.emitSound('magic');
       return;
     }
 

@@ -2580,6 +2580,25 @@ export class CanvasRenderer {
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
     let bottomY = enemy.position.y + enemy.radius + 10;
+    const isCustomThemedEnemy =
+      enemy.configId === 'magma_slime' ||
+      enemy.configId === 'obsidian_golem' ||
+      enemy.configId === 'flame_acolyte' ||
+      enemy.configId === 'ash_drake' ||
+      enemy.configId === 'pyro_bomber' ||
+      enemy.configId === 'ignis_colossus' ||
+      enemy.configId === 'frost_goblin' ||
+      enemy.configId === 'glacier_guard' ||
+      enemy.configId === 'ice_witch' ||
+      enemy.configId === 'blizzard_hawk' ||
+      enemy.configId === 'frost_wolf_rider' ||
+      enemy.configId === 'frost_emperor' ||
+      enemy.configId === 'skeleton_warrior' ||
+      enemy.configId === 'crypt_knight' ||
+      enemy.configId === 'plague_mage' ||
+      enemy.configId === 'gargoyle_fiend' ||
+      enemy.configId === 'wraith_stalker' ||
+      enemy.configId === 'necrolord';
 
     if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
@@ -2657,7 +2676,7 @@ export class CanvasRenderer {
 
       topY = drawY - bossTopOffset;
       bottomY = drawY + 22;
-    } else if (!enemy.isFrog && this.assets.getSource(enemyKey) === 'local') {
+    } else if (!enemy.isFrog && !isCustomThemedEnemy && this.assets.getSource(enemyKey) === 'local') {
       const img = this.assets.getSprite(enemyKey);
       if (img) {
         const isPhantomBoss = enemy.configId === 'iron_overlord';

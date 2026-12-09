@@ -1,8 +1,68 @@
 import { ENEMY_MAP, WAVE_SCALING_CONFIG } from '../config';
-import type { LaneSide, PathBranchId, ScheduledSpawn, UpcomingWavePreview } from '../types';
+import type { LaneSide, MapConfig, PathBranchId, ScheduledSpawn, UpcomingWavePreview } from '../types';
 
 const LATE_WAVE_KNEE = 20;
 const ULTRA_LATE_KNEE = 40;
+
+interface MapEnemyRoster {
+  grunt: string;
+  armored: string;
+  ranged: string;
+  rusher: string;
+  caster: string;
+  fast: string;
+  flying: string;
+  signatureBoss: string;
+}
+
+function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
+  if (mapTheme === 'volcanic') {
+    return {
+      grunt: 'magma_slime',
+      armored: 'obsidian_golem',
+      ranged: 'flame_acolyte',
+      rusher: 'pyro_bomber',
+      caster: 'flame_acolyte',
+      fast: 'pyro_bomber',
+      flying: 'ash_drake',
+      signatureBoss: 'ignis_colossus',
+    };
+  }
+  if (mapTheme === 'glacial') {
+    return {
+      grunt: 'frost_goblin',
+      armored: 'glacier_guard',
+      ranged: 'ice_witch',
+      rusher: 'frost_wolf_rider',
+      caster: 'ice_witch',
+      fast: 'frost_wolf_rider',
+      flying: 'blizzard_hawk',
+      signatureBoss: 'frost_emperor',
+    };
+  }
+  if (mapTheme === 'necropolis') {
+    return {
+      grunt: 'skeleton_warrior',
+      armored: 'crypt_knight',
+      ranged: 'plague_mage',
+      rusher: 'wraith_stalker',
+      caster: 'plague_mage',
+      fast: 'wraith_stalker',
+      flying: 'gargoyle_fiend',
+      signatureBoss: 'necrolord',
+    };
+  }
+  return {
+    grunt: 'goblin',
+    armored: 'orc_knight',
+    ranged: 'shadow_crossbowman',
+    rusher: 'bomb_goblin',
+    caster: 'dark_acolyte',
+    fast: 'wolf_knight',
+    flying: 'harpy',
+    signatureBoss: 'iron_overlord',
+  };
+}
 
 export function getWaveHpScale(waveNumber: number): number {
   const cfg = WAVE_SCALING_CONFIG;
@@ -60,6 +120,7 @@ export function generateLaneWaveSpawns(
   waveNumber: number,
   side: LaneSide,
   baseElapsedTime = 0,
+  mapTheme?: MapConfig['theme'],
 ): ScheduledSpawn[] {
   const cfg = WAVE_SCALING_CONFIG;
   const w = Math.max(1, waveNumber);
@@ -67,6 +128,7 @@ export function generateLaneWaveSpawns(
   const damageScale = getWaveDamageScale(w);
   const goldScale = getWaveGoldScale(w);
   const countFactor = getWaveCountScale(w);
+  const roster = getMapRoster(mapTheme);
 
   const upperRoute: PathBranchId = side === 'north' ? 'north_upper' : 'south_upper';
   const lowerRoute: PathBranchId = side === 'north' ? 'north_lower' : 'south_lower';
@@ -94,57 +156,56 @@ export function generateLaneWaveSpawns(
     }
   };
 
-  // Base Grunt vanguard (halved again: 1 on W1-W4, gradually scaling on higher waves)
+  // Base Grunt vanguard
   const baseCount = Math.round(3 * countFactor);
-  pushGroup('goblin', primaryRoute, Math.max(1, Math.round(baseCount * 0.24)), 0.4, 1.3);
+  pushGroup(roster.grunt, primaryRoute, Math.max(1, Math.round(baseCount * 0.24)), 0.4, 1.3);
   if (w >= 6) {
     const secGoblin = Math.round(baseCount * 0.14);
     if (secGoblin >= 1) {
-      pushGroup('goblin', secondaryRoute, secGoblin, 1.8, 1.4);
+      pushGroup(roster.grunt, secondaryRoute, secGoblin, 1.8, 1.4);
     }
   }
 
-  // Alternate special unit archetypes across even/odd waves so total spawn count is genuinely halved
-  // Even waves (2, 4, 6...): Armored Dark Knight + Shadow Crossbowman + (W4+) Bomb Goblin Rusher
+  // Even waves (2, 4, 6...): Armored + Ranged + (W4+) Rusher
   if (w >= 2 && w % 2 === 0) {
     const armoredCount = Math.max(1, Math.round((1.5 + w * 0.32) * 0.24));
-    pushGroup('orc_knight', primaryRoute, armoredCount, 2.8, 2.0);
+    pushGroup(roster.armored, primaryRoute, armoredCount, 2.8, 2.0);
     const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * 0.24));
-    pushGroup('shadow_crossbowman', secondaryRoute, xbowCount, 3.2, 1.5);
+    pushGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
       const rusherCount = Math.max(1, Math.round((1 + w * 0.3) * 0.24));
-      pushGroup('bomb_goblin', secondaryRoute, rusherCount, 2.4, 1.0);
+      pushGroup(roster.rusher, secondaryRoute, rusherCount, 2.4, 1.0);
     }
   }
 
-  // Odd waves (3, 5, 7...): Magic Weaver (+ Wolf Dark Knight from W5+ and Flying Wyvern from W9+)
+  // Odd waves (3, 5, 7...): Caster (+ Fast from W5+ and Flying from W9+)
   if (w >= 3 && w % 2 === 1) {
     const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * 0.24));
-    pushGroup('dark_acolyte', secondaryRoute, acolyteCount, 3.4, 1.7);
+    pushGroup(roster.caster, secondaryRoute, acolyteCount, 3.4, 1.7);
 
     if (w >= 5) {
       const wolfCount = Math.max(1, Math.round((1.1 + w * 0.22) * 0.24));
-      pushGroup('wolf_knight', primaryRoute, wolfCount, 3.8, 1.8);
+      pushGroup(roster.fast, primaryRoute, wolfCount, 3.8, 1.8);
     }
 
     if (w > 8) {
       const wyvernCount = Math.max(1, Math.round((1.4 + w * 0.34) * 0.24));
-      pushGroup('harpy', primaryRoute, wyvernCount, 4.4, 1.4);
+      pushGroup(roster.flying, primaryRoute, wyvernCount, 4.4, 1.4);
     }
   }
 
-  // Late endless waves (W12+): introduce light cross-archetype pressure while staying half-density
+  // Late endless waves (W12+)
   if (w >= 12 && w % 2 === 0) {
-    pushGroup('harpy', secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
+    pushGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
   }
 
-  // Bosses on 5n waves (5: Iron Overlord / 10: Abyssal Archmage / 15: Pirate Lord / 20: Medusa, cycling)
+  // Bosses on 5n waves (Signature map boss on odd 5n cycles or W5, cycling with classic bosses)
   if (w % cfg.bossEveryNWaves === 0) {
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
     const bossId =
       mod === 1
-        ? 'iron_overlord'
+        ? roster.signatureBoss
         : mod === 2
           ? 'abyssal_archmage'
           : mod === 3
@@ -152,7 +213,7 @@ export function generateLaneWaveSpawns(
             : 'medusa';
     pushGroup(bossId, primaryRoute, 1, 5.2, 1.0);
     pushGroup(
-      'harpy',
+      roster.flying,
       secondaryRoute,
       Math.max(1, Math.round((1 + Math.floor(w / 10)) * 0.5)),
       5.8,
@@ -167,18 +228,14 @@ export function generateLaneWaveSpawns(
 export function buildLaneWavePreview(
   waveNumber: number,
   side: LaneSide,
+  mapTheme?: MapConfig['theme'],
 ): UpcomingWavePreview {
-  const spawns = generateLaneWaveSpawns(waveNumber, side, 0);
+  const spawns = generateLaneWaveSpawns(waveNumber, side, 0, mapTheme);
   const counts = new Map<string, number>();
   let hasBoss = false;
 
   for (const s of spawns) {
-    if (
-      s.enemyId === 'iron_overlord' ||
-      s.enemyId === 'abyssal_archmage' ||
-      s.enemyId === 'pirate_lord' ||
-      s.enemyId === 'medusa'
-    ) {
+    if (ENEMY_MAP[s.enemyId]?.archetype === 'boss') {
       hasBoss = true;
     }
     counts.set(s.enemyId, (counts.get(s.enemyId) ?? 0) + 1);

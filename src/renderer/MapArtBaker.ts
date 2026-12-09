@@ -7,7 +7,7 @@ const INK = '#151210';
 
 export interface BakedMapProp {
   kind: 'tree' | 'cliff' | 'ruin';
-  theme?: 'highland' | 'mechanic';
+  theme?: 'highland' | 'mechanic' | 'volcanic' | 'glacial' | 'necropolis';
   x: number;
   y: number;
   sortY: number;
@@ -91,6 +91,14 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     drawMechanicRoadways(ctx, map);
     drawMechanicBridges(ctx, map);
     drawMechanicSpawnGates(ctx, map);
+  } else if (
+    map.theme === 'volcanic' ||
+    map.theme === 'glacial' ||
+    map.theme === 'necropolis'
+  ) {
+    drawThemedTerrain(ctx, map, rand, map.theme);
+    drawGothicBridges(ctx, map);
+    drawAbyssalCavePortals(ctx, map);
   } else {
     drawHighlandBase(ctx, map, rand);
     drawInkedGrassAndStones(ctx, map, rand);
@@ -984,7 +992,7 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
   const props: BakedMapProp[] = [];
   const { width, height } = map;
 
-  const propTheme = map.theme === 'mechanic' ? 'mechanic' : 'highland';
+  const propTheme = map.theme ?? 'highland';
 
   for (const obs of map.obstacles) {
     if (obs.kind === 'trees') {
@@ -1078,6 +1086,152 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
  * Draws an elevated 2.5D hand-inked dark-fantasy prop (moody cel-shaded pines/oaks,
  * chiseled basalt cliffs, or gothic rune-carved temple ruins) during Y-Sort pass!
  */
+function drawThemedTerrain(
+  ctx: CanvasRenderingContext2D,
+  map: MapConfig,
+  rand: () => number,
+  theme: 'volcanic' | 'glacial' | 'necropolis',
+): void {
+  const { width, height } = map;
+
+  const palettes = {
+    volcanic: {
+      bgTop: '#1f120e',
+      bgMid: '#2b1610',
+      bgBot: '#160b08',
+      speck1: 'rgba(249, 115, 22, 0.16)',
+      speck2: 'rgba(120, 53, 15, 0.25)',
+      riverOuter: '#7c2d12',
+      riverMid: '#ea580c',
+      riverCore: '#fde047',
+      roadBorder: '#1c100c',
+      roadFill: '#44261c',
+      roadInner: '#6b3623',
+      roadTrim: 'rgba(251, 146, 60, 0.35)',
+    },
+    glacial: {
+      bgTop: '#0f2537',
+      bgMid: '#1a3a52',
+      bgBot: '#0b1c2c',
+      speck1: 'rgba(186, 230, 253, 0.2)',
+      speck2: 'rgba(56, 189, 248, 0.15)',
+      riverOuter: '#0c4a6e',
+      riverMid: '#0284c7',
+      riverCore: '#bae6fd',
+      roadBorder: '#0f172a',
+      roadFill: '#475569',
+      roadInner: '#94a3b8',
+      roadTrim: 'rgba(186, 230, 253, 0.45)',
+    },
+    necropolis: {
+      bgTop: '#140f1d',
+      bgMid: '#1f162b',
+      bgBot: '#0d0914',
+      speck1: 'rgba(74, 222, 128, 0.14)',
+      speck2: 'rgba(168, 85, 247, 0.16)',
+      riverOuter: '#064e3b',
+      riverMid: '#10b981',
+      riverCore: '#86efac',
+      roadBorder: '#0f0a16',
+      roadFill: '#332940',
+      roadInner: '#4c3f5e',
+      roadTrim: 'rgba(192, 132, 252, 0.35)',
+    },
+  }[theme];
+
+  // 1. Base ground gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, height);
+  grad.addColorStop(0, palettes.bgTop);
+  grad.addColorStop(0.5, palettes.bgMid);
+  grad.addColorStop(1, palettes.bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. Surface patches & cracks
+  for (let i = 0; i < 160; i++) {
+    const px = rand() * width;
+    const py = rand() * height;
+    const rx = 18 + rand() * 44;
+    const ry = 10 + rand() * 24;
+    ctx.fillStyle = i % 2 === 0 ? palettes.speck1 : palettes.speck2;
+    ctx.beginPath();
+    ctx.ellipse(px, py, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3. Themed River (lava / ice / styx)
+  for (const river of map.rivers) {
+    if (river.points.length < 2) continue;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const traceRiver = () => {
+      ctx.beginPath();
+      ctx.moveTo(river.points[0].x, river.points[0].y);
+      for (let i = 1; i < river.points.length; i++) {
+        ctx.lineTo(river.points[i].x, river.points[i].y);
+      }
+    };
+
+    traceRiver();
+    ctx.strokeStyle = palettes.riverOuter;
+    ctx.lineWidth = river.width + 14;
+    ctx.stroke();
+
+    traceRiver();
+    ctx.strokeStyle = palettes.riverMid;
+    ctx.lineWidth = river.width;
+    ctx.stroke();
+
+    traceRiver();
+    ctx.strokeStyle = palettes.riverCore;
+    ctx.lineWidth = river.width * 0.36;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Themed Roads
+  for (const path of map.paths) {
+    const smoothed = smoothPathWaypoints(path.waypoints, 4);
+    if (smoothed.length < 2) continue;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const traceRoad = () => {
+      ctx.beginPath();
+      ctx.moveTo(smoothed[0].x, smoothed[0].y);
+      for (let i = 1; i < smoothed.length; i++) {
+        ctx.lineTo(smoothed[i].x, smoothed[i].y);
+      }
+    };
+
+    traceRoad();
+    ctx.strokeStyle = palettes.roadBorder;
+    ctx.lineWidth = map.roadWidth + 12;
+    ctx.stroke();
+
+    traceRoad();
+    ctx.strokeStyle = palettes.roadFill;
+    ctx.lineWidth = map.roadWidth;
+    ctx.stroke();
+
+    traceRoad();
+    ctx.strokeStyle = palettes.roadInner;
+    ctx.lineWidth = map.roadWidth * 0.68;
+    ctx.stroke();
+
+    traceRoad();
+    ctx.strokeStyle = palettes.roadTrim;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 14]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+}
+
 export function drawBakedProp25D(
   ctx: CanvasRenderingContext2D,
   prop: BakedMapProp,
@@ -1088,6 +1242,76 @@ export function drawBakedProp25D(
     return;
   }
   if (prop.kind === 'tree') {
+    if (prop.theme === 'volcanic') {
+      ctx.save();
+      ctx.translate(prop.x, prop.y);
+      const s = prop.scale;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(3, 6, 16 * s, 8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#292524';
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10 * s, 4);
+      ctx.lineTo(-3 * s, -34 * s);
+      ctx.lineTo(5 * s, -26 * s);
+      ctx.lineTo(11 * s, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (prop.theme === 'glacial') {
+      ctx.save();
+      ctx.translate(prop.x, prop.y);
+      const s = prop.scale;
+      ctx.fillStyle = 'rgba(8,24,42,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(3, 6, 16 * s, 8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0ea5e9';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-12 * s, 4);
+      ctx.lineTo(0, -36 * s);
+      ctx.lineTo(12 * s, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (prop.theme === 'necropolis') {
+      ctx.save();
+      ctx.translate(prop.x, prop.y);
+      const s = prop.scale;
+      ctx.fillStyle = 'rgba(8,4,16,0.48)';
+      ctx.beginPath();
+      ctx.ellipse(3, 6, 15 * s, 7 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4c1d95';
+      ctx.lineWidth = 4 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.lineTo(-2 * s, -28 * s);
+      ctx.moveTo(-1 * s, -16 * s);
+      ctx.lineTo(-12 * s, -26 * s);
+      ctx.moveTo(-1 * s, -20 * s);
+      ctx.lineTo(11 * s, -29 * s);
+      ctx.stroke();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(-12 * s, -26 * s, 2.5, 0, Math.PI * 2);
+      ctx.arc(11 * s, -29 * s, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
     drawHighResForestTree(ctx, prop, time);
     return;
   }

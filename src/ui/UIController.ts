@@ -1649,6 +1649,24 @@ export class UIController {
         desc: '출구 2 · 입구 2 · 타워 스팟 25개 · 강철 아케이드 & 냉각 수로',
         previewBg: 'linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #0284c7 100%)',
       },
+      volcanic_caldera: {
+        badge: '2.5D 화산 칼데라',
+        themeColor: '#fb923c',
+        desc: '출구 2 · 입구 2 · 타워 스팟 22개 · 마그마 강 & 용암 군단',
+        previewBg: 'linear-gradient(135deg, #2b1610 0%, #7c2d12 55%, #ea580c 100%)',
+      },
+      frozen_glacier: {
+        badge: '2.5D 얼어붙은 빙하',
+        themeColor: '#7dd3fc',
+        desc: '출구 1 · 입구 2 · 타워 스팟 21개 · 빙결 협곡 & 서리 군단',
+        previewBg: 'linear-gradient(135deg, #0f2537 0%, #0369a1 55%, #38bdf8 100%)',
+      },
+      cursed_necropolis: {
+        badge: '2.5D 네크로폴리스',
+        themeColor: '#c084fc',
+        desc: '출구 2 · 입구 2 · 타워 스팟 22개 · 스틱스 독강 & 언데드 군단',
+        previewBg: 'linear-gradient(135deg, #140f1d 0%, #4c1d95 55%, #10b981 100%)',
+      },
     };
     const mapCardsHtml = MAP_LIST.map((m) => {
       const isSelected = m.id === chosenMap.id;
@@ -1659,10 +1677,20 @@ export class UIController {
         previewBg: 'linear-gradient(135deg, #1e293b, #0f172a)',
       };
       const exits = m.exitPoints?.length ? m.exitPoints : [m.exitPoint];
+      const roadColor =
+        m.theme === 'mechanic'
+          ? '#38bdf8'
+          : m.theme === 'volcanic'
+            ? '#fb923c'
+            : m.theme === 'glacial'
+              ? '#bae6fd'
+              : m.theme === 'necropolis'
+                ? '#c084fc'
+                : '#e4cfa0';
       const miniPaths = m.paths
         .map(
           (p) =>
-            `<polyline fill="none" stroke="${m.theme === 'mechanic' ? '#38bdf8' : '#e4cfa0'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${p.waypoints
+            `<polyline fill="none" stroke="${roadColor}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${p.waypoints
               .map((w) => `${((w.x / m.width) * 180).toFixed(1)},${((w.y / m.height) * 86).toFixed(1)}`)
               .join(' ')}" />`,
         )
