@@ -7,20 +7,20 @@
   "roadWidth": 44,
   "startingGold": 1000,
   "startingLives": 20,
-  "heroSpawnPoint": { "x": 980, "y": 400 },
-  "exitPoint": { "x": 1488, "y": 400 },
+  "heroSpawnPoint": { "x": 1020, "y": 350 },
+  "exitPoint": { "x": 1488, "y": 320 },
   "exitPoints": [
-    { "x": 1488, "y": 400 }
+    { "x": 1488, "y": 320 }
   ],
   "spawnPortals": [
-    { "id": "portal_north", "name": "북극 빙벽 입구", "position": { "x": 58, "y": 180 } },
-    { "id": "portal_south", "name": "남극 빙벽 입구", "position": { "x": 58, "y": 620 } }
+    { "id": "portal_north", "name": "북극 빙벽 입구", "position": { "x": 58, "y": 140 } },
+    { "id": "portal_south", "name": "남극 설원 입구", "position": { "x": 58, "y": 655 } }
   ],
-  "chokePoint": { "id": "glacier_citadel_gate", "label": "빙하 성채 대교차로", "position": { "x": 980, "y": 400 }, "radius": 58 },
+  "chokePoint": { "id": "glacier_citadel_gate", "label": "빙하 성채 대교차로", "position": { "x": 1020, "y": 350 }, "radius": 58 },
   "chokePoints": [
-    { "id": "north_ice_bend", "label": "북부 빙하 만곡부", "position": { "x": 520, "y": 210 }, "radius": 48 },
-    { "id": "south_ice_bend", "label": "남부 빙하 만곡부", "position": { "x": 520, "y": 590 }, "radius": 48 },
-    { "id": "glacier_citadel_gate", "label": "빙하 성채 대교차로", "position": { "x": 980, "y": 400 }, "radius": 58 }
+    { "id": "north_ice_bend", "label": "북부 빙벽 급커브", "position": { "x": 450, "y": 185 }, "radius": 48 },
+    { "id": "south_ice_bend", "label": "남부 빙하 회랑", "position": { "x": 610, "y": 590 }, "radius": 48 },
+    { "id": "glacier_citadel_gate", "label": "빙하 성채 대교차로", "position": { "x": 1020, "y": 350 }, "radius": 58 }
   ],
   "rivers": [
     {
@@ -28,96 +28,100 @@
       "name": "빙결 협곡 수로",
       "width": 46,
       "points": [
-        { "x": 760, "y": -20 },
-        { "x": 730, "y": 230 },
-        { "x": 785, "y": 410 },
-        { "x": 735, "y": 600 },
-        { "x": 765, "y": 820 }
+        { "x": 690, "y": -20 },
+        { "x": 745, "y": 210 },
+        { "x": 815, "y": 430 },
+        { "x": 755, "y": 640 },
+        { "x": 790, "y": 820 }
       ]
     }
   ],
   "bridges": [
-    { "id": "ice_bridge_n", "label": "북부 수정 빙교", "position": { "x": 748, "y": 265 }, "width": 58, "length": 86, "angleRad": 0 },
-    { "id": "ice_bridge_s", "label": "남부 수정 빙교", "position": { "x": 748, "y": 535 }, "width": 58, "length": 86, "angleRad": 0 }
+    { "id": "ice_bridge_n", "label": "북부 수정 빙교", "position": { "x": 745, "y": 215 }, "width": 58, "length": 86, "angleRad": 0.2 },
+    { "id": "ice_bridge_c", "label": "중앙 빙하교", "position": { "x": 802, "y": 395 }, "width": 56, "length": 86, "angleRad": -0.15 },
+    { "id": "ice_bridge_s", "label": "남부 수정 빙교", "position": { "x": 768, "y": 585 }, "width": 58, "length": 86, "angleRad": 0.1 }
   ],
   "obstacles": [
-    { "id": "gl_obs_1", "kind": "cliff", "position": { "x": 310, "y": 400 }, "radiusX": 70, "radiusY": 48 },
-    { "id": "gl_obs_2", "kind": "trees", "position": { "x": 1150, "y": 145 }, "radiusX": 62, "radiusY": 44 },
-    { "id": "gl_obs_3", "kind": "trees", "position": { "x": 1150, "y": 655 }, "radiusX": 62, "radiusY": 44 }
+    { "id": "gl_obs_1", "kind": "cliff", "position": { "x": 285, "y": 370 }, "radiusX": 74, "radiusY": 48 },
+    { "id": "gl_obs_2", "kind": "trees", "position": { "x": 1170, "y": 125 }, "radiusX": 64, "radiusY": 42 },
+    { "id": "gl_obs_3", "kind": "trees", "position": { "x": 1240, "y": 640 }, "radiusX": 70, "radiusY": 48 }
   ],
   "paths": [
     {
       "id": "north_upper",
-      "name": "북부 빙하 외곽길",
+      "name": "북부 고지대 빙길",
       "color": "#7dd3fc",
       "waypoints": [
-        { "x": 58, "y": 180 },
-        { "x": 380, "y": 120 },
-        { "x": 630, "y": 265 },
-        { "x": 980, "y": 265 },
-        { "x": 1180, "y": 400 },
-        { "x": 1488, "y": 400 }
+        { "x": 58, "y": 140 },
+        { "x": 310, "y": 85 },
+        { "x": 510, "y": 185 },
+        { "x": 745, "y": 215 },
+        { "x": 1020, "y": 215 },
+        { "x": 1260, "y": 320 },
+        { "x": 1488, "y": 320 }
       ]
     },
     {
       "id": "north_lower",
-      "name": "북부 중앙 빙길",
+      "name": "북서 사선 빙길",
       "color": "#38bdf8",
       "waypoints": [
-        { "x": 58, "y": 180 },
-        { "x": 320, "y": 265 },
-        { "x": 630, "y": 265 },
-        { "x": 980, "y": 400 },
-        { "x": 1488, "y": 400 }
+        { "x": 58, "y": 140 },
+        { "x": 210, "y": 255 },
+        { "x": 530, "y": 325 },
+        { "x": 802, "y": 395 },
+        { "x": 1020, "y": 350 },
+        { "x": 1488, "y": 320 }
       ]
     },
     {
       "id": "south_upper",
-      "name": "남부 중앙 빙길",
+      "name": "남부 중앙 돌진로",
       "color": "#bae6fd",
       "waypoints": [
-        { "x": 58, "y": 620 },
-        { "x": 320, "y": 535 },
-        { "x": 630, "y": 535 },
-        { "x": 980, "y": 400 },
-        { "x": 1488, "y": 400 }
+        { "x": 58, "y": 655 },
+        { "x": 290, "y": 530 },
+        { "x": 560, "y": 470 },
+        { "x": 802, "y": 395 },
+        { "x": 1020, "y": 350 },
+        { "x": 1488, "y": 320 }
       ]
     },
     {
       "id": "south_lower",
-      "name": "남부 빙하 외곽길",
+      "name": "남극 대우회 빙로",
       "color": "#60a5fa",
       "waypoints": [
-        { "x": 58, "y": 620 },
-        { "x": 380, "y": 680 },
-        { "x": 630, "y": 535 },
-        { "x": 980, "y": 535 },
-        { "x": 1180, "y": 400 },
-        { "x": 1488, "y": 400 }
+        { "x": 58, "y": 655 },
+        { "x": 380, "y": 705 },
+        { "x": 768, "y": 585 },
+        { "x": 1070, "y": 555 },
+        { "x": 1260, "y": 415 },
+        { "x": 1488, "y": 320 }
       ]
     }
   ],
   "buildNodes": [
-    { "id": "fg_1", "label": "북서 빙벽", "position": { "x": 205, "y": 95 } },
-    { "id": "fg_2", "label": "북서 설원", "position": { "x": 205, "y": 270 } },
-    { "id": "fg_3", "label": "북부 외곽 언덕", "position": { "x": 495, "y": 95 } },
-    { "id": "fg_4", "label": "북부 내측 설원", "position": { "x": 495, "y": 330 } },
-    { "id": "fg_5", "label": "서부 중앙 빙벽", "position": { "x": 590, "y": 400 } },
-    { "id": "fg_6", "label": "남서 빙벽", "position": { "x": 205, "y": 705 } },
-    { "id": "fg_7", "label": "남서 설원", "position": { "x": 205, "y": 530 } },
-    { "id": "fg_8", "label": "남부 외곽 언덕", "position": { "x": 495, "y": 705 } },
-    { "id": "fg_9", "label": "남부 내측 설원", "position": { "x": 495, "y": 470 } },
-    { "id": "fg_10", "label": "빙교 북서", "position": { "x": 665, "y": 170 } },
-    { "id": "fg_11", "label": "빙교 북동", "position": { "x": 850, "y": 175 } },
-    { "id": "fg_12", "label": "빙교 남서", "position": { "x": 665, "y": 630 } },
-    { "id": "fg_13", "label": "빙교 남동", "position": { "x": 850, "y": 625 } },
-    { "id": "fg_14", "label": "중앙 북 빙탑", "position": { "x": 870, "y": 335 } },
-    { "id": "fg_15", "label": "중앙 남 빙탑", "position": { "x": 870, "y": 465 } },
-    { "id": "fg_16", "label": "대교차로 북", "position": { "x": 1030, "y": 295 } },
-    { "id": "fg_17", "label": "대교차로 남", "position": { "x": 1030, "y": 505 } },
-    { "id": "fg_18", "label": "성채 북문", "position": { "x": 1245, "y": 310 } },
-    { "id": "fg_19", "label": "성채 남문", "position": { "x": 1245, "y": 490 } },
-    { "id": "fg_20", "label": "최후 빙벽 북", "position": { "x": 1390, "y": 325 } },
-    { "id": "fg_21", "label": "최후 빙벽 남", "position": { "x": 1390, "y": 475 } }
+    { "id": "fg_1", "label": "북서 빙벽", "position": { "x": 180, "y": 65 } },
+    { "id": "fg_2", "label": "북서 설원", "position": { "x": 385, "y": 195 } },
+    { "id": "fg_3", "label": "북부 외곽 언덕", "position": { "x": 545, "y": 95 } },
+    { "id": "fg_4", "label": "북부 내측 설원", "position": { "x": 545, "y": 255 } },
+    { "id": "fg_5", "label": "서부 중앙 빙벽", "position": { "x": 455, "y": 415 } },
+    { "id": "fg_6", "label": "남서 빙벽", "position": { "x": 175, "y": 525 } },
+    { "id": "fg_7", "label": "남서 설원", "position": { "x": 225, "y": 715 } },
+    { "id": "fg_8", "label": "남부 외곽 언덕", "position": { "x": 565, "y": 695 } },
+    { "id": "fg_9", "label": "남부 내측 설원", "position": { "x": 595, "y": 535 } },
+    { "id": "fg_10", "label": "빙교 북서", "position": { "x": 665, "y": 140 } },
+    { "id": "fg_11", "label": "빙교 북동", "position": { "x": 865, "y": 145 } },
+    { "id": "fg_12", "label": "빙교 남동", "position": { "x": 885, "y": 635 } },
+    { "id": "fg_13", "label": "중앙 북 빙탑", "position": { "x": 890, "y": 300 } },
+    { "id": "fg_14", "label": "중앙 남 빙탑", "position": { "x": 910, "y": 470 } },
+    { "id": "fg_15", "label": "대교차로 북", "position": { "x": 1040, "y": 275 } },
+    { "id": "fg_16", "label": "대교차로 남", "position": { "x": 1065, "y": 450 } },
+    { "id": "fg_17", "label": "성채 북문", "position": { "x": 1225, "y": 240 } },
+    { "id": "fg_18", "label": "성채 남문", "position": { "x": 1190, "y": 515 } },
+    { "id": "fg_19", "label": "최후 빙벽 북", "position": { "x": 1390, "y": 245 } },
+    { "id": "fg_20", "label": "최후 빙벽 남", "position": { "x": 1385, "y": 420 } },
+    { "id": "fg_21", "label": "동남 설원", "position": { "x": 1365, "y": 535 } }
   ]
 }

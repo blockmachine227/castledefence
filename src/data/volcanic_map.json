@@ -7,21 +7,21 @@
   "roadWidth": 44,
   "startingGold": 1000,
   "startingLives": 20,
-  "heroSpawnPoint": { "x": 760, "y": 400 },
-  "exitPoint": { "x": 1486, "y": 215 },
+  "heroSpawnPoint": { "x": 820, "y": 375 },
+  "exitPoint": { "x": 1486, "y": 175 },
   "exitPoints": [
-    { "x": 1486, "y": 215 },
-    { "x": 1486, "y": 595 }
+    { "x": 1486, "y": 175 },
+    { "x": 1486, "y": 615 }
   ],
   "spawnPortals": [
-    { "id": "portal_north", "name": "북서 용암 균열", "position": { "x": 54, "y": 155 } },
-    { "id": "portal_south", "name": "남서 용암 균열", "position": { "x": 54, "y": 645 } }
+    { "id": "portal_north", "name": "북서 화구 균열", "position": { "x": 54, "y": 115 } },
+    { "id": "portal_south", "name": "남서 용암 협곡", "position": { "x": 175, "y": 710 } }
   ],
-  "chokePoint": { "id": "center_caldera", "label": "중앙 마그마 교차로", "position": { "x": 760, "y": 400 }, "radius": 56 },
+  "chokePoint": { "id": "center_caldera", "label": "동부 마그마 교차로", "position": { "x": 820, "y": 375 }, "radius": 56 },
   "chokePoints": [
-    { "id": "west_bridge", "label": "서부 화산교", "position": { "x": 450, "y": 400 }, "radius": 48 },
-    { "id": "center_caldera", "label": "중앙 마그마 교차로", "position": { "x": 760, "y": 400 }, "radius": 56 },
-    { "id": "east_gate", "label": "동부 흑요석 관문", "position": { "x": 1160, "y": 400 }, "radius": 50 }
+    { "id": "west_bridge", "label": "북서 용암교", "position": { "x": 575, "y": 215 }, "radius": 48 },
+    { "id": "center_caldera", "label": "동부 마그마 교차로", "position": { "x": 820, "y": 375 }, "radius": 56 },
+    { "id": "south_bend", "label": "남부 흑요석 커브", "position": { "x": 1080, "y": 585 }, "radius": 50 }
   ],
   "rivers": [
     {
@@ -29,36 +29,37 @@
       "name": "마그마 강",
       "width": 52,
       "points": [
-        { "x": 620, "y": -20 },
-        { "x": 680, "y": 210 },
-        { "x": 635, "y": 420 },
-        { "x": 695, "y": 620 },
-        { "x": 650, "y": 820 }
+        { "x": 520, "y": -20 },
+        { "x": 595, "y": 200 },
+        { "x": 705, "y": 420 },
+        { "x": 635, "y": 630 },
+        { "x": 740, "y": 820 }
       ]
     }
   ],
   "bridges": [
-    { "id": "bridge_north", "label": "북부 용암교", "position": { "x": 664, "y": 215 }, "width": 58, "length": 86, "angleRad": 0 },
-    { "id": "bridge_center", "label": "중앙 마그마교", "position": { "x": 640, "y": 400 }, "width": 62, "length": 88, "angleRad": 0 },
-    { "id": "bridge_south", "label": "남부 용암교", "position": { "x": 684, "y": 595 }, "width": 58, "length": 86, "angleRad": 0 }
+    { "id": "bridge_north", "label": "북부 용암교", "position": { "x": 595, "y": 200 }, "width": 58, "length": 88, "angleRad": 0.25 },
+    { "id": "bridge_center", "label": "중앙 마그마교", "position": { "x": 685, "y": 385 }, "width": 60, "length": 88, "angleRad": -0.2 },
+    { "id": "bridge_south", "label": "남부 용암교", "position": { "x": 648, "y": 595 }, "width": 58, "length": 86, "angleRad": 0.15 }
   ],
   "obstacles": [
-    { "id": "obs_1", "kind": "cliff", "position": { "x": 270, "y": 395 }, "radiusX": 64, "radiusY": 44 },
-    { "id": "obs_2", "kind": "ruin", "position": { "x": 965, "y": 140 }, "radiusX": 52, "radiusY": 36 },
-    { "id": "obs_3", "kind": "cliff", "position": { "x": 975, "y": 665 }, "radiusX": 58, "radiusY": 38 },
-    { "id": "obs_4", "kind": "ruin", "position": { "x": 1320, "y": 400 }, "radiusX": 50, "radiusY": 44 }
+    { "id": "obs_1", "kind": "cliff", "position": { "x": 270, "y": 360 }, "radiusX": 72, "radiusY": 46 },
+    { "id": "obs_2", "kind": "ruin", "position": { "x": 965, "y": 115 }, "radiusX": 54, "radiusY": 36 },
+    { "id": "obs_3", "kind": "cliff", "position": { "x": 940, "y": 695 }, "radiusX": 62, "radiusY": 38 },
+    { "id": "obs_4", "kind": "ruin", "position": { "x": 1300, "y": 410 }, "radiusX": 58, "radiusY": 52 }
   ],
   "paths": [
     {
       "id": "north_upper",
-      "name": "북부 외곽 용암길",
+      "name": "북부 능선 외곽길",
       "color": "#fb923c",
       "waypoints": [
-        { "x": 54, "y": 155 },
-        { "x": 340, "y": 155 },
-        { "x": 664, "y": 215 },
-        { "x": 1160, "y": 215 },
-        { "x": 1486, "y": 215 }
+        { "x": 54, "y": 115 },
+        { "x": 310, "y": 95 },
+        { "x": 595, "y": 200 },
+        { "x": 960, "y": 235 },
+        { "x": 1240, "y": 145 },
+        { "x": 1486, "y": 175 }
       ]
     },
     {
@@ -66,62 +67,64 @@
       "name": "북서 중앙 돌파로",
       "color": "#f97316",
       "waypoints": [
-        { "x": 54, "y": 155 },
-        { "x": 360, "y": 240 },
-        { "x": 540, "y": 400 },
-        { "x": 760, "y": 400 },
-        { "x": 1160, "y": 215 },
-        { "x": 1486, "y": 215 }
+        { "x": 54, "y": 115 },
+        { "x": 185, "y": 230 },
+        { "x": 460, "y": 290 },
+        { "x": 685, "y": 385 },
+        { "x": 820, "y": 375 },
+        { "x": 1160, "y": 265 },
+        { "x": 1486, "y": 175 }
       ]
     },
     {
       "id": "south_upper",
-      "name": "남서 중앙 돌파로",
+      "name": "남서 중앙 사선로",
       "color": "#fbbf24",
       "waypoints": [
-        { "x": 54, "y": 645 },
-        { "x": 360, "y": 560 },
-        { "x": 540, "y": 400 },
-        { "x": 760, "y": 400 },
-        { "x": 1160, "y": 595 },
-        { "x": 1486, "y": 595 }
+        { "x": 175, "y": 710 },
+        { "x": 340, "y": 540 },
+        { "x": 685, "y": 385 },
+        { "x": 820, "y": 375 },
+        { "x": 1080, "y": 545 },
+        { "x": 1486, "y": 615 }
       ]
     },
     {
       "id": "south_lower",
-      "name": "남부 외곽 용암길",
+      "name": "남부 협곡 우회로",
       "color": "#f59e0b",
       "waypoints": [
-        { "x": 54, "y": 645 },
-        { "x": 340, "y": 645 },
-        { "x": 684, "y": 595 },
-        { "x": 1160, "y": 595 },
-        { "x": 1486, "y": 595 }
+        { "x": 175, "y": 710 },
+        { "x": 450, "y": 670 },
+        { "x": 648, "y": 595 },
+        { "x": 890, "y": 555 },
+        { "x": 1190, "y": 665 },
+        { "x": 1486, "y": 615 }
       ]
     }
   ],
   "buildNodes": [
-    { "id": "vc_1", "label": "북서 초소", "position": { "x": 185, "y": 85 } },
-    { "id": "vc_2", "label": "북서 내측", "position": { "x": 225, "y": 245 } },
-    { "id": "vc_3", "label": "북부 능선", "position": { "x": 455, "y": 110 } },
-    { "id": "vc_4", "label": "북부 용암턱", "position": { "x": 475, "y": 270 } },
-    { "id": "vc_5", "label": "서부 화산교 북", "position": { "x": 385, "y": 335 } },
-    { "id": "vc_6", "label": "서부 화산교 남", "position": { "x": 385, "y": 465 } },
-    { "id": "vc_7", "label": "남서 외곽", "position": { "x": 185, "y": 715 } },
-    { "id": "vc_8", "label": "남서 내측", "position": { "x": 225, "y": 555 } },
-    { "id": "vc_9", "label": "남부 능선", "position": { "x": 455, "y": 695 } },
-    { "id": "vc_10", "label": "남부 용암턱", "position": { "x": 475, "y": 530 } },
-    { "id": "vc_11", "label": "북부 교두보", "position": { "x": 780, "y": 135 } },
-    { "id": "vc_12", "label": "중앙 북단", "position": { "x": 760, "y": 305 } },
-    { "id": "vc_13", "label": "중앙 남단", "position": { "x": 760, "y": 495 } },
-    { "id": "vc_14", "label": "남부 교두보", "position": { "x": 780, "y": 670 } },
-    { "id": "vc_15", "label": "동북 사거리", "position": { "x": 990, "y": 305 } },
-    { "id": "vc_16", "label": "동남 사거리", "position": { "x": 990, "y": 495 } },
-    { "id": "vc_17", "label": "북동 성벽", "position": { "x": 1150, "y": 130 } },
-    { "id": "vc_18", "label": "남동 성벽", "position": { "x": 1150, "y": 680 } },
-    { "id": "vc_19", "label": "동부 중앙 북", "position": { "x": 1160, "y": 325 } },
-    { "id": "vc_20", "label": "동부 중앙 남", "position": { "x": 1160, "y": 475 } },
-    { "id": "vc_21", "label": "북출구 수비", "position": { "x": 1365, "y": 140 } },
-    { "id": "vc_22", "label": "남출구 수비", "position": { "x": 1365, "y": 670 } }
+    { "id": "vc_1", "label": "북서 초소", "position": { "x": 190, "y": 65 } },
+    { "id": "vc_2", "label": "북서 내측", "position": { "x": 345, "y": 210 } },
+    { "id": "vc_3", "label": "북부 능선", "position": { "x": 465, "y": 110 } },
+    { "id": "vc_4", "label": "북부 용암턱", "position": { "x": 510, "y": 345 } },
+    { "id": "vc_5", "label": "서부 협곡 남", "position": { "x": 205, "y": 520 } },
+    { "id": "vc_6", "label": "남서 입구 동", "position": { "x": 365, "y": 635 } },
+    { "id": "vc_7", "label": "중앙 서남", "position": { "x": 485, "y": 495 } },
+    { "id": "vc_8", "label": "남부 강변", "position": { "x": 545, "y": 715 } },
+    { "id": "vc_9", "label": "북부 교두보", "position": { "x": 745, "y": 150 } },
+    { "id": "vc_10", "label": "중앙 북단", "position": { "x": 765, "y": 295 } },
+    { "id": "vc_11", "label": "중앙 남단", "position": { "x": 775, "y": 485 } },
+    { "id": "vc_12", "label": "남부 교두보", "position": { "x": 790, "y": 655 } },
+    { "id": "vc_13", "label": "동북 능선", "position": { "x": 1030, "y": 325 } },
+    { "id": "vc_14", "label": "동남 사거리", "position": { "x": 965, "y": 460 } },
+    { "id": "vc_15", "label": "북동 성벽", "position": { "x": 1115, "y": 165 } },
+    { "id": "vc_16", "label": "남동 성벽", "position": { "x": 1125, "y": 695 } },
+    { "id": "vc_17", "label": "동부 중앙", "position": { "x": 1165, "y": 410 } },
+    { "id": "vc_18", "label": "북동 골목", "position": { "x": 1295, "y": 240 } },
+    { "id": "vc_19", "label": "남동 골목", "position": { "x": 1285, "y": 565 } },
+    { "id": "vc_20", "label": "북출구 수비", "position": { "x": 1390, "y": 110 } },
+    { "id": "vc_21", "label": "남출구 수비", "position": { "x": 1390, "y": 700 } },
+    { "id": "vc_22", "label": "남부 외곽", "position": { "x": 1015, "y": 605 } }
   ]
 }
