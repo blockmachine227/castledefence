@@ -1767,8 +1767,15 @@ export class UIController {
         <div class="lobby-dual-layout">
           <div class="lobby-hero-pane">
             <div class="lobby-section-label">⚔️ 영웅 선택 (${HERO_LIST.length}인)</div>
-            <div class="hero-roster-grid">${rosterHtml}</div>
-            ${detailHtml}
+            <div class="lobby-hero-scroll">
+              <div class="hero-roster-grid">${rosterHtml}</div>
+              ${detailHtml}
+            </div>
+            <div class="hero-start-bar">
+              <button class="btn primary btn-start" data-action="start-game">
+                ⚔️ [${chosenMap.name}] · [${chosen.title} ${chosen.name}] 출격하기
+              </button>
+            </div>
           </div>
           <div class="lobby-map-pane">
             <div class="lobby-section-label">🗺️ 전장 맵 선택 (${MAP_LIST.length}종)</div>
@@ -1777,13 +1784,8 @@ export class UIController {
           <div class="lobby-hof-pane">
             <div class="lobby-section-label">🏆 명예의 전당 (TOP 10)</div>
             <div class="hof-compact-list">${hofRowsHtml}</div>
+            <div class="hero-last-updated">Last Updated: ${this.formatLastUpdated()}</div>
           </div>
-        </div>
-        <div class="modal-footer hero-select-footer">
-          <button class="btn primary btn-start" data-action="start-game">
-            ⚔️ [${chosenMap.name}] · [${chosen.title} ${chosen.name}] 출격하기
-          </button>
-          <div class="hero-last-updated">Last Updated: ${this.formatLastUpdated()}</div>
         </div>
       </div>
     `;
