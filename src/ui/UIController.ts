@@ -281,6 +281,8 @@ export class UIController {
       if (!target) return;
       if (target.dataset.action === 'restart') {
         this.engine.startGame();
+      } else if (target.dataset.action === 'next-stage') {
+        this.engine.advanceToNextStage();
       } else if (target.dataset.action === 'change-hero') {
         this.engine.returnToHeroSelect();
         void this.refreshHallOfFame();
@@ -1668,7 +1670,11 @@ export class UIController {
         previewBg: 'linear-gradient(135deg, #140f1d 0%, #4c1d95 55%, #10b981 100%)',
       },
     };
-    const mapCardsHtml = MAP_LIST.map((m) => {
+    const mapCardsHtml = MAP_LIST.map((m, idx) => {
+      const stageNum = idx + 1;
+      const diffPct = (stageNum - 1) * 5;
+      const isLocked = stageNum > state.unlockedStage;
+      const isCleared = stageNum < state.unlockedStage;
       const isSelected = m.id === chosenMap.id;
       const meta = mapMeta[m.id] ?? {
         badge: '무한 전장',
@@ -1708,22 +1714,22 @@ export class UIController {
         )
         .join('');
       return `
-        <div class="map-select-card ${isSelected ? 'selected' : ''}" data-map-id="${m.id}">
+        <div class="map-select-card ${isSelected ? 'selected' : ''} ${isLocked ? 'locked' : ''}" data-map-id="${m.id}">
           <div class="map-mini-preview" style="background:${meta.previewBg}">
             <svg viewBox="0 0 180 86" class="map-mini-svg">
               ${miniPaths}
               ${miniStarts}
               ${miniExits}
             </svg>
-            <span class="map-theme-pill" style="border-color:${meta.themeColor};color:${meta.themeColor}">${meta.badge}</span>
+            <span class="map-theme-pill" style="border-color:${meta.themeColor};color:${meta.themeColor}">${isLocked ? `🔒 STAGE ${stageNum}` : `STAGE ${stageNum} · ${meta.badge}`}</span>
           </div>
           <div class="map-card-body">
-            <div class="map-card-title">${m.name}</div>
-            <div class="map-card-desc">${meta.desc}</div>
+            <div class="map-card-title">${isLocked ? `🔒 ${m.name}` : m.name}</div>
+            <div class="map-card-desc">${isLocked ? `STAGE ${stageNum - 1} 클리어 시 해금 · 난이도 +${diffPct}%` : meta.desc}</div>
             <div class="map-card-chips">
-              <span class="badge">입구 ${m.spawnPortals.length}</span>
-              <span class="badge">피니시 ${exits.length}</span>
-              <span class="badge tier4">스팟 ${m.buildNodes.length}</span>
+              <span class="badge">난이도 +${diffPct}%</span>
+              ${isCleared ? `<span class="badge tier4">✅ CLEAR</span>` : ''}
+              <span class="badge">스팟 ${m.buildNodes.length}</span>
             </div>
           </div>
         </div>
@@ -1825,18 +1831,24 @@ export class UIController {
         </form>
       `;
 
+    const hasNextStage = isVictory && state.stageIndex < MAP_LIST.length;
+    const nextStageBtnHtml = hasNextStage
+      ? `<button class="btn primary" data-action="next-stage">➡️ 다음 스테이지 (STAGE ${state.stageIndex + 1} · 난이도 +${state.stageIndex * 5}%)</button>`
+      : '';
+
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
         <h2>${titleText}</h2>
         <div class="stats-grid">
+          <div class="stat-box"><span>스테이지</span><strong>STAGE ${state.stageIndex} / ${MAP_LIST.length} (+${(state.stageIndex - 1) * 5}%)</strong></div>
           <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${maxWaves}</strong></div>
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
-          <div class="stat-box"><span>건설 타워</span><strong>${state.towers.length}</strong></div>
         </div>
         ${recordSectionHtml}
         <div class="action-row">
-          <button class="btn primary" data-action="restart">다시 도전</button>
+          ${nextStageBtnHtml}
+          <button class="btn ${hasNextStage ? '' : 'primary'}" data-action="restart">다시 도전</button>
           <button class="btn" data-action="change-hero">영웅 재선택</button>
         </div>
       </div>

@@ -206,6 +206,9 @@ export interface GameState {
   victory: boolean;
   map: MapConfig;
   selectedMapId: string;
+  stageIndex: number;
+  stageDifficultyMult: number;
+  unlockedStage: number;
   selectedHeroId: HeroId;
   hero: HeroInstance | null;
   towers: TowerInstance[];

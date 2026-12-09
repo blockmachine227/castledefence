@@ -1568,6 +1568,17 @@ body {
   background: linear-gradient(180deg, #252014 0%, #171d29 100%);
 }
 
+.map-select-card.locked {
+  opacity: 0.52;
+  cursor: not-allowed;
+  filter: grayscale(0.55);
+}
+
+.map-select-card.locked:hover {
+  border-color: rgba(148, 163, 184, 0.24);
+  transform: none;
+}
+
 .map-mini-preview {
   position: relative;
   height: 96px;

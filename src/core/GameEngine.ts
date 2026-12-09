@@ -7,6 +7,7 @@ import {
   HERO_MAP,
   MAP_BY_ID,
   MAP_CONFIG,
+  MAP_LIST,
   ROGUELITE_CARDS,
   SHOP_CONFIG,
   TOWER_CONFIGS,
@@ -138,19 +139,32 @@ export class GameEngine {
     const northPreview = buildLaneWavePreview(1, 'north', mapCfg.theme);
     const southPreview = buildLaneWavePreview(1, 'south', mapCfg.theme);
 
+    const stageIndex = this.getStageNumber(mapCfg.id);
+    const unlockedStage = this.getUnlockedStage();
+    const safeMapCfg =
+      stageIndex > unlockedStage ? MAP_LIST[Math.max(0, unlockedStage - 1)] ?? mapCfg : mapCfg;
+    const safeStageIndex = this.getStageNumber(safeMapCfg.id);
+    if (safeMapCfg.id !== mapCfg.id) {
+      this.pathSystem = new PathSystem(safeMapCfg);
+    }
+    const stageDifficultyMult = Number((1 + (safeStageIndex - 1) * 0.05).toFixed(2));
+
     return {
       phase: 'hero_select',
       activeOverlay: 'none',
       speed: 1,
       elapsedTime: 0,
-      gold: mapCfg.startingGold,
-      lives: mapCfg.startingLives,
-      maxLives: mapCfg.startingLives,
+      gold: safeMapCfg.startingGold,
+      lives: safeMapCfg.startingLives,
+      maxLives: safeMapCfg.startingLives,
       totalKills: 0,
       score: 0,
       victory: false,
-      map: mapCfg,
-      selectedMapId: mapCfg.id,
+      map: safeMapCfg,
+      selectedMapId: safeMapCfg.id,
+      stageIndex: safeStageIndex,
+      stageDifficultyMult,
+      unlockedStage,
       selectedHeroId,
       hero: null,
       towers: [],
@@ -555,6 +569,34 @@ export class GameEngine {
 
   // ==================== LIFECYCLE & OVERLAYS ====================
 
+  getStageNumber(mapId: string): number {
+    const idx = MAP_LIST.findIndex((m) => m.id === mapId);
+    return idx >= 0 ? idx + 1 : 1;
+  }
+
+  getUnlockedStage(): number {
+    try {
+      const raw = localStorage.getItem('castledefence_unlocked_stage_v1');
+      const parsed = raw ? Number(raw) : 1;
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        return Math.min(MAP_LIST.length, Math.floor(parsed));
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 1;
+  }
+
+  private unlockNextStage(clearedStage: number): void {
+    const nextUnlocked = Math.min(MAP_LIST.length, Math.max(this.getUnlockedStage(), clearedStage + 1));
+    try {
+      localStorage.setItem('castledefence_unlocked_stage_v1', String(nextUnlocked));
+    } catch {
+      // ignore storage errors
+    }
+    this.state.unlockedStage = nextUnlocked;
+  }
+
   selectHeroForLobby(heroId: HeroId): void {
     this.state.selectedHeroId = heroId;
     this.emit();
@@ -563,10 +605,21 @@ export class GameEngine {
   selectMapForLobby(mapId: string): void {
     const mapCfg = MAP_BY_ID[mapId];
     if (!mapCfg) return;
+    const stageNum = this.getStageNumber(mapCfg.id);
+    if (stageNum > this.getUnlockedStage()) return;
     this.state.selectedMapId = mapCfg.id;
     this.state.map = mapCfg;
+    this.state.stageIndex = stageNum;
+    this.state.stageDifficultyMult = Number((1 + (stageNum - 1) * 0.05).toFixed(2));
     this.pathSystem = new PathSystem(mapCfg);
     this.emit();
+  }
+
+  advanceToNextStage(): void {
+    const nextIdx = Math.min(MAP_LIST.length - 1, this.state.stageIndex);
+    const nextMap = MAP_LIST[nextIdx];
+    if (!nextMap) return;
+    this.startGame(this.state.selectedHeroId, nextMap.id);
   }
 
   startGame(heroId?: HeroId, mapId?: string): void {
@@ -5583,6 +5636,7 @@ export class GameEngine {
       this.state.score += this.state.lives * 500;
       this.state.victory = true;
       this.state.phase = 'game_over';
+      this.unlockNextStage(this.state.stageIndex);
       this.emitSound('horn');
       this.emit();
       return;
@@ -5702,7 +5756,8 @@ export class GameEngine {
 
     const totalLen = this.pathSystem.getTotalLength(pathId);
     const startPos = this.pathSystem.samplePosition(pathId, 0);
-    const scaledHp = Math.round(cfg.maxHp * hpScale);
+    const diffMult = this.state.stageDifficultyMult ?? 1;
+    const scaledHp = Math.round(cfg.maxHp * hpScale * diffMult);
 
     const enemy: EnemyInstance = {
       id: this.nextId('enemy'),
@@ -5716,7 +5771,7 @@ export class GameEngine {
       hp: scaledHp,
       maxHp: scaledHp,
       moveSpeed: cfg.moveSpeed,
-      damage: Math.round(cfg.damage * damageScale),
+      damage: Math.round(cfg.damage * damageScale * diffMult),
       attackInterval: cfg.attackInterval,
       attackCooldown: 0.4,
       armor: cfg.armor,
