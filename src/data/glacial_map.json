@@ -22,25 +22,8 @@
     { "id": "south_ice_bend", "label": "남부 빙하 회랑", "position": { "x": 610, "y": 590 }, "radius": 48 },
     { "id": "glacier_citadel_gate", "label": "빙하 성채 대교차로", "position": { "x": 1020, "y": 350 }, "radius": 58 }
   ],
-  "rivers": [
-    {
-      "id": "frozen_stream",
-      "name": "빙결 협곡 수로",
-      "width": 46,
-      "points": [
-        { "x": 690, "y": -20 },
-        { "x": 745, "y": 210 },
-        { "x": 815, "y": 430 },
-        { "x": 755, "y": 640 },
-        { "x": 790, "y": 820 }
-      ]
-    }
-  ],
-  "bridges": [
-    { "id": "ice_bridge_n", "label": "북부 수정 빙교", "position": { "x": 745, "y": 215 }, "width": 58, "length": 86, "angleRad": 0.2 },
-    { "id": "ice_bridge_c", "label": "중앙 빙하교", "position": { "x": 802, "y": 395 }, "width": 56, "length": 86, "angleRad": -0.15 },
-    { "id": "ice_bridge_s", "label": "남부 수정 빙교", "position": { "x": 768, "y": 585 }, "width": 58, "length": 86, "angleRad": 0.1 }
-  ],
+  "rivers": [],
+  "bridges": [],
   "obstacles": [
     { "id": "gl_obs_1", "kind": "cliff", "position": { "x": 285, "y": 370 }, "radiusX": 74, "radiusY": 48 },
     { "id": "gl_obs_2", "kind": "trees", "position": { "x": 1170, "y": 125 }, "radiusX": 64, "radiusY": 42 },
@@ -120,7 +103,7 @@
     { "id": "fg_10", "label": "빙교 북서", "position": { "x": 665, "y": 140 } },
     { "id": "fg_11", "label": "빙교 북동", "position": { "x": 865, "y": 145 } },
     { "id": "fg_12", "label": "빙교 남동", "position": { "x": 885, "y": 635 } },
-    { "id": "fg_13", "label": "중앙 북 빙탑", "position": { "x": 945, "y": 360 } },
+    { "id": "fg_13", "label": "중앙 북 빙탑", "position": { "x": 745, "y": 310 } },
     { "id": "fg_14", "label": "중앙 남 빙탑", "position": { "x": 875, "y": 520 } },
     { "id": "fg_15", "label": "대교차로 북", "position": { "x": 1125, "y": 190 } },
     { "id": "fg_16", "label": "대교차로 남", "position": { "x": 1005, "y": 450 } },
