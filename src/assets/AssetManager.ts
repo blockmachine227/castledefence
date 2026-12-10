@@ -56,6 +56,7 @@ export type SpriteKey =
   | 'unit_golem'
   | 'castle'
   | 'castle_necropolis'
+  | 'castle_volcanic'
   | 'du_bullet';
 
 interface SpriteManifestEntry {
@@ -310,6 +311,10 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   castle_necropolis: {
     localPath: 'assets/castle_necropolis.svg',
     onlineFallbackUrl: iconify('castle', '#c084fc'),
+  },
+  castle_volcanic: {
+    localPath: 'assets/castle_volcanic.svg',
+    onlineFallbackUrl: iconify('castle', '#fb923c'),
   },
 };
 

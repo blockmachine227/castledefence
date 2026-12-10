@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="35 15 435 600" width="435" height="600">
+  <defs>
+    <linearGradient id="volcBasalt" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#6b564d"/>
+      <stop offset="48%" stop-color="#45352f"/>
+      <stop offset="100%" stop-color="#241916"/>
+    </linearGradient>
+    <linearGradient id="volcShadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#382a25"/>
+      <stop offset="100%" stop-color="#19100e"/>
+    </linearGradient>
+    <linearGradient id="volcHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#877066"/>
+      <stop offset="100%" stop-color="#4e3d37"/>
+    </linearGradient>
+    <linearGradient id="magmaFlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="35%" stop-color="#fb923c"/>
+      <stop offset="75%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="rubyCrystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="35%" stop-color="#ef4444"/>
+      <stop offset="75%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <radialGradient id="magmaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Stepped Circular Flagstone Dais (Base Floor) -->
+  <g stroke="#140c0a" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M 102,482 Q 160,548 258,535 Q 290,520 315,495 L 285,442 L 155,445 Z" fill="#3a2c27"/>
+    <path d="M 118,472 Q 170,528 254,518 Q 282,504 300,484 L 274,440 L 166,442 Z" fill="#4f3e37"/>
+    <path d="M 138,464 Q 182,506 248,498 Q 268,488 282,472 L 262,438 L 178,440 Z" fill="#634f46"/>
+    <!-- Dais Flagstone Radial & Diamond Cuts -->
+    <polygon points="212,455 232,464 214,476 194,465" fill="#7a6359"/>
+    <line x1="162" y1="472" x2="194" y2="465"/><line x1="232" y1="464" x2="268" y2="470"/>
+    <line x1="214" y1="476" x2="216" y2="518"/><line x1="184" y1="482" x2="165" y2="514"/>
+    <line x1="242" y1="480" x2="262" y2="508"/>
+  </g>
+
+  <!-- Rear Diagonal Buttress Spurs (Left-back & Right-back) -->
+  <g stroke="#140c0a" stroke-width="1.8" stroke-linejoin="round">
+    <polygon points="150,432 204,404 212,414 156,445" fill="#3a2b26"/>
+    <line x1="158" y1="436" x2="202" y2="412" stroke="url(#magmaFlow)" stroke-width="2.5"/>
+  </g>
+
+  <!-- LEFT PILLAR & ARCH HAUNCH -->
+  <g id="left-arch-pillar" stroke="#140c0a" stroke-width="2" stroke-linejoin="round">
+    <!-- Main Left Pier Shaft -->
+    <polygon points="122,256 174,250 174,478 122,492" fill="url(#volcBasalt)"/>
+    <!-- Inner Arch Jamb (Scale / Ribbed Stone) -->
+    <polygon points="174,250 198,258 198,468 174,478" fill="url(#volcShadow)"/>
+    <g stroke="#211714" stroke-width="1.3" fill="none">
+      <path d="M 176,280 Q 186,288 196,282"/><path d="M 176,304 Q 186,312 196,306"/>
+      <path d="M 176,328 Q 186,336 196,330"/><path d="M 176,352 Q 186,360 196,354"/>
+      <path d="M 176,376 Q 186,384 196,378"/><path d="M 176,400 Q 186,408 196,402"/>
+      <path d="M 176,424 Q 186,432 196,426"/>
+    </g>
+    <!-- Diamond Shield Relief on Left Pier -->
+    <polygon points="148,266 164,290 148,318 132,290" fill="url(#volcHighlight)"/>
+    <polygon points="148,274 157,290 148,310 139,290" fill="#3a2c27"/>
+    <!-- Flanking Beveled Buttress Blades -->
+    <polygon points="108,292 124,264 134,296 122,332" fill="#7a6359"/>
+    <polygon points="164,284 180,262 184,302 170,322" fill="#5b4841"/>
+    <!-- Left Base Buttress Spur with Magma Vein -->
+    <polygon points="122,438 148,448 80,528 54,518" fill="url(#volcBasalt)"/>
+    <line x1="132" y1="452" x2="72" y2="520" stroke="url(#magmaFlow)" stroke-width="3.6" stroke-linecap="round"/>
+    <polygon points="50,516 74,504 86,526 62,536" fill="#362722"/>
+    <circle cx="68" cy="518" r="4" fill="#fde047"/>
+  </g>
+
+  <!-- RIGHT PILLAR & ARCH HAUNCH -->
+  <g id="right-arch-pillar" stroke="#140c0a" stroke-width="2" stroke-linejoin="round">
+    <!-- Inner Arch Jamb (Scale / Ribbed Stone) -->
+    <polygon points="274,254 298,248 298,510 274,502" fill="url(#volcShadow)"/>
+    <g stroke="#211714" stroke-width="1.3" fill="none">
+      <path d="M 276,276 Q 286,284 296,278"/><path d="M 276,300 Q 286,308 296,302"/>
+      <path d="M 276,324 Q 286,332 296,326"/><path d="M 276,348 Q 286,356 296,350"/>
+      <path d="M 276,372 Q 286,380 296,374"/><path d="M 276,396 Q 286,404 296,398"/>
+      <path d="M 276,420 Q 286,428 296,422"/>
+    </g>
+    <!-- Main Right Pier Shaft -->
+    <polygon points="298,248 364,264 364,532 298,510" fill="url(#volcBasalt)"/>
+    <!-- Diamond Shield Relief on Right Pier -->
+    <polygon points="318,284 338,312 318,344 298,312" fill="url(#volcHighlight)"/>
+    <polygon points="318,294 330,312 318,334 306,312" fill="#3a2c27"/>
+    <!-- Right Lower Lava Brazier Box -->
+    <polygon points="348,432 396,442 396,522 348,512" fill="#3e2f2a"/>
+    <polygon points="354,436 390,444 378,454 344,446" fill="#ea580c"/>
+    <polygon points="358,439 382,444 374,450 350,445" fill="#fde047"/>
+    <!-- Right Base Buttress Spur with Magma Vein -->
+    <polygon points="300,480 326,492 270,598 242,586" fill="url(#volcBasalt)"/>
+    <line x1="308" y1="498" x2="262" y2="588" stroke="url(#magmaFlow)" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="238,582 266,574 276,598 250,606" fill="#362722"/>
+    <circle cx="258" cy="590" r="4.5" fill="#fde047"/>
+  </g>
+
+  <!-- UPPER ARCH RING & KEYSTONE -->
+  <g id="arch-crown" stroke="#140c0a" stroke-width="2" stroke-linejoin="round">
+    <!-- Arch Voussoirs (Left & Right Curves) -->
+    <path d="M 118,260 C 122,162 178,128 228,126 L 228,186 C 188,188 164,218 164,266 Z" fill="url(#volcBasalt)"/>
+    <path d="M 262,126 C 318,132 356,174 362,268 L 306,274 C 302,216 282,190 254,186 Z" fill="url(#volcShadow)"/>
+    <!-- Voussoir Block Lines -->
+    <g stroke="#1b1210" stroke-width="1.6">
+      <line x1="138" y1="212" x2="176" y2="226"/>
+      <line x1="158" y1="168" x2="192" y2="196"/>
+      <line x1="190" y1="140" x2="212" y2="184"/>
+      <line x1="296" y1="142" x2="274" y2="186"/>
+      <line x1="332" y1="176" x2="294" y2="206"/>
+      <line x1="350" y1="218" x2="304" y2="234"/>
+    </g>
+    <!-- Central Keystone Monolith -->
+    <polygon points="200,118 280,116 270,196 210,196" fill="url(#volcHighlight)"/>
+    <polygon points="212,130 268,128 260,184 220,184" fill="#4f3e37"/>
+    <!-- Crown Magma Altar & Spikes -->
+    <polygon points="208,104 272,102 280,118 200,120" fill="#5e4b43"/>
+    <polygon points="222,106 258,105 252,114 228,114" fill="#f97316"/>
+    <polygon points="220,104 228,82 236,104" fill="#7a6359"/>
+    <polygon points="244,104 252,82 260,104" fill="#7a6359"/>
+  </g>
+
+  <!-- LEFT & RIGHT CANTILEVERED LAVA BRAZIERS + FALLING MAGMA STREAMS -->
+  <!-- Left Brazier -->
+  <g stroke="#140c0a" stroke-width="1.8" stroke-linejoin="round">
+    <polygon points="74,202 142,196 142,238 82,246" fill="#45352f"/>
+    <polygon points="74,202 108,192 142,196 108,208" fill="#ea580c"/>
+    <polygon points="78,198 84,174 92,198" fill="#6b564d"/>
+    <polygon points="104,196 110,168 118,196" fill="#6b564d"/>
+    <polygon points="128,196 134,174 140,196" fill="#6b564d"/>
+    <!-- Left Pouring Magma Stream -->
+    <ellipse cx="88" cy="280" rx="14" ry="42" fill="url(#magmaGlow)" stroke="none"/>
+    <path d="M 88,220 Q 82,258 86,296 Q 89,322 92,340 Q 95,308 92,268 Z" fill="url(#magmaFlow)" stroke="#7c2d12" stroke-width="1"/>
+  </g>
+
+  <!-- Right Brazier -->
+  <g stroke="#140c0a" stroke-width="1.8" stroke-linejoin="round">
+    <polygon points="338,222 416,230 412,276 338,266" fill="#3a2c27"/>
+    <polygon points="342,222 378,214 414,228 378,236" fill="#ea580c"/>
+    <polygon points="346,220 352,192 360,220" fill="#6b564d"/>
+    <polygon points="374,218 380,188 388,218" fill="#6b564d"/>
+    <polygon points="400,224 406,196 412,226" fill="#6b564d"/>
+    <!-- Right Pouring Magma Streams -->
+    <ellipse cx="362" cy="306" rx="16" ry="52" fill="url(#magmaGlow)" stroke="none"/>
+    <path d="M 366,246 Q 354,292 358,342 Q 361,370 364,392 Q 370,350 370,296 Z" fill="url(#magmaFlow)" stroke="#7c2d12" stroke-width="1"/>
+    <path d="M 404,264 Q 398,296 402,326 Q 406,304 408,278 Z" fill="url(#magmaFlow)" stroke="#7c2d12" stroke-width="1"/>
+  </g>
+
+  <!-- FLOATING CRIMSON RUBY CRYSTAL ABOVE APEX -->
+  <g id="floating-crystal">
+    <ellipse cx="240" cy="64" rx="26" ry="44" fill="url(#magmaGlow)"/>
+    <polygon points="240,20 256,56 240,98 224,56" fill="url(#rubyCrystal)" stroke="#2b0707" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="240,20 240,98 224,56" fill="#fca5a5" opacity="0.35"/>
+    <line x1="224" y1="56" x2="256" y2="56" stroke="#fecaca" stroke-width="1.2" opacity="0.7"/>
+  </g>
+</svg>

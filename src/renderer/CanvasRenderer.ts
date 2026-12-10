@@ -179,7 +179,12 @@ export class CanvasRenderer {
         ? state.map.exitPoints
         : [state.map.exitPoint];
     const isMechanicMap = state.map.theme === 'mechanic';
-    const castleKey = state.map.theme === 'necropolis' ? 'castle_necropolis' : 'castle';
+    const castleKey =
+      state.map.theme === 'necropolis'
+        ? 'castle_necropolis'
+        : state.map.theme === 'volcanic'
+          ? 'castle_volcanic'
+          : 'castle';
     const hasLocalCastle =
       !isMechanicMap &&
       (this.assets.getSource(castleKey) === 'local' || this.assets.getSource('castle') === 'local');
