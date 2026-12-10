@@ -2596,18 +2596,24 @@ export class CanvasRenderer {
       enemy.configId === 'ash_drake' ||
       enemy.configId === 'pyro_bomber' ||
       enemy.configId === 'ignis_colossus' ||
-      enemy.configId === 'frost_goblin' ||
-      enemy.configId === 'glacier_guard' ||
-      enemy.configId === 'ice_witch' ||
-      enemy.configId === 'blizzard_hawk' ||
-      enemy.configId === 'frost_wolf_rider' ||
+      enemy.configId === 'ice_elemental' ||
+      enemy.configId === 'yeti_guardian' ||
+      enemy.configId === 'ice_monolith' ||
+      enemy.configId === 'ice_wyvern' ||
+      enemy.configId === 'yeti_hunter' ||
       enemy.configId === 'frost_emperor' ||
       enemy.configId === 'skeleton_warrior' ||
-      enemy.configId === 'crypt_knight' ||
-      enemy.configId === 'plague_mage' ||
-      enemy.configId === 'gargoyle_fiend' ||
-      enemy.configId === 'wraith_stalker' ||
-      enemy.configId === 'necrolord';
+      enemy.configId === 'zombie_brute' ||
+      enemy.configId === 'skeleton_mage' ||
+      enemy.configId === 'bone_dragon' ||
+      enemy.configId === 'zombie_runner' ||
+      enemy.configId === 'necrolord' ||
+      enemy.configId === 'mecha_scout' ||
+      enemy.configId === 'mecha_tank' ||
+      enemy.configId === 'mecha_sniper' ||
+      enemy.configId === 'mecha_drone' ||
+      enemy.configId === 'mecha_striker' ||
+      enemy.configId === 'mecha_overlord';
 
     if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');

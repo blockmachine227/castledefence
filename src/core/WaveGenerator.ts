@@ -16,6 +16,18 @@ interface MapEnemyRoster {
 }
 
 function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
+  if (mapTheme === 'mechanic') {
+    return {
+      grunt: 'mecha_scout',
+      armored: 'mecha_tank',
+      ranged: 'mecha_sniper',
+      rusher: 'mecha_striker',
+      caster: 'mecha_sniper',
+      fast: 'mecha_striker',
+      flying: 'mecha_drone',
+      signatureBoss: 'mecha_overlord',
+    };
+  }
   if (mapTheme === 'volcanic') {
     return {
       grunt: 'magma_slime',
@@ -30,25 +42,25 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
   }
   if (mapTheme === 'glacial') {
     return {
-      grunt: 'frost_goblin',
-      armored: 'glacier_guard',
-      ranged: 'ice_witch',
-      rusher: 'frost_wolf_rider',
-      caster: 'ice_witch',
-      fast: 'frost_wolf_rider',
-      flying: 'blizzard_hawk',
+      grunt: 'ice_elemental',
+      armored: 'yeti_guardian',
+      ranged: 'ice_monolith',
+      rusher: 'yeti_hunter',
+      caster: 'ice_monolith',
+      fast: 'yeti_hunter',
+      flying: 'ice_wyvern',
       signatureBoss: 'frost_emperor',
     };
   }
   if (mapTheme === 'necropolis') {
     return {
       grunt: 'skeleton_warrior',
-      armored: 'crypt_knight',
-      ranged: 'plague_mage',
-      rusher: 'wraith_stalker',
-      caster: 'plague_mage',
-      fast: 'wraith_stalker',
-      flying: 'gargoyle_fiend',
+      armored: 'zombie_brute',
+      ranged: 'skeleton_mage',
+      rusher: 'zombie_runner',
+      caster: 'skeleton_mage',
+      fast: 'zombie_runner',
+      flying: 'bone_dragon',
       signatureBoss: 'necrolord',
     };
   }
@@ -199,12 +211,18 @@ export function generateLaneWaveSpawns(
     pushGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
   }
 
-  // Bosses on 5n waves (Signature map boss on odd 5n cycles or W5, cycling with classic bosses)
+  // Bosses on 5n waves
   if (w % cfg.bossEveryNWaves === 0) {
+    const isThemedMap =
+      mapTheme === 'mechanic' ||
+      mapTheme === 'volcanic' ||
+      mapTheme === 'glacial' ||
+      mapTheme === 'necropolis';
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
-    const bossId =
-      mod === 1
+    const bossId = isThemedMap
+      ? roster.signatureBoss
+      : mod === 1
         ? roster.signatureBoss
         : mod === 2
           ? 'abyssal_archmage'

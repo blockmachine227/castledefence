@@ -281,253 +281,571 @@ export class EnemyArtRenderer {
         ? Math.sin((1 - enemy.attackSwingTimer / 0.35) * Math.PI) * 0.7
         : 0;
 
-    // 1. VOLCANIC UNITS
+    // 1. VOLCANIC UNITS (Lava & Fire)
     if (id === 'magma_slime') {
       const squish = 1 + Math.sin(time * 8 + enemy.distanceTraveled * 0.12) * 0.14;
+      const bubble = Math.sin(time * 6 + enemy.distanceTraveled * 0.2) * 2;
       ctx.save();
       ctx.scale(squish, 2 - squish);
+      // Outer molten lava body
       ctx.fillStyle = c('#ea580c');
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 13, 10, 0, 0, Math.PI * 2);
+      ctx.moveTo(-14, 7);
+      ctx.quadraticCurveTo(-15, -10, 0, -13);
+      ctx.quadraticCurveTo(15, -10, 14, 7);
+      ctx.quadraticCurveTo(0, 11, -14, 7);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = c('#fde047');
+      // Inner glowing magma core & rising bubble
+      ctx.fillStyle = c('#fb923c');
       ctx.beginPath();
-      ctx.arc(-4, -3, 2.3, 0, Math.PI * 2);
-      ctx.arc(4, -3, 2.3, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 9, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(-5, -8 + bubble * 0.4, 2.2, 0, Math.PI * 2);
+      ctx.arc(6, -6 - bubble * 0.4, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Basalt crust plates
+      ctx.fillStyle = c('#292524');
+      ctx.beginPath();
+      ctx.roundRect(-10, 1, 6, 4, 1.5);
+      ctx.roundRect(4, 2, 6, 4, 1.5);
+      ctx.fill();
+      // Fierce eyes
+      ctx.fillStyle = c('#fef08a');
+      ctx.fillRect(-6, -4, 3.5, 2.5);
+      ctx.fillRect(2.5, -4, 3.5, 2.5);
       ctx.restore();
       return true;
     }
     if (id === 'obsidian_golem' || id === 'ignis_colossus') {
       const isBoss = id === 'ignis_colossus';
-      const s = isBoss ? 1.55 : 1.0;
+      const s = isBoss ? 1.6 : 1.05;
       ctx.save();
       ctx.scale(s, s);
-      ctx.fillStyle = c('#292524');
+      // Legs
+      ctx.fillStyle = c('#1c1917');
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(-10, 6, 7, 8);
+      ctx.strokeRect(-10, 6, 7, 8);
+      ctx.fillRect(3, 6, 7, 8);
+      ctx.strokeRect(3, 6, 7, 8);
+      // Faceted obsidian torso
+      ctx.fillStyle = c('#292524');
       ctx.beginPath();
-      ctx.moveTo(-13, 10);
-      ctx.lineTo(-15, -10);
-      ctx.lineTo(-6, -22);
-      ctx.lineTo(7, -22);
-      ctx.lineTo(15, -10);
-      ctx.lineTo(12, 10);
+      ctx.moveTo(-14, 7);
+      ctx.lineTo(-17, -11);
+      ctx.lineTo(-8, -23);
+      ctx.lineTo(8, -23);
+      ctx.lineTo(17, -11);
+      ctx.lineTo(14, 7);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Glowing magma cracks
-      ctx.strokeStyle = c(isBoss ? '#fde047' : '#f97316');
-      ctx.lineWidth = 2;
+      // Horned volcanic crown on boss
+      if (isBoss) {
+        ctx.fillStyle = c('#dc2626');
+        ctx.beginPath();
+        ctx.moveTo(-11, -21);
+        ctx.lineTo(-17, -32);
+        ctx.lineTo(-5, -24);
+        ctx.moveTo(11, -21);
+        ctx.lineTo(17, -32);
+        ctx.lineTo(5, -24);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Glowing magma chest core & cracks
+      ctx.fillStyle = c('#f97316');
       ctx.beginPath();
-      ctx.moveTo(-7, -14);
-      ctx.lineTo(0, -6);
-      ctx.lineTo(6, -13);
-      ctx.moveTo(0, -6);
-      ctx.lineTo(0, 4);
+      ctx.arc(0, -8, isBoss ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(0, -8, (isBoss ? 3 : 2) * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = c('#fb923c');
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-9, -15);
+      ctx.lineTo(-3, -10);
+      ctx.moveTo(9, -15);
+      ctx.lineTo(3, -10);
+      ctx.moveTo(0, -4);
+      ctx.lineTo(0, 5);
+      ctx.stroke();
+      // Heavy basalt fists
+      ctx.fillStyle = c('#44403c');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-21, -8, 6, 11, 2);
+      ctx.roundRect(15, -8 + swing * 6, 6, 11, 2);
+      ctx.fill();
       ctx.stroke();
       // Fiery eyes
-      ctx.fillStyle = c('#fde047');
-      ctx.fillRect(-6, -18, 4, 3);
-      ctx.fillRect(2, -18, 4, 3);
+      ctx.fillStyle = c('#fef08a');
+      ctx.fillRect(-6, -19, 4, 2.8);
+      ctx.fillRect(2, -19, 4, 2.8);
       ctx.restore();
       return true;
     }
     if (id === 'flame_acolyte' || id === 'pyro_bomber') {
       const isBomber = id === 'pyro_bomber';
       ctx.save();
-      ctx.fillStyle = c(isBomber ? '#b91c1c' : '#dc2626');
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-10, 10);
-      ctx.lineTo(-7, -14);
-      ctx.lineTo(0, -24);
-      ctx.lineTo(7, -14);
-      ctx.lineTo(10, 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = c('#fde047');
-      ctx.beginPath();
-      ctx.arc(0, isBomber ? -24 : -15, isBomber ? 5 * pulse : 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (isBomber) {
+        // Horned fire imp sprinting with firebomb
+        ctx.fillStyle = c('#b91c1c');
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 10, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Horns & flame crest
+        ctx.fillStyle = c('#fb923c');
+        ctx.beginPath();
+        ctx.moveTo(-6, -11);
+        ctx.lineTo(-10, -20);
+        ctx.lineTo(-2, -13);
+        ctx.moveTo(6, -11);
+        ctx.lineTo(10, -20);
+        ctx.lineTo(2, -13);
+        ctx.fill();
+        ctx.stroke();
+        // Glowing bomb held forward
+        ctx.fillStyle = c('#1c1917');
+        ctx.beginPath();
+        ctx.arc(10, -5, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = c('#fde047');
+        ctx.beginPath();
+        ctx.arc(12, -12, 3.2 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c('#fef08a');
+        ctx.fillRect(-5, -6, 3, 2.5);
+        ctx.fillRect(2, -6, 3, 2.5);
+      } else {
+        // Flame acolyte mage with fire robes & orbiting ember orb
+        ctx.fillStyle = c('#991b1b');
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-11, 11);
+        ctx.lineTo(-7, -13);
+        ctx.lineTo(0, -24);
+        ctx.lineTo(7, -13);
+        ctx.lineTo(11, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Flame trim
+        ctx.fillStyle = c('#f97316');
+        ctx.beginPath();
+        ctx.moveTo(-7, 10);
+        ctx.lineTo(0, -2);
+        ctx.lineTo(7, 10);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing fire orb & eyes
+        ctx.fillStyle = c('#fde047');
+        ctx.beginPath();
+        ctx.arc(11, -10 + Math.sin(time * 5) * 2.5, 4 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-4, -15, 2.8, 2.5);
+        ctx.fillRect(1.2, -15, 2.8, 2.5);
+      }
       ctx.restore();
       return true;
     }
-    if (id === 'ash_drake' || id === 'blizzard_hawk' || id === 'gargoyle_fiend') {
+    if (id === 'ash_drake' || id === 'ice_wyvern' || id === 'bone_dragon') {
       const wing = Math.sin(time * 11 + enemy.distanceTraveled * 0.1) * 9;
-      const bodyCol = id === 'ash_drake' ? '#78350f' : id === 'blizzard_hawk' ? '#38bdf8' : '#475569';
-      const trimCol = id === 'ash_drake' ? '#fb923c' : id === 'blizzard_hawk' ? '#f0f9ff' : '#c084fc';
+      const isFire = id === 'ash_drake';
+      const isIce = id === 'ice_wyvern';
+      const wingCol = isFire ? '#ea580c' : isIce ? '#bae6fd' : '#4c1d95';
+      const bodyCol = isFire ? '#451a03' : isIce ? '#0284c7' : '#e2e8f0';
+      const eyeCol = isFire ? '#fde047' : isIce ? '#f0f9ff' : '#4ade80';
       ctx.save();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      // Wing membranes
+      ctx.fillStyle = c(wingCol);
+      ctx.beginPath();
+      ctx.moveTo(-2, -2);
+      ctx.quadraticCurveTo(-17, -16 + wing, -24, -2 + wing);
+      ctx.lineTo(-14, 5 + wing * 0.4);
+      ctx.lineTo(-5, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(2, -2);
+      ctx.quadraticCurveTo(17, -16 + wing, 24, -2 + wing);
+      ctx.lineTo(14, 5 + wing * 0.4);
+      ctx.lineTo(5, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Wing bone/ice spars
+      ctx.strokeStyle = c(isFire ? '#292524' : isIce ? '#f0f9ff' : '#f1f5f9');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-2, -2);
+      ctx.lineTo(-22, -2 + wing);
+      ctx.moveTo(2, -2);
+      ctx.lineTo(22, -2 + wing);
+      ctx.stroke();
+      // Wyvern body & horned head
       ctx.fillStyle = c(bodyCol);
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.8;
-      // Wings
       ctx.beginPath();
-      ctx.moveTo(0, -2);
-      ctx.quadraticCurveTo(-16, -14 + wing, -22, -2 + wing);
-      ctx.lineTo(-6, 4);
-      ctx.closePath();
+      ctx.ellipse(0, 1, 7.5, 11, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(0, -2);
-      ctx.quadraticCurveTo(16, -14 + wing, 22, -2 + wing);
-      ctx.lineTo(6, 4);
-      ctx.closePath();
+      ctx.arc(0, -10, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // Body & glowing eyes
-      ctx.fillStyle = c(trimCol);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 7, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = c(eyeCol);
+      ctx.fillRect(-3.5, -12, 2.5, 2.2);
+      ctx.fillRect(1, -12, 2.5, 2.2);
       ctx.restore();
       return true;
     }
 
-    // 2. GLACIAL UNITS
-    if (id === 'frost_goblin' || id === 'ice_witch') {
-      const isWitch = id === 'ice_witch';
+    // 2. GLACIAL UNITS (Ice Monsters & Yetis)
+    if (id === 'ice_elemental' || id === 'ice_monolith') {
+      const isMonolith = id === 'ice_monolith';
       ctx.save();
-      ctx.fillStyle = c(isWitch ? '#0369a1' : '#0284c7');
-      ctx.strokeStyle = INK;
+      // Faceted crystal ice monster body
+      ctx.fillStyle = c(isMonolith ? '#0369a1' : '#0ea5e9');
+      ctx.strokeStyle = c('#e0f2fe');
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(-9, -12, 18, 22, 5);
-      ctx.fill();
-      ctx.stroke();
-      // Ice crown / hood
-      ctx.fillStyle = c('#bae6fd');
-      ctx.beginPath();
-      ctx.moveTo(-9, -12);
-      ctx.lineTo(0, isWitch ? -28 : -22);
-      ctx.lineTo(9, -12);
+      ctx.moveTo(0, -22);
+      ctx.lineTo(13, -8);
+      ctx.lineTo(9, 10);
+      ctx.lineTo(-9, 10);
+      ctx.lineTo(-13, -8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = c('#e0f2fe');
-      ctx.fillRect(-5, -10, 3, 3);
-      ctx.fillRect(2, -10, 3, 3);
-      ctx.restore();
-      return true;
-    }
-    if (id === 'glacier_guard' || id === 'frost_emperor') {
-      const isBoss = id === 'frost_emperor';
-      const s = isBoss ? 1.55 : 1.05;
-      ctx.save();
-      ctx.scale(s, s);
-      ctx.fillStyle = c('#1e40af');
-      ctx.strokeStyle = c('#bae6fd');
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-13, -18, 26, 28, 4);
-      ctx.fill();
-      ctx.stroke();
-      // Crystal ice shoulder spikes
+      // Sunlit crystal facet
       ctx.fillStyle = c('#7dd3fc');
       ctx.beginPath();
-      ctx.moveTo(-14, -14);
-      ctx.lineTo(-20, -26);
-      ctx.lineTo(-8, -18);
-      ctx.moveTo(14, -14);
-      ctx.lineTo(20, -26);
-      ctx.lineTo(8, -18);
+      ctx.moveTo(0, -21);
+      ctx.lineTo(-12, -8);
+      ctx.lineTo(-2, 9);
+      ctx.lineTo(0, -6);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = c('#e0f2fe');
-      ctx.fillRect(-6, -15, 4, 3);
-      ctx.fillRect(2, -15, 4, 3);
+      // Orbiting frost shards for Ice Fiend
+      if (isMonolith) {
+        for (let k = 0; k < 2; k++) {
+          const sx = Math.cos(time * 4 + k * Math.PI) * 16;
+          const sy = -6 + Math.sin(time * 4 + k * Math.PI) * 4;
+          ctx.fillStyle = c('#bae6fd');
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 6);
+          ctx.lineTo(sx + 4, sy);
+          ctx.lineTo(sx, sy + 6);
+          ctx.lineTo(sx - 4, sy);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = c('#f0f9ff');
+      ctx.fillRect(-5, -11, 3.2, 2.8);
+      ctx.fillRect(1.8, -11, 3.2, 2.8);
       ctx.restore();
       return true;
     }
-    if (id === 'frost_wolf_rider') {
+    if (id === 'yeti_guardian' || id === 'yeti_hunter' || id === 'frost_emperor') {
+      const isBoss = id === 'frost_emperor';
+      const isHunter = id === 'yeti_hunter';
+      const s = isBoss ? 1.62 : isHunter ? 0.92 : 1.12;
       ctx.save();
-      ctx.rotate(swing * 0.25);
-      ctx.fillStyle = c('#1d4ed8');
+      ctx.scale(s, s);
+      // Shaggy white Yeti fur silhouette
+      ctx.fillStyle = c('#f0f9ff');
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(0, 2, 15, 8, 0, 0, Math.PI * 2);
+      ctx.moveTo(-14, 10);
+      ctx.lineTo(-17, -4);
+      ctx.lineTo(-13, -18);
+      ctx.lineTo(0, -23);
+      ctx.lineTo(13, -18);
+      ctx.lineTo(17, -4);
+      ctx.lineTo(14, 10);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = c('#a5f3fc');
+      // Ice-blue Yeti face & chest plate
+      ctx.fillStyle = c('#38bdf8');
       ctx.beginPath();
-      ctx.arc(0, -10, 7, 0, Math.PI * 2);
+      ctx.ellipse(0, -13, 7.5, 6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      // Heavy frost horns / boss crown
+      ctx.fillStyle = c('#7dd3fc');
+      ctx.beginPath();
+      ctx.moveTo(-8, -18);
+      ctx.lineTo(-15, isBoss ? -31 : -26);
+      ctx.lineTo(-4, -20);
+      ctx.moveTo(8, -18);
+      ctx.lineTo(15, isBoss ? -31 : -26);
+      ctx.lineTo(4, -20);
+      ctx.fill();
+      ctx.stroke();
+      // Yeti claws / fists
+      ctx.fillStyle = c('#bae6fd');
+      ctx.beginPath();
+      ctx.roundRect(-20, -6, 6, 11, 2);
+      ctx.roundRect(14, -6 + swing * 6, 6, 11, 2);
+      ctx.fill();
+      ctx.stroke();
+      // Glowing cyan eyes
+      ctx.fillStyle = c('#0c4a6e');
+      ctx.fillRect(-5, -15, 3.2, 2.5);
+      ctx.fillRect(1.8, -15, 3.2, 2.5);
       ctx.restore();
       return true;
     }
 
-    // 3. NECROPOLIS UNITS
-    if (id === 'skeleton_warrior') {
-      ctx.save();
-      ctx.fillStyle = c('#e2e8f0');
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      ctx.roundRect(-7, -8, 14, 18, 3);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -15, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-4, -16, 2.5, 2.5);
-      ctx.fillRect(1.5, -16, 2.5, 2.5);
-      ctx.restore();
-      return true;
-    }
-    if (id === 'crypt_knight' || id === 'necrolord') {
+    // 3. NECROPOLIS UNITS (Zombies & Skeletons)
+    if (id === 'skeleton_warrior' || id === 'skeleton_mage' || id === 'necrolord') {
       const isBoss = id === 'necrolord';
-      const s = isBoss ? 1.55 : 1.05;
+      const isMage = id === 'skeleton_mage';
+      const s = isBoss ? 1.55 : 1.0;
       ctx.save();
       ctx.scale(s, s);
-      ctx.fillStyle = c('#3b0764');
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-12, -18, 24, 28, 5);
-      ctx.fill();
-      ctx.stroke();
-      // Glowing necromantic horns & eyes
-      ctx.fillStyle = c('#4ade80');
-      ctx.beginPath();
-      ctx.moveTo(-8, -18);
-      ctx.lineTo(-14, -29);
-      ctx.lineTo(-4, -20);
-      ctx.moveTo(8, -18);
-      ctx.lineTo(14, -29);
-      ctx.lineTo(4, -20);
-      ctx.fill();
-      ctx.fillRect(-5, -14, 3.5, 3);
-      ctx.fillRect(1.5, -14, 3.5, 3);
-      ctx.restore();
-      return true;
-    }
-    if (id === 'plague_mage' || id === 'wraith_stalker') {
-      const isWraith = id === 'wraith_stalker';
-      ctx.save();
-      ctx.globalAlpha = isWraith ? 0.85 : 1;
-      ctx.fillStyle = c(isWraith ? '#6b21a8' : '#15803d');
+      // Tattered dark robe / cloak
+      ctx.fillStyle = c(isBoss ? '#3b0764' : isMage ? '#581c87' : '#334155');
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(-11, 10);
-      ctx.quadraticCurveTo(-8, -16, 0, -22);
-      ctx.quadraticCurveTo(8, -16, 11, 10);
+      ctx.moveTo(-10, 11);
+      ctx.lineTo(-8, -10);
+      ctx.lineTo(8, -10);
+      ctx.lineTo(10, 11);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = c(isWraith ? '#e879f9' : '#bbf7d0');
+      // Ribcage bones
+      ctx.fillStyle = c('#e2e8f0');
+      ctx.fillRect(-5, -8, 10, 2.2);
+      ctx.fillRect(-4.5, -4, 9, 2.2);
+      ctx.fillRect(-4, 0, 8, 2.2);
+      // Skull
       ctx.beginPath();
-      ctx.arc(0, -11, 4, 0, Math.PI * 2);
+      ctx.arc(0, -16, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Horned crown for boss / mage hood spikes
+      if (isBoss || isMage) {
+        ctx.fillStyle = c('#4ade80');
+        ctx.beginPath();
+        ctx.moveTo(-6, -21);
+        ctx.lineTo(-12, -31);
+        ctx.lineTo(-2, -23);
+        ctx.moveTo(6, -21);
+        ctx.lineTo(12, -31);
+        ctx.lineTo(2, -23);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Weapon: Sword/Shield or Necro Staff/Scythe
+      if (isMage || isBoss) {
+        ctx.strokeStyle = c('#94a3b8');
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(11, 8);
+        ctx.lineTo(13, -22 + swing * 5);
+        ctx.stroke();
+        ctx.fillStyle = c('#4ade80');
+        ctx.beginPath();
+        ctx.arc(13, -23 + swing * 5, 3.8 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = c('#64748b');
+        ctx.beginPath();
+        ctx.arc(-10, -1, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = c('#cbd5e1');
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(9, 2);
+        ctx.lineTo(14, -12 + swing * 6);
+        ctx.stroke();
+      }
+      // Eye sockets
+      ctx.fillStyle = c(isBoss || isMage ? '#4ade80' : '#0f172a');
+      ctx.fillRect(-4.2, -17.5, 2.8, 2.8);
+      ctx.fillRect(1.4, -17.5, 2.8, 2.8);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'zombie_brute' || id === 'zombie_runner') {
+      const isBrute = id === 'zombie_brute';
+      const s = isBrute ? 1.15 : 0.96;
+      ctx.save();
+      ctx.scale(s, s);
+      // Rotting green-grey zombie torso
+      ctx.fillStyle = c(isBrute ? '#4d7c0f' : '#3f6212');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.roundRect(-11, -12, 22, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Exposed rib slash & toxic pustule
+      ctx.fillStyle = c('#d9f99d');
+      ctx.fillRect(-6, -3, 7, 2);
+      ctx.fillRect(-5, 1, 6, 2);
+      ctx.fillStyle = c('#a3e635');
+      ctx.beginPath();
+      ctx.arc(5, -2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Zombie head & outstretched arms
+      ctx.fillStyle = c('#65a30d');
+      ctx.beginPath();
+      ctx.arc(0, -17, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c('#4d7c0f');
+      ctx.beginPath();
+      ctx.roundRect(8, -11 + swing * 4, 9, 4.5, 2);
+      ctx.roundRect(-15, -9, 7, 4.5, 2);
+      ctx.fill();
+      ctx.stroke();
+      // Glowing toxic eyes
+      ctx.fillStyle = c('#fef08a');
+      ctx.fillRect(-4, -18.5, 2.6, 2.2);
+      ctx.fillRect(1.5, -18.5, 2.6, 2.2);
+      ctx.restore();
+      return true;
+    }
+
+    // 4. MECHANIC CITY UNITS (Robots, Mechs, Drones)
+    if (id === 'mecha_scout' || id === 'mecha_sniper' || id === 'mecha_striker') {
+      const isSniper = id === 'mecha_sniper';
+      const isStriker = id === 'mecha_striker';
+      ctx.save();
+      // Metallic chassis
+      ctx.fillStyle = c(isStriker ? '#1e293b' : isSniper ? '#0f172a' : '#475569');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-10, -14, 20, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Titanium trim / hazard stripe
+      ctx.fillStyle = c(isStriker ? '#facc15' : '#38bdf8');
+      ctx.fillRect(-8, -2, 16, 3);
+      // Glowing cyber visor
+      ctx.fillStyle = c(isSniper ? '#22d3ee' : isStriker ? '#f59e0b' : '#38bdf8');
+      ctx.fillRect(-6, -11, 12, 4);
+      // Antenna or Railgun barrel
+      ctx.strokeStyle = c('#94a3b8');
+      ctx.lineWidth = 2;
+      if (isSniper) {
+        ctx.beginPath();
+        ctx.moveTo(6, -6);
+        ctx.lineTo(18, -8);
+        ctx.stroke();
+        ctx.fillStyle = c('#22d3ee');
+        ctx.beginPath();
+        ctx.arc(18, -8, 2.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-4, -14);
+        ctx.lineTo(-4, -22);
+        ctx.stroke();
+      }
+      // Treads / hover thrusters
+      ctx.fillStyle = c('#1e293b');
+      ctx.fillRect(-11, 7, 8, 5);
+      ctx.fillRect(3, 7, 8, 5);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'mecha_tank' || id === 'mecha_overlord') {
+      const isBoss = id === 'mecha_overlord';
+      const s = isBoss ? 1.62 : 1.08;
+      ctx.save();
+      ctx.scale(s, s);
+      // Heavy steel legs
+      ctx.fillStyle = c('#1e293b');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.fillRect(-12, 6, 8, 9);
+      ctx.strokeRect(-12, 6, 8, 9);
+      ctx.fillRect(4, 6, 8, 9);
+      ctx.strokeRect(4, 6, 8, 9);
+      // Armored mech hull
+      ctx.fillStyle = c('#334155');
+      ctx.beginPath();
+      ctx.roundRect(-15, -20, 30, 28, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Shoulder cannon pods (larger on Boss)
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-21, -21, 7, 13, 2);
+      ctx.roundRect(14, -21, 7, 13, 2);
+      ctx.fill();
+      ctx.stroke();
+      // Glowing plasma chest reactor & visor
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.arc(0, -5, isBoss ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#e0f2fe');
+      ctx.fillRect(-8, -16, 16, 4);
+      ctx.restore();
+      return true;
+    }
+    if (id === 'mecha_drone') {
+      const rotorSpin = Math.sin(time * 24) * 8;
+      ctx.save();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      // Rotor arms
+      ctx.beginPath();
+      ctx.moveTo(-18, -4);
+      ctx.lineTo(18, -4);
+      ctx.stroke();
+      // Spinning rotor blurs
+      ctx.strokeStyle = c('#bae6fd');
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-18 - Math.abs(rotorSpin), -6);
+      ctx.lineTo(-18 + Math.abs(rotorSpin), -6);
+      ctx.moveTo(18 - Math.abs(rotorSpin), -6);
+      ctx.lineTo(18 + Math.abs(rotorSpin), -6);
+      ctx.stroke();
+      // Central drone fuselage
+      ctx.fillStyle = c('#475569');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Glowing cyan sensor eye
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.8 * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       return true;
