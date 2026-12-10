@@ -4,8 +4,53 @@ import { DatabaseSync } from 'node:sqlite';
 
 const DEFAULT_DB_DIR = path.resolve(process.cwd(), 'data');
 const DEFAULT_DB_PATH = path.join(DEFAULT_DB_DIR, 'hall_of_fame.db');
+const DEFAULT_PLAYERS_PATH = path.join(DEFAULT_DB_DIR, 'players.json');
 
 let dbInstance = null;
+
+function readPlayersFile(playersPath = DEFAULT_PLAYERS_PATH) {
+  try {
+    if (!fs.existsSync(playersPath)) return {};
+    const raw = fs.readFileSync(playersPath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePlayersFile(players, playersPath = DEFAULT_PLAYERS_PATH) {
+  fs.mkdirSync(path.dirname(playersPath), { recursive: true });
+  fs.writeFileSync(playersPath, JSON.stringify(players, null, 2), 'utf-8');
+}
+
+function normalizePlayerId(rawId) {
+  return typeof rawId === 'string' ? rawId.trim().slice(0, 20) : '';
+}
+
+export function getAllPlayers(playersPath = DEFAULT_PLAYERS_PATH) {
+  return readPlayersFile(playersPath);
+}
+
+export function upsertPlayerProfile(payload, playersPath = DEFAULT_PLAYERS_PATH) {
+  const id = normalizePlayerId(payload?.id);
+  if (!id) {
+    throw new Error('Player ID is required');
+  }
+  const players = readPlayersFile(playersPath);
+  const existing = players[id];
+  const reqStage = Math.max(1, Math.min(5, Math.floor(Number(payload?.unlockedStage) || 1)));
+  const reqScore = Math.max(0, Math.floor(Number(payload?.highScore) || 0));
+  const profile = {
+    id,
+    unlockedStage: existing ? Math.max(Number(existing.unlockedStage) || 1, reqStage) : reqStage,
+    highScore: existing ? Math.max(Number(existing.highScore) || 0, reqScore) : reqScore,
+    updatedAt: new Date().toISOString(),
+  };
+  players[id] = profile;
+  writePlayersFile(players, playersPath);
+  return { player: profile, players };
+}
 
 export function getScoresDb(dbPath = DEFAULT_DB_PATH) {
   if (dbInstance) return dbInstance;
@@ -147,6 +192,31 @@ export function attachScoresApi(middlewares) {
         sendJson(res, 201, result);
       } catch (err) {
         sendJson(res, 400, { error: err instanceof Error ? err.message : 'Invalid score payload' });
+      }
+      return;
+    }
+
+    next();
+  });
+
+  middlewares.use('/api/players', async (req, res, next) => {
+    if (req.method === 'GET') {
+      try {
+        const players = getAllPlayers();
+        sendJson(res, 200, { players });
+      } catch (err) {
+        sendJson(res, 500, { error: err instanceof Error ? err.message : 'Failed to load players' });
+      }
+      return;
+    }
+
+    if (req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req);
+        const result = upsertPlayerProfile(body);
+        sendJson(res, 200, result);
+      } catch (err) {
+        sendJson(res, 400, { error: err instanceof Error ? err.message : 'Invalid player payload' });
       }
       return;
     }

@@ -44,6 +44,12 @@ import type { SoundEvent } from '../audio/SoundManager';
 import { canTargetEnemy, computeDamage, findBestTarget, findChainTargets } from './CombatSystem';
 import { PathSystem } from './PathSystem';
 import {
+  getCachedPlayer,
+  getCurrentPlayerId,
+  savePlayerProgress,
+  type PlayerProfile,
+} from './PlayerProfileService';
+import {
   buildLaneWavePreview,
   generateLaneWaveSpawns,
   getWaveDamageScale,
@@ -139,8 +145,14 @@ export class GameEngine {
     const northPreview = buildLaneWavePreview(1, 'north', mapCfg.theme);
     const southPreview = buildLaneWavePreview(1, 'south', mapCfg.theme);
 
+    const playerId = this.state?.playerId ?? getCurrentPlayerId();
+    const cachedPlayer = playerId ? getCachedPlayer(playerId) : null;
     const stageIndex = this.getStageNumber(mapCfg.id);
-    const unlockedStage = this.getUnlockedStage();
+    const unlockedStage = Math.min(
+      MAP_LIST.length,
+      Math.max(this.getUnlockedStage(), cachedPlayer?.unlockedStage ?? 1),
+    );
+    const playerHighScore = Math.max(this.state?.playerHighScore ?? 0, cachedPlayer?.highScore ?? 0);
     const safeMapCfg =
       stageIndex > unlockedStage ? MAP_LIST[Math.max(0, unlockedStage - 1)] ?? mapCfg : mapCfg;
     const safeStageIndex = this.getStageNumber(safeMapCfg.id);
@@ -165,6 +177,8 @@ export class GameEngine {
       stageIndex: safeStageIndex,
       stageDifficultyMult,
       unlockedStage,
+      playerId,
+      playerHighScore,
       selectedHeroId,
       hero: null,
       towers: [],
@@ -595,6 +609,34 @@ export class GameEngine {
       // ignore storage errors
     }
     this.state.unlockedStage = nextUnlocked;
+    this.syncPlayerProgress();
+  }
+
+  applyPlayerProfile(profile: PlayerProfile): void {
+    const safeUnlocked = Math.min(MAP_LIST.length, Math.max(1, Math.floor(profile.unlockedStage) || 1));
+    this.state.playerId = profile.id;
+    this.state.playerHighScore = Math.max(0, Math.floor(profile.highScore) || 0);
+    this.state.unlockedStage = safeUnlocked;
+    try {
+      localStorage.setItem('castledefence_unlocked_stage_v1', String(safeUnlocked));
+    } catch {
+      // ignore storage errors
+    }
+    if (this.state.stageIndex > safeUnlocked) {
+      const fallbackMap = MAP_LIST[Math.max(0, safeUnlocked - 1)] ?? MAP_CONFIG;
+      this.state.selectedMapId = fallbackMap.id;
+      this.state.map = fallbackMap;
+      this.state.stageIndex = safeUnlocked;
+      this.state.stageDifficultyMult = Number((1 + (safeUnlocked - 1) * 0.05).toFixed(2));
+      this.pathSystem = new PathSystem(fallbackMap);
+    }
+    this.emit();
+  }
+
+  private syncPlayerProgress(): void {
+    if (!this.state.playerId) return;
+    this.state.playerHighScore = Math.max(this.state.playerHighScore, this.state.score);
+    void savePlayerProgress(this.state.playerId, this.state.unlockedStage, this.state.playerHighScore);
   }
 
   selectHeroForLobby(heroId: HeroId): void {
@@ -5637,6 +5679,7 @@ export class GameEngine {
       this.state.victory = true;
       this.state.phase = 'game_over';
       this.unlockNextStage(this.state.stageIndex);
+      this.syncPlayerProgress();
       this.emitSound('horn');
       this.emit();
       return;
@@ -8367,6 +8410,7 @@ export class GameEngine {
 
         if (this.state.lives <= 0) {
           this.state.phase = 'game_over';
+          this.syncPlayerProgress();
         }
         this.emit();
         continue;

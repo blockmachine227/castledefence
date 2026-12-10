@@ -209,6 +209,8 @@ export interface GameState {
   stageIndex: number;
   stageDifficultyMult: number;
   unlockedStage: number;
+  playerId: string | null;
+  playerHighScore: number;
   selectedHeroId: HeroId;
   hero: HeroInstance | null;
   towers: TowerInstance[];

@@ -26,6 +26,14 @@ import {
   getSavedNickname,
   submitHallOfFameScore,
 } from '../core/HallOfFameService';
+import {
+  type PlayerProfile,
+  fetchAllPlayers,
+  getCurrentPlayerId,
+  loadOrCreatePlayer,
+  normalizePlayerId,
+  readLocalPlayers,
+} from '../core/PlayerProfileService';
 import type {
   ConsumableId,
   EquipmentId,
@@ -62,6 +70,11 @@ export class UIController {
   private scoreSubmitting = false;
   private scoreSubmitMessage: string | null = null;
   private nicknameDraft = getSavedNickname();
+  private playersCache: Record<string, PlayerProfile> = readLocalPlayers();
+  private idPromptOpen = false;
+  private idPromptSubmitting = false;
+  private idDraft = getCurrentPlayerId() ?? '';
+  private idPromptError: string | null = null;
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
     this.root = root;
@@ -69,6 +82,7 @@ export class UIController {
     this.sound = sound;
     this.buildShell();
     void this.refreshHallOfFame();
+    void this.refreshPlayersCache();
   }
 
   getCanvas(): HTMLCanvasElement {
@@ -204,6 +218,15 @@ export class UIController {
 
     // Hero & Map select modal clicks
     this.heroModalEl.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-action="cancel-id-prompt"]') ||
+          (e.target as HTMLElement).classList.contains('id-prompt-backdrop')) {
+        if (!this.idPromptSubmitting) {
+          this.idPromptOpen = false;
+          this.idPromptError = null;
+          this.sync(this.engine.getState(), true);
+        }
+        return;
+      }
       const heroCard = (e.target as HTMLElement).closest<HTMLElement>('[data-hero-id]');
       if (heroCard) {
         this.engine.selectHeroForLobby(heroCard.dataset.heroId as HeroId);
@@ -216,8 +239,39 @@ export class UIController {
       }
       const startBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="start-game"]');
       if (startBtn) {
-        this.engine.startGame();
+        const state = this.engine.getState();
+        this.idDraft = state.playerId ?? getCurrentPlayerId() ?? this.idDraft ?? '';
+        this.idPromptError = null;
+        this.idPromptOpen = true;
+        this.sync(state, true);
+        setTimeout(() => {
+          const input = this.heroModalEl.querySelector<HTMLInputElement>('#player-id-input');
+          input?.focus();
+          input?.select();
+        }, 0);
       }
+    });
+
+    this.heroModalEl.addEventListener('input', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.id !== 'player-id-input') return;
+      this.idDraft = (target as HTMLInputElement).value;
+      this.idPromptError = null;
+      const previewEl = this.heroModalEl.querySelector<HTMLElement>('#player-id-preview');
+      if (previewEl) {
+        previewEl.textContent = this.getIdPreviewText(this.idDraft);
+      }
+      const errEl = this.heroModalEl.querySelector<HTMLElement>('.id-prompt-error');
+      if (errEl) {
+        errEl.textContent = '';
+      }
+    });
+
+    this.heroModalEl.addEventListener('submit', (e) => {
+      const form = (e.target as HTMLElement).closest('.id-prompt-form');
+      if (!form) return;
+      e.preventDefault();
+      void this.handleIdPromptSubmit();
     });
 
     // Inventory & Shop overlay clicks
@@ -294,6 +348,59 @@ export class UIController {
     this.hallOfFame = await fetchHallOfFame();
     this.hallOfFameLoaded = true;
     this.sync(this.engine.getState(), true);
+  }
+
+  private async refreshPlayersCache(): Promise<void> {
+    this.playersCache = await fetchAllPlayers();
+    const state = this.engine.getState();
+    if (state.playerId && this.playersCache[state.playerId]) {
+      this.engine.applyPlayerProfile(this.playersCache[state.playerId]);
+    } else {
+      this.sync(state, true);
+    }
+  }
+
+  private getIdPreviewText(rawId: string): string {
+    const cleanId = normalizePlayerId(rawId);
+    if (!cleanId) return 'ID를 입력하면 저장된 스테이지와 최고 점수를 불러옵니다.';
+    const existing = this.playersCache[cleanId];
+    if (existing) {
+      return `📁 기존 기록 — 해금 STAGE ${existing.unlockedStage} · 최고 점수 ${existing.highScore.toLocaleString()}점`;
+    }
+    return '✨ 신규 ID — STAGE 1부터 시작하며 파일에 기록됩니다.';
+  }
+
+  private async handleIdPromptSubmit(): Promise<void> {
+    if (this.idPromptSubmitting) return;
+    const input = this.heroModalEl.querySelector<HTMLInputElement>('#player-id-input');
+    const cleanId = normalizePlayerId(input?.value ?? this.idDraft);
+    if (!cleanId) {
+      this.idPromptError = 'ID를 입력해주세요 (최대 20자).';
+      this.sync(this.engine.getState(), true);
+      setTimeout(() => {
+        this.heroModalEl.querySelector<HTMLInputElement>('#player-id-input')?.focus();
+      }, 0);
+      return;
+    }
+
+    this.idDraft = cleanId;
+    this.idPromptSubmitting = true;
+    this.idPromptError = null;
+    this.sync(this.engine.getState(), true);
+
+    try {
+      const profile = await loadOrCreatePlayer(cleanId);
+      this.playersCache[profile.id] = profile;
+      this.nicknameDraft = profile.id;
+      this.engine.applyPlayerProfile(profile);
+      this.idPromptOpen = false;
+      this.idPromptSubmitting = false;
+      this.engine.startGame();
+    } catch {
+      this.idPromptSubmitting = false;
+      this.idPromptError = 'ID 저장 중 오류가 발생했습니다. 다시 시도해주세요.';
+      this.sync(this.engine.getState(), true);
+    }
   }
 
   private async handleScoreSubmit(): Promise<void> {
@@ -1758,11 +1865,42 @@ export class UIController {
             })
             .join('');
 
+    const playerBadgeHtml = state.playerId
+      ? ` · 🪪 ${this.escapeHtml(state.playerId)} (STAGE ${state.unlockedStage} · 최고 ${state.playerHighScore.toLocaleString()}점)`
+      : '';
+
+    const idPromptHtml = this.idPromptOpen
+      ? `
+        <div class="id-prompt-backdrop">
+          <form class="id-prompt-card id-prompt-form">
+            <h3>🪪 지휘관 ID 입력</h3>
+            <p class="id-prompt-desc">입력한 ID를 파일에 저장하여 현재 해금 스테이지와 최고 점수를 관리합니다.</p>
+            <input
+              id="player-id-input"
+              type="text"
+              maxlength="20"
+              placeholder="지휘관 ID 입력 (예: dragon, kim01)"
+              value="${this.escapeHtml(this.idDraft)}"
+              ${this.idPromptSubmitting ? 'disabled' : ''}
+            />
+            <div class="id-prompt-preview" id="player-id-preview">${this.escapeHtml(this.getIdPreviewText(this.idDraft))}</div>
+            ${this.idPromptError ? `<div class="id-prompt-error">${this.escapeHtml(this.idPromptError)}</div>` : '<div class="id-prompt-error"></div>'}
+            <div class="id-prompt-actions">
+              <button type="button" class="btn" data-action="cancel-id-prompt" ${this.idPromptSubmitting ? 'disabled' : ''}>취소</button>
+              <button type="submit" class="btn primary" ${this.idPromptSubmitting ? 'disabled' : ''}>
+                ${this.idPromptSubmitting ? '불러오는 중...' : '⚔️ 확인 및 출격'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `
+      : '';
+
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
         <div class="modal-header hero-select-topbar">
           <h1>🏰 KINGDOM ENDLESS — 영웅 & 전장 선택</h1>
-          <p>${chosenMap.name} · ${chosen.title} ${chosen.name} · 목표 200 WAVE</p>
+          <p>${chosenMap.name} · ${chosen.title} ${chosen.name} · 목표 200 WAVE${playerBadgeHtml}</p>
         </div>
         <div class="lobby-dual-layout">
           <div class="lobby-hero-pane">
@@ -1787,6 +1925,7 @@ export class UIController {
             <div class="hero-last-updated">Last Updated: ${this.formatLastUpdated()}</div>
           </div>
         </div>
+        ${idPromptHtml}
       </div>
     `;
   }
@@ -1838,6 +1977,10 @@ export class UIController {
       ? `<button class="btn primary" data-action="next-stage">➡️ 다음 스테이지 (STAGE ${state.stageIndex + 1} · 난이도 +${state.stageIndex * 5}%)</button>`
       : '';
 
+    const playerHighHtml = state.playerId
+      ? `<div class="stat-box"><span>${this.escapeHtml(state.playerId)} 최고 점수</span><strong>${state.playerHighScore.toLocaleString()}</strong></div>`
+      : '';
+
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
         <h2>${titleText}</h2>
@@ -1846,6 +1989,7 @@ export class UIController {
           <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${maxWaves}</strong></div>
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
+          ${playerHighHtml}
         </div>
         ${recordSectionHtml}
         <div class="action-row">

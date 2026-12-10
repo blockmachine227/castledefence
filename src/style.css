@@ -2062,6 +2062,85 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.id-prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.id-prompt-card {
+  width: min(420px, 94vw);
+  background: #141925;
+  border: 2px solid #d4a64a;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.id-prompt-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.id-prompt-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+#player-id-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: #0b0f17;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+
+#player-id-input:focus {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2);
+}
+
+.id-prompt-preview {
+  font-size: 12px;
+  color: #93c5fd;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.id-prompt-error {
+  min-height: 16px;
+  font-size: 12px;
+  color: #f87171;
+  font-weight: 600;
+}
+
+.id-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 /* ==================== INVENTORY & SHOP GRIDS ==================== */
 .inv-columns {
   display: grid;
