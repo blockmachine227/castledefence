@@ -2726,7 +2726,7 @@ export class CanvasRenderer {
           isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
         const sz = isCustomBoss
           ? isNecroSvg
-            ? 237
+            ? 166
             : 192
           : isNecroSvg
             ? enemy.radius * 5.0
