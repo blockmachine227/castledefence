@@ -257,7 +257,7 @@ export class CanvasRenderer {
             const sprite =
               this.assets.getSprite(castleKey) ?? this.assets.getSprite('castle');
             if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
-              const drawH = 146;
+              const drawH = state.map.theme === 'volcanic' ? 175 : 146;
               const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
               const cx = Math.min(exit.x, state.map.width - drawW / 2 - 6);
               const baseY = exit.y + 26;
