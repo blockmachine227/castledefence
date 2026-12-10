@@ -111,11 +111,11 @@
     }
   ],
   "buildNodes": [
-    { "id": "nc_1", "label": "북쪽 묘석", "position": { "x": 285, "y": 75 } },
+    { "id": "nc_1", "label": "북쪽 묘석", "position": { "x": 285, "y": 55 } },
     { "id": "nc_2", "label": "북부 강변", "position": { "x": 455, "y": 235 } },
     { "id": "nc_3", "label": "북부 내측", "position": { "x": 345, "y": 240 } },
     { "id": "nc_4", "label": "서부 교차 남", "position": { "x": 290, "y": 530 } },
-    { "id": "nc_5", "label": "서남 입구", "position": { "x": 145, "y": 670 } },
+    { "id": "nc_5", "label": "서남 입구", "position": { "x": 125, "y": 695 } },
     { "id": "nc_6", "label": "남부 강변", "position": { "x": 465, "y": 570 } },
     { "id": "nc_7", "label": "남부 외곽", "position": { "x": 470, "y": 725 } },
     { "id": "nc_8", "label": "북부 해골교 동", "position": { "x": 720, "y": 140 } },
@@ -132,6 +132,6 @@
     { "id": "nc_19", "label": "남출구 수호 북", "position": { "x": 1330, "y": 565 } },
     { "id": "nc_20", "label": "남출구 수호 남", "position": { "x": 1350, "y": 720 } },
     { "id": "nc_21", "label": "서부 외곽", "position": { "x": 115, "y": 235 } },
-    { "id": "nc_22", "label": "동남 외곽", "position": { "x": 1030, "y": 615 } }
+    { "id": "nc_22", "label": "동남 외곽", "position": { "x": 1055, "y": 555 } }
   ]
 }
