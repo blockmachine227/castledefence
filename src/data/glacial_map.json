@@ -114,7 +114,7 @@
     { "id": "fg_4", "label": "북부 내측 설원", "position": { "x": 545, "y": 255 } },
     { "id": "fg_5", "label": "서부 중앙 빙벽", "position": { "x": 455, "y": 415 } },
     { "id": "fg_6", "label": "남서 빙벽", "position": { "x": 175, "y": 525 } },
-    { "id": "fg_7", "label": "남서 설원", "position": { "x": 210, "y": 745 } },
+    { "id": "fg_7", "label": "남서 설원", "position": { "x": 310, "y": 645 } },
     { "id": "fg_8", "label": "남부 외곽 언덕", "position": { "x": 570, "y": 725 } },
     { "id": "fg_9", "label": "남부 내측 설원", "position": { "x": 595, "y": 535 } },
     { "id": "fg_10", "label": "빙교 북서", "position": { "x": 665, "y": 140 } },
@@ -128,6 +128,6 @@
     { "id": "fg_18", "label": "성채 남문", "position": { "x": 1225, "y": 545 } },
     { "id": "fg_19", "label": "최후 빙벽 북", "position": { "x": 1390, "y": 245 } },
     { "id": "fg_20", "label": "최후 빙벽 남", "position": { "x": 1385, "y": 420 } },
-    { "id": "fg_21", "label": "동남 설원", "position": { "x": 1365, "y": 535 } }
+    { "id": "fg_21", "label": "동남 설원", "position": { "x": 1285, "y": 490 } }
   ]
 }
