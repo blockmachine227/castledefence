@@ -2715,15 +2715,81 @@ export class CanvasRenderer {
           enemy.configId === 'necrolord';
         const isNecroSvg = enemyKey.startsWith('necro_');
         const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
-        const drawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
-        const bob =
-          isFrozen || enemy.blockedById
-            ? 0
-            : isArchmageBoss
-              ? 2 + Math.sin(time * 4.2) * 3
-              : Math.abs(Math.sin(eAnim.walkPhase)) * (isPhantomBoss ? 3.5 : 2.5);
-        const tilt =
-          isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
+        const isMoving = !isFrozen && !enemy.blockedById && enemy.attackSwingTimer <= 0;
+        const baseDrawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
+
+        // Attack swing progress (windup -> strike)
+        const attackDur = isCustomBoss ? 0.48 : 0.26;
+        const swingP =
+          enemy.attackSwingTimer > 0
+            ? Math.max(0, Math.min(1, enemy.attackSwingTimer / attackDur))
+            : 0;
+        const strikeWave = swingP > 0 ? Math.sin((1 - swingP) * Math.PI) : 0;
+
+        // Per-unit walk / float / wing-flap motion
+        let bob = 0;
+        let tilt = 0;
+        let animScaleX = 1;
+        let animScaleY = 1;
+
+        if (isNecroSvg) {
+          drawX += eAnim.lungeX;
+          const phaseSeed = enemy.distanceTraveled * 0.05;
+          if (enemy.configId === 'gargoyle_fiend') {
+            bob = isFrozen ? 0 : Math.sin(time * 8.5 + phaseSeed) * 7.5;
+            tilt = isFrozen ? 0 : Math.sin(time * 6.0 + phaseSeed) * 0.1;
+            const flap = isFrozen ? 0 : Math.sin(time * 16 + phaseSeed);
+            animScaleX = 1 + flap * 0.07;
+            animScaleY = 1 - flap * 0.05;
+          } else if (
+            enemy.configId === 'skeleton_mage' ||
+            enemy.configId === 'banshee' ||
+            enemy.configId === 'necrolord'
+          ) {
+            bob = isFrozen ? 0 : 4 + Math.sin(time * 3.8 + phaseSeed) * 5.0;
+            tilt = isFrozen ? 0 : Math.sin(time * 2.8 + phaseSeed) * 0.07;
+          } else if (enemy.configId === 'zombie_runner') {
+            const p = eAnim.walkPhase * 1.9;
+            bob = isMoving ? Math.abs(Math.sin(p)) * 6.5 : 0;
+            tilt = isMoving ? Math.sin(p) * 0.14 : 0;
+            if (isMoving) {
+              animScaleX = 1 + Math.sin(p * 2) * 0.07;
+              animScaleY = 1 - Math.sin(p * 2) * 0.06;
+            }
+          } else if (enemy.configId === 'zombie_brute') {
+            const p = eAnim.walkPhase * 0.85;
+            bob = isMoving ? Math.abs(Math.sin(p)) * 5.5 : 0;
+            tilt = isMoving ? Math.sin(p) * 0.09 : 0;
+            if (isMoving) {
+              animScaleX = 1 + Math.cos(p * 2) * 0.05;
+              animScaleY = 1 - Math.cos(p * 2) * 0.05;
+            }
+          } else {
+            // skeleton_warrior march
+            const p = eAnim.walkPhase * 1.35;
+            bob = isMoving ? Math.abs(Math.sin(p)) * 5.2 : 0;
+            tilt = isMoving ? Math.sin(p) * 0.11 : 0;
+          }
+
+          // Attack strike lunge tilt & squash-stretch
+          if (strikeWave > 0) {
+            const dirSign = eAnim.facingLeft ? -1 : 1;
+            tilt += dirSign * strikeWave * (isCustomBoss ? 0.22 : 0.26);
+            animScaleX *= 1 + strikeWave * 0.12;
+            animScaleY *= 1 - strikeWave * 0.08;
+          }
+        } else {
+          bob =
+            isFrozen || enemy.blockedById
+              ? 0
+              : isArchmageBoss
+                ? 2 + Math.sin(time * 4.2) * 3
+                : Math.abs(Math.sin(eAnim.walkPhase)) * (isPhantomBoss ? 3.5 : 2.5);
+          tilt =
+            isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
+        }
+
+        const drawY = baseDrawY + (isNecroSvg ? eAnim.lungeY : 0);
         const sz = isCustomBoss
           ? isNecroSvg
             ? 166
@@ -2734,6 +2800,13 @@ export class CanvasRenderer {
 
         ctx.save();
         ctx.translate(drawX, drawY);
+
+        if (isNecroSvg && !isCustomBoss) {
+          ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 6, 18, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(0, enemy.isFlying ? 42 : 16, enemy.radius * 1.2, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         if (isCustomBoss) {
           // Giant Raid-Boss spectral aura & ground drop shadow (2x scale)
@@ -2766,7 +2839,10 @@ export class CanvasRenderer {
         ctx.save();
         ctx.translate(0, -bob);
         ctx.rotate(tilt);
-        ctx.scale((eAnim.facingLeft ? -1 : 1) * eAnim.scaleX, eAnim.scaleY);
+        ctx.scale(
+          (eAnim.facingLeft ? -1 : 1) * eAnim.scaleX * animScaleX,
+          eAnim.scaleY * animScaleY,
+        );
         if (enemy.hitFlashTimer > 0) {
           ctx.filter = 'brightness(2.2)';
         } else if (isFrozen) {
@@ -2777,6 +2853,46 @@ export class CanvasRenderer {
             ? sz * (img.naturalWidth / img.naturalHeight)
             : sz;
         ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+        ctx.filter = 'none';
+
+        // Necropolis Attack Visual Overlay (Slash / Scythe / Plague Burst / Banshee Shriek)
+        if (isNecroSvg && strikeWave > 0.08) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, strikeWave * 1.15);
+          if (enemy.configId === 'skeleton_mage') {
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(16, -8, 10 + (1 - swingP) * 18, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (enemy.configId === 'banshee') {
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2.4;
+            for (let ring = 0; ring < 2; ring++) {
+              const rRing = 12 + (1 - swingP) * 24 + ring * 8;
+              ctx.beginPath();
+              ctx.arc(12, -10, rRing, -0.7, 0.7);
+              ctx.stroke();
+            }
+          } else {
+            const slashCol =
+              enemy.configId === 'necrolord'
+                ? '#22d3ee'
+                : enemy.configId === 'zombie_brute' || enemy.configId === 'zombie_runner'
+                  ? '#a3e635'
+                  : enemy.configId === 'gargoyle_fiend'
+                    ? '#fbbf24'
+                    : '#e2e8f0';
+            const slashR = isCustomBoss ? 52 : 28;
+            ctx.strokeStyle = slashCol;
+            ctx.lineWidth = isCustomBoss ? 5.5 : 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(10, isCustomBoss ? -42 : -8, slashR, -0.95, 0.85);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
         ctx.restore();
         ctx.restore();
 
