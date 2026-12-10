@@ -1066,6 +1066,7 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
       if (minDistToNodesAndLandmarks(pt, map) < 58) continue;
       props.push({
         kind: 'tree',
+        theme: propTheme,
         x: tx,
         y: ty,
         sortY: ty + 10,
@@ -1086,12 +1087,171 @@ function collectYSerializableProps(map: MapConfig, rand: () => number): BakedMap
  * Draws an elevated 2.5D hand-inked dark-fantasy prop (moody cel-shaded pines/oaks,
  * chiseled basalt cliffs, or gothic rune-carved temple ruins) during Y-Sort pass!
  */
+function drawGlacialTerrain(
+  ctx: CanvasRenderingContext2D,
+  map: MapConfig,
+  rand: () => number,
+): void {
+  const { width, height } = map;
+
+  // 1. Crisp arctic snowfield & deep glacier base gradient
+  const grad = ctx.createRadialGradient(
+    width * 0.45,
+    height * 0.42,
+    80,
+    width * 0.5,
+    height * 0.5,
+    width * 0.85,
+  );
+  grad.addColorStop(0, '#5a94bc');
+  grad.addColorStop(0.42, '#3d749c');
+  grad.addColorStop(0.78, '#234f73');
+  grad.addColorStop(1, '#13314c');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. Wind-swept snowfield drifts (layered powder snow banks with sunlit crests)
+  for (let i = 0; i < 68; i++) {
+    const sx = rand() * width;
+    const sy = rand() * height;
+    const rx = 55 + rand() * 140;
+    const ry = 22 + rand() * 58;
+    const rot = (rand() - 0.5) * 0.45;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+
+    // Subtle cool glacier shadow under drift
+    ctx.fillStyle = 'rgba(12, 42, 72, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(4, 6, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Powder snow drift body
+    const driftGrad = ctx.createLinearGradient(0, -ry, 0, ry);
+    driftGrad.addColorStop(0, i % 3 === 0 ? 'rgba(240, 249, 255, 0.42)' : 'rgba(214, 240, 255, 0.32)');
+    driftGrad.addColorStop(0.65, 'rgba(153, 210, 242, 0.18)');
+    driftGrad.addColorStop(1, 'rgba(56, 132, 184, 0.08)');
+    ctx.fillStyle = driftGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp sunlit snow-crest rim
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, -ry * 0.14, rx * 0.85, ry * 0.72, 0, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3. Exposed glacial blue-ice sheets & crystalline fracture lines
+  for (let i = 0; i < 32; i++) {
+    const ix = rand() * width;
+    const iy = rand() * height;
+    const ir = 26 + rand() * 52;
+    ctx.save();
+    ctx.translate(ix, iy);
+    ctx.rotate(rand() * Math.PI);
+
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(14, 165, 233, 0.18)';
+    ctx.beginPath();
+    const sides = 5 + Math.floor(rand() * 3);
+    for (let s = 0; s < sides; s++) {
+      const ang = (s / sides) * Math.PI * 2;
+      const rad = ir * (0.72 + rand() * 0.35);
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad * 0.62;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Glacial ice fracture / crevasse hairline
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.48)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-ir * 0.55, -ir * 0.1);
+    ctx.lineTo(-ir * 0.1, ir * 0.12);
+    ctx.lineTo(ir * 0.45, -ir * 0.08);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Scattered frost sparkles & snow-dusted ice pebbles
+  for (let i = 0; i < 180; i++) {
+    const fx = rand() * width;
+    const fy = rand() * height;
+    const fr = 1.2 + rand() * 2.4;
+    ctx.fillStyle = i % 4 === 0 ? 'rgba(255, 255, 255, 0.72)' : 'rgba(186, 230, 253, 0.45)';
+    ctx.beginPath();
+    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 5. Packed-snow & frosted-slate roads (high contrast for path readability)
+  for (const path of map.paths) {
+    const smoothed = smoothPathWaypoints(path.waypoints, 4);
+    if (smoothed.length < 2) continue;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const traceRoad = () => {
+      ctx.beginPath();
+      ctx.moveTo(smoothed[0].x, smoothed[0].y);
+      for (let i = 1; i < smoothed.length; i++) {
+        ctx.lineTo(smoothed[i].x, smoothed[i].y);
+      }
+    };
+
+    // Deep icy shadow border
+    traceRoad();
+    ctx.strokeStyle = '#0c2238';
+    ctx.lineWidth = map.roadWidth + 14;
+    ctx.stroke();
+
+    // Snow-bank outer rim
+    traceRoad();
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = map.roadWidth + 6;
+    ctx.stroke();
+
+    // Frosted slate-stone roadbed
+    traceRoad();
+    ctx.strokeStyle = '#4b6580';
+    ctx.lineWidth = map.roadWidth;
+    ctx.stroke();
+
+    // Packed snow-ice center track
+    traceRoad();
+    ctx.strokeStyle = '#7ea0bd';
+    ctx.lineWidth = map.roadWidth * 0.68;
+    ctx.stroke();
+
+    // Subtle icy cobble joints & center track dashes
+    traceRoad();
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 14]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+}
+
 function drawThemedTerrain(
   ctx: CanvasRenderingContext2D,
   map: MapConfig,
   rand: () => number,
   theme: 'volcanic' | 'glacial' | 'necropolis',
 ): void {
+  if (theme === 'glacial') {
+    drawGlacialTerrain(ctx, map, rand);
+    return;
+  }
   const { width, height } = map;
 
   const palettes = {
@@ -1268,20 +1428,80 @@ export function drawBakedProp25D(
       ctx.save();
       ctx.translate(prop.x, prop.y);
       const s = prop.scale;
-      ctx.fillStyle = 'rgba(8,24,42,0.42)';
+      const sway = Math.sin(time * 1.4 + prop.swayPhase) * 1.1;
+
+      // Grounded snow-shadow
+      ctx.fillStyle = 'rgba(10, 32, 56, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(3, 6, 16 * s, 8 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(3, 6, 17 * s, 8 * s, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#0ea5e9';
-      ctx.strokeStyle = '#e0f2fe';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-12 * s, 4);
-      ctx.lineTo(0, -36 * s);
-      ctx.lineTo(12 * s, 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+
+      if (prop.variant === 3) {
+        // Crystalline glacial ice spire
+        ctx.fillStyle = '#0284c7';
+        ctx.strokeStyle = '#0c2d48';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-12 * s, 4);
+        ctx.lineTo(-4 * s + sway * 0.4, -34 * s);
+        ctx.lineTo(2 * s + sway * 0.4, -38 * s);
+        ctx.lineTo(12 * s, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sunlit left ice facet
+        ctx.fillStyle = '#7dd3fc';
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, 3);
+        ctx.lineTo(-4 * s + sway * 0.4, -33 * s);
+        ctx.lineTo(1 * s + sway * 0.4, -36 * s);
+        ctx.lineTo(-1 * s, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp specular highlight
+        ctx.strokeStyle = '#f0f9ff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-4 * s + sway * 0.4, -31 * s);
+        ctx.lineTo(-1 * s, -6 * s);
+        ctx.stroke();
+      } else {
+        // 2.5D Snow-Draped Arctic Pine
+        ctx.fillStyle = '#3f2e21';
+        ctx.fillRect(-3 * s, -4 * s, 6 * s, 9 * s);
+
+        const tiers = [
+          { y: -4 * s, w: 15 * s, h: 16 * s },
+          { y: -14 * s, w: 12 * s, h: 15 * s },
+          { y: -23 * s, w: 9 * s, h: 14 * s },
+        ];
+        for (let t = 0; t < tiers.length; t++) {
+          const tier = tiers[t];
+          const sx = sway * (0.35 + t * 0.3);
+          // Deep frosted pine bough
+          ctx.fillStyle = '#164e63';
+          ctx.strokeStyle = '#0c2d48';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-tier.w + sx * 0.4, tier.y);
+          ctx.lineTo(sx, tier.y - tier.h);
+          ctx.lineTo(tier.w + sx * 0.4, tier.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Thick powder-snow cap on bough
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.moveTo(-tier.w * 0.72 + sx * 0.5, tier.y - tier.h * 0.32);
+          ctx.lineTo(sx, tier.y - tier.h);
+          ctx.lineTo(tier.w * 0.72 + sx * 0.5, tier.y - tier.h * 0.32);
+          ctx.quadraticCurveTo(sx, tier.y - tier.h * 0.14, -tier.w * 0.72 + sx * 0.5, tier.y - tier.h * 0.32);
+          ctx.fill();
+        }
+      }
       ctx.restore();
       return;
     }
@@ -1317,6 +1537,91 @@ export function drawBakedProp25D(
   }
 
   if (prop.kind === 'cliff') {
+    if (prop.theme === 'glacial') {
+      // 2.5D Faceted Glacial Iceberg with Snow-Draped Cap
+      ctx.save();
+      ctx.translate(prop.x, prop.y);
+      const rx = prop.radiusX * 0.94;
+      const ry = prop.radiusY * 0.85;
+
+      // Grounded icy shadow
+      ctx.fillStyle = 'rgba(8, 28, 48, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(7, 14, rx * 1.06, ry * 0.88, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawIcePoly = (pts: Array<[number, number]>, fill: string, strokeCol = '#0c2d48', lw = 2) => {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      // Left sunlit cyan ice wall
+      drawIcePoly(
+        [
+          [-rx, 2],
+          [-rx * 0.56, ry * 0.86],
+          [-rx * 0.06, ry * 0.96],
+          [-rx * 0.12, -ry * 0.25],
+          [-rx * 0.86, -ry * 0.36],
+        ],
+        '#7dd3fc',
+      );
+      // Center deep glacier blue facet
+      drawIcePoly(
+        [
+          [-rx * 0.12, -ry * 0.25],
+          [-rx * 0.06, ry * 0.96],
+          [rx * 0.54, ry * 0.84],
+          [rx * 0.5, -ry * 0.28],
+        ],
+        '#0284c7',
+      );
+      // Right shadow sapphire facet
+      drawIcePoly(
+        [
+          [rx * 0.5, -ry * 0.28],
+          [rx * 0.54, ry * 0.84],
+          [rx, 4],
+          [rx * 0.88, -ry * 0.42],
+        ],
+        '#0c4a6e',
+      );
+
+      // Crystalline ice-crack highlights
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.48, -ry * 0.12);
+      ctx.lineTo(-rx * 0.38, ry * 0.45);
+      ctx.moveTo(rx * 0.2, -ry * 0.08);
+      ctx.lineTo(rx * 0.28, ry * 0.52);
+      ctx.stroke();
+
+      // Thick powder-snow plateau cap
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#0369a1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-1, -ry * 0.46, rx * 0.86, ry * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.12, -ry * 0.52, rx * 0.56, ry * 0.3, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
     // High-Precision 2.5D Faceted Isometric Rock Mesa with Chiseled Strata, Moss Vines & Grassy Cap
     ctx.save();
     ctx.translate(prop.x, prop.y);
