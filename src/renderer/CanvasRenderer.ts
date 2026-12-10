@@ -179,7 +179,10 @@ export class CanvasRenderer {
         ? state.map.exitPoints
         : [state.map.exitPoint];
     const isMechanicMap = state.map.theme === 'mechanic';
-    const hasLocalCastle = !isMechanicMap && this.assets.getSource('castle') === 'local';
+    const castleKey = state.map.theme === 'necropolis' ? 'castle_necropolis' : 'castle';
+    const hasLocalCastle =
+      !isMechanicMap &&
+      (this.assets.getSource(castleKey) === 'local' || this.assets.getSource('castle') === 'local');
     for (const exit of exits) {
       queue.push({
         sortY: exit.y + 38,
@@ -246,7 +249,8 @@ export class CanvasRenderer {
             return;
           }
           if (hasLocalCastle) {
-            const sprite = this.assets.getSprite('castle');
+            const sprite =
+              this.assets.getSprite(castleKey) ?? this.assets.getSprite('castle');
             if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
               const drawH = 146;
               const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
@@ -262,11 +266,7 @@ export class CanvasRenderer {
 
               c.imageSmoothingEnabled = true;
               c.imageSmoothingQuality = 'high';
-              if (state.map.theme === 'necropolis') {
-                c.filter = 'brightness(0.42) contrast(1.22) sepia(0.28) hue-rotate(220deg) saturate(1.35)';
-              }
               c.drawImage(sprite, cx - drawW / 2, baseY - drawH, drawW, drawH);
-              c.filter = 'none';
 
               // Lives counter gothic plaque beneath the gate
               c.fillStyle = 'rgba(18, 16, 20, 0.92)';

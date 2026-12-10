@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 15 760 710" width="760" height="710">
+  <defs>
+    <linearGradient id="necroStone" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#4b3f5e"/>
+      <stop offset="50%" stop-color="#352b45"/>
+      <stop offset="100%" stop-color="#1e1729"/>
+    </linearGradient>
+    <linearGradient id="necroTower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#58496e"/>
+      <stop offset="45%" stop-color="#3a2f4d"/>
+      <stop offset="100%" stop-color="#1c1526"/>
+    </linearGradient>
+    <linearGradient id="necroBone" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#dcd4e6"/>
+      <stop offset="60%" stop-color="#9e92b0"/>
+      <stop offset="100%" stop-color="#5d526e"/>
+    </linearGradient>
+    <linearGradient id="necroRock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e4361"/>
+      <stop offset="55%" stop-color="#2e253b"/>
+      <stop offset="100%" stop-color="#140f1c"/>
+    </linearGradient>
+    <radialGradient id="runeGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#0d0914" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Central Curtain Wall (Recessed between the two towers) -->
+  <rect x="230" y="330" width="320" height="270" fill="url(#necroStone)" stroke="#0d0914" stroke-width="2.6"/>
+  <!-- Masonry Horizontal Courses on Curtain Wall -->
+  <g stroke="#171122" stroke-width="1.3" opacity="0.75">
+    <line x1="230" y1="355" x2="550" y2="355"/><line x1="230" y1="378" x2="550" y2="378"/>
+    <line x1="230" y1="402" x2="550" y2="402"/><line x1="230" y1="426" x2="550" y2="426"/>
+    <line x1="230" y1="450" x2="550" y2="450"/><line x1="230" y1="474" x2="550" y2="474"/>
+    <line x1="230" y1="498" x2="550" y2="498"/><line x1="230" y1="522" x2="550" y2="522"/>
+    <line x1="230" y1="546" x2="550" y2="546"/>
+  </g>
+
+  <!-- Curtain Wall Top Palisade & Jagged Bone/Stone Spikes -->
+  <g fill="url(#necroBone)" stroke="#0d0914" stroke-width="2" stroke-linejoin="round">
+    <polygon points="240,332 252,254 266,332"/>
+    <polygon points="268,332 282,240 298,332"/>
+    <polygon points="300,332 315,248 330,332"/>
+    <polygon points="334,332 350,235 366,332"/>
+    <polygon points="374,334 392,208 410,334"/>
+    <polygon points="418,332 434,235 450,332"/>
+    <polygon points="452,332 468,248 484,332"/>
+    <polygon points="486,332 500,240 514,332"/>
+    <polygon points="516,332 528,254 540,332"/>
+  </g>
+  <!-- Wall Walk Cornice -->
+  <rect x="225" y="325" width="330" height="16" rx="2" fill="#5e5075" stroke="#0d0914" stroke-width="2.2"/>
+
+  <!-- Central Pointed-Arch Gatehouse & Dark Rune Door -->
+  <path d="M 338,575 L 338,445 C 338,370 444,370 444,445 L 444,575 Z" fill="#120c1c" stroke="#0d0914" stroke-width="3"/>
+  <!-- Arcane Gate Glow -->
+  <ellipse cx="391" cy="492" rx="46" ry="72" fill="url(#runeGlow)"/>
+  <!-- Carved Gate Door Panels & Necrotic Rune Seal -->
+  <line x1="391" y1="390" x2="391" y2="575" stroke="#2c223b" stroke-width="2.5"/>
+  <circle cx="391" cy="488" r="24" fill="none" stroke="#c084fc" stroke-width="1.8" opacity="0.8"/>
+  <polygon points="391,464 412,500 370,500" fill="none" stroke="#4ade80" stroke-width="1.4" opacity="0.75"/>
+  <path d="M 358,440 Q 375,455 360,475 M 424,440 Q 407,455 422,475 M 356,525 Q 374,515 362,548 M 426,525 Q 408,515 420,548" fill="none" stroke="#6c5b87" stroke-width="1.8"/>
+
+  <!-- Arch Flanking Curved Bone Tusks / Ribs (4 pairs) -->
+  <g fill="url(#necroBone)" stroke="#0d0914" stroke-width="2" stroke-linejoin="round">
+    <!-- Left Tusks -->
+    <path d="M 342,392 Q 302,366 286,348 Q 314,380 338,408 Z"/>
+    <path d="M 338,430 Q 294,412 276,396 Q 306,426 336,448 Z"/>
+    <path d="M 336,468 Q 296,456 280,444 Q 308,468 336,486 Z"/>
+    <path d="M 336,506 Q 302,500 288,492 Q 312,510 336,522 Z"/>
+    <!-- Right Tusks -->
+    <path d="M 440,392 Q 480,366 496,348 Q 468,380 444,408 Z"/>
+    <path d="M 444,430 Q 488,412 506,396 Q 476,426 446,448 Z"/>
+    <path d="M 446,468 Q 486,456 502,444 Q 474,468 446,486 Z"/>
+    <path d="M 446,506 Q 480,500 494,492 Q 470,510 446,522 Z"/>
+  </g>
+  <!-- Hanging Iron Chains -->
+  <path d="M 255,342 Q 268,420 278,482 M 525,342 Q 512,420 502,482" fill="none" stroke="#1e1828" stroke-width="3" stroke-dasharray="5,4"/>
+
+  <!-- LEFT TOWER -->
+  <g id="left-tower">
+    <path d="M 148,185 L 288,185 L 288,530 L 148,530 Z" fill="url(#necroTower)" stroke="#0d0914" stroke-width="2.6"/>
+    <!-- Masonry Lines -->
+    <g stroke="#171122" stroke-width="1.2" opacity="0.78">
+      <line x1="148" y1="210" x2="288" y2="210"/><line x1="148" y1="232" x2="288" y2="232"/>
+      <line x1="148" y1="254" x2="288" y2="254"/><line x1="148" y1="276" x2="288" y2="276"/>
+      <line x1="148" y1="298" x2="288" y2="298"/><line x1="148" y1="320" x2="288" y2="320"/>
+      <line x1="148" y1="342" x2="288" y2="342"/><line x1="148" y1="364" x2="288" y2="364"/>
+      <line x1="148" y1="386" x2="288" y2="386"/><line x1="148" y1="408" x2="288" y2="408"/>
+    </g>
+    <!-- Gothic Lancet Window with Bone Frame -->
+    <path d="M 192,365 L 192,300 C 192,272 232,272 232,300 L 232,365 Z" fill="#120c1c" stroke="#9e92b0" stroke-width="2.5"/>
+    <path d="M 200,358 L 200,304 C 200,285 224,285 224,304 L 224,358 Z" fill="#a855f7" opacity="0.35"/>
+    <path d="M 192,320 L 174,308 L 192,334 M 232,320 L 250,308 L 232,334" fill="url(#necroBone)" stroke="#0d0914" stroke-width="1.6"/>
+    <!-- Corbelled Crown Parapet -->
+    <path d="M 130,126 L 306,126 L 292,190 L 144,190 Z" fill="#463959" stroke="#0d0914" stroke-width="2.6" stroke-linejoin="round"/>
+    <g stroke="#171122" stroke-width="1.3">
+      <line x1="158" y1="126" x2="164" y2="190"/><line x1="188" y1="126" x2="192" y2="190"/>
+      <line x1="218" y1="126" x2="218" y2="190"/><line x1="248" y1="126" x2="244" y2="190"/>
+      <line x1="278" y1="126" x2="272" y2="190"/>
+    </g>
+    <!-- Curved Claw/Horn Crown Spikes -->
+    <g fill="url(#necroBone)" stroke="#0d0914" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M 130,128 Q 118,74 146,34 Q 146,82 152,128 Z"/>
+      <path d="M 164,126 Q 162,68 186,26 Q 186,78 184,126 Z"/>
+      <path d="M 202,126 Q 210,72 222,30 Q 226,78 222,126 Z"/>
+      <path d="M 244,126 Q 262,72 260,28 Q 274,74 264,126 Z"/>
+      <path d="M 282,128 Q 306,80 296,38 Q 318,78 306,128 Z"/>
+    </g>
+  </g>
+
+  <!-- RIGHT TOWER -->
+  <g id="right-tower">
+    <path d="M 520,215 L 664,215 L 664,575 L 520,575 Z" fill="url(#necroTower)" stroke="#0d0914" stroke-width="2.6"/>
+    <!-- Masonry Lines -->
+    <g stroke="#171122" stroke-width="1.2" opacity="0.78">
+      <line x1="520" y1="240" x2="664" y2="240"/><line x1="520" y1="262" x2="664" y2="262"/>
+      <line x1="520" y1="284" x2="664" y2="284"/><line x1="520" y1="306" x2="664" y2="306"/>
+      <line x1="520" y1="328" x2="664" y2="328"/><line x1="520" y1="350" x2="664" y2="350"/>
+      <line x1="520" y1="372" x2="664" y2="372"/><line x1="520" y1="394" x2="664" y2="394"/>
+      <line x1="520" y1="416" x2="664" y2="416"/><line x1="520" y1="438" x2="664" y2="438"/>
+      <line x1="520" y1="460" x2="664" y2="460"/><line x1="520" y1="482" x2="664" y2="482"/>
+    </g>
+    <!-- Gothic Lancet Window with Bone Frame -->
+    <path d="M 564,412 L 564,342 C 564,312 608,312 608,342 L 608,412 Z" fill="#120c1c" stroke="#9e92b0" stroke-width="2.5"/>
+    <path d="M 573,404 L 573,346 C 573,326 599,326 599,346 L 599,404 Z" fill="#4ade80" opacity="0.32"/>
+    <path d="M 564,362 L 542,348 L 564,378 M 608,362 L 630,348 L 608,378" fill="url(#necroBone)" stroke="#0d0914" stroke-width="1.6"/>
+    <!-- Skull Pile at Base of Right Tower -->
+    <g fill="#cfc6db" stroke="#0d0914" stroke-width="1.3">
+      <circle cx="628" cy="520" r="7"/><circle cx="644" cy="524" r="7.5"/><circle cx="614" cy="534" r="7"/>
+      <circle cx="634" cy="536" r="8"/><circle cx="652" cy="540" r="7"/><circle cx="620" cy="550" r="7.5"/>
+      <circle cx="640" cy="552" r="8"/><circle cx="658" cy="556" r="7"/>
+    </g>
+    <!-- Corbelled Crown Parapet -->
+    <path d="M 502,152 L 682,152 L 668,218 L 516,218 Z" fill="#463959" stroke="#0d0914" stroke-width="2.6" stroke-linejoin="round"/>
+    <g stroke="#171122" stroke-width="1.3">
+      <line x1="532" y1="152" x2="538" y2="218"/><line x1="562" y1="152" x2="566" y2="218"/>
+      <line x1="592" y1="152" x2="592" y2="218"/><line x1="622" y1="152" x2="618" y2="218"/>
+      <line x1="652" y1="152" x2="646" y2="218"/>
+    </g>
+    <!-- Curved Claw/Horn Crown Spikes -->
+    <g fill="url(#necroBone)" stroke="#0d0914" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M 502,154 Q 490,98 518,58 Q 518,106 524,154 Z"/>
+      <path d="M 538,152 Q 536,92 560,50 Q 560,102 558,152 Z"/>
+      <path d="M 578,152 Q 586,96 598,54 Q 602,102 598,152 Z"/>
+      <path d="M 620,152 Q 638,96 636,52 Q 650,98 640,152 Z"/>
+      <path d="M 658,154 Q 682,104 672,62 Q 694,102 682,154 Z"/>
+    </g>
+  </g>
+
+  <!-- Foreground Courtyard Floor & Jagged Obsidian Rock Crags -->
+  <polygon points="180,550 560,550 510,645 140,645" fill="#2a2236" stroke="#0d0914" stroke-width="2.4"/>
+  <!-- Flagstone Cracks -->
+  <path d="M 220,575 L 480,575 M 200,605 L 460,605 M 310,555 L 290,635 M 410,555 L 390,635" stroke="#150f1e" stroke-width="1.6"/>
+
+  <!-- Left Jagged Obsidian Cliff Crags -->
+  <g fill="url(#necroRock)" stroke="#0d0914" stroke-width="2.4" stroke-linejoin="round">
+    <polygon points="34,580 58,480 120,458 175,492 205,575 155,615 48,605"/>
+    <polygon points="150,625 182,422 222,380 256,445 272,625"/>
+    <polygon points="210,628 242,465 280,435 304,520 296,628"/>
+  </g>
+  <!-- Left Crag Specular Edges -->
+  <g stroke="#7c6d96" stroke-width="1.5" fill="none">
+    <polyline points="182,422 214,455 210,620"/>
+    <polyline points="242,465 268,492 262,620"/>
+  </g>
+
+  <!-- Right Jagged Obsidian Cliff Crags -->
+  <g fill="url(#necroRock)" stroke="#0d0914" stroke-width="2.4" stroke-linejoin="round">
+    <polygon points="382,638 418,460 456,432 496,498 518,638"/>
+    <polygon points="482,632 522,438 564,405 604,478 620,626"/>
+    <polygon points="602,608 638,495 712,482 762,535 745,600 635,618"/>
+  </g>
+  <!-- Right Crag Specular Edges -->
+  <g stroke="#7c6d96" stroke-width="1.5" fill="none">
+    <polyline points="418,460 450,492 442,630"/>
+    <polyline points="522,438 558,476 550,622"/>
+  </g>
+
+  <!-- Spiked Iron Drawbridge / Grate extending forward -->
+  <g id="drawbridge">
+    <polygon points="198,606 376,612 292,692 110,680" fill="#3a2f4d" stroke="#0d0914" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Iron Grate Ribs -->
+    <g stroke="#140e1d" stroke-width="2">
+      <line x1="226" y1="607" x2="142" y2="682"/>
+      <line x1="258" y1="608" x2="174" y2="684"/>
+      <line x1="290" y1="609" x2="206" y2="686"/>
+      <line x1="322" y1="610" x2="238" y2="688"/>
+      <line x1="354" y1="611" x2="270" y2="690"/>
+      <line x1="176" y1="626" x2="352" y2="634"/>
+      <line x1="154" y1="646" x2="330" y2="654"/>
+      <line x1="132" y1="664" x2="308" y2="672"/>
+    </g>
+    <!-- Drawbridge Rune Circle -->
+    <ellipse cx="242" cy="648" rx="44" ry="20" fill="none" stroke="#9e92b0" stroke-width="2"/>
+    <!-- Front Drawbridge Bone/Iron Spikes -->
+    <g fill="url(#necroBone)" stroke="#0d0914" stroke-width="1.8" stroke-linejoin="round">
+      <polygon points="116,680 96,710 132,681"/>
+      <polygon points="150,682 134,712 168,683"/>
+      <polygon points="186,685 174,714 204,686"/>
+      <polygon points="224,687 216,715 242,688"/>
+      <polygon points="262,690 258,716 280,691"/>
+    </g>
+  </g>
+</svg>
