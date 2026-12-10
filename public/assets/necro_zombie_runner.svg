@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" width="220" height="280">
+  <defs>
+    <linearGradient id="zombieFlesh" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#9aa88c"/>
+      <stop offset="55%" stop-color="#6b785f"/>
+      <stop offset="100%" stop-color="#3f4738"/>
+    </linearGradient>
+    <linearGradient id="tornShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4bba8"/>
+      <stop offset="100%" stop-color="#786e5c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Gaunt Rotting Legs & Bare Feet -->
+  <g fill="url(#zombieFlesh)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 88,168 L 76,222 L 70,264 L 84,264 L 94,220 L 106,172 Z"/>
+    <path d="M 122,168 L 132,216 L 146,258 L 160,256 L 146,214 L 138,168 Z"/>
+    <!-- Torn Pants -->
+    <path d="M 80,152 L 138,152 L 152,226 L 136,216 L 128,232 L 116,184 L 98,230 L 82,216 L 74,228 Z" fill="#4f463b"/>
+    <!-- Bloody Wounds on Legs -->
+    <ellipse cx="85" cy="212" rx="4" ry="8" fill="#7f1d1d" stroke="none"/>
+    <ellipse cx="144" cy="212" rx="4" ry="8" fill="#7f1d1d" stroke="none"/>
+  </g>
+
+  <!-- Hunched Torso & Torn Bloodstained Shirt with Exposed Ribs -->
+  <path d="M 76,82 L 136,80 L 142,158 L 124,148 L 108,164 L 92,148 L 74,160 Z" fill="url(#tornShirt)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Exposed Rib Wound -->
+  <ellipse cx="106" cy="122" rx="11" ry="15" fill="#450a0a" stroke="#1a1410" stroke-width="1.6"/>
+  <g stroke="#d6ccb8" stroke-width="2.2">
+    <line x1="98" y1="115" x2="114" y2="117"/><line x1="97" y1="122" x2="115" y2="124"/><line x1="99" y1="129" x2="113" y2="131"/>
+  </g>
+  <!-- Blood Stains -->
+  <path d="M 110,92 Q 118,104 112,114 M 84,102 Q 90,114 86,126" stroke="#991b1b" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+
+  <!-- Outstretched Clawed Arms -->
+  <g fill="url(#zombieFlesh)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <!-- Right Arm (Viewer's Left) -->
+    <path d="M 76,86 L 56,128 L 52,168 L 64,170 L 72,132 L 84,96 Z"/>
+    <path d="M 52,168 L 44,186 L 52,188 L 58,176 L 64,190 L 70,186 L 64,168 Z"/>
+    <!-- Left Arm (Viewer's Right) -->
+    <path d="M 134,86 L 154,126 L 166,162 L 154,166 L 140,130 L 128,96 Z"/>
+    <path d="M 154,164 L 156,184 L 164,184 L 164,172 L 172,184 L 178,178 L 166,162 Z"/>
+  </g>
+
+  <!-- Feral Zombie Head -->
+  <g stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <ellipse cx="116" cy="52" rx="18" ry="22" fill="url(#zombieFlesh)"/>
+    <!-- Disheveled Hair -->
+    <path d="M 96,44 Q 98,22 118,22 Q 138,24 134,44 Q 124,34 112,36 Q 102,36 96,44 Z" fill="#4a3f31"/>
+    <!-- Glowing Pale Zombie Eyes -->
+    <circle cx="110" cy="48" r="4.5" fill="#1a1410"/><circle cx="124" cy="48" r="4.5" fill="#1a1410"/>
+    <circle cx="110" cy="48" r="2.2" fill="#fef9c3" stroke="none"/><circle cx="124" cy="48" r="2.2" fill="#fef9c3" stroke="none"/>
+    <!-- Bloody Gaping Mouth -->
+    <rect x="108" y="60" width="16" height="10" rx="2" fill="#450a0a"/>
+    <line x1="112" y1="60" x2="112" y2="70" stroke="#e2e8f0" stroke-width="2"/>
+    <line x1="117" y1="60" x2="117" y2="70" stroke="#e2e8f0" stroke-width="2"/>
+    <line x1="121" y1="60" x2="121" y2="70" stroke="#e2e8f0" stroke-width="2"/>
+  </g>
+</svg>

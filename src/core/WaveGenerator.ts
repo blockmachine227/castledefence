@@ -55,12 +55,12 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
   if (mapTheme === 'necropolis') {
     return {
       grunt: 'skeleton_warrior',
-      armored: 'zombie_brute',
+      armored: 'zombie_runner',
       ranged: 'skeleton_mage',
       rusher: 'zombie_runner',
-      caster: 'skeleton_mage',
-      fast: 'zombie_runner',
-      flying: 'bone_dragon',
+      caster: 'banshee',
+      fast: 'banshee',
+      flying: 'gargoyle_fiend',
       signatureBoss: 'necrolord',
     };
   }
@@ -220,15 +220,20 @@ export function generateLaneWaveSpawns(
       mapTheme === 'necropolis';
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
-    const bossId = isThemedMap
-      ? roster.signatureBoss
-      : mod === 1
-        ? roster.signatureBoss
-        : mod === 2
-          ? 'abyssal_archmage'
-          : mod === 3
-            ? 'pirate_lord'
-            : 'medusa';
+    const bossId =
+      mapTheme === 'necropolis'
+        ? bossCycle % 2 === 1
+          ? 'zombie_brute'
+          : 'necrolord'
+        : isThemedMap
+          ? roster.signatureBoss
+          : mod === 1
+            ? roster.signatureBoss
+            : mod === 2
+              ? 'abyssal_archmage'
+              : mod === 3
+                ? 'pirate_lord'
+                : 'medusa';
     pushGroup(bossId, primaryRoute, 1, 5.2, 1.0);
     pushGroup(
       roster.flying,

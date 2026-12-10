@@ -57,6 +57,13 @@ export type SpriteKey =
   | 'castle'
   | 'castle_necropolis'
   | 'castle_volcanic'
+  | 'necro_skeleton_warrior'
+  | 'necro_zombie_boss'
+  | 'necro_skeleton_mage'
+  | 'necro_zombie_runner'
+  | 'necro_gargoyle'
+  | 'necro_overlord'
+  | 'necro_banshee'
   | 'du_bullet';
 
 interface SpriteManifestEntry {
@@ -315,6 +322,34 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   castle_volcanic: {
     localPath: 'assets/castle_volcanic.svg',
     onlineFallbackUrl: iconify('castle', '#fb923c'),
+  },
+  necro_skeleton_warrior: {
+    localPath: 'assets/necro_skeleton_warrior.svg',
+    onlineFallbackUrl: iconify('skull', '#e2e8f0'),
+  },
+  necro_zombie_boss: {
+    localPath: 'assets/necro_zombie_boss.svg',
+    onlineFallbackUrl: iconify('zombie', '#a3e635'),
+  },
+  necro_skeleton_mage: {
+    localPath: 'assets/necro_skeleton_mage.svg',
+    onlineFallbackUrl: iconify('wizard-staff', '#4ade80'),
+  },
+  necro_zombie_runner: {
+    localPath: 'assets/necro_zombie_runner.svg',
+    onlineFallbackUrl: iconify('zombie', '#84cc16'),
+  },
+  necro_gargoyle: {
+    localPath: 'assets/necro_gargoyle.svg',
+    onlineFallbackUrl: iconify('gargoyle', '#94a3b8'),
+  },
+  necro_overlord: {
+    localPath: 'assets/necro_overlord.svg',
+    onlineFallbackUrl: iconify('grim-reaper', '#22d3ee'),
+  },
+  necro_banshee: {
+    localPath: 'assets/necro_banshee.svg',
+    onlineFallbackUrl: iconify('ghost', '#67e8f9'),
   },
 };
 

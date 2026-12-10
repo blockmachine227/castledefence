@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="240" height="290">
+  <defs>
+    <linearGradient id="mageRobe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c3430"/>
+      <stop offset="50%" stop-color="#27211f"/>
+      <stop offset="100%" stop-color="#141110"/>
+    </linearGradient>
+    <radialGradient id="plagueOrb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#bbf7d0"/>
+      <stop offset="45%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Swirling Spectral Green Spirits -->
+  <g opacity="0.72">
+    <path d="M 52,126 Q 36,90 54,66 Q 70,54 74,78 Q 68,106 60,136 Z" fill="#4ade80"/>
+    <circle cx="56" cy="70" r="2.2" fill="#052e16"/><circle cx="64" cy="70" r="2.2" fill="#052e16"/>
+    <path d="M 164,96 Q 178,64 162,42 Q 148,38 148,60 Q 156,82 156,108 Z" fill="#4ade80"/>
+    <circle cx="155" cy="52" r="2" fill="#052e16"/><circle cx="162" cy="52" r="2" fill="#052e16"/>
+  </g>
+
+  <!-- Boots -->
+  <g fill="#2e241d" stroke="#120d0a" stroke-width="2">
+    <ellipse cx="86" cy="272" rx="14" ry="8"/>
+    <ellipse cx="144" cy="268" rx="15" ry="8"/>
+  </g>
+
+  <!-- Tattered Necromancer Robes -->
+  <path d="M 86,88 L 146,88 L 166,256 L 144,244 L 128,268 L 114,248 L 96,266 L 78,246 L 68,258 Z" fill="url(#mageRobe)" stroke="#120d0a" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Green Inner Tunic & Leather Belt with Bones -->
+  <polygon points="100,92 132,92 128,162 104,162" fill="#1e3a29" stroke="#120d0a" stroke-width="1.8"/>
+  <rect x="86" y="154" width="60" height="14" rx="2" fill="#5c3d28" stroke="#120d0a" stroke-width="2"/>
+  <rect x="110" y="152" width="14" height="18" rx="2" fill="#94a3b8" stroke="#120d0a" stroke-width="1.6"/>
+  <!-- Hanging Bone Charms on Belt -->
+  <g fill="#d6ccb8" stroke="#120d0a" stroke-width="1.4">
+    <rect x="92" y="168" width="5" height="20" rx="2"/><rect x="102" y="168" width="5" height="18" rx="2"/>
+    <polygon points="124,168 128,184 132,168"/>
+  </g>
+
+  <!-- Bone & Skull Shoulder Mantle -->
+  <path d="M 74,88 Q 116,74 158,88 L 166,112 L 140,104 L 116,116 L 92,104 L 66,112 Z" fill="#2d2622" stroke="#120d0a" stroke-width="2.2"/>
+  <circle cx="116" cy="100" r="6" fill="#d6ccb8" stroke="#120d0a" stroke-width="1.5"/>
+  <circle cx="96" cy="95" r="4.5" fill="#d6ccb8" stroke="#120d0a" stroke-width="1.4"/>
+  <circle cx="136" cy="95" r="4.5" fill="#d6ccb8" stroke="#120d0a" stroke-width="1.4"/>
+
+  <!-- Left Hand Holding Horned Skull Staff -->
+  <g stroke="#120d0a" stroke-width="2" stroke-linejoin="round">
+    <path d="M 148,96 L 176,124 L 166,136 L 142,114 Z" fill="url(#mageRobe)"/>
+    <circle cx="176" cy="130" r="7" fill="#a8a29e"/>
+    <!-- Gnarled Staff -->
+    <path d="M 186,62 L 172,272" stroke="#4a3728" stroke-width="6.5" stroke-linecap="round"/>
+    <!-- Horned Skull on Staff Top -->
+    <ellipse cx="187" cy="48" rx="12" ry="14" fill="#d6ccb8"/>
+    <path d="M 178,38 Q 168,24 176,14 Q 178,28 182,36 Z" fill="#9c8f78"/>
+    <path d="M 196,38 Q 206,24 198,14 Q 196,28 192,36 Z" fill="#9c8f78"/>
+    <circle cx="182" cy="46" r="2.8" fill="#120d0a"/><circle cx="192" cy="46" r="2.8" fill="#120d0a"/>
+  </g>
+
+  <!-- Right Hand Casting Green Plague Flame -->
+  <path d="M 84,96 L 68,136 L 96,138 L 96,116 Z" fill="url(#mageRobe)" stroke="#120d0a" stroke-width="2"/>
+  <circle cx="104" cy="132" r="8" fill="#a8a29e" stroke="#120d0a" stroke-width="1.8"/>
+  <circle cx="116" cy="126" r="22" fill="url(#plagueOrb)"/>
+  <circle cx="116" cy="126" r="7" fill="#dcfce7"/>
+
+  <!-- Hooded Pale Face with Glowing Green Eyes -->
+  <g stroke="#120d0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 90,74 C 88,36 106,22 122,22 C 142,22 146,48 142,78 Z" fill="#27211f"/>
+    <ellipse cx="116" cy="58" rx="14" ry="18" fill="#a8a29e"/>
+    <path d="M 102,44 L 130,44 L 122,32 L 106,34 Z" fill="#141110"/>
+    <!-- Glowing Emerald Eyes -->
+    <circle cx="110" cy="54" r="3" fill="#4ade80" stroke="none"/>
+    <circle cx="122" cy="54" r="3" fill="#4ade80" stroke="none"/>
+  </g>
+</svg>

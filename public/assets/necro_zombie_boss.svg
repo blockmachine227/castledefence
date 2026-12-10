@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280">
+  <defs>
+    <radialGradient id="abomSkin" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#9e929e"/>
+      <stop offset="55%" stop-color="#685668"/>
+      <stop offset="100%" stop-color="#362836"/>
+    </radialGradient>
+    <linearGradient id="oozeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bef264"/>
+      <stop offset="100%" stop-color="#4d7c0f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Massive Legs & Clawed Feet -->
+  <g fill="url(#abomSkin)" stroke="#140c14" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M 74,174 L 62,248 L 96,252 L 106,184 Z"/>
+    <path d="M 176,174 L 184,248 L 216,246 L 204,178 Z"/>
+    <!-- Feet Claws -->
+    <polygon points="56,248 48,256 64,256"/><polygon points="70,250 66,258 78,256"/><polygon points="84,250 82,258 94,254"/>
+    <polygon points="184,248 180,256 192,254"/><polygon points="198,248 198,256 208,254"/><polygon points="212,246 218,254 224,248"/>
+  </g>
+
+  <!-- Hulking Stitched Torso & Bloated Belly -->
+  <path d="M 60,118 C 56,74 106,56 144,56 C 184,56 226,76 220,124 C 216,178 190,204 140,204 C 92,204 64,174 60,118 Z" fill="url(#abomSkin)" stroke="#140c14" stroke-width="2.8"/>
+
+  <!-- Heavy Muscular Arms & Clawed Hands -->
+  <g fill="url(#abomSkin)" stroke="#140c14" stroke-width="2.6" stroke-linejoin="round">
+    <!-- Left Arm -->
+    <path d="M 64,92 C 32,102 22,148 32,188 L 56,192 C 62,160 66,136 74,120 Z"/>
+    <path d="M 28,188 L 20,214 L 32,216 L 38,198 L 46,216 L 56,212 L 56,188 Z"/>
+    <!-- Right Arm -->
+    <path d="M 214,94 C 244,108 252,150 242,188 L 218,190 C 214,158 210,136 202,120 Z"/>
+    <path d="M 218,188 L 214,212 L 226,214 L 230,196 L 238,214 L 248,208 L 244,186 Z"/>
+  </g>
+
+  <!-- Shoulder Bone Spikes & Iron Meat Hook + Chain -->
+  <g fill="#cfc6d4" stroke="#140c14" stroke-width="2.2" stroke-linejoin="round">
+    <polygon points="56,96 38,76 68,86"/>
+    <polygon points="74,80 62,58 88,72"/>
+    <polygon points="218,98 238,80 210,88"/>
+    <polygon points="30,138 14,128 32,152"/>
+    <polygon points="244,142 260,132 242,156"/>
+  </g>
+  <!-- Iron Meat Hook & Hanging Chain -->
+  <path d="M 192,70 C 194,48 216,44 214,62 C 212,72 200,72 204,62" fill="none" stroke="#8f96a0" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 176,120 Q 192,142 206,136 L 204,174" fill="none" stroke="#1e2228" stroke-width="3.5" stroke-dasharray="5,4"/>
+
+  <!-- Surgical Stitches Across Body -->
+  <g stroke="#1a1218" stroke-width="2.2" stroke-linecap="round">
+    <path d="M 90,94 L 130,134 M 96,90 L 86,100 M 104,98 L 94,108 M 112,106 L 102,116 M 120,114 L 110,124 M 128,122 L 118,132"/>
+    <path d="M 96,162 Q 142,182 188,154"/>
+    <line x1="106" y1="158" x2="102" y2="170"/><line x1="122" y1="165" x2="120" y2="177"/>
+    <line x1="140" y1="168" x2="140" y2="180"/><line x1="158" y1="166" x2="160" y2="178"/>
+    <line x1="174" y1="160" x2="178" y2="172"/>
+  </g>
+
+  <!-- Toxic Green Ooze Drips -->
+  <g fill="url(#oozeGrad)" stroke="#1a2e05" stroke-width="1.2">
+    <path d="M 118,124 Q 124,142 120,152 Q 116,142 118,124 Z"/>
+    <path d="M 164,158 Q 168,176 164,186 Q 160,176 164,158 Z"/>
+  </g>
+
+  <!-- Monstrous Head (1 Red Eye, 1 Green Eye, Gaping Fanged Jaw) -->
+  <g stroke="#140c14" stroke-width="2.4" stroke-linejoin="round">
+    <ellipse cx="144" cy="70" rx="28" ry="30" fill="url(#abomSkin)"/>
+    <!-- Stitched Forehead -->
+    <path d="M 136,42 L 144,58 M 134,48 L 144,46 M 136,54 L 146,52" stroke="#1a1218" stroke-width="2"/>
+    <!-- Asymmetric Glowing Eyes (Red & Green) -->
+    <circle cx="134" cy="64" r="5.5" fill="#140c14"/>
+    <circle cx="154" cy="64" r="5.5" fill="#140c14"/>
+    <circle cx="134" cy="64" r="3.2" fill="#ef4444" stroke="none"/>
+    <circle cx="154" cy="64" r="3.2" fill="#4ade80" stroke="none"/>
+    <!-- Gaping Jaw & Fangs -->
+    <path d="M 126,78 Q 144,70 162,78 L 158,104 Q 144,110 130,104 Z" fill="#240a10"/>
+    <g fill="#eab308" stroke="#140c14" stroke-width="1.2">
+      <polygon points="130,78 133,88 136,78"/><polygon points="140,76 143,86 146,76"/><polygon points="150,76 153,86 156,78"/>
+      <polygon points="132,104 135,94 138,104"/><polygon points="142,106 145,95 148,106"/><polygon points="152,104 155,94 158,104"/>
+    </g>
+    <!-- Jaw Ooze Drip -->
+    <path d="M 132,102 L 130,120 L 134,118 Z" fill="#a3e635" stroke="none"/>
+  </g>
+</svg>

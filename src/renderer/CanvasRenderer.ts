@@ -2584,7 +2584,21 @@ export class CanvasRenderer {
             ? 'boss_pirate_lord'
             : enemy.configId === 'medusa'
               ? 'boss_medusa'
-              : this.getEnemySpriteKey(enemy.archetype);
+              : enemy.configId === 'skeleton_warrior'
+                ? 'necro_skeleton_warrior'
+                : enemy.configId === 'zombie_brute'
+                  ? 'necro_zombie_boss'
+                  : enemy.configId === 'skeleton_mage'
+                    ? 'necro_skeleton_mage'
+                    : enemy.configId === 'zombie_runner'
+                      ? 'necro_zombie_runner'
+                      : enemy.configId === 'gargoyle_fiend'
+                        ? 'necro_gargoyle'
+                        : enemy.configId === 'necrolord'
+                          ? 'necro_overlord'
+                          : enemy.configId === 'banshee'
+                            ? 'necro_banshee'
+                            : this.getEnemySpriteKey(enemy.archetype);
 
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
@@ -2602,12 +2616,6 @@ export class CanvasRenderer {
       enemy.configId === 'ice_wyvern' ||
       enemy.configId === 'yeti_hunter' ||
       enemy.configId === 'frost_emperor' ||
-      enemy.configId === 'skeleton_warrior' ||
-      enemy.configId === 'zombie_brute' ||
-      enemy.configId === 'skeleton_mage' ||
-      enemy.configId === 'bone_dragon' ||
-      enemy.configId === 'zombie_runner' ||
-      enemy.configId === 'necrolord' ||
       enemy.configId === 'mecha_scout' ||
       enemy.configId === 'mecha_tank' ||
       enemy.configId === 'mecha_sniper' ||
@@ -2698,7 +2706,14 @@ export class CanvasRenderer {
         const isArchmageBoss = enemy.configId === 'abyssal_archmage';
         const isPirateBoss = enemy.configId === 'pirate_lord';
         const isMedusaBoss = enemy.configId === 'medusa';
-        const isCustomBoss = isPhantomBoss || isArchmageBoss || isPirateBoss || isMedusaBoss;
+        const isCustomBoss =
+          isPhantomBoss ||
+          isArchmageBoss ||
+          isPirateBoss ||
+          isMedusaBoss ||
+          enemy.configId === 'zombie_brute' ||
+          enemy.configId === 'necrolord';
+        const isNecroSvg = enemyKey.startsWith('necro_');
         const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
         const drawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
         const bob =
@@ -2709,7 +2724,13 @@ export class CanvasRenderer {
               : Math.abs(Math.sin(eAnim.walkPhase)) * (isPhantomBoss ? 3.5 : 2.5);
         const tilt =
           isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
-        const sz = isCustomBoss ? 192 : enemy.radius * 2.2;
+        const sz = isCustomBoss
+          ? isNecroSvg
+            ? 148
+            : 192
+          : isNecroSvg
+            ? enemy.radius * 3.1
+            : enemy.radius * 2.2;
 
         ctx.save();
         ctx.translate(drawX, drawY);
@@ -2752,7 +2773,7 @@ export class CanvasRenderer {
           ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
         }
         const drawW =
-          isPirateBoss && img.naturalHeight > 0
+          (isPirateBoss || isNecroSvg) && img.naturalHeight > 0
             ? sz * (img.naturalWidth / img.naturalHeight)
             : sz;
         ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);

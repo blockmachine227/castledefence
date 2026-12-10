@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
+  <defs>
+    <linearGradient id="boneGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#f1ead8"/>
+      <stop offset="55%" stop-color="#d2c3a4"/>
+      <stop offset="100%" stop-color="#968464"/>
+    </linearGradient>
+    <linearGradient id="rustIron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b8f94"/>
+      <stop offset="50%" stop-color="#5a5856"/>
+      <stop offset="100%" stop-color="#362c26"/>
+    </linearGradient>
+    <linearGradient id="woodShield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b694a"/>
+      <stop offset="100%" stop-color="#4e3724"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Legs & Skeletal Feet -->
+  <g fill="url(#boneGrad)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <!-- Left Leg -->
+    <path d="M 96,178 L 88,218 L 96,218 L 104,178 Z"/>
+    <ellipse cx="91" cy="221" rx="7" ry="5"/>
+    <path d="M 86,225 L 80,268 L 88,268 L 94,225 Z"/>
+    <path d="M 78,270 L 60,282 L 88,282 L 90,270 Z"/>
+    <!-- Right Leg -->
+    <path d="M 140,178 L 146,218 L 154,218 L 148,178 Z"/>
+    <ellipse cx="151" cy="221" rx="7" ry="5"/>
+    <path d="M 147,225 L 156,268 L 164,268 L 155,225 Z"/>
+    <path d="M 155,270 L 154,288 L 168,288 L 166,270 Z"/>
+  </g>
+
+  <!-- Tattered Skirt / Chainmail Loincloth & Leather Belt -->
+  <path d="M 86,154 L 152,154 L 162,216 L 142,202 L 130,224 L 116,204 L 102,226 L 88,200 L 76,214 Z" fill="#463b33" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M 86,152 L 154,152 L 156,166 L 84,166 Z" fill="#63432b" stroke="#1a1410" stroke-width="2"/>
+  <rect x="111" y="150" width="16" height="16" rx="2" fill="#8b8f94" stroke="#1a1410" stroke-width="1.8"/>
+
+  <!-- Pelvis & Spine -->
+  <g fill="url(#boneGrad)" stroke="#1a1410" stroke-width="2" stroke-linejoin="round">
+    <path d="M 92,144 Q 106,136 120,148 Q 134,136 148,144 Q 144,160 120,158 Q 96,160 92,144 Z"/>
+    <rect x="114" y="120" width="12" height="26" rx="3"/>
+    <line x1="114" y1="128" x2="126" y2="128"/><line x1="114" y1="136" x2="126" y2="136"/>
+  </g>
+
+  <!-- Ribcage & Clavicles -->
+  <g fill="url(#boneGrad)" stroke="#1a1410" stroke-width="2" stroke-linejoin="round">
+    <path d="M 88,76 Q 120,68 152,76 L 148,124 Q 120,130 92,124 Z"/>
+    <!-- Sternum & Rib Slits -->
+    <rect x="115" y="76" width="10" height="44" rx="3"/>
+    <path d="M 93,86 L 114,88 M 92,96 L 114,98 M 94,106 L 114,108 M 96,116 L 114,117" stroke="#2d2419" stroke-width="2.2"/>
+    <path d="M 147,86 L 126,88 M 148,96 L 126,98 M 146,106 L 126,108 M 144,116 L 126,117" stroke="#2d2419" stroke-width="2.2"/>
+  </g>
+  <!-- Tattered Pauldron Rag & Leather Strap -->
+  <path d="M 86,74 L 146,72 L 154,96 L 138,108 L 128,84 L 84,88 Z" fill="#463b33" stroke="#1a1410" stroke-width="1.8"/>
+
+  <!-- Right Arm (Viewer's Left) & Notched Rusted Sword -->
+  <g stroke="#1a1410" stroke-width="2" stroke-linejoin="round">
+    <path d="M 82,78 L 68,120 L 76,122 L 88,80 Z" fill="url(#boneGrad)"/>
+    <path d="M 68,122 L 54,166 L 62,168 L 76,124 Z" fill="url(#boneGrad)"/>
+    <!-- Sword -->
+    <polygon points="56,166 64,172 24,224 18,226 22,216" fill="url(#rustIron)"/>
+    <line x1="22" y1="222" x2="58" y2="170" stroke="#cbd5e1" stroke-width="1.3"/>
+    <rect x="52" y="160" width="18" height="6" rx="2" transform="rotate(38 61 163)" fill="#5a5856"/>
+  </g>
+
+  <!-- Left Arm (Viewer's Right) & Round Wooden/Iron-Boss Shield -->
+  <g stroke="#1a1410" stroke-width="2" stroke-linejoin="round">
+    <path d="M 154,78 L 166,118 L 158,120 L 146,80 Z" fill="url(#boneGrad)"/>
+    <ellipse cx="170" cy="148" rx="34" ry="42" fill="url(#woodShield)" stroke-width="2.6"/>
+    <ellipse cx="170" cy="148" rx="29" ry="37" fill="none" stroke="url(#rustIron)" stroke-width="5"/>
+    <line x1="170" y1="108" x2="170" y2="188" stroke="#4a382a" stroke-width="2"/>
+    <line x1="140" y1="148" x2="200" y2="148" stroke="#5a5856" stroke-width="4.5"/>
+    <circle cx="170" cy="148" r="10" fill="url(#rustIron)"/>
+    <circle cx="168" cy="146" r="4" fill="#cbd5e1" opacity="0.55" stroke="none"/>
+  </g>
+
+  <!-- Skull & Horned Viking Helmet (1 broken horn, 1 intact horn) -->
+  <g stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <!-- Skull -->
+    <ellipse cx="120" cy="48" rx="17" ry="20" fill="url(#boneGrad)"/>
+    <rect x="111" y="58" width="18" height="11" rx="3" fill="url(#boneGrad)"/>
+    <line x1="115" y1="60" x2="115" y2="68"/><line x1="120" y1="60" x2="120" y2="68"/><line x1="125" y1="60" x2="125" y2="68"/>
+    <!-- Dark Eye Sockets & Icy-Blue Glow -->
+    <circle cx="113" cy="46" r="4.5" fill="#0f172a"/>
+    <circle cx="127" cy="46" r="4.5" fill="#0f172a"/>
+    <circle cx="113" cy="46" r="2.2" fill="#7dd3fc" stroke="none"/>
+    <circle cx="127" cy="46" r="2.2" fill="#7dd3fc" stroke="none"/>
+    <!-- Helmet Bowl & Nasal Guard -->
+    <path d="M 99,40 C 99,18 141,18 141,40 Z" fill="url(#rustIron)"/>
+    <rect x="117" y="22" width="6" height="22" fill="#787c82"/>
+    <!-- Broken Left Horn & Curved Right Horn -->
+    <polygon points="101,32 90,22 96,17 105,27" fill="url(#boneGrad)"/>
+    <path d="M 138,32 Q 152,22 148,6 Q 142,20 135,27 Z" fill="url(#boneGrad)"/>
+  </g>
+</svg>
