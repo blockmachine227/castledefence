@@ -248,34 +248,38 @@ export class CanvasRenderer {
           if (hasLocalCastle) {
             const sprite = this.assets.getSprite('castle');
             if (sprite && sprite.naturalWidth > 0 && sprite.naturalHeight > 0) {
-              const drawH = 243;
+              const drawH = 146;
               const drawW = Math.round(drawH * (sprite.naturalWidth / sprite.naturalHeight));
               const cx = Math.min(exit.x, state.map.width - drawW / 2 - 6);
-              const baseY = exit.y + 38;
+              const baseY = exit.y + 26;
 
               c.save();
               // Soft sunlit ground contact shadow beneath the castle base
               c.fillStyle = 'rgba(46, 26, 10, 0.34)';
               c.beginPath();
-              c.ellipse(cx, baseY - 5, drawW * 0.48, 19, 0, 0, Math.PI * 2);
+              c.ellipse(cx, baseY - 3, drawW * 0.48, 12, 0, 0, Math.PI * 2);
               c.fill();
 
               c.imageSmoothingEnabled = true;
               c.imageSmoothingQuality = 'high';
+              if (state.map.theme === 'necropolis') {
+                c.filter = 'brightness(0.42) contrast(1.22) sepia(0.28) hue-rotate(220deg) saturate(1.35)';
+              }
               c.drawImage(sprite, cx - drawW / 2, baseY - drawH, drawW, drawH);
+              c.filter = 'none';
 
               // Lives counter gothic plaque beneath the gate
               c.fillStyle = 'rgba(18, 16, 20, 0.92)';
               c.strokeStyle = '#eab308';
-              c.lineWidth = 2.2;
+              c.lineWidth = 2;
               c.beginPath();
-              c.roundRect(cx - 26, baseY + 5, 52, 23, 6);
+              c.roundRect(cx - 24, baseY + 4, 48, 21, 5);
               c.fill();
               c.stroke();
               c.fillStyle = '#fca5a5';
-              c.font = 'bold 12.5px system-ui, sans-serif';
+              c.font = 'bold 12px system-ui, sans-serif';
               c.textAlign = 'center';
-              c.fillText(`♥ ${state.lives}`, cx, baseY + 21);
+              c.fillText(`♥ ${state.lives}`, cx, baseY + 19);
               c.restore();
               return;
             }
