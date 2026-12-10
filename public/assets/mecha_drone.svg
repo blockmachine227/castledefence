@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="hullMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="wingPlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="cyanThruster" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amberGoggle" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <linearGradient id="jetFlame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="droneGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rear Jet Exhaust -->
+  <polygon points="116,132 140,132 134,174 122,174" fill="url(#jetFlame)" filter="url(#droneGlow)"/>
+
+  <!-- Swept Hazard-Striped Wings -->
+  <g id="wings">
+    <!-- Left Wing -->
+    <polygon points="104,96 20,76 12,102 88,124" fill="url(#wingPlate)" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- Hazard stripes left -->
+    <polygon points="24,80 38,83 32,104 18,100" fill="#eab308"/>
+    <polygon points="46,85 58,88 52,110 40,107" fill="#eab308"/>
+    <!-- Right Wing -->
+    <polygon points="152,96 236,76 244,102 168,124" fill="url(#wingPlate)" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- Hazard stripes right -->
+    <polygon points="232,80 218,83 224,104 238,100" fill="#eab308"/>
+    <polygon points="210,85 198,88 204,110 216,107" fill="#eab308"/>
+  </g>
+
+  <!-- Twin Blue-Cyan Hover Thrusters -->
+  <g id="thrusters">
+    <!-- Left Thruster Pod -->
+    <ellipse cx="64" cy="118" rx="22" ry="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    <ellipse cx="64" cy="122" rx="16" ry="8" fill="#0284c7"/>
+    <ellipse cx="64" cy="134" rx="18" ry="16" fill="url(#cyanThruster)" filter="url(#droneGlow)"/>
+    <!-- Right Thruster Pod -->
+    <ellipse cx="192" cy="118" rx="22" ry="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    <ellipse cx="192" cy="122" rx="16" ry="8" fill="#0284c7"/>
+    <ellipse cx="192" cy="134" rx="18" ry="16" fill="url(#cyanThruster)" filter="url(#droneGlow)"/>
+  </g>
+
+  <!-- Top Radar Dishes & Red Pennant -->
+  <g id="top-sensors">
+    <!-- Red Pennant Antenna -->
+    <line x1="128" y1="68" x2="128" y2="26" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="128,28 158,36 128,44" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/>
+    <!-- Left Radar Dish -->
+    <path d="M92,74 Q82,56 104,52 Q112,64 102,74 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+    <line x1="94" y1="62" x2="88" y2="54" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="88" cy="54" r="2" fill="#38bdf8"/>
+    <!-- Right Radar Dish -->
+    <path d="M164,74 Q174,56 152,52 Q144,64 154,74 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+    <line x1="162" y1="62" x2="168" y2="54" stroke="#0f172a" stroke-width="1.8"/>
+    <circle cx="168" cy="54" r="2" fill="#38bdf8"/>
+  </g>
+
+  <!-- Central Armored Drone Chassis -->
+  <ellipse cx="128" cy="102" rx="38" ry="30" fill="url(#hullMetal)" stroke="#0f172a" stroke-width="2.8"/>
+  <path d="M96,94 Q128,74 160,94 L154,116 Q128,126 102,116 Z" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- Glowing Amber Goggles -->
+  <g id="goggles" filter="url(#droneGlow)">
+    <circle cx="114" cy="100" r="10" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="114" cy="100" r="7" fill="url(#amberGoggle)"/>
+    <circle cx="142" cy="100" r="10" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="142" cy="100" r="7" fill="url(#amberGoggle)"/>
+  </g>
+
+  <!-- Underside Minigun & Articulated Claw -->
+  <g id="underside-weapons">
+    <!-- Minigun Pod -->
+    <rect x="98" y="130" width="22" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="102" y="148" width="4" height="24" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="107" y="148" width="4" height="26" fill="#64748b" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="112" y="148" width="4" height="24" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="100" y="166" width="18" height="5" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- Underside Claw -->
+    <rect x="136" y="130" width="18" height="14" rx="2" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+    <path d="M138,144 L130,162 L138,176" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M152,144 L160,162 L152,176" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

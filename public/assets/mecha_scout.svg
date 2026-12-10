@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="240" height="290">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#8b8f94"/>
+      <stop offset="50%" stop-color="#5c5f66"/>
+      <stop offset="100%" stop-color="#35373c"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a85b35"/>
+      <stop offset="100%" stop-color="#5c2f1a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Back Exhaust Pipe -->
+  <g stroke="#1a1410" stroke-width="2">
+    <rect x="148" y="34" width="12" height="44" rx="2" fill="#4b4e54"/>
+    <path d="M 148,36 Q 154,22 166,24 L 164,34 L 156,36 Z" fill="#6b7078"/>
+  </g>
+
+  <!-- Articulated Steel Legs & Spiked Boots -->
+  <g fill="url(#steel)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 88,166 L 70,214 L 84,264 L 62,272 L 96,274 L 106,214 L 112,168 Z"/>
+    <path d="M 134,168 L 146,216 L 162,266 L 184,274 L 150,276 L 136,216 L 122,168 Z"/>
+    <!-- Knee Guards -->
+    <circle cx="80" cy="212" r="9" fill="#70747a"/>
+    <circle cx="144" cy="214" r="9" fill="#70747a"/>
+    <!-- Leather Thigh Straps -->
+    <rect x="74" y="182" width="24" height="7" rx="2" fill="#6b4c35"/>
+    <rect x="132" y="184" width="24" height="7" rx="2" fill="#6b4c35"/>
+  </g>
+
+  <!-- Armored Torso & Red Scarf & Tool Belt -->
+  <path d="M 86,80 L 148,80 L 140,168 L 94,168 Z" fill="url(#steel)" stroke="#1a1410" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Rust Patches & Cross Harness -->
+  <polygon points="94,96 118,108 106,136 92,126" fill="url(#rust)" opacity="0.7"/>
+  <path d="M 90,82 L 142,138" stroke="#6b4c35" stroke-width="8"/>
+  <rect x="88" y="142" width="58" height="14" rx="2" fill="#5c3d28" stroke="#1a1410" stroke-width="2"/>
+  <rect x="110" y="141" width="14" height="16" rx="2" fill="#9ca3af" stroke="#1a1410" stroke-width="1.6"/>
+  <!-- Hanging Wrench -->
+  <path d="M 132,156 L 132,184" stroke="#9ca3af" stroke-width="4" stroke-linecap="round"/>
+  <!-- Red Scarf -->
+  <path d="M 92,66 Q 118,74 142,66 L 138,94 L 118,106 L 96,92 Z" fill="#b91c1c" stroke="#1a1410" stroke-width="2"/>
+
+  <!-- Left & Right Pauldrons (Spiked Right, Warning Sign Left) -->
+  <g stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 62,88 Q 74,66 102,74 L 96,102 L 66,100 Z" fill="url(#steel)"/>
+    <polygon points="66,76 54,64 74,72" fill="#cbd5e1"/>
+    <polygon points="80,70 74,56 88,68" fill="#cbd5e1"/>
+    <path d="M 136,74 Q 166,64 176,90 L 144,104 Z" fill="url(#steel)"/>
+    <!-- Warning Triangle on Left Shoulder -->
+    <polygon points="154,74 170,86 148,90" fill="#fef3c7" stroke="#dc2626" stroke-width="2"/>
+  </g>
+
+  <!-- Right Arm (Viewer's Left) with Chained Spiked Fist -->
+  <g fill="url(#steel)" stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 68,100 L 42,136 L 62,148 L 80,112 Z"/>
+    <rect x="28" y="114" width="24" height="24" rx="4" fill="#6b7078"/>
+    <polygon points="28,118 18,114 28,124" fill="#cbd5e1"/><polygon points="28,128 18,128 28,134" fill="#cbd5e1"/>
+    <path d="M 42,136 Q 54,158 68,144" fill="none" stroke="#1e2228" stroke-width="3.2" stroke-dasharray="4,3"/>
+  </g>
+
+  <!-- Giant Hydraulic Gear-Driven Left Arm (Viewer's Right) -->
+  <g stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 162,98 L 188,136 L 208,92 L 184,78 Z" fill="url(#rust)"/>
+    <rect x="176" y="48" width="36" height="40" rx="6" fill="url(#steel)"/>
+    <circle cx="186" cy="116" r="10" fill="#a85b35"/>
+    <circle cx="186" cy="116" r="4" fill="#1a1410"/>
+    <line x1="176" y1="62" x2="212" y2="62" stroke="#1a1410" stroke-width="2"/>
+  </g>
+
+  <!-- Riveted Helmet Head & Glowing Amber Goggles -->
+  <g stroke="#1a1410" stroke-width="2.2" stroke-linejoin="round">
+    <ellipse cx="118" cy="48" rx="18" ry="21" fill="url(#steel)"/>
+    <!-- Antenna Wires -->
+    <line x1="104" y1="30" x2="96" y2="20"/><line x1="132" y1="30" x2="140" y2="20"/>
+    <!-- Glowing Amber Goggles -->
+    <circle cx="110" cy="46" r="6.5" fill="#1c1917"/>
+    <circle cx="126" cy="46" r="6.5" fill="#1c1917"/>
+    <circle cx="110" cy="46" r="4.2" fill="#f97316" stroke="none"/>
+    <circle cx="126" cy="46" r="4.2" fill="#f97316" stroke="none"/>
+    <circle cx="110" cy="46" r="2" fill="#fef08a" stroke="none"/>
+    <circle cx="126" cy="46" r="2" fill="#fef08a" stroke="none"/>
+    <!-- Grille Mouth -->
+    <rect x="108" y="57" width="20" height="9" rx="2" fill="#35373c"/>
+    <line x1="113" y1="58" x2="113" y2="65"/><line x1="118" y1="58" x2="118" y2="65"/><line x1="123" y1="58" x2="123" y2="65"/>
+  </g>
+</svg>

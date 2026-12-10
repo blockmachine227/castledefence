@@ -2598,7 +2598,19 @@ export class CanvasRenderer {
                           ? 'necro_overlord'
                           : enemy.configId === 'banshee'
                             ? 'necro_banshee'
-                            : this.getEnemySpriteKey(enemy.archetype);
+                            : enemy.configId === 'mecha_scout'
+                              ? 'mecha_scout'
+                              : enemy.configId === 'mecha_tank'
+                                ? 'mecha_tank'
+                                : enemy.configId === 'mecha_sniper'
+                                  ? 'mecha_sniper'
+                                  : enemy.configId === 'mecha_striker'
+                                    ? 'mecha_striker'
+                                    : enemy.configId === 'mecha_drone'
+                                      ? 'mecha_drone'
+                                      : enemy.configId === 'mecha_overlord'
+                                        ? 'mecha_overlord'
+                                        : this.getEnemySpriteKey(enemy.archetype);
 
     let drawX = enemy.position.x + eAnim.knockX;
     let topY = enemy.position.y - enemy.radius - 12;
@@ -2615,13 +2627,7 @@ export class CanvasRenderer {
       enemy.configId === 'ice_monolith' ||
       enemy.configId === 'ice_wyvern' ||
       enemy.configId === 'yeti_hunter' ||
-      enemy.configId === 'frost_emperor' ||
-      enemy.configId === 'mecha_scout' ||
-      enemy.configId === 'mecha_tank' ||
-      enemy.configId === 'mecha_sniper' ||
-      enemy.configId === 'mecha_drone' ||
-      enemy.configId === 'mecha_striker' ||
-      enemy.configId === 'mecha_overlord';
+      enemy.configId === 'frost_emperor';
 
     if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
@@ -2712,8 +2718,9 @@ export class CanvasRenderer {
           isPirateBoss ||
           isMedusaBoss ||
           enemy.configId === 'zombie_brute' ||
-          enemy.configId === 'necrolord';
-        const isNecroSvg = enemyKey.startsWith('necro_');
+          enemy.configId === 'necrolord' ||
+          enemy.configId === 'mecha_overlord';
+        const isThemedSvg = enemyKey.startsWith('necro_') || enemyKey.startsWith('mecha_');
         const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
         const isMoving = !isFrozen && !enemy.blockedById && enemy.attackSwingTimer <= 0;
         const baseDrawY = enemy.isFlying ? enemy.position.y - 36 : enemy.position.y;
@@ -2732,7 +2739,7 @@ export class CanvasRenderer {
         let animScaleX = 1;
         let animScaleY = 1;
 
-        if (isNecroSvg) {
+        if (isThemedSvg) {
           drawX += eAnim.lungeX;
           const phaseSeed = enemy.distanceTraveled * 0.05;
           if (enemy.configId === 'gargoyle_fiend') {
@@ -2741,6 +2748,12 @@ export class CanvasRenderer {
             const flap = isFrozen ? 0 : Math.sin(time * 16 + phaseSeed);
             animScaleX = 1 + flap * 0.07;
             animScaleY = 1 - flap * 0.05;
+          } else if (enemy.configId === 'mecha_drone') {
+            bob = isFrozen ? 0 : Math.sin(time * 7.5 + phaseSeed) * 6.0;
+            tilt = isFrozen ? 0 : Math.sin(time * 5.2 + phaseSeed) * 0.08;
+            const hum = isFrozen ? 0 : Math.sin(time * 18 + phaseSeed);
+            animScaleX = 1 + hum * 0.03;
+            animScaleY = 1 - hum * 0.03;
           } else if (
             enemy.configId === 'skeleton_mage' ||
             enemy.configId === 'banshee' ||
@@ -2748,13 +2761,13 @@ export class CanvasRenderer {
           ) {
             bob = isFrozen ? 0 : 4 + Math.sin(time * 3.8 + phaseSeed) * 5.0;
             tilt = isFrozen ? 0 : Math.sin(time * 2.8 + phaseSeed) * 0.07;
-          } else if (enemy.configId === 'zombie_runner') {
-            const p = eAnim.walkPhase * 1.9;
-            bob = isMoving ? Math.abs(Math.sin(p)) * 6.5 : 0;
-            tilt = isMoving ? Math.sin(p) * 0.14 : 0;
+          } else if (enemy.configId === 'zombie_runner' || enemy.configId === 'mecha_scout') {
+            const p = eAnim.walkPhase * (enemy.configId === 'mecha_scout' ? 1.7 : 1.9);
+            bob = isMoving ? Math.abs(Math.sin(p)) * 6.0 : 0;
+            tilt = isMoving ? Math.sin(p) * 0.13 : 0;
             if (isMoving) {
-              animScaleX = 1 + Math.sin(p * 2) * 0.07;
-              animScaleY = 1 - Math.sin(p * 2) * 0.06;
+              animScaleX = 1 + Math.sin(p * 2) * 0.06;
+              animScaleY = 1 - Math.sin(p * 2) * 0.05;
             }
           } else if (enemy.configId === 'zombie_brute') {
             const p = eAnim.walkPhase * 0.85;
@@ -2764,6 +2777,14 @@ export class CanvasRenderer {
               animScaleX = 1 + Math.cos(p * 2) * 0.05;
               animScaleY = 1 - Math.cos(p * 2) * 0.05;
             }
+          } else if (enemy.configId === 'mecha_tank' || enemy.configId === 'mecha_overlord') {
+            const p = eAnim.walkPhase * 0.8;
+            bob = isMoving ? Math.abs(Math.sin(p)) * 2.5 : 0;
+            tilt = isMoving ? Math.sin(time * 22 + phaseSeed) * 0.025 : 0;
+          } else if (enemy.configId === 'mecha_sniper' || enemy.configId === 'mecha_striker') {
+            const p = eAnim.walkPhase * 1.15;
+            bob = isMoving ? Math.abs(Math.sin(p)) * 4.5 : 0;
+            tilt = isMoving ? Math.sin(p) * 0.08 : 0;
           } else {
             // skeleton_warrior march
             const p = eAnim.walkPhase * 1.35;
@@ -2789,19 +2810,19 @@ export class CanvasRenderer {
             isFrozen || enemy.blockedById ? 0 : Math.sin(eAnim.walkPhase) * 0.05;
         }
 
-        const drawY = baseDrawY + (isNecroSvg ? eAnim.lungeY : 0);
+        const drawY = baseDrawY + (isThemedSvg ? eAnim.lungeY : 0);
         const sz = isCustomBoss
-          ? isNecroSvg
+          ? isThemedSvg
             ? 166
             : 192
-          : isNecroSvg
+          : isThemedSvg
             ? enemy.radius * 5.0
             : enemy.radius * 2.2;
 
         ctx.save();
         ctx.translate(drawX, drawY);
 
-        if (isNecroSvg && !isCustomBoss) {
+        if (isThemedSvg && !isCustomBoss) {
           ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 6, 18, 0.48)';
           ctx.beginPath();
           ctx.ellipse(0, enemy.isFlying ? 42 : 16, enemy.radius * 1.2, enemy.radius * 0.52, 0, 0, Math.PI * 2);
@@ -2819,6 +2840,10 @@ export class CanvasRenderer {
             aura.addColorStop(0, `rgba(232, 121, 249, ${0.48 * pulse})`);
             aura.addColorStop(0.6, `rgba(147, 51, 234, ${0.32 * pulse})`);
             aura.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          } else if (enemy.configId === 'mecha_overlord') {
+            aura.addColorStop(0, `rgba(249, 115, 22, ${0.48 * pulse})`);
+            aura.addColorStop(0.6, `rgba(220, 38, 38, ${0.32 * pulse})`);
+            aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
           } else {
             aura.addColorStop(0, `rgba(34, 211, 238, ${0.44 * pulse})`);
             aura.addColorStop(0.6, `rgba(16, 185, 129, ${0.3 * pulse})`);
@@ -2849,14 +2874,14 @@ export class CanvasRenderer {
           ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
         }
         const drawW =
-          (isPirateBoss || isNecroSvg) && img.naturalHeight > 0
+          (isPirateBoss || isThemedSvg) && img.naturalHeight > 0
             ? sz * (img.naturalWidth / img.naturalHeight)
             : sz;
         ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
         ctx.filter = 'none';
 
-        // Necropolis Attack Visual Overlay (Slash / Scythe / Plague Burst / Banshee Shriek)
-        if (isNecroSvg && strikeWave > 0.08) {
+        // Themed Attack Visual Overlay (Necropolis Slash / Mechanic Muzzle & Laser Burst)
+        if (isThemedSvg && strikeWave > 0.08) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, strikeWave * 1.15);
           if (enemy.configId === 'skeleton_mage') {
@@ -2874,6 +2899,31 @@ export class CanvasRenderer {
               ctx.arc(12, -10, rRing, -0.7, 0.7);
               ctx.stroke();
             }
+          } else if (enemy.configId === 'mecha_sniper') {
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(14, -10);
+            ctx.lineTo(42 + (1 - swingP) * 18, -10);
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(16, -10, 5 * strikeWave, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (
+            enemy.configId === 'mecha_drone' ||
+            enemy.configId === 'mecha_striker' ||
+            enemy.configId === 'mecha_overlord'
+          ) {
+            const flashR = isCustomBoss ? 22 * strikeWave : 11 * strikeWave;
+            ctx.fillStyle = enemy.configId === 'mecha_drone' ? '#38bdf8' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(isCustomBoss ? 26 : 16, isCustomBoss ? -36 : -6, flashR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(isCustomBoss ? 26 : 16, isCustomBoss ? -36 : -6, flashR * 0.55, 0, Math.PI * 2);
+            ctx.fill();
           } else {
             const slashCol =
               enemy.configId === 'necrolord'
@@ -2882,7 +2932,11 @@ export class CanvasRenderer {
                   ? '#a3e635'
                   : enemy.configId === 'gargoyle_fiend'
                     ? '#fbbf24'
-                    : '#e2e8f0';
+                    : enemy.configId === 'mecha_scout'
+                      ? '#38bdf8'
+                      : enemy.configId === 'mecha_tank'
+                        ? '#eab308'
+                        : '#e2e8f0';
             const slashR = isCustomBoss ? 52 : 28;
             ctx.strokeStyle = slashCol;
             ctx.lineWidth = isCustomBoss ? 5.5 : 3.5;

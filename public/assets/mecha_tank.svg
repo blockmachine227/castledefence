@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 290" width="280" height="290">
+  <defs>
+    <linearGradient id="tankSteel" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#8b8f94"/>
+      <stop offset="50%" stop-color="#565960"/>
+      <stop offset="100%" stop-color="#303237"/>
+    </linearGradient>
+    <linearGradient id="tankRust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9e532f"/>
+      <stop offset="100%" stop-color="#542b17"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Twin Back Smokestacks -->
+  <g fill="#4b4e54" stroke="#141210" stroke-width="2.2">
+    <rect x="130" y="28" width="14" height="44" rx="2"/>
+    <rect x="168" y="24" width="15" height="48" rx="2"/>
+  </g>
+
+  <!-- Heavy Armored Legs & Stomping Feet -->
+  <g fill="url(#tankSteel)" stroke="#141210" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M 92,164 L 78,220 L 82,256 L 56,266 L 104,268 L 114,218 L 122,166 Z"/>
+    <path d="M 154,164 L 164,220 L 176,262 L 204,274 L 154,274 L 146,218 L 138,166 Z"/>
+    <rect x="74" y="204" width="26" height="16" rx="3" fill="#6b7078"/>
+    <rect x="158" y="206" width="26" height="16" rx="3" fill="#6b7078"/>
+  </g>
+
+  <!-- Heavy Riveted Torso & Straps -->
+  <path d="M 88,78 L 182,78 L 168,168 L 102,168 Z" fill="url(#tankSteel)" stroke="#141210" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="104" y="74" width="12" height="36" fill="#6b4c35" stroke="#141210" stroke-width="1.8"/>
+  <rect x="152" y="74" width="12" height="36" fill="#6b4c35" stroke="#141210" stroke-width="1.8"/>
+  <rect x="98" y="148" width="74" height="14" rx="2" fill="#6b4c35" stroke="#141210" stroke-width="2"/>
+
+  <!-- Massive Spiked Hazard-Striped Pauldrons -->
+  <g stroke="#141210" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M 54,104 Q 68,60 112,72 L 106,114 L 58,116 Z" fill="url(#tankSteel)"/>
+    <polygon points="68,78 54,58 80,72" fill="#cbd5e1"/><polygon points="88,68 84,48 98,66" fill="#cbd5e1"/>
+    <path d="M 164,72 Q 210,60 226,104 L 170,116 Z" fill="url(#tankSteel)"/>
+    <polygon points="184,68 186,48 198,66" fill="#cbd5e1"/><polygon points="204,76 218,58 214,82" fill="#cbd5e1"/>
+    <!-- Hazard Stripes -->
+    <path d="M 62,104 L 84,96 M 184,98 L 216,106" stroke="#eab308" stroke-width="5"/>
+  </g>
+
+  <!-- Spiked Heavy Riot Shield (Viewer's Left) -->
+  <g stroke="#141210" stroke-width="2.6" stroke-linejoin="round">
+    <polygon points="24,84 82,94 82,222 28,206" fill="url(#tankSteel)"/>
+    <!-- Viewport Slit -->
+    <rect x="36" y="102" width="34" height="10" rx="2" fill="#141210"/>
+    <!-- Hazard Trim -->
+    <rect x="66" y="152" width="12" height="36" fill="#eab308" stroke="#141210" stroke-width="1.6"/>
+    <!-- Shield Spikes -->
+    <polygon points="36,136 16,134 36,144" fill="#cbd5e1"/>
+    <polygon points="36,162 16,160 36,170" fill="#cbd5e1"/>
+    <polygon points="56,148 40,146 56,156" fill="#cbd5e1"/>
+  </g>
+
+  <!-- Pneumatic Steam Pile-Driver / Drill Arm (Viewer's Right) -->
+  <g stroke="#141210" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M 188,108 L 216,152 L 194,166 L 170,124 Z" fill="url(#tankRust)"/>
+    <!-- Hydraulic Body & Gauges -->
+    <polygon points="186,142 232,158 206,216 164,198" fill="url(#tankSteel)"/>
+    <circle cx="222" cy="162" r="7" fill="#fef3c7"/><circle cx="212" cy="180" r="7" fill="#fef3c7"/>
+    <!-- Sharp Pile-Driver Spike -->
+    <polygon points="178,204 198,212 160,264" fill="#cbd5e1"/>
+    <line x1="188" y1="208" x2="160" y2="264" stroke="#475569" stroke-width="2"/>
+  </g>
+
+  <!-- Armored Helmet & Glowing Amber Eyes -->
+  <g stroke="#141210" stroke-width="2.4" stroke-linejoin="round">
+    <ellipse cx="136" cy="56" rx="18" ry="20" fill="url(#tankSteel)"/>
+    <rect x="122" y="48" width="28" height="12" rx="2" fill="#1c1917"/>
+    <circle cx="129" cy="54" r="4" fill="#f97316" stroke="none"/>
+    <circle cx="143" cy="54" r="4" fill="#f97316" stroke="none"/>
+    <circle cx="129" cy="54" r="2" fill="#fef08a" stroke="none"/>
+    <circle cx="143" cy="54" r="2" fill="#fef08a" stroke="none"/>
+    <rect x="126" y="64" width="20" height="8" rx="2" fill="#303237"/>
+  </g>
+</svg>

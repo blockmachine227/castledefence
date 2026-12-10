@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280">
+  <defs>
+    <linearGradient id="titanSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="titanCrimson" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="60%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="brassTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#ca8a04"/>
+      <stop offset="100%" stop-color="#713f12"/>
+    </linearGradient>
+    <linearGradient id="furnaceGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <filter id="bossGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Central Smokestacks -->
+  <g id="smokestacks">
+    <rect x="114" y="22" width="12" height="44" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="154" y="22" width="12" height="44" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="112" y="20" width="16" height="6" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="152" y="20" width="16" height="6" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+    <circle cx="120" cy="14" r="5" fill="#94a3b8" opacity="0.5"/>
+    <circle cx="160" cy="14" r="5" fill="#94a3b8" opacity="0.5"/>
+  </g>
+
+  <!-- Left Shoulder 9-Tube Missile Pod -->
+  <g id="left-missile-pod" transform="translate(38, 28)">
+    <rect x="0" y="0" width="48" height="48" rx="5" fill="url(#titanSteel)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="4" y="4" width="40" height="40" rx="3" fill="#1e293b"/>
+    <circle cx="13" cy="13" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="13" cy="13" r="3" fill="#ef4444"/>
+    <circle cx="24" cy="13" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="24" cy="13" r="3" fill="#f97316"/>
+    <circle cx="35" cy="13" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="35" cy="13" r="3" fill="#ef4444"/>
+
+    <circle cx="13" cy="24" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="13" cy="24" r="3" fill="#f97316"/>
+    <circle cx="24" cy="24" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="24" cy="24" r="3" fill="#ef4444"/>
+    <circle cx="35" cy="24" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="35" cy="24" r="3" fill="#f97316"/>
+
+    <circle cx="13" cy="35" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="13" cy="35" r="3" fill="#ef4444"/>
+    <circle cx="24" cy="35" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="24" cy="35" r="3" fill="#f97316"/>
+    <circle cx="35" cy="35" r="5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <circle cx="35" cy="35" r="3" fill="#ef4444"/>
+  </g>
+
+  <!-- Right Shoulder Dual Cannons -->
+  <g id="right-shoulder-cannons" transform="translate(190, 26)">
+    <rect x="0" y="18" width="46" height="32" rx="4" fill="url(#titanSteel)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="8" y="0" width="12" height="24" rx="2" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+    <rect x="26" y="0" width="12" height="24" rx="2" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+    <rect x="6" y="-4" width="16" height="6" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="24" y="-4" width="16" height="6" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+
+  <!-- Heavy Caterpillar Treads & Tank Chassis -->
+  <g id="tank-chassis">
+    <!-- Left Tread -->
+    <rect x="44" y="198" width="76" height="58" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+    <rect x="52" y="206" width="60" height="42" rx="8" fill="#0f172a"/>
+    <circle cx="66" cy="227" r="10" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="96" cy="227" r="10" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="48" y1="214" x2="116" y2="214" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="48" y1="242" x2="116" y2="242" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+
+    <!-- Right Tread -->
+    <rect x="160" y="198" width="76" height="58" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+    <rect x="168" y="206" width="60" height="42" rx="8" fill="#0f172a"/>
+    <circle cx="184" cy="227" r="10" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="214" cy="227" r="10" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="164" y1="214" x2="232" y2="214" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="164" y1="242" x2="232" y2="242" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+
+    <!-- Lower Hull Bridge & Dozer Plate -->
+    <polygon points="84,186 196,186 206,222 74,222" fill="url(#titanSteel)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="104,192 176,192 168,216 112,216" fill="url(#titanCrimson)" stroke="#0f172a" stroke-width="2"/>
+    <rect x="122" y="198" width="36" height="10" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+
+  <!-- Massive Armored Torso -->
+  <polygon points="74,76 206,76 190,188 90,188" fill="url(#titanSteel)" stroke="#0f172a" stroke-width="3"/>
+  <polygon points="86,86 194,86 180,174 100,174" fill="url(#titanCrimson)" stroke="#0f172a" stroke-width="2.2"/>
+
+  <!-- Glowing Furnace Chest Grille -->
+  <g id="furnace">
+    <polygon points="108,112 172,112 166,158 114,158" fill="#0f172a" stroke="url(#brassTrim)" stroke-width="2.5"/>
+    <rect x="116" y="118" width="48" height="34" rx="3" fill="url(#furnaceGlow)" filter="url(#bossGlow)"/>
+    <line x1="126" y1="116" x2="126" y2="154" stroke="#0f172a" stroke-width="3.5"/>
+    <line x1="140" y1="116" x2="140" y2="154" stroke="#0f172a" stroke-width="3.5"/>
+    <line x1="154" y1="116" x2="154" y2="154" stroke="#0f172a" stroke-width="3.5"/>
+  </g>
+
+  <!-- Boss Head / Armored Visor -->
+  <polygon points="116,56 164,56 170,84 110,84" fill="url(#titanSteel)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="122,66 158,66 154,76 126,76" fill="#0f172a"/>
+  <polygon points="124,68 156,68 152,74 128,74" fill="#ef4444" filter="url(#bossGlow)"/>
+  <polygon points="134,56 146,56 142,46 138,46" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- Left Arm: Belt-Fed Rotary Minigun -->
+  <g id="left-minigun-arm">
+    <polygon points="34,76 80,74 78,122 30,118" fill="url(#titanCrimson)" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- Ammo Belt -->
+    <path d="M78,128 Q56,142 52,162" fill="none" stroke="url(#brassTrim)" stroke-width="8" stroke-dasharray="4 3"/>
+    <rect x="24" y="118" width="44" height="36" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- 4-barrel minigun -->
+    <rect x="28" y="154" width="7" height="44" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="37" y="154" width="7" height="46" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="46" y="154" width="7" height="46" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="55" y="154" width="7" height="44" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="26" y="186" width="38" height="7" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+
+  <!-- Right Arm: Heavy Twin Autocannon -->
+  <g id="right-autocannon-arm">
+    <polygon points="246,76 200,74 202,122 250,118" fill="url(#titanCrimson)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="212" y="118" width="44" height="36" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="218" y="154" width="13" height="44" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="237" y="154" width="13" height="44" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="216" y="190" width="17" height="7" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="235" y="190" width="17" height="7" fill="url(#brassTrim)" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+</svg>

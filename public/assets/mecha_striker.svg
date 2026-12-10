@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="steelBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="45%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="crimsonArmor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="barrelMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Twin 12-Tube Shoulder Missile Pods -->
+  <g id="missile-pods">
+    <!-- Left Pod -->
+    <g transform="translate(30, 18)">
+      <rect x="0" y="0" width="54" height="46" rx="5" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="4" y="4" width="46" height="38" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <!-- 4x3 missile tubes -->
+      <circle cx="12" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="12" cy="12" r="2.6" fill="#ef4444"/>
+      <circle cx="23" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="23" cy="12" r="2.6" fill="#ef4444"/>
+      <circle cx="34" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="34" cy="12" r="2.6" fill="#ef4444"/>
+      <circle cx="44" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="44" cy="12" r="2.6" fill="#ef4444"/>
+
+      <circle cx="12" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="12" cy="23" r="2.6" fill="#f97316"/>
+      <circle cx="23" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="23" cy="23" r="2.6" fill="#ef4444"/>
+      <circle cx="34" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="34" cy="23" r="2.6" fill="#ef4444"/>
+      <circle cx="44" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="44" cy="23" r="2.6" fill="#f97316"/>
+
+      <circle cx="12" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="12" cy="34" r="2.6" fill="#ef4444"/>
+      <circle cx="23" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="23" cy="34" r="2.6" fill="#f97316"/>
+      <circle cx="34" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="34" cy="34" r="2.6" fill="#ef4444"/>
+      <circle cx="44" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="44" cy="34" r="2.6" fill="#ef4444"/>
+    </g>
+
+    <!-- Right Pod -->
+    <g transform="translate(172, 18)">
+      <rect x="0" y="0" width="54" height="46" rx="5" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="4" y="4" width="46" height="38" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <circle cx="10" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="10" cy="12" r="2.6" fill="#ef4444"/>
+      <circle cx="21" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="21" cy="12" r="2.6" fill="#f97316"/>
+      <circle cx="32" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="32" cy="12" r="2.6" fill="#ef4444"/>
+      <circle cx="43" cy="12" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="43" cy="12" r="2.6" fill="#ef4444"/>
+
+      <circle cx="10" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="10" cy="23" r="2.6" fill="#f97316"/>
+      <circle cx="21" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="21" cy="23" r="2.6" fill="#ef4444"/>
+      <circle cx="32" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="32" cy="23" r="2.6" fill="#f97316"/>
+      <circle cx="43" cy="23" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="43" cy="23" r="2.6" fill="#ef4444"/>
+
+      <circle cx="10" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="10" cy="34" r="2.6" fill="#ef4444"/>
+      <circle cx="21" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="21" cy="34" r="2.6" fill="#ef4444"/>
+      <circle cx="32" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="32" cy="34" r="2.6" fill="#ef4444"/>
+      <circle cx="43" cy="34" r="4.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+      <circle cx="43" cy="34" r="2.6" fill="#f97316"/>
+    </g>
+  </g>
+
+  <!-- Braced Leg Struts -->
+  <g id="legs">
+    <!-- Left Leg -->
+    <polygon points="82,158 108,158 96,216 66,216" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="74,174 102,174 96,198 68,198" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2"/>
+    <line x1="78" y1="186" x2="96" y2="186" stroke="#fde047" stroke-width="2"/>
+    <!-- Left Foot & Stabilizer -->
+    <polygon points="56,214 104,214 110,236 46,236" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="46,226 62,218 62,236 40,236" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <rect x="64" y="220" width="38" height="10" rx="2" fill="#1e293b"/>
+
+    <!-- Right Leg -->
+    <polygon points="148,158 174,158 190,216 160,216" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="154,174 182,174 188,198 160,198" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2"/>
+    <line x1="160" y1="186" x2="178" y2="186" stroke="#fde047" stroke-width="2"/>
+    <!-- Right Foot & Stabilizer -->
+    <polygon points="152,214 200,214 210,236 146,236" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="210,226 194,218 194,236 216,236" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <rect x="154" y="220" width="38" height="10" rx="2" fill="#1e293b"/>
+  </g>
+
+  <!-- Pelvis & Hydraulic Waist -->
+  <polygon points="94,142 162,142 152,166 104,166" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="116,144 140,144 134,168 122,168" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2"/>
+  <rect x="104" y="130" width="48" height="14" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  <line x1="112" y1="130" x2="112" y2="144" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="144" y1="130" x2="144" y2="144" stroke="#94a3b8" stroke-width="2"/>
+
+  <!-- Torso Armor -->
+  <polygon points="78,76 178,76 164,132 92,132" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="86,82 170,82 158,124 98,124" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2"/>
+  <!-- Gold Chest Chevron -->
+  <polygon points="96,86 128,104 160,86 154,96 128,112 102,96" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Arc Core -->
+  <circle cx="128" cy="106" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="128" cy="106" r="10" fill="url(#coreGlow)" filter="url(#glow)"/>
+  <circle cx="128" cy="106" r="4.5" fill="#e0f2fe"/>
+
+  <!-- Head / Sensor Dome -->
+  <polygon points="108,52 148,52 154,76 102,76" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="112,60 144,60 140,70 116,70" fill="#0f172a"/>
+  <polygon points="115,62 141,62 138,68 118,68" fill="#38bdf8" filter="url(#glow)"/>
+  <line x1="114" y1="52" x2="110" y2="38" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="110" cy="36" r="2.5" fill="#ef4444"/>
+
+  <!-- Spiked Pauldrons -->
+  <g id="pauldrons">
+    <!-- Left Pauldron -->
+    <polygon points="44,66 86,62 90,104 42,102" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="44,66 64,54 70,64" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="62,64 78,50 84,62" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="42,78 24,72 42,92" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+    <!-- Right Pauldron -->
+    <polygon points="212,66 170,62 166,104 214,102" fill="url(#crimsonArmor)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="212,66 192,54 186,64" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="194,64 178,50 172,62" fill="url(#goldTrim)" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="214,78 232,72 214,92" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+  </g>
+
+  <!-- Dual Wrist Autocannons -->
+  <g id="autocannons">
+    <!-- Left Arm & Twin Barrels -->
+    <rect x="40" y="102" width="32" height="34" rx="5" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="34" y="132" width="38" height="22" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="38" y="152" width="10" height="36" rx="2" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="54" y="152" width="10" height="36" rx="2" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="36" y="182" width="14" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="52" y="182" width="14" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+
+    <!-- Right Arm & Twin Barrels -->
+    <rect x="184" y="102" width="32" height="34" rx="5" fill="url(#steelBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="184" y="132" width="38" height="22" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="192" y="152" width="10" height="36" rx="2" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="208" y="152" width="10" height="36" rx="2" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="190" y="182" width="14" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="206" y="182" width="14" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+</svg>

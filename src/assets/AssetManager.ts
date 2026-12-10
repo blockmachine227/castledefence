@@ -64,6 +64,12 @@ export type SpriteKey =
   | 'necro_gargoyle'
   | 'necro_overlord'
   | 'necro_banshee'
+  | 'mecha_scout'
+  | 'mecha_tank'
+  | 'mecha_sniper'
+  | 'mecha_striker'
+  | 'mecha_drone'
+  | 'mecha_overlord'
   | 'du_bullet';
 
 interface SpriteManifestEntry {
@@ -350,6 +356,30 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   necro_banshee: {
     localPath: 'assets/necro_banshee.svg',
     onlineFallbackUrl: iconify('ghost', '#67e8f9'),
+  },
+  mecha_scout: {
+    localPath: 'assets/mecha_scout.svg',
+    onlineFallbackUrl: iconify('robot', '#38bdf8'),
+  },
+  mecha_tank: {
+    localPath: 'assets/mecha_tank.svg',
+    onlineFallbackUrl: iconify('robot-industrial', '#eab308'),
+  },
+  mecha_sniper: {
+    localPath: 'assets/mecha_sniper.svg',
+    onlineFallbackUrl: iconify('target', '#ef4444'),
+  },
+  mecha_striker: {
+    localPath: 'assets/mecha_striker.svg',
+    onlineFallbackUrl: iconify('robot-angry', '#f97316'),
+  },
+  mecha_drone: {
+    localPath: 'assets/mecha_drone.svg',
+    onlineFallbackUrl: iconify('drone', '#38bdf8'),
+  },
+  mecha_overlord: {
+    localPath: 'assets/mecha_overlord.svg',
+    onlineFallbackUrl: iconify('robot-dead', '#dc2626'),
   },
 };
 
