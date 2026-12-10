@@ -1702,20 +1702,22 @@ export class UIController {
               ${chosenPortrait ? `<img src="${chosenPortrait.src}" alt="${chosen.name}" class="hero-detail-img" />` : chosen.roleLabel}
             </div>
             <div class="hero-detail-identity">
-              <div class="hero-identity-top">
-                <span class="hero-role-pill" style="background:${chosen.color}28;border-color:${chosen.color};color:${chosen.accentColor}">${chosen.roleLabel}</span>
-                <span class="hero-detail-title">${chosen.title}</span>
+              <div class="hero-identity-header">
+                <div class="hero-identity-top">
+                  <span class="hero-role-pill" style="background:${chosen.color}28;border-color:${chosen.color};color:${chosen.accentColor}">${chosen.roleLabel}</span>
+                  <span class="hero-detail-title">${chosen.title}</span>
+                </div>
+                <div class="hero-detail-name">${chosen.name}</div>
               </div>
-              <div class="hero-detail-name">${chosen.name}</div>
+              <div class="stats-grid compact">
+                <div class="stat-box"><span>체력 / 재생</span><strong>${cs.maxHp} (+${cs.hpRegenPerSec}/s)</strong></div>
+                <div class="stat-box"><span>마나 / 재생</span><strong>${cs.maxMp ?? 160} (+${(cs.mpRegenPerSec ?? 6).toFixed(1)}/s)</strong></div>
+                <div class="stat-box"><span>공격 (${dmgTypeLabel})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
+                <div class="stat-box"><span>공격 속도</span><strong>${cs.attackInterval.toFixed(2)}s (${aps}/s)</strong></div>
+                <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(cs.armor * 100)}% / ${Math.round(cs.magicResist * 100)}%</strong></div>
+                <div class="stat-box"><span>사거리 / 저지</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel} · ${cs.blockCapacity}명</strong></div>
+              </div>
             </div>
-          </div>
-          <div class="stats-grid compact">
-            <div class="stat-box"><span>체력 / 초당 재생</span><strong>${cs.maxHp} (+${cs.hpRegenPerSec}/s)</strong></div>
-            <div class="stat-box"><span>마나 / 초당 재생</span><strong>${cs.maxMp ?? 160} (+${(cs.mpRegenPerSec ?? 6).toFixed(1)}/s)</strong></div>
-            <div class="stat-box"><span>공격력 (${dmgTypeLabel})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
-            <div class="stat-box"><span>공격 속도</span><strong>${cs.attackInterval.toFixed(2)}s (${aps}회/s)</strong></div>
-            <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(cs.armor * 100)}% / ${Math.round(cs.magicResist * 100)}%</strong></div>
-            <div class="stat-box"><span>사거리 / 타격 / 저지</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel} · ${cs.blockCapacity}명</strong></div>
           </div>
         </div>
         <div class="hero-detail-skills">
@@ -1779,9 +1781,7 @@ export class UIController {
     };
     const mapCardsHtml = MAP_LIST.map((m, idx) => {
       const stageNum = idx + 1;
-      const diffPct = (stageNum - 1) * 5;
       const isLocked = false;
-      const isCleared = stageNum < state.unlockedStage;
       const isSelected = m.id === chosenMap.id;
       const meta = mapMeta[m.id] ?? {
         badge: '무한 전장',
@@ -1832,12 +1832,6 @@ export class UIController {
           </div>
           <div class="map-card-body">
             <div class="map-card-title">${isLocked ? `🔒 ${m.name}` : m.name}</div>
-            <div class="map-card-desc">${isLocked ? `STAGE ${stageNum - 1} 클리어 시 해금 · 난이도 +${diffPct}%` : meta.desc}</div>
-            <div class="map-card-chips">
-              <span class="badge">난이도 +${diffPct}%</span>
-              ${isCleared ? `<span class="badge tier4">✅ CLEAR</span>` : ''}
-              <span class="badge">스팟 ${m.buildNodes.length}</span>
-            </div>
           </div>
         </div>
       `;
