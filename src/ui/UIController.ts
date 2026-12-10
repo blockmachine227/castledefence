@@ -1773,7 +1773,7 @@ export class UIController {
       cursed_necropolis: {
         badge: '2.5D 네크로폴리스',
         themeColor: '#c084fc',
-        desc: '출구 2 · 입구 2 · 타워 스팟 22개 · 스틱스 독강 & 언데드 군단',
+        desc: '출구 2 · 입구 2 · 타워 스팟 20개 · 언데드 군단',
         previewBg: 'linear-gradient(135deg, #140f1d 0%, #4c1d95 55%, #10b981 100%)',
       },
     };
