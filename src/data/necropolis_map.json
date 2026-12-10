@@ -14,7 +14,7 @@
     { "x": 1488, "y": 645 }
   ],
   "spawnPortals": [
-    { "id": "portal_north", "name": "북쪽 납골당 입구", "position": { "x": 290, "y": 145 } },
+    { "id": "portal_north", "name": "북쪽 납골당 입구", "position": { "x": 140, "y": 95 } },
     { "id": "portal_south", "name": "서남 망자의 무덤", "position": { "x": 56, "y": 580 } }
   ],
   "chokePoint": { "id": "necropolis_altar", "label": "남동 망령의 제단", "position": { "x": 830, "y": 430 }, "radius": 58 },
@@ -37,7 +37,7 @@
       "name": "북부 납골당 직통로",
       "color": "#a855f7",
       "waypoints": [
-        { "x": 290, "y": 145 },
+        { "x": 140, "y": 95 },
         { "x": 380, "y": 140 },
         { "x": 560, "y": 195 },
         { "x": 920, "y": 230 },
@@ -50,7 +50,7 @@
       "name": "서부→남동연결로→북동",
       "color": "#c084fc",
       "waypoints": [
-        { "x": 290, "y": 145 },
+        { "x": 140, "y": 95 },
         { "x": 270, "y": 240 },
         { "x": 345, "y": 355 },
         { "x": 650, "y": 395 },
@@ -94,7 +94,7 @@
     }
   ],
   "buildNodes": [
-    { "id": "nc_1", "label": "북쪽 묘석", "position": { "x": 285, "y": 55 } },
+    { "id": "nc_1", "label": "북쪽 묘석", "position": { "x": 435, "y": 105 } },
     { "id": "nc_2", "label": "북부 강변", "position": { "x": 485, "y": 265 } },
     { "id": "nc_3", "label": "북부 내측", "position": { "x": 345, "y": 240 } },
     { "id": "nc_4", "label": "서부 교차 남", "position": { "x": 290, "y": 530 } },
