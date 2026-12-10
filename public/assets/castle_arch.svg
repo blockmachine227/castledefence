@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 125 710 770" width="710" height="770">
+  <defs>
+    <linearGradient id="limestoneFront" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#f8f2e4"/>
+      <stop offset="55%" stop-color="#ede2cb"/>
+      <stop offset="100%" stop-color="#d9cbb0"/>
+    </linearGradient>
+    <linearGradient id="limestoneSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbbba0"/>
+      <stop offset="100%" stop-color="#a8977c"/>
+    </linearGradient>
+    <linearGradient id="vaultShadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6e5e46"/>
+      <stop offset="60%" stop-color="#473b2a"/>
+      <stop offset="100%" stop-color="#221b12"/>
+    </linearGradient>
+    <linearGradient id="corniceShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f0e1"/>
+      <stop offset="50%" stop-color="#cbb99b"/>
+      <stop offset="100%" stop-color="#877559"/>
+    </linearGradient>
+    <linearGradient id="deepPass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3c3123"/>
+      <stop offset="55%" stop-color="#1a140d"/>
+      <stop offset="100%" stop-color="#0b0805"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Plinth & Stepped Platform -->
+  <polygon points="128,872 712,866 822,852 824,864 712,882 128,885" fill="#d8cab0" stroke="#2d2419" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="134,865 712,858 814,845 712,866 134,872" fill="#f5eee0" stroke="#2d2419" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Rear Inner Pier & Distant Side Arch visible through main vault -->
+  <path d="M 326,565 L 486,545 L 486,862 L 326,864 Z" fill="url(#deepPass)"/>
+  <!-- Inner rear left jamb & distant arch -->
+  <polygon points="354,578 446,566 446,858 354,860" fill="#8f7e63" stroke="#2d2419" stroke-width="1.6"/>
+  <path d="M 372,859 L 372,728 C 372,684 422,676 422,720 L 422,858 Z" fill="#c9b89b" stroke="#2d2419" stroke-width="1.6"/>
+  <path d="M 380,859 L 380,732 C 380,695 415,690 415,725 L 415,858 Z" fill="#6b5c46" stroke="#2d2419" stroke-width="1.2"/>
+  <path d="M 380,750 L 415,746 M 380,790 L 415,786 M 380,828 L 415,824" stroke="#2d2419" stroke-width="1.1"/>
+  <!-- Deep dark opening on right side of inner arch -->
+  <path d="M 446,552 C 476,554 494,585 494,630 L 494,862 L 446,860 Z" fill="#0d0a07"/>
+
+  <!-- Coffered Barrel Vault inside Main Arch -->
+  <path d="M 306,576 C 306,472 486,456 486,565 L 444,574 C 444,500 342,512 342,584 Z" fill="url(#vaultShadow)" stroke="#2d2419" stroke-width="2"/>
+  <!-- Vault Coffer Grid (perspective arcs & ribs) -->
+  <g stroke="#2a2116" stroke-width="1.3" fill="none">
+    <path d="M 322,576 C 322,488 468,476 468,568"/>
+    <path d="M 334,580 C 334,500 456,490 456,572"/>
+    <line x1="348" y1="504" x2="368" y2="528"/>
+    <line x1="378" y1="484" x2="394" y2="512"/>
+    <line x1="412" y1="478" x2="420" y2="508"/>
+    <line x1="444" y1="488" x2="444" y2="518"/>
+    <line x1="468" y1="512" x2="458" y2="536"/>
+  </g>
+  <!-- Coffer Rosette Highlights -->
+  <g fill="#dfd2b8" stroke="#3d3121" stroke-width="0.9">
+    <ellipse cx="352" cy="526" rx="5" ry="7" transform="rotate(-24 352 526)"/>
+    <ellipse cx="378" cy="505" rx="6" ry="7" transform="rotate(-10 378 505)"/>
+    <ellipse cx="408" cy="498" rx="6" ry="7"/>
+    <ellipse cx="436" cy="505" rx="5.5" ry="7" transform="rotate(14 436 505)"/>
+    <ellipse cx="456" cy="526" rx="5" ry="6.5" transform="rotate(28 456 526)"/>
+  </g>
+
+  <!-- Main Front Facade Body (Left & Right Piers + Upper Arch Wall) -->
+  <path d="
+    M 176,412 L 706,388 L 706,858 L 498,860
+    L 498,580 C 498,468 312,480 312,590 L 312,862
+    L 176,864 Z
+  " fill="url(#limestoneFront)" stroke="#2d2419" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Right Side Receding Facade -->
+  <path d="
+    M 706,388 L 788,412 L 788,844 L 706,858 Z
+  " fill="url(#limestoneSide)" stroke="#2d2419" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Side Arch Opening -->
+  <path d="M 718,854 L 718,645 C 718,572 778,568 778,640 L 778,846 Z" fill="#3a2f21" stroke="#2d2419" stroke-width="2"/>
+  <path d="M 728,852 L 728,648 C 728,588 766,584 766,644 L 766,848 Z" fill="#17120c"/>
+  <path d="M 718,645 C 718,572 778,568 778,640" fill="none" stroke="#e8dcc4" stroke-width="4"/>
+  <path d="M 718,645 C 718,572 778,568 778,640" fill="none" stroke="#2d2419" stroke-width="1.6"/>
+  <!-- Side Wall Relief Panel -->
+  <polygon points="718,452 778,466 778,518 718,506" fill="#dfd2b8" stroke="#2d2419" stroke-width="1.6"/>
+  <path d="M 724,498 Q 736,472 746,496 Q 756,474 768,504" fill="none" stroke="#5c4d38" stroke-width="2"/>
+
+  <!-- Inner Arch Jambs (Left & Right) with Battle Inscriptions -->
+  <polygon points="312,590 338,586 338,858 312,862" fill="#e0d3ba" stroke="#2d2419" stroke-width="1.8"/>
+  <polygon points="484,578 498,580 498,860 484,858" fill="#baa98c" stroke="#2d2419" stroke-width="1.8"/>
+  <!-- Inscription lines on left jamb -->
+  <g stroke="#5c4d38" stroke-width="1.3">
+    <line x1="319" y1="620" x2="332" y2="619"/><line x1="319" y1="630" x2="332" y2="629"/>
+    <line x1="319" y1="640" x2="332" y2="639"/><line x1="319" y1="650" x2="332" y2="649"/>
+    <line x1="319" y1="660" x2="332" y2="659"/><line x1="319" y1="670" x2="332" y2="669"/>
+    <line x1="319" y1="680" x2="332" y2="679"/><line x1="319" y1="690" x2="332" y2="689"/>
+    <line x1="319" y1="700" x2="332" y2="699"/><line x1="319" y1="710" x2="332" y2="709"/>
+    <line x1="319" y1="720" x2="332" y2="719"/><line x1="319" y1="730" x2="332" y2="729"/>
+    <line x1="319" y1="740" x2="332" y2="739"/><line x1="319" y1="750" x2="332" y2="749"/>
+  </g>
+
+  <!-- Central Arch Outer Archivolt Molding & Keystone -->
+  <path d="M 304,592 C 304,460 506,448 506,580" fill="none" stroke="#2d2419" stroke-width="10"/>
+  <path d="M 304,592 C 304,460 506,448 506,580" fill="none" stroke="#f5eee0" stroke-width="6.5"/>
+  <path d="M 310,592 C 310,470 499,458 499,580" fill="none" stroke="#8a785d" stroke-width="2"/>
+  <!-- Keystone -->
+  <polygon points="396,466 416,464 413,492 399,494" fill="#f7f0e1" stroke="#2d2419" stroke-width="1.8"/>
+
+  <!-- Spandrel Winged Fame Reliefs (Above Left & Right of Arch) -->
+  <g fill="#b5a385" stroke="#2d2419" stroke-width="1.2">
+    <path d="M 316,496 Q 344,474 366,474 Q 348,494 328,512 Z"/>
+    <path d="M 494,484 Q 466,464 442,466 Q 462,486 482,502 Z"/>
+  </g>
+
+  <!-- Mid-Height Horizontal Pier Cornices (Imposts) -->
+  <polygon points="168,600 314,592 314,610 168,616" fill="url(#corniceShade)" stroke="#2d2419" stroke-width="1.8"/>
+  <polygon points="496,582 710,574 710,594 496,600" fill="url(#corniceShade)" stroke="#2d2419" stroke-width="1.8"/>
+  <polygon points="710,574 792,584 792,598 710,594" fill="#9c8a6e" stroke="#2d2419" stroke-width="1.6"/>
+
+  <!-- Upper Pier Framed Relief Panels -->
+  <!-- Left Upper Panel -->
+  <rect x="192" y="486" width="96" height="68" fill="#f3ebd8" stroke="#2d2419" stroke-width="2" transform="skewY(-2.5)"/>
+  <rect x="200" y="494" width="80" height="52" fill="#d9cbb0" stroke="#2d2419" stroke-width="1.4" transform="skewY(-2.5)"/>
+  <path d="M 208,526 Q 222,494 234,524 Q 248,492 260,522 Q 268,498 274,524" fill="none" stroke="#3c3020" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Right Upper Panel -->
+  <polygon points="526,456 672,446 672,526 526,534" fill="#f3ebd8" stroke="#2d2419" stroke-width="2"/>
+  <polygon points="535,465 663,456 663,517 535,525" fill="#d9cbb0" stroke="#2d2419" stroke-width="1.4"/>
+  <path d="M 545,512 Q 560,470 578,510 Q 596,466 616,508 Q 634,468 652,506" fill="none" stroke="#3c3020" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Lower Pier Base Plinths -->
+  <polygon points="166,832 320,828 320,862 166,865" fill="#dfd2b8" stroke="#2d2419" stroke-width="2"/>
+  <polygon points="494,824 712,820 712,858 494,860" fill="#dfd2b8" stroke="#2d2419" stroke-width="2"/>
+  <polygon points="712,820 792,814 792,844 712,858" fill="#a8977c" stroke="#2d2419" stroke-width="1.8"/>
+
+  <!-- Lower Pier Sculptural Relief Groups (High-Relief Statues on Pedestals) -->
+  <!-- Left Pier Pedestal & Sculpture ("Le Triomphe") -->
+  <polygon points="196,772 280,768 286,784 190,788" fill="#e8dcc4" stroke="#2d2419" stroke-width="1.8"/>
+  <g fill="#f2e8d5" stroke="#2d2419" stroke-width="1.6" stroke-linejoin="round">
+    <!-- Winged Victory & classical figures -->
+    <path d="M 218,770 L 214,724 L 228,708 L 244,724 L 240,770 Z"/>
+    <path d="M 224,708 Q 204,672 232,650 Q 252,664 242,704 Z"/>
+    <path d="M 236,668 Q 262,644 274,668 Q 256,684 240,688 Z"/>
+    <path d="M 200,770 L 204,734 L 218,742 L 214,770 Z"/>
+    <path d="M 244,770 L 250,722 L 266,736 L 262,770 Z"/>
+  </g>
+  <!-- Deep shadow accents on left sculpture -->
+  <g fill="#5c4d38">
+    <path d="M 232,718 L 242,724 L 238,768 L 230,768 Z"/>
+    <path d="M 254,734 L 264,738 L 260,768 L 252,768 Z"/>
+  </g>
+
+  <!-- Right Pier Pedestal & Sculpture ("La Marseillaise") -->
+  <polygon points="532,764 656,758 664,776 524,782" fill="#e8dcc4" stroke="#2d2419" stroke-width="1.8"/>
+  <g fill="#f2e8d5" stroke="#2d2419" stroke-width="1.6" stroke-linejoin="round">
+    <!-- Winged Genius of Liberty at top -->
+    <path d="M 588,682 Q 558,632 586,612 Q 612,626 602,676 Z"/>
+    <path d="M 596,634 Q 638,608 656,634 Q 632,656 602,660 Z"/>
+    <path d="M 576,650 L 530,636 L 548,660 L 580,670 Z"/>
+    <!-- Warriors below -->
+    <path d="M 552,762 L 558,704 L 578,694 L 584,762 Z"/>
+    <path d="M 586,762 L 592,690 L 614,704 L 612,760 Z"/>
+    <path d="M 616,760 L 626,708 L 642,726 L 636,758 Z"/>
+  </g>
+  <!-- Deep shadow accents on right sculpture -->
+  <g fill="#4a3d2b">
+    <path d="M 598,696 L 612,704 L 608,758 L 596,758 Z"/>
+    <path d="M 564,708 L 576,700 L 574,760 L 562,760 Z"/>
+    <path d="M 628,714 L 640,726 L 634,756 L 624,756 Z"/>
+  </g>
+
+  <!-- Main Entablature: Lower Architrave + Grand Frieze + Projecting Cornice -->
+  <!-- Architrave -->
+  <polygon points="164,398 714,368 796,396 714,388 164,414" fill="#e5d9c0" stroke="#2d2419" stroke-width="2"/>
+  <!-- Grand Frieze Band -->
+  <polygon points="160,360 716,326 716,370 160,400" fill="#d9cbb0" stroke="#2d2419" stroke-width="2"/>
+  <polygon points="716,326 802,358 802,396 716,370" fill="#a8977c" stroke="#2d2419" stroke-width="1.8"/>
+  <!-- Frieze Relief Texture (continuous carved march) -->
+  <path d="M 170,390 L 708,358 M 170,378 Q 184,366 196,382 Q 210,364 224,380 Q 238,362 252,378 Q 266,360 280,376 Q 294,358 308,374 Q 322,356 336,372 Q 350,354 364,370 Q 378,352 392,368 Q 406,350 420,366 Q 434,348 448,364 Q 462,346 476,362 Q 490,344 504,360 Q 518,342 532,358 Q 546,340 560,356 Q 574,338 588,354 Q 602,336 616,352 Q 630,334 644,350 Q 658,332 672,348 Q 686,330 704,346" fill="none" stroke="#5c4d38" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Bold Projecting Main Cornice -->
+  <polygon points="140,342 722,304 820,340 716,328 148,362" fill="#877559" stroke="#2d2419" stroke-width="2"/>
+  <polygon points="136,326 724,284 824,324 722,304 140,342" fill="#f7f0e1" stroke="#2d2419" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Dentil / Modillion Brackets under Main Cornice -->
+  <g stroke="#2d2419" stroke-width="1.3">
+    <line x1="168" y1="342" x2="168" y2="356"/><line x1="196" y1="340" x2="196" y2="354"/>
+    <line x1="224" y1="338" x2="224" y2="352"/><line x1="252" y1="336" x2="252" y2="350"/>
+    <line x1="280" y1="334" x2="280" y2="348"/><line x1="308" y1="332" x2="308" y2="346"/>
+    <line x1="336" y1="330" x2="336" y2="344"/><line x1="364" y1="328" x2="364" y2="342"/>
+    <line x1="392" y1="326" x2="392" y2="340"/><line x1="420" y1="324" x2="420" y2="338"/>
+    <line x1="448" y1="322" x2="448" y2="336"/><line x1="476" y1="320" x2="476" y2="334"/>
+    <line x1="504" y1="318" x2="504" y2="332"/><line x1="532" y1="316" x2="532" y2="330"/>
+    <line x1="560" y1="314" x2="560" y2="328"/><line x1="588" y1="312" x2="588" y2="326"/>
+    <line x1="616" y1="310" x2="616" y2="324"/><line x1="644" y1="308" x2="644" y2="322"/>
+    <line x1="672" y1="306" x2="672" y2="320"/><line x1="700" y1="304" x2="700" y2="318"/>
+  </g>
+
+  <!-- Attic Story (Above Main Cornice) -->
+  <!-- Front Attic Wall -->
+  <polygon points="164,232 710,180 710,285 164,324" fill="url(#limestoneFront)" stroke="#2d2419" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Side Attic Wall -->
+  <polygon points="710,180 794,218 794,312 710,285" fill="url(#limestoneSide)" stroke="#2d2419" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Attic Bays: Pilasters & 11 Front Circular Shields + 3 Side Shields -->
+  <g stroke="#2d2419" stroke-width="1.5">
+    <!-- Front Pilasters & Shields -->
+    <line x1="214" y1="227" x2="214" y2="320"/><circle cx="190" cy="276" r="13" fill="#e8dcc4"/>
+    <line x1="264" y1="222" x2="264" y2="316"/><circle cx="240" cy="272" r="13.5" fill="#e8dcc4"/>
+    <line x1="314" y1="217" x2="314" y2="312"/><circle cx="290" cy="268" r="14" fill="#e8dcc4"/>
+    <line x1="364" y1="212" x2="364" y2="309"/><circle cx="340" cy="264" r="14" fill="#e8dcc4"/>
+    <line x1="414" y1="208" x2="414" y2="305"/><circle cx="390" cy="260" r="14.5" fill="#e8dcc4"/>
+    <line x1="464" y1="203" x2="464" y2="302"/><circle cx="440" cy="256" r="14.5" fill="#e8dcc4"/>
+    <line x1="514" y1="198" x2="514" y2="298"/><circle cx="490" cy="252" r="14.5" fill="#e8dcc4"/>
+    <line x1="564" y1="194" x2="564" y2="295"/><circle cx="540" cy="248" r="14.5" fill="#e8dcc4"/>
+    <line x1="614" y1="189" x2="614" y2="292"/><circle cx="590" cy="244" r="14" fill="#e8dcc4"/>
+    <line x1="664" y1="184" x2="664" y2="288"/><circle cx="640" cy="240" r="14" fill="#e8dcc4"/>
+    <circle cx="688" cy="236" r="13.5" fill="#e8dcc4"/>
+    <!-- Side Pilasters & Shields -->
+    <line x1="738" y1="193" x2="738" y2="294"/><ellipse cx="724" cy="242" rx="7" ry="13" fill="#cfc0a5"/>
+    <line x1="766" y1="205" x2="766" y2="303"/><ellipse cx="752" cy="252" rx="6.5" ry="12.5" fill="#cfc0a5"/>
+    <ellipse cx="780" cy="262" rx="6" ry="12" fill="#cfc0a5"/>
+  </g>
+
+  <!-- Attic Top Cornice & Acroteria Cresting -->
+  <polygon points="154,218 712,164 800,204 710,180 164,232" fill="#f7f0e1" stroke="#2d2419" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="160,206 710,152 794,192 712,164 154,218" fill="#d9cbb0" stroke="#2d2419" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Top Ornate Acroteria Scallops -->
+  <path d="M 164,204 Q 186,192 208,200 Q 230,188 252,196 Q 274,184 296,192 Q 318,180 340,188 Q 362,176 384,184 Q 406,172 428,180 Q 450,168 472,176 Q 494,164 516,172 Q 538,160 560,168 Q 582,156 604,164 Q 626,152 648,160 Q 670,148 692,156 L 710,150" fill="none" stroke="#2d2419" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Perimeter Stone Bollards & Chains -->
+  <g fill="#cfc0a5" stroke="#2d2419" stroke-width="1.3">
+    <rect x="142" y="852" width="10" height="16" rx="1"/>
+    <rect x="190" y="851" width="10" height="16" rx="1"/>
+    <rect x="240" y="850" width="10" height="16" rx="1"/>
+    <rect x="290" y="849" width="10" height="16" rx="1"/>
+    <rect x="345" y="848" width="9" height="15" rx="1"/>
+    <rect x="405" y="847" width="9" height="15" rx="1"/>
+    <rect x="465" y="846" width="9" height="15" rx="1"/>
+    <rect x="520" y="846" width="10" height="16" rx="1"/>
+    <rect x="572" y="845" width="10" height="16" rx="1"/>
+    <rect x="624" y="844" width="10" height="16" rx="1"/>
+    <rect x="676" y="843" width="10" height="16" rx="1"/>
+    <rect x="728" y="840" width="10" height="15" rx="1"/>
+    <rect x="774" y="836" width="9" height="14" rx="1"/>
+    <rect x="808" y="832" width="8" height="13" rx="1"/>
+  </g>
+  <path d="M 152,858 Q 171,864 190,857 Q 215,863 240,856 Q 265,862 290,855 Q 317,861 345,854 M 530,852 Q 551,858 572,851 Q 598,857 624,850 Q 650,856 676,849 Q 702,855 728,846 Q 751,850 774,842" fill="none" stroke="#4a3e2c" stroke-width="1.3"/>
+</svg>

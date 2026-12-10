@@ -303,7 +303,7 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
     onlineFallbackUrl: iconify('bullet', '#84cc16'),
   },
   castle: {
-    localPath: 'assets/castle.png',
+    localPath: 'assets/castle_arch.svg',
     onlineFallbackUrl: iconify('castle', '#bfdbfe'),
   },
 };
