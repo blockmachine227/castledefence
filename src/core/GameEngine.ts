@@ -147,18 +147,13 @@ export class GameEngine {
 
     const playerId = this.state?.playerId ?? getCurrentPlayerId();
     const cachedPlayer = playerId ? getCachedPlayer(playerId) : null;
-    const stageIndex = this.getStageNumber(mapCfg.id);
     const unlockedStage = Math.min(
       MAP_LIST.length,
       Math.max(this.getUnlockedStage(), cachedPlayer?.unlockedStage ?? 1),
     );
     const playerHighScore = Math.max(this.state?.playerHighScore ?? 0, cachedPlayer?.highScore ?? 0);
-    const safeMapCfg =
-      stageIndex > unlockedStage ? MAP_LIST[Math.max(0, unlockedStage - 1)] ?? mapCfg : mapCfg;
+    const safeMapCfg = mapCfg;
     const safeStageIndex = this.getStageNumber(safeMapCfg.id);
-    if (safeMapCfg.id !== mapCfg.id) {
-      this.pathSystem = new PathSystem(safeMapCfg);
-    }
     const stageDifficultyMult = Number((1 + (safeStageIndex - 1) * 0.05).toFixed(2));
 
     return {
@@ -622,14 +617,6 @@ export class GameEngine {
     } catch {
       // ignore storage errors
     }
-    if (this.state.stageIndex > safeUnlocked) {
-      const fallbackMap = MAP_LIST[Math.max(0, safeUnlocked - 1)] ?? MAP_CONFIG;
-      this.state.selectedMapId = fallbackMap.id;
-      this.state.map = fallbackMap;
-      this.state.stageIndex = safeUnlocked;
-      this.state.stageDifficultyMult = Number((1 + (safeUnlocked - 1) * 0.05).toFixed(2));
-      this.pathSystem = new PathSystem(fallbackMap);
-    }
     this.emit();
   }
 
@@ -648,7 +635,6 @@ export class GameEngine {
     const mapCfg = MAP_BY_ID[mapId];
     if (!mapCfg) return;
     const stageNum = this.getStageNumber(mapCfg.id);
-    if (stageNum > this.getUnlockedStage()) return;
     this.state.selectedMapId = mapCfg.id;
     this.state.map = mapCfg;
     this.state.stageIndex = stageNum;

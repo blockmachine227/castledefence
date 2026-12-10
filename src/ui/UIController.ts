@@ -1780,7 +1780,7 @@ export class UIController {
     const mapCardsHtml = MAP_LIST.map((m, idx) => {
       const stageNum = idx + 1;
       const diffPct = (stageNum - 1) * 5;
-      const isLocked = stageNum > state.unlockedStage;
+      const isLocked = false;
       const isCleared = stageNum < state.unlockedStage;
       const isSelected = m.id === chosenMap.id;
       const meta = mapMeta[m.id] ?? {
