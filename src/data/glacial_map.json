@@ -108,7 +108,7 @@
     }
   ],
   "buildNodes": [
-    { "id": "fg_1", "label": "북서 빙벽", "position": { "x": 175, "y": 48 } },
+    { "id": "fg_1", "label": "성채 앞 방벽", "position": { "x": 1150, "y": 365 } },
     { "id": "fg_2", "label": "북서 설원", "position": { "x": 385, "y": 195 } },
     { "id": "fg_3", "label": "북부 외곽 언덕", "position": { "x": 545, "y": 95 } },
     { "id": "fg_4", "label": "북부 내측 설원", "position": { "x": 545, "y": 255 } },
