@@ -1761,7 +1761,7 @@ export class UIController {
       volcanic_caldera: {
         badge: '2.5D 화산 칼데라',
         themeColor: '#fb923c',
-        desc: '출구 2 · 입구 2 · 타워 스팟 22개 · 마그마 강 & 용암 군단',
+        desc: '출구 2 · 입구 2 · 타워 스팟 21개 · 마그마 강 & 용암 군단',
         previewBg: 'linear-gradient(135deg, #2b1610 0%, #7c2d12 55%, #ea580c 100%)',
       },
       frozen_glacier: {
