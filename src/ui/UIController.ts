@@ -1767,7 +1767,7 @@ export class UIController {
       frozen_glacier: {
         badge: '2.5D 얼어붙은 빙하',
         themeColor: '#7dd3fc',
-        desc: '출구 1 · 입구 2 · 타워 스팟 21개 · 빙결 협곡 & 서리 군단',
+        desc: '출구 1 · 입구 2 · 타워 스팟 20개 · 빙결 협곡 & 서리 군단',
         previewBg: 'linear-gradient(135deg, #0f2537 0%, #0369a1 55%, #38bdf8 100%)',
       },
       cursed_necropolis: {
