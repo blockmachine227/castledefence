@@ -2879,7 +2879,14 @@ export class CanvasRenderer {
           (isPirateBoss || isThemedSvg) && img.naturalHeight > 0
             ? sz * (img.naturalWidth / img.naturalHeight)
             : sz;
-        ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+        if (enemy.configId === 'mecha_sniper') {
+          ctx.save();
+          ctx.scale(-1, 1);
+          ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+          ctx.restore();
+        } else {
+          ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+        }
         ctx.filter = 'none';
 
         // Themed Attack Visual Overlay (Necropolis Slash / Mechanic Muzzle & Laser Burst)
