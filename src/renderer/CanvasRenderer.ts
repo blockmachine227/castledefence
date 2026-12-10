@@ -2812,7 +2812,7 @@ export class CanvasRenderer {
 
         const drawY = baseDrawY + (isThemedSvg ? eAnim.lungeY : 0);
         const isMechaSvg = enemyKey.startsWith('mecha_');
-        const mechaScale = isMechaSvg ? 1.4 : 1;
+        const mechaScale = isMechaSvg ? 1.12 : 1;
         const sz = (isCustomBoss
           ? isThemedSvg
             ? 166
