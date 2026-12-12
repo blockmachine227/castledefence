@@ -666,6 +666,7 @@ export class CanvasRenderer {
   }
 
   private drawAnimatedRiverSparkles(state: GameState): void {
+    if (state.map.theme === 'volcanic' || state.map.theme === 'mechanic') return;
     const ctx = this.ctx;
     for (const river of state.map.rivers) {
       if (river.points.length < 2) continue;
