@@ -2692,7 +2692,7 @@ export class CanvasRenderer {
     if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -2700,7 +2700,6 @@ export class CanvasRenderer {
 
       // Emerald Medusa Boss aura & ground shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 70);
       aura.addColorStop(0, `rgba(110, 231, 183, ${0.46 * pulse})`);
@@ -2714,18 +2713,18 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(6, 28, 22, 0.54)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 44, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 44, 18, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.medusaRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (enemy.configId === 'frost_emperor' && this.frostEmperorRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -2733,7 +2732,6 @@ export class CanvasRenderer {
 
       // Glacial Frost Emperor Boss aura & ground shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
       aura.addColorStop(0, `rgba(125, 211, 252, ${0.48 * pulse})`);
@@ -2747,18 +2745,18 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(8, 20, 36, 0.54)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.frostEmperorRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (enemy.configId === 'frost_titan' && this.frostTitanRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -2766,7 +2764,6 @@ export class CanvasRenderer {
 
       // Glacial Frost Titan Boss aura & ground shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
       aura.addColorStop(0, `rgba(186, 230, 253, ${0.48 * pulse})`);
@@ -2780,50 +2777,50 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(8, 22, 40, 0.54)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.frostTitanRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (enemy.configId === 'ice_elemental' && this.iceGruntRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 10 + eAnim.knockY + eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
 
       ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
       ctx.beginPath();
-      ctx.ellipse(0, 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const unitTopOffset = this.iceGruntRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = drawY + 14;
+      bottomY = drawY + 10;
     } else if (enemy.configId === 'yeti_hunter' && this.yetiHunterRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 10 + eAnim.knockY + eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
 
       ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
       ctx.beginPath();
-      ctx.ellipse(0, 12, enemy.radius * 1.3, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, enemy.radius * 1.3, enemy.radius * 0.52, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const unitTopOffset = this.yetiHunterRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = drawY + 14;
+      bottomY = drawY + 10;
     } else if (enemy.configId === 'ice_wyvern' && this.iceWyvernRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
@@ -2845,44 +2842,49 @@ export class CanvasRenderer {
     } else if (enemy.configId === 'ice_monolith' && this.iceMageRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 10 + eAnim.knockY + eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
 
       ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
       ctx.beginPath();
-      ctx.ellipse(0, 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const unitTopOffset = this.iceMageRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = drawY + 14;
+      bottomY = drawY + 10;
     } else if (enemy.configId === 'yeti_guardian' && this.iceRamRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 10 + eAnim.knockY + eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
 
       ctx.fillStyle = 'rgba(8, 22, 40, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(0, 12, enemy.radius * 1.4, enemy.radius * 0.56, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, enemy.radius * 1.4, enemy.radius * 0.56, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const unitTopOffset = this.iceRamRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = drawY + 16;
+      bottomY = drawY + 12;
     } else if (this.necroRig.isReady(enemy.configId)) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       const isNecroBoss = enemy.configId === 'zombie_brute' || enemy.configId === 'necrolord';
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = (enemy.isFlying ? enemy.position.y - 36 : enemy.position.y) + eAnim.knockY + eAnim.lungeY;
+      const drawY =
+        (enemy.isFlying
+          ? enemy.position.y - 36
+          : enemy.position.y + (isNecroBoss ? 12 : 10)) +
+        eAnim.knockY +
+        eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
@@ -2890,7 +2892,6 @@ export class CanvasRenderer {
       if (isNecroBoss) {
         const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
         ctx.save();
-        ctx.translate(0, 16);
         ctx.scale(1, 0.52);
         const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
         aura.addColorStop(0, `rgba(34, 211, 238, ${0.44 * pulse})`);
@@ -2904,12 +2905,12 @@ export class CanvasRenderer {
 
         ctx.fillStyle = 'rgba(8, 22, 18, 0.54)';
         ctx.beginPath();
-        ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 6, 18, 0.48)';
         ctx.beginPath();
-        ctx.ellipse(0, enemy.isFlying ? 42 : 12, enemy.radius * 1.2, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, enemy.isFlying ? 46 : 0, enemy.radius * 1.2, enemy.radius * 0.52, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -2917,12 +2918,17 @@ export class CanvasRenderer {
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = isNecroBoss ? drawY + 22 : drawY + 14;
+      bottomY = isNecroBoss ? drawY + 12 : drawY + 10;
     } else if (this.mechanicRig.isReady(enemy.configId)) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       const isMechaBoss = enemy.configId === 'mecha_overlord';
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = (enemy.isFlying ? enemy.position.y - 36 : enemy.position.y) + eAnim.knockY + eAnim.lungeY;
+      const drawY =
+        (enemy.isFlying
+          ? enemy.position.y - 36
+          : enemy.position.y + (isMechaBoss ? 12 : 10)) +
+        eAnim.knockY +
+        eAnim.lungeY;
 
       ctx.save();
       ctx.translate(drawX, drawY);
@@ -2930,7 +2936,6 @@ export class CanvasRenderer {
       if (isMechaBoss) {
         const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
         ctx.save();
-        ctx.translate(0, 16);
         ctx.scale(1, 0.52);
         const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
         aura.addColorStop(0, `rgba(249, 115, 22, ${0.48 * pulse})`);
@@ -2944,12 +2949,12 @@ export class CanvasRenderer {
 
         ctx.fillStyle = 'rgba(24, 14, 10, 0.54)';
         ctx.beginPath();
-        ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 12, 18, 0.48)';
         ctx.beginPath();
-        ctx.ellipse(0, enemy.isFlying ? 42 : 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, enemy.isFlying ? 46 : 0, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -2957,11 +2962,11 @@ export class CanvasRenderer {
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = isMechaBoss ? drawY + 22 : drawY + 14;
+      bottomY = isMechaBoss ? drawY + 12 : drawY + 10;
     } else if (enemy.configId === 'ignis_colossus' && this.ignisBossRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -2969,7 +2974,6 @@ export class CanvasRenderer {
 
       // Volcanic Ignis Colossus Boss aura & ground shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
       aura.addColorStop(0, `rgba(251, 146, 60, ${0.5 * pulse})`);
@@ -2983,18 +2987,18 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(28, 12, 8, 0.56)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.ignisBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (enemy.configId === 'caldera_colossus' && this.calderaBossRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -3002,7 +3006,6 @@ export class CanvasRenderer {
 
       // Volcanic Caldera Colossus Boss aura & ground shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
       aura.addColorStop(0, `rgba(251, 146, 60, ${0.5 * pulse})`);
@@ -3016,14 +3019,14 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(28, 12, 8, 0.56)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.calderaBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (enemy.configId === 'ash_drake' && this.ashDrakeRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
@@ -3052,14 +3055,14 @@ export class CanvasRenderer {
 
       ctx.fillStyle = 'rgba(20, 8, 6, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(0, 2, enemy.radius * 1.45, enemy.radius * 0.56, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, enemy.radius * 1.45, enemy.radius * 0.56, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const unitTopOffset = this.volcanicRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
-      bottomY = drawY + 12;
+      bottomY = drawY + 10;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)
@@ -3067,7 +3070,7 @@ export class CanvasRenderer {
       const isArchmageBoss = enemy.configId === 'abyssal_archmage';
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
-      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
       const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
       ctx.save();
@@ -3075,7 +3078,6 @@ export class CanvasRenderer {
 
       // Giant Raid-Boss spectral aura & ground drop shadow
       ctx.save();
-      ctx.translate(0, 16);
       ctx.scale(1, 0.52);
       const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
       if (isArchmageBoss) {
@@ -3095,14 +3097,14 @@ export class CanvasRenderer {
 
       ctx.fillStyle = isArchmageBoss ? 'rgba(24, 8, 36, 0.54)' : 'rgba(8, 22, 18, 0.54)';
       ctx.beginPath();
-      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bossTopOffset = this.bossRig.drawBoss(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;
-      bottomY = drawY + 22;
+      bottomY = drawY + 12;
     } else if (!enemy.isFrog && !isCustomThemedEnemy && this.assets.getSource(enemyKey) === 'local') {
       const img = this.assets.getSprite(enemyKey);
       if (img) {
