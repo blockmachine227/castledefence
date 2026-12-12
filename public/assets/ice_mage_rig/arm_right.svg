@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 130" width="110" height="130">
+  <defs>
+    <linearGradient id="imPauldronR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+    <linearGradient id="imHandR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#6096ba"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Right Arm Holding Staff (Shoulder pivot 76, 36; Wrist socket 24, 78) -->
+  <path d="M78,34 Q54,48 36,70 L20,66 L22,86 L46,92 Q66,76 84,54 Z" fill="#2b6cb0" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Leather Bracer Wrap -->
+  <path d="M26,68 L48,74 L44,92 L22,86 Z" fill="#5c3824" stroke="#16263b" stroke-width="2.8"/>
+
+  <!-- Clenched Staff-Grip Hand -->
+  <circle cx="22" cy="78" r="10" fill="url(#imHandR)" stroke="#16263b" stroke-width="3"/>
+
+  <!-- Spiked Ice Pauldron -->
+  <polygon points="52,34 72,16 100,28 96,48 64,54" fill="url(#imPauldronR)" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="62,24 66,4 78,20" fill="#e0f7ff" stroke="#16263b" stroke-width="2.4"/>
+</svg>

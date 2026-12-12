@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 130" width="110" height="130">
+  <defs>
+    <linearGradient id="imPauldronL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+    <linearGradient id="imHandL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#6096ba"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left Arm Casting Pose (Shoulder pivot 26, 36) -->
+  <path d="M22,36 Q46,44 64,68 L84,54 L94,68 L64,92 Q42,82 20,58 Z" fill="#2b6cb0" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Fur Cuff -->
+  <path d="M74,56 L92,70 L82,78 L66,64 Z" fill="#e2edf7" stroke="#16263b" stroke-width="2.6"/>
+
+  <!-- Casting Hand & Frost Wisp -->
+  <path d="M84,56 Q96,42 102,48 Q104,58 98,66 Q90,72 82,66 Z" fill="url(#imHandL)" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="90" cy="36" r="10" fill="#7dd3fc" opacity="0.55"/>
+
+  <!-- Spiked Ice Pauldron -->
+  <polygon points="8,28 38,16 58,34 44,54 12,48" fill="url(#imPauldronL)" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="32,20 46,4 50,24" fill="#e0f7ff" stroke="#16263b" stroke-width="2.4"/>
+</svg>

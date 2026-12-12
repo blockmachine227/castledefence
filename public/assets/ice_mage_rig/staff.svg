@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 260" width="110" height="260">
+  <defs>
+    <linearGradient id="staffWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b735b"/>
+      <stop offset="100%" stop-color="#47372b"/>
+    </linearGradient>
+    <linearGradient id="staffCrystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Twisted Wooden Staff Shaft (Grip pivot at 52, 134) -->
+  <path d="M38,68 L52,134 L72,244 L80,242 L58,132 L46,66 Z" fill="url(#staffWood)" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Gnarled Branches Cradling Crystal -->
+  <path d="M40,70 Q20,56 18,32 Q28,46 42,56 Z" fill="url(#staffWood)" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M46,68 Q68,54 70,24 Q58,44 46,56 Z" fill="url(#staffWood)" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Glowing Ice Crystal Head -->
+  <polygon points="42,10 58,34 46,62 30,36" fill="url(#staffCrystal)" stroke="#16263b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="42,14 52,34 44,54" fill="#ffffff" opacity="0.65"/>
+
+  <!-- Hanging Ice Charms & Feather -->
+  <polygon points="24,62 28,74 24,84 20,74" fill="#7dd3fc" stroke="#16263b" stroke-width="1.8"/>
+  <polygon points="62,56 66,68 62,76 58,68" fill="#7dd3fc" stroke="#16263b" stroke-width="1.8"/>
+  <path d="M48,96 Q34,108 32,124 Q42,118 50,104 Z" fill="#bae6fd" stroke="#16263b" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Bottom Ice Tip -->
+  <polygon points="72,242 80,240 82,254 74,254" fill="#7dd3fc" stroke="#16263b" stroke-width="2"/>
+</svg>

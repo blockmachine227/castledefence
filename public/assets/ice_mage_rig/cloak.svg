@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="imCloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="55%" stop-color="#3b6e9c"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <!-- Flowing Tattered Frost Cloak (Shoulder pivot 60, 26) -->
+  <path d="M44,18 Q96,14 128,44 L164,126 L148,118 L156,154 L134,132 L124,158 L108,136 L92,162 L78,138 L52,150 L28,128 L38,68 Z" fill="url(#imCloak)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M98,48 L138,124 M74,56 L94,138" stroke="#1e3a5f" stroke-width="2.4" opacity="0.6" stroke-linecap="round"/>
+</svg>

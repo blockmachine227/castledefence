@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" width="180" height="200">
+  <defs>
+    <linearGradient id="imRobe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="55%" stop-color="#2b6cb0"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="imDiamond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fur-Trimmed Coat Skirt & Center Tattered Tabard (Hip pivot 90, 128) -->
+  <path d="M56,112 L124,112 L156,162 L132,158 L114,174 L90,188 L66,172 L44,156 L22,164 Z" fill="url(#imRobe)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- White Fur Hem -->
+  <path d="M22,158 Q48,146 66,128 M156,158 Q132,146 114,128" fill="none" stroke="#e2edf7" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Upper Robe Torso -->
+  <path d="M50,36 Q90,24 130,36 L124,116 Q90,124 56,116 Z" fill="url(#imRobe)" stroke="#16263b" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Fur Collar -->
+  <path d="M44,34 Q68,52 90,52 Q112,52 136,34 L126,56 Q90,68 54,56 Z" fill="#e2edf7" stroke="#16263b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Leather Strap & Ice Pendant -->
+  <path d="M122,52 L62,112" stroke="#5c3824" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="90,54 98,66 90,80 82,66" fill="url(#imDiamond)" stroke="#16263b" stroke-width="2.4"/>
+
+  <!-- Belt & Diamond Ice Buckle -->
+  <path d="M54,106 Q90,114 126,106 L128,124 Q90,132 52,124 Z" fill="#5c3824" stroke="#16263b" stroke-width="3.2"/>
+  <polygon points="90,96 108,114 90,132 72,114" fill="url(#imDiamond)" stroke="#16263b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="90,104 100,114 90,124 80,114" fill="#ffffff" opacity="0.6"/>
+</svg>

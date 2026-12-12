@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+  <defs>
+    <linearGradient id="imHood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="60%" stop-color="#2b6cb0"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="imSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#6096ba"/>
+    </linearGradient>
+    <linearGradient id="imAntler" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ice Antlers on Hood (Neck pivot 70, 108) -->
+  <path d="M52,38 L34,26 L26,12 L34,22 L42,10 L44,24 L56,34 Z" fill="url(#imAntler)" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M88,38 L106,26 L114,12 L106,22 L98,10 L96,24 L84,34 Z" fill="url(#imAntler)" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Hood -->
+  <path d="M40,68 Q40,26 70,20 Q100,26 100,68 L94,94 L46,94 Z" fill="url(#imHood)" stroke="#16263b" stroke-width="3.4" stroke-linejoin="round"/>
+
+  <!-- Pointed Elf Ears -->
+  <polygon points="44,58 26,50 40,70" fill="url(#imSkin)" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="96,58 114,50 100,70" fill="url(#imSkin)" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Braided White Hair -->
+  <path d="M44,68 L36,104 L46,112 L52,72 Z" fill="#e2edf7" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M96,68 L104,104 L94,112 L88,72 Z" fill="#e2edf7" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Frost Elf Face -->
+  <path d="M50,52 Q70,42 90,52 Q92,76 82,92 Q70,100 58,92 Q48,76 50,52 Z" fill="url(#imSkin)" stroke="#16263b" stroke-width="2.8"/>
+
+  <!-- Ice Crown Brow -->
+  <polygon points="48,48 60,44 70,28 80,44 92,48 80,58 70,52 60,58" fill="url(#imAntler)" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Glowing Cyan Eyes -->
+  <polygon points="56,64 66,66 64,70 55,68" fill="#ffffff"/>
+  <polygon points="84,64 74,66 76,70 85,68" fill="#ffffff"/>
+  <!-- Mouth -->
+  <path d="M64,84 Q70,82 76,84" fill="none" stroke="#16263b" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

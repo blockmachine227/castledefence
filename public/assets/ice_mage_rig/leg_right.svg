@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" width="100" height="160">
+  <defs>
+    <linearGradient id="imGreaveR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <!-- Right Leg (Hip pivot 56, 18) -->
+  <path d="M40,12 Q64,6 76,22 L66,80 L40,78 Q34,46 40,12 Z" fill="#1e2f47" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Fur Trim & Knee Diamond -->
+  <path d="M36,74 Q52,66 70,76 L68,88 Q52,82 36,86 Z" fill="#e2edf7" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="52,58 62,70 52,84 42,70" fill="#bae6fd" stroke="#16263b" stroke-width="2.5"/>
+  <!-- Shin Greave & Straps -->
+  <path d="M38,84 L64,86 L60,124 L36,122 Z" fill="url(#imGreaveR)" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M38,96 L62,102 M37,110 L61,116" stroke="#5c3824" stroke-width="4" stroke-linecap="round"/>
+  <!-- Boot -->
+  <path d="M36,120 L62,122 L64,136 L26,144 Q18,142 22,132 Z" fill="#47332a" stroke="#16263b" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

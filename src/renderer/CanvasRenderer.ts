@@ -30,6 +30,7 @@ import { SoldierArtRenderer } from './SoldierArtRenderer';
 import { FrostEmperorRigRenderer } from './FrostEmperorRigRenderer';
 import { FrostTitanRigRenderer } from './FrostTitanRigRenderer';
 import { IceGruntRigRenderer } from './IceGruntRigRenderer';
+import { IceMageRigRenderer } from './IceMageRigRenderer';
 import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
@@ -58,6 +59,7 @@ export class CanvasRenderer {
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly frostTitanRig = new FrostTitanRigRenderer();
   private readonly iceGruntRig = new IceGruntRigRenderer();
+  private readonly iceMageRig = new IceMageRigRenderer();
   private readonly iceWyvernRig = new IceWyvernRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly renderScale: number;
@@ -2788,6 +2790,24 @@ export class CanvasRenderer {
       ctx.fill();
 
       const unitTopOffset = this.iceWyvernRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 14;
+    } else if (enemy.configId === 'ice_monolith' && this.iceMageRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.iceMageRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;
