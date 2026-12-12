@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120" width="80" height="120">
+  <!-- Leather Quiver & Blue-Fletched Arrows (Pivot 16, 55) -->
+  <g transform="rotate(24 34 64)">
+    <line x1="22" y1="12" x2="22" y2="54" stroke="#78350f" stroke-width="3"/>
+    <polygon points="15,10 22,18 29,10 22,2" fill="#3b82f6" stroke="#1e1b2e" stroke-width="1.5"/>
+    <line x1="34" y1="8" x2="34" y2="54" stroke="#78350f" stroke-width="3"/>
+    <polygon points="27,6 34,14 41,6 34,-2" fill="#60a5fa" stroke="#1e1b2e" stroke-width="1.5"/>
+    <line x1="46" y1="14" x2="46" y2="54" stroke="#78350f" stroke-width="3"/>
+    <polygon points="39,12 46,20 53,12 46,4" fill="#3b82f6" stroke="#1e1b2e" stroke-width="1.5"/>
+    <polygon points="14,48 54,48 48,108 20,108" fill="#78350f" stroke="#1e1b2e" stroke-width="2.8" stroke-linejoin="round"/>
+    <rect x="14" y="48" width="40" height="10" rx="2" fill="#92400e" stroke="#1e1b2e" stroke-width="2.2"/>
+  </g>
+</svg>

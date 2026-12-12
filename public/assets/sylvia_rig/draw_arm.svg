@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120" width="80" height="120">
+  <defs>
+    <linearGradient id="syBracerD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <!-- Draw Arm (Shoulder pivot 31, 15) -->
+  <path d="M22,12 Q42,10 52,28 L56,64 L32,66 L20,30 Z" fill="#fbd3a8" stroke="#1e1b2e" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Cobalt & Red Bracer -->
+  <polygon points="30,60 56,58 58,92 32,94" fill="url(#syBracerD)" stroke="#dc2626" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Leather Glove -->
+  <path d="M34,92 L58,92 L56,110 Q44,114 32,108 Z" fill="#78350f" stroke="#1e1b2e" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

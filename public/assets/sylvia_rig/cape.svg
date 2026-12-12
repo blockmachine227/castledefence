@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280">
+  <defs>
+    <linearGradient id="syCape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b91c1c"/><stop offset="55%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="syCapeIn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#3b0712"/>
+    </linearGradient>
+  </defs>
+  <!-- Flowing Crimson Cloak (Pivot 116, 14) -->
+  <path d="M90,10 Q124,6 152,24 L218,196 L196,238 L168,214 L152,246 L112,226 L68,240 L26,216 L12,188 L68,36 Z" fill="url(#syCape)" stroke="#1e1b2e" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M88,24 L42,212 L84,226 L114,44 Z" fill="url(#syCapeIn)" opacity="0.72"/>
+  <path d="M138,34 L178,210 M112,40 L118,224" stroke="#ef4444" stroke-width="2.2" opacity="0.45" stroke-linecap="round"/>
+</svg>
