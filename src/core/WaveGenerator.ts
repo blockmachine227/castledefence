@@ -145,6 +145,17 @@ export function getWaveGoldScale(waveNumber: number): number {
   return at20 * Math.pow(1.05, w - LATE_WAVE_KNEE);
 }
 
+const MAX_NON_BOSS_PER_LANE = 24;
+
+interface SpawnGroupSpec {
+  enemyId: string;
+  pathId: PathBranchId;
+  count: number;
+  startDelay: number;
+  interval: number;
+  isBoss?: boolean;
+}
+
 export function generateLaneWaveSpawns(
   waveNumber: number,
   side: LaneSide,
@@ -164,68 +175,60 @@ export function generateLaneWaveSpawns(
   const primaryRoute: PathBranchId = side === 'north' ? upperRoute : lowerRoute;
   const secondaryRoute: PathBranchId = side === 'north' ? lowerRoute : upperRoute;
 
-  const spawns: ScheduledSpawn[] = [];
-  const pushGroup = (
+  const groups: SpawnGroupSpec[] = [];
+  const addGroup = (
     enemyId: string,
     pathId: PathBranchId,
     count: number,
     startDelay: number,
     interval: number,
+    isBoss = false,
   ) => {
-    for (let i = 0; i < count; i++) {
-      spawns.push({
-        waveNumber: w,
-        enemyId,
-        pathId,
-        spawnAtWaveTime: baseElapsedTime + startDelay + i * interval,
-        hpScale,
-        damageScale,
-        goldScale,
-      });
-    }
+    if (count <= 0) return;
+    groups.push({ enemyId, pathId, count, startDelay, interval, isBoss });
   };
 
   // Base Grunt vanguard
   const baseCount = Math.round(3 * countFactor);
-  pushGroup(roster.grunt, primaryRoute, Math.max(1, Math.round(baseCount * 0.24)), 0.4, 1.3);
+  addGroup(roster.grunt, primaryRoute, Math.max(1, Math.round(baseCount * 0.24)), 0.4, 1.3);
   if (w >= 6) {
     const secGoblin = Math.round(baseCount * 0.14);
     if (secGoblin >= 1) {
-      pushGroup(roster.grunt, secondaryRoute, secGoblin, 1.8, 1.4);
+      addGroup(roster.grunt, secondaryRoute, secGoblin, 1.8, 1.4);
     }
   }
 
   // Even waves (2, 4, 6...): Armored + Ranged + (W4+) Rusher
   if (w >= 2 && w % 2 === 0) {
     const armoredCount = Math.max(1, Math.round((1.5 + w * 0.32) * 0.24));
-    pushGroup(roster.armored, primaryRoute, armoredCount, 2.8, 2.0);
+    addGroup(roster.armored, primaryRoute, armoredCount, 2.8, 2.0);
     const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * 0.24));
-    pushGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
+    addGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
       const rusherCount = Math.max(1, Math.round((1 + w * 0.3) * 0.24));
-      pushGroup(roster.rusher, secondaryRoute, rusherCount, 2.4, 1.0);
+      addGroup(roster.rusher, secondaryRoute, rusherCount, 2.4, 1.0);
     }
   }
 
   // Odd waves (3, 5, 7...): Caster (+ Fast from W5+ and Flying from W9+)
   if (w >= 3 && w % 2 === 1) {
     const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * 0.24));
-    pushGroup(roster.caster, secondaryRoute, acolyteCount, 3.4, 1.7);
+    addGroup(roster.caster, secondaryRoute, acolyteCount, 3.4, 1.7);
 
     if (w >= 5) {
       const wolfCount = Math.max(1, Math.round((1.1 + w * 0.22) * 0.24));
-      pushGroup(roster.fast, primaryRoute, wolfCount, 3.8, 1.8);
+      addGroup(roster.fast, primaryRoute, wolfCount, 3.8, 1.8);
     }
 
     if (w > 8) {
       const wyvernCount = Math.max(1, Math.round((1.4 + w * 0.34) * 0.24));
-      pushGroup(roster.flying, primaryRoute, wyvernCount, 4.4, 1.4);
+      addGroup(roster.flying, primaryRoute, wyvernCount, 4.4, 1.4);
     }
   }
 
   // Late endless waves (W12+)
   if (w >= 12 && w % 2 === 0) {
-    pushGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
+    addGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
   }
 
   // Bosses on 5n waves
@@ -259,14 +262,53 @@ export function generateLaneWaveSpawns(
               : mod === 3
                 ? 'pirate_lord'
                 : 'medusa';
-    pushGroup(bossId, primaryRoute, 1, 5.2, 1.0);
-    pushGroup(
+    addGroup(bossId, primaryRoute, 1, 5.2, 1.0, true);
+    addGroup(
       roster.flying,
       secondaryRoute,
       Math.max(1, Math.round((1 + Math.floor(w / 10)) * 0.5)),
       5.8,
       1.2,
     );
+  }
+
+  // Cap non-boss enemy count per lane and compensate HP + Gold proportionally
+  let rawNonBossCount = 0;
+  for (const g of groups) {
+    if (!g.isBoss) rawNonBossCount += g.count;
+  }
+
+  let actualNonBossCount = rawNonBossCount;
+  if (rawNonBossCount > MAX_NON_BOSS_PER_LANE) {
+    const scale = MAX_NON_BOSS_PER_LANE / rawNonBossCount;
+    actualNonBossCount = 0;
+    for (const g of groups) {
+      if (!g.isBoss) {
+        g.count = Math.max(1, Math.round(g.count * scale));
+        actualNonBossCount += g.count;
+      }
+    }
+  }
+  const compRatio =
+    actualNonBossCount > 0 && rawNonBossCount > actualNonBossCount
+      ? rawNonBossCount / actualNonBossCount
+      : 1;
+
+  const spawns: ScheduledSpawn[] = [];
+  for (const g of groups) {
+    const groupHpScale = g.isBoss ? hpScale : hpScale * compRatio;
+    const groupGoldScale = g.isBoss ? goldScale : goldScale * compRatio;
+    for (let i = 0; i < g.count; i++) {
+      spawns.push({
+        waveNumber: w,
+        enemyId: g.enemyId,
+        pathId: g.pathId,
+        spawnAtWaveTime: baseElapsedTime + g.startDelay + i * g.interval,
+        hpScale: groupHpScale,
+        damageScale,
+        goldScale: groupGoldScale,
+      });
+    }
   }
 
   spawns.sort((a, b) => a.spawnAtWaveTime - b.spawnAtWaveTime);
