@@ -669,7 +669,8 @@ export class CanvasRenderer {
     if (
       state.map.theme === 'volcanic' ||
       state.map.theme === 'mechanic' ||
-      state.map.theme === 'glacial'
+      state.map.theme === 'glacial' ||
+      state.map.theme === 'necropolis'
     ) {
       return;
     }
@@ -809,7 +810,8 @@ export class CanvasRenderer {
     const isIllustratedMap =
       state.map.theme === 'mechanic' ||
       state.map.theme === 'volcanic' ||
-      state.map.theme === 'glacial';
+      state.map.theme === 'glacial' ||
+      state.map.theme === 'necropolis';
     const occupiedNodeIds = new Set(state.towers.map((t) => t.nodeId));
     for (const node of state.map.buildNodes) {
       if (occupiedNodeIds.has(node.id)) continue;

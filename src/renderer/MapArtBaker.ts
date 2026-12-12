@@ -111,7 +111,10 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
   }
 
   const props =
-    map.theme === 'mechanic' || map.theme === 'volcanic' || map.theme === 'glacial'
+    map.theme === 'mechanic' ||
+    map.theme === 'volcanic' ||
+    map.theme === 'glacial' ||
+    map.theme === 'necropolis'
       ? []
       : collectYSerializableProps(map, rand);
 
@@ -124,6 +127,8 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     groundImage.src = 'assets/volcanic_caldera_map.jpg';
   } else if (map.theme === 'glacial') {
     groundImage.src = 'assets/glacial_fortress_map.jpg';
+  } else if (map.theme === 'necropolis') {
+    groundImage.src = 'assets/necropolis_map.jpg';
   } else {
     try {
       groundImage.src = canvas.toDataURL('image/png');
