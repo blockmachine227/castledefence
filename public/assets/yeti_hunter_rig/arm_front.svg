@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 200" width="130" height="200">
+  <defs>
+    <linearGradient id="yhArmFurF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="yhHandF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb0d4"/>
+      <stop offset="100%" stop-color="#487096"/>
+    </linearGradient>
+  </defs>
+  <!-- Front Long Beast Arm (Shoulder pivot 38, 30) -->
+  <path d="M22,22 Q48,12 64,34 Q72,68 82,102 L74,132 L64,126 L56,136 L44,124 Q34,94 24,62 Q14,42 22,22 Z" fill="url(#yhArmFurF)" stroke="#16263b" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Shaggy Elbow Fur -->
+  <path d="M24,68 L14,76 L28,82" fill="url(#yhArmFurF)" stroke="#16263b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Long Blue-Grey Clawed Hand -->
+  <path d="M46,126 Q66,120 80,132 Q94,148 92,166 L80,158 Q78,176 68,184 L62,164 Q54,178 44,182 L46,160 Q36,166 30,158 Q38,142 46,126 Z" fill="url(#yhHandF)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Sharp Ice Claws -->
+  <polygon points="82,158 98,176 92,162" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="64,166 70,192 74,172" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="46,162 42,188 54,170" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

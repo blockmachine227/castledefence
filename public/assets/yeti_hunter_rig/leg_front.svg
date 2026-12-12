@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" width="130" height="160">
+  <defs>
+    <linearGradient id="yhFurF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="yhFootF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb0d4"/>
+      <stop offset="100%" stop-color="#487096"/>
+    </linearGradient>
+  </defs>
+  <!-- Front Leg (facing right, Hip pivot 44, 22) -->
+  <path d="M28,16 Q52,6 76,22 Q94,48 80,78 Q68,98 62,122 L46,120 Q42,96 52,76 Q32,62 28,16 Z" fill="url(#yhFurF)" stroke="#16263b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M54,68 Q68,62 76,74" fill="none" stroke="#8aa3bd" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Blue-Grey Foot & Ice Claws -->
+  <path d="M44,118 Q58,114 70,124 L92,136 Q100,144 88,148 L44,148 Q36,144 38,134 Z" fill="url(#yhFootF)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="86,136 102,142 90,146" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="74,140 90,148 76,150" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="62,142 76,150 62,150" fill="#e0f7ff" stroke="#16263b" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

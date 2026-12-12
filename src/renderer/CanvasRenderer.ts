@@ -34,6 +34,7 @@ import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
 import { drawWrithingVineSnare } from './VineArtRenderer';
+import { YetiHunterRigRenderer } from './YetiHunterRigRenderer';
 
 interface YRenderItem {
   sortY: number;
@@ -56,6 +57,7 @@ export class CanvasRenderer {
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly frostTitanRig = new FrostTitanRigRenderer();
   private readonly iceGruntRig = new IceGruntRigRenderer();
+  private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -2748,6 +2750,24 @@ export class CanvasRenderer {
       ctx.fill();
 
       const unitTopOffset = this.iceGruntRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 14;
+    } else if (enemy.configId === 'yeti_hunter' && this.yetiHunterRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, enemy.radius * 1.3, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.yetiHunterRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - unitTopOffset;

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="yhTorsoFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+  </defs>
+  <!-- Hunched Beast Torso (facing right, Hip pivot 68, 140) -->
+  <path d="M46,56 Q82,22 128,36 Q158,52 152,88 Q134,122 104,144 L90,158 L82,142 L68,158 L60,140 L44,146 Q34,112 36,84 Z" fill="url(#yhTorsoFur)" stroke="#16263b" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Shaggy Chest & Back Fur Ridges -->
+  <path d="M88,46 L104,34 L100,48 L118,40 M96,86 Q122,94 138,82" fill="none" stroke="#8aa3bd" stroke-width="3" stroke-linecap="round"/>
+  <path d="M58,104 Q82,118 108,106" fill="none" stroke="#9cb2c9" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
