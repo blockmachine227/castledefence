@@ -185,59 +185,59 @@ export class IgnisBossRigRenderer {
     if (isSkillWindup) {
       const wp = clamp01(1 - enemy.bossSkillWindup / Math.max(0.1, enemy.bossSkillMaxWindup));
       pose.torsoDy = -5 * wp;
-      pose.torsoRot = -12 * wp;
-      pose.headRot = -14 * wp;
-      pose.armLRot = -48 * wp;
-      pose.armRRot = -42 * wp;
-      pose.censerRot = -26 * wp + Math.sin(time * 18) * 6;
+      pose.torsoRot = 12 * wp;
+      pose.headRot = 14 * wp;
+      pose.armLRot = 48 * wp;
+      pose.armRRot = 42 * wp;
+      pose.censerRot = 26 * wp + Math.sin(time * 18) * 6;
     } else if (isAttacking) {
-      // 1) Backswing (0..0.30) -> 2) Molten Censer Sweep (0.30..0.64) -> 3) Recovery (0.64..1.0)
+      // 1) Backswing (0..0.30) -> 2) Molten Censer Sweep Forward (0.30..0.64) -> 3) Recovery (0.64..1.0)
       if (atkP < 0.30) {
         const e = Math.sin((atkP / 0.30) * Math.PI * 0.5);
-        pose.torsoDx = -5 * e;
-        pose.torsoRot = -14 * e;
-        pose.headRot = -6 * e;
-        pose.legRRot = -8 * e;
-        pose.legLRot = 10 * e;
-        pose.armLRot = lerp(0, 24, e);
-        pose.armRRot = lerp(0, -58, e);
-        pose.censerRot = lerp(0, -36, e);
-        pose.cloakRot = -12 * e;
+        pose.torsoDx = 5 * e;
+        pose.torsoRot = 14 * e;
+        pose.headRot = 6 * e;
+        pose.legRRot = 8 * e;
+        pose.legLRot = -10 * e;
+        pose.armLRot = lerp(0, -24, e);
+        pose.armRRot = lerp(0, 58, e);
+        pose.censerRot = lerp(0, 36, e);
+        pose.cloakRot = 12 * e;
       } else if (atkP < 0.64) {
         const e = Math.sin(((atkP - 0.30) / 0.34) * Math.PI * 0.5);
-        pose.torsoDx = lerp(-5, 8, e);
-        pose.torsoRot = lerp(-14, 22, e);
-        pose.headRot = lerp(-6, 10, e);
-        pose.legRRot = lerp(-8, 12, e);
-        pose.legLRot = lerp(10, -14, e);
-        pose.armLRot = lerp(24, -30, e);
-        pose.armRRot = lerp(-58, 84, e);
-        pose.censerRot = lerp(-36, 44, e);
-        pose.cloakRot = lerp(-12, 18, e);
+        pose.torsoDx = lerp(5, -8, e);
+        pose.torsoRot = lerp(14, -22, e);
+        pose.headRot = lerp(6, -10, e);
+        pose.legRRot = lerp(8, -12, e);
+        pose.legLRot = lerp(-10, 14, e);
+        pose.armLRot = lerp(-24, 30, e);
+        pose.armRRot = lerp(58, -84, e);
+        pose.censerRot = lerp(36, -44, e);
+        pose.cloakRot = lerp(12, -18, e);
       } else {
         const k = (atkP - 0.64) / 0.36;
         const e = k * k * (3 - 2 * k);
-        pose.torsoDx = lerp(8, 0, e);
-        pose.torsoRot = lerp(22, 0, e);
-        pose.headRot = lerp(10, 0, e);
-        pose.legRRot = lerp(12, 0, e);
-        pose.legLRot = lerp(-14, 0, e);
-        pose.armLRot = lerp(-30, 0, e);
-        pose.armRRot = lerp(84, 0, e);
-        pose.censerRot = lerp(44, 0, e);
-        pose.cloakRot = lerp(18, 0, e);
+        pose.torsoDx = lerp(-8, 0, e);
+        pose.torsoRot = lerp(-22, 0, e);
+        pose.headRot = lerp(-10, 0, e);
+        pose.legRRot = lerp(-12, 0, e);
+        pose.legLRot = lerp(14, 0, e);
+        pose.armLRot = lerp(30, 0, e);
+        pose.armRRot = lerp(-84, 0, e);
+        pose.censerRot = lerp(-44, 0, e);
+        pose.cloakRot = lerp(-18, 0, e);
       }
     } else if (isMoving) {
       const stride = Math.sin(anim.walkPhase * 1.05);
       pose.torsoDy = -Math.abs(stride) * 4.5;
-      pose.torsoRot = 3 + Math.cos(anim.walkPhase * 1.05) * 4.0;
-      pose.headRot = -2 + Math.sin(anim.walkPhase * 2.1) * 2.0;
+      pose.torsoRot = -3 + Math.cos(anim.walkPhase * 1.05) * 4.0;
+      pose.headRot = 2 + Math.sin(anim.walkPhase * 2.1) * 2.0;
       pose.legRRot = stride * 22;
       pose.legLRot = -stride * 22;
       pose.armLRot = -stride * 18;
       pose.armRRot = stride * 14;
       pose.censerRot = Math.sin(anim.walkPhase * 1.05 - 0.6) * 14;
-      pose.cloakRot = 6 + stride * 8;
+      pose.cloakRot = -6 + stride * 8;
     }
 
     ctx.save();
@@ -249,10 +249,12 @@ export class IgnisBossRigRenderer {
       ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
     }
 
-    ctx.scale(anim.facingLeft ? -1 : 1, 1);
+    // Native artwork holds the censer on viewer's LEFT (-X); mirror horizontally once so
+    // the censer faces & swings FORWARD (+X) when moving right (facingLeft = false).
+    ctx.scale(anim.facingLeft ? 1 : -1, 1);
     this.drawHierarchy(ctx, pose);
 
-    // Molten Censer Sweep Flame Arc & Ground Magma Shockwave
+    // Molten Censer Sweep Flame Arc & Ground Magma Shockwave (in forward -X local space)
     if (isAttacking && atkP > 0.42 && atkP < 0.85) {
       const imp = 1 - Math.abs(atkP - 0.62) / 0.23;
       const alpha = clamp01(imp);
@@ -262,13 +264,13 @@ export class IgnisBossRigRenderer {
       ctx.lineWidth = 5.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(20, -44, 52, -1.05, 0.72);
+      ctx.arc(-20, -44, 52, Math.PI - 0.72, Math.PI + 1.05);
       ctx.stroke();
 
       ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.ellipse(30, 12, 24 + (1 - alpha) * 26, 10 + (1 - alpha) * 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(-30, 12, 24 + (1 - alpha) * 26, 10 + (1 - alpha) * 10, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     } else if (isSkillWindup) {
