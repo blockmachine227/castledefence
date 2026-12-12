@@ -110,15 +110,10 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     drawAtmosphericOverlay(ctx, map);
   }
 
-  const props =
-    map.theme === 'mechanic' ||
-    map.theme === 'volcanic' ||
-    map.theme === 'glacial' ||
-    map.theme === 'necropolis'
-      ? []
-      : collectYSerializableProps(map, rand);
+  const props: BakedMapProp[] = [];
+  void collectYSerializableProps;
 
-  // Snapshot the baked offscreen canvas into an immutable PNG HTMLImageElement so Chromium/ANGLE
+  // Snapshot the baked offscreen canvas into an immutable HTMLImageElement so Chromium/ANGLE
   // GPU eviction or sleep/wake cycles can NEVER blank out the terrain layer!
   const groundImage = new Image();
   if (map.theme === 'mechanic') {
@@ -130,11 +125,7 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
   } else if (map.theme === 'necropolis') {
     groundImage.src = 'assets/necropolis_map.jpg';
   } else {
-    try {
-      groundImage.src = canvas.toDataURL('image/png');
-    } catch {
-      // Fallback to groundCanvas if data URL export is unavailable
-    }
+    groundImage.src = 'assets/highland_canyon_map.jpg';
   }
 
   return { groundCanvas: canvas, groundImage, props };

@@ -666,11 +666,13 @@ export class CanvasRenderer {
   }
 
   private drawAnimatedRiverSparkles(state: GameState): void {
+    const theme = state.map.theme ?? 'highland';
     if (
-      state.map.theme === 'volcanic' ||
-      state.map.theme === 'mechanic' ||
-      state.map.theme === 'glacial' ||
-      state.map.theme === 'necropolis'
+      theme === 'highland' ||
+      theme === 'volcanic' ||
+      theme === 'mechanic' ||
+      theme === 'glacial' ||
+      theme === 'necropolis'
     ) {
       return;
     }
@@ -807,11 +809,13 @@ export class CanvasRenderer {
   }
 
   private drawBuildNodes(state: GameState): void {
+    const theme = state.map.theme ?? 'highland';
     const isIllustratedMap =
-      state.map.theme === 'mechanic' ||
-      state.map.theme === 'volcanic' ||
-      state.map.theme === 'glacial' ||
-      state.map.theme === 'necropolis';
+      theme === 'highland' ||
+      theme === 'mechanic' ||
+      theme === 'volcanic' ||
+      theme === 'glacial' ||
+      theme === 'necropolis';
     const occupiedNodeIds = new Set(state.towers.map((t) => t.nodeId));
     for (const node of state.map.buildNodes) {
       if (occupiedNodeIds.has(node.id)) continue;
