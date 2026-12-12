@@ -8355,19 +8355,20 @@ export class GameEngine {
         if (rangedTargetKind) {
           if (enemy.attackCooldown <= 0) {
             enemy.attackCooldown = enemy.attackInterval;
-            enemy.attackSwingTimer = 0.26;
+            enemy.attackSwingTimer = enemy.configId === 'ice_wyvern' ? 0.34 : 0.26;
             const targetPos =
               rangedTargetKind === 'hero' ? hero!.position : rangedTargetSoldier!.position;
             const isMagicEnemy = enemyCfg?.damageType === 'magic';
+            const isIceWyvern = enemy.configId === 'ice_wyvern';
             this.spawnVisualEffect({
               kind: 'line_beam',
-              position: { x: enemy.position.x, y: enemy.position.y - 16 },
+              position: { x: enemy.position.x, y: enemy.position.y - (isIceWyvern ? 46 : 16) },
               endPosition: { x: targetPos.x, y: targetPos.y - 14 },
-              radius: isMagicEnemy ? 6 : 3.5,
-              color: isMagicEnemy ? '#c084fc' : '#e2e8f0',
+              radius: isIceWyvern ? 4.5 : isMagicEnemy ? 6 : 3.5,
+              color: isIceWyvern ? '#38bdf8' : isMagicEnemy ? '#c084fc' : '#e2e8f0',
               duration: 0.18,
             });
-            this.emitSound(isMagicEnemy ? 'magic' : 'arrow');
+            this.emitSound(isIceWyvern ? 'arrow' : isMagicEnemy ? 'magic' : 'arrow');
             if (rangedTargetKind === 'hero') {
               this.applyDamageToHero(enemy, true);
             } else if (rangedTargetSoldier) {

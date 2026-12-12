@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="armRiderIce" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#69bee8"/>
+      <stop offset="100%" stop-color="#1d5f91"/>
+    </linearGradient>
+  </defs>
+  <!-- Rider Throwing Arm (Shoulder pivot 20, 22; Hand grip at 56, 36) -->
+  <polygon points="10,14 28,10 34,26 14,32" fill="url(#armRiderIce)" stroke="#1b3554" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M22,22 L54,34 L48,44 L18,32 Z" fill="url(#armRiderIce)" stroke="#1b3554" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="54" cy="38" r="7" fill="url(#armRiderIce)" stroke="#1b3554" stroke-width="2.6"/>
+</svg>

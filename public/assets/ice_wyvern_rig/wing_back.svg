@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" width="180" height="140">
+  <defs>
+    <linearGradient id="iwWingB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="55%" stop-color="#89cff0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+  </defs>
+  <!-- Back Wing (facing right, Root pivot at 138, 104) -->
+  <path d="M142,106 Q102,92 66,64 Q34,36 12,14 L38,34 L22,38 L48,54 L32,62 L62,74 L48,84 L82,88 L70,98 L108,100 L142,114 Z" fill="url(#iwWingB)" stroke="#1b3554" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Ice Feather Ridges -->
+  <path d="M134,104 L36,34 M120,100 L48,54 M104,96 L62,74" stroke="#ffffff" stroke-width="2" opacity="0.7" stroke-linecap="round"/>
+</svg>

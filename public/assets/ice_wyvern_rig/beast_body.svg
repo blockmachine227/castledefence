@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 190" width="260" height="190">
+  <defs>
+    <linearGradient id="iwFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="iwSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb0d4"/>
+      <stop offset="100%" stop-color="#487096"/>
+    </linearGradient>
+    <linearGradient id="iwArmor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tail -->
+  <path d="M54,96 Q24,84 12,96 Q26,112 58,110 Z" fill="url(#iwFur)" stroke="#1b3554" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Back Hind Leg -->
+  <path d="M84,106 Q72,134 54,154 L42,152 Q52,126 64,104 Z" fill="#b8cce0" stroke="#1b3554" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M40,150 L54,152 L60,162 L36,162 Z" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Front Hind Leg -->
+  <path d="M62,96 Q44,122 36,156 L56,162 Q64,136 86,116 Z" fill="url(#iwFur)" stroke="#1b3554" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M36,156 L58,158 L68,168 L34,168 Z" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Muscular Quadruped Beast Body (facing right, Center pivot 130, 96) -->
+  <path d="M52,86 Q104,58 174,64 Q212,78 202,112 Q168,128 118,122 Q74,122 52,104 Z" fill="url(#iwFur)" stroke="#1b3554" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Saddle & Ice Chestplate Harness -->
+  <path d="M98,64 Q124,78 144,64 L138,108 L104,104 Z" fill="#5c3824" stroke="#1b3554" stroke-width="3"/>
+  <polygon points="168,78 198,86 196,112 174,120 158,104" fill="url(#iwArmor)" stroke="#1b3554" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Back Foreleg -->
+  <path d="M188,102 Q204,130 218,154 L234,152 Q226,124 206,96 Z" fill="#c4d6e8" stroke="#1b3554" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M214,150 L236,150 L246,166 L216,168 Z" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Front Foreleg -->
+  <path d="M150,98 Q162,132 168,162 L190,158 Q186,128 172,96 Z" fill="url(#iwFur)" stroke="#1b3554" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M164,158 L192,156 L204,174 L168,176 Z" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Sharp Claws -->
+  <polygon points="196,170 210,180 198,178" fill="#e0f7ff" stroke="#1b3554" stroke-width="2"/>
+  <polygon points="182,174 192,184 180,180" fill="#e0f7ff" stroke="#1b3554" stroke-width="2"/>
+
+  <!-- Roaring Yeti Beast Head (facing right) -->
+  <polygon points="174,42 156,28 178,32" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="2.8"/>
+  <path d="M174,46 L184,30 L196,38 L208,28 L216,44 L228,48 L224,66 L230,82 L212,94 L198,104 L182,92 L168,84 L170,64 Z" fill="url(#iwFur)" stroke="#1b3554" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Beast Face -->
+  <path d="M192,46 Q214,42 224,56 Q226,74 214,88 Q196,90 188,76 Q184,58 192,46 Z" fill="url(#iwSkin)" stroke="#1b3554" stroke-width="2.6"/>
+  <!-- Glowing Cyan Eyes -->
+  <circle cx="204" cy="56" r="3" fill="#7dd3fc"/>
+  <circle cx="218" cy="56" r="3" fill="#7dd3fc"/>
+  <!-- Snarling Mouth & Fangs -->
+  <path d="M196,72 Q212,68 222,74 Q220,86 210,88 Q198,86 196,72 Z" fill="#3b0d14" stroke="#1b3554" stroke-width="2.4"/>
+  <polygon points="199,73 204,73 201,80" fill="#ffffff"/>
+  <polygon points="215,73 220,73 218,80" fill="#ffffff"/>
+  <polygon points="200,86 204,86 202,80" fill="#ffffff"/>
+  <polygon points="214,86 218,86 216,80" fill="#ffffff"/>
+</svg>

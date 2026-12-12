@@ -393,6 +393,7 @@
     "moveSpeed": 70,
     "damage": 11,
     "attackInterval": 1.0,
+    "attackRange": 170,
     "damageType": "magic",
     "armor": 0.08,
     "magicResist": 0.25,

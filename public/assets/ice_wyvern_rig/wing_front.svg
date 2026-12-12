@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 150" width="190" height="150">
+  <defs>
+    <linearGradient id="iwWingF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <!-- Front Sweeping Ice Wing (facing right, Root pivot at 152, 110) -->
+  <path d="M156,112 Q114,96 72,64 Q36,34 8,8 L38,30 L18,36 L48,54 L28,62 L64,76 L46,88 L86,92 L70,104 L118,106 L156,120 Z" fill="url(#iwWingF)" stroke="#1b3554" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M148,110 L36,30 M130,104 L48,54 M110,100 L64,76" stroke="#ffffff" stroke-width="2.4" opacity="0.85" stroke-linecap="round"/>
+</svg>
