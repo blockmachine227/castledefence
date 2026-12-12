@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160">
+  <defs>
+    <linearGradient id="iceLegL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8f5ff"/>
+      <stop offset="45%" stop-color="#69bee8"/>
+      <stop offset="100%" stop-color="#256fa3"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Leg (viewer's right) - Hip pivot (48, 22) -->
+  <path d="M26,18 Q52,6 76,16 Q92,46 84,78 Q90,104 82,124 L98,136 Q104,146 94,148 L44,148 Q36,146 40,134 Q46,124 44,114 Q42,92 34,72 Q22,46 26,18 Z" fill="url(#iceLegL)" stroke="#1b3554" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Knee Crystal -->
+  <polygon points="56,64 74,58 82,74 68,84 54,74" fill="#e0f7ff" stroke="#1b3554" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Ice shards near ankle -->
+  <polygon points="44,118 52,110 56,120" fill="#e0f7ff" stroke="#1b3554" stroke-width="1.8"/>
+  <polygon points="62,118 70,112 72,122" fill="#e0f7ff" stroke="#1b3554" stroke-width="1.8"/>
+  <!-- Toes -->
+  <path d="M62,148 Q62,138 68,138 M74,148 Q74,138 80,138 M86,147 Q86,138 92,138" fill="none" stroke="#1b3554" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="64" cy="144" rx="2.5" ry="2" fill="#e0f7ff"/>
+  <ellipse cx="76" cy="144" rx="2.5" ry="2" fill="#e0f7ff"/>
+  <ellipse cx="88" cy="143" rx="2.5" ry="2" fill="#e0f7ff"/>
+</svg>

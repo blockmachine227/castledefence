@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 200" width="210" height="200">
+  <defs>
+    <linearGradient id="iceTorso" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#256fa3"/>
+    </linearGradient>
+    <linearGradient id="iceHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Massive Muscular Ice Torso (Hip/Pelvis pivot at 105, 148) -->
+  <path d="M40,34 Q105,12 170,34 Q186,68 168,108 L156,148 L142,166 L130,152 L116,172 L104,154 L90,174 L78,154 L64,166 L52,146 L40,104 Q24,68 40,34 Z" fill="url(#iceTorso)" stroke="#1b3554" stroke-width="4.2" stroke-linejoin="round"/>
+
+  <!-- Sculpted Ice Pectorals -->
+  <path d="M48,54 Q80,46 102,64 Q96,86 58,82 Q44,72 48,54 Z" fill="url(#iceHighlight)" stroke="#1b3554" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M162,54 Q130,46 108,64 Q114,86 152,82 Q166,72 162,54 Z" fill="url(#iceHighlight)" stroke="#1b3554" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Sculpted Ice 6-Pack Abs -->
+  <path d="M74,94 Q105,88 136,94 M78,112 Q105,108 132,112 M82,130 Q105,126 128,130 M105,86 L105,142" fill="none" stroke="#1b3554" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Shoulder Ridge Ice Spikes -->
+  <polygon points="56,28 70,10 82,26" fill="#d8f5ff" stroke="#1b3554" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="128,26 142,12 154,30" fill="#d8f5ff" stroke="#1b3554" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

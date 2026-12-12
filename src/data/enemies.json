@@ -442,6 +442,25 @@
     "accentColor": "#0ea5e9"
   },
   {
+    "id": "frost_titan",
+    "name": "빙벽 거신 아발란체 (Frost Titan)",
+    "shortLabel": "BOSS",
+    "archetype": "boss",
+    "maxHp": 1120,
+    "moveSpeed": 42,
+    "damage": 62,
+    "attackInterval": 1.5,
+    "damageType": "physical",
+    "armor": 0.56,
+    "magicResist": 0.42,
+    "isFlying": false,
+    "goldReward": 400,
+    "livesCost": 6,
+    "radius": 30,
+    "color": "#bae6fd",
+    "accentColor": "#0284c7"
+  },
+  {
     "id": "skeleton_warrior",
     "name": "해골 전사 (Skeleton Warrior)",
     "shortLabel": "해골전사",

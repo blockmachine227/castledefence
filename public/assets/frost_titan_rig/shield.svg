@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 250" width="120" height="250">
+  <defs>
+    <linearGradient id="shieldIce" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#89cff0"/>
+      <stop offset="100%" stop-color="#1d5f91"/>
+    </linearGradient>
+    <linearGradient id="shieldCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="60%" stop-color="#69bee8"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Giant Crystalline Ice Shield (Grip pivot at 46, 120) -->
+  <!-- Outer Thick Ice Slab -->
+  <polygon points="48,12 76,34 102,94 106,162 84,226 60,238 30,192 14,126 18,62" fill="url(#shieldIce)" stroke="#1b3554" stroke-width="4.2" stroke-linejoin="round"/>
+
+  <!-- Inner Raised Facet -->
+  <polygon points="52,26 76,48 94,104 94,158 74,212 50,180 34,122 36,68" fill="url(#shieldCore)" stroke="#1b3554" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Central Bright Ice Ridge & Crystal Cracks -->
+  <polygon points="52,26 76,48 64,122 36,68" fill="#ffffff" opacity="0.55"/>
+  <path d="M64,122 L94,104 M64,122 L74,212 M34,122 L64,122 M48,12 L52,26" fill="none" stroke="#e0f7ff" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M58,84 L82,92 M66,144 L86,156" fill="none" stroke="#1b3554" stroke-width="2" stroke-linecap="round"/>
+</svg>
