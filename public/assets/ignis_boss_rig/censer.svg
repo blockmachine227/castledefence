@@ -1,28 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 180" width="130" height="180">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 210" width="150" height="210">
   <defs>
-    <linearGradient id="ibCenser" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#57534e"/><stop offset="55%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
+    <linearGradient id="ibCenser2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#78716c"/><stop offset="50%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
     </linearGradient>
-    <radialGradient id="ibMolten" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
+    <radialGradient id="ibMolten2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#fef08a"/><stop offset="70%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
     </radialGradient>
+    <linearGradient id="smokeCol" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.82"/><stop offset="55%" stop-color="#44403c" stop-opacity="0.45"/><stop offset="100%" stop-color="#78716c" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lavaGlowC" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <!-- Chain Ring & Suspension Chains (Grip pivot 64, 14) -->
-  <circle cx="64" cy="14" r="9" fill="none" stroke="#94a3b8" stroke-width="4"/>
-  <line x1="64" y1="22" x2="26" y2="106" stroke="#78716c" stroke-width="5" stroke-dasharray="6 4"/>
-  <line x1="64" y1="22" x2="102" y2="106" stroke="#78716c" stroke-width="5" stroke-dasharray="6 4"/>
-  <line x1="64" y1="22" x2="64" y2="106" stroke="#57534e" stroke-width="4" stroke-dasharray="5 4"/>
+  <!-- Rising Volcanic Ash Smoke Plume -->
+  <path d="M44,128 Q26,86 48,54 Q66,30 50,8 Q84,24 88,62 Q106,90 96,128 Z" fill="url(#smokeCol)"/>
 
-  <!-- Molten Lava Glow Inside Cauldron -->
-  <ellipse cx="64" cy="108" rx="34" ry="14" fill="url(#ibMolten)"/>
+  <!-- Chain Ring & Heavy Iron Links (Grip pivot 75, 28) -->
+  <circle cx="75" cy="28" r="10" fill="none" stroke="#94a3b8" stroke-width="4.5"/>
+  <line x1="75" y1="36" x2="35" y2="128" stroke="#78716c" stroke-width="5.5" stroke-dasharray="7 4"/>
+  <line x1="75" y1="36" x2="115" y2="128" stroke="#78716c" stroke-width="5.5" stroke-dasharray="7 4"/>
+  <line x1="75" y1="36" x2="75" y2="128" stroke="#57534e" stroke-width="4.5" stroke-dasharray="6 4"/>
+
+  <!-- White-Hot Boiling Magma & Embers -->
+  <g filter="url(#lavaGlowC)">
+    <ellipse cx="75" cy="128" rx="38" ry="16" fill="url(#ibMolten2)"/>
+    <circle cx="52" cy="108" r="3.5" fill="#fef08a"/>
+    <circle cx="88" cy="96" r="3" fill="#f97316"/>
+    <circle cx="68" cy="84" r="2.5" fill="#fef08a"/>
+  </g>
 
   <!-- Spiked Obsidian Cauldron / Censer Mace -->
-  <path d="M22,108 L106,108 Q102,152 64,162 Q26,152 22,108 Z" fill="url(#ibCenser)" stroke="#0c0a09" stroke-width="3.4" stroke-linejoin="round"/>
-  <!-- Side Spikes & Bottom Spike -->
-  <polygon points="24,116 4,122 26,132" fill="url(#ibCenser)" stroke="#0c0a09" stroke-width="2.6"/>
-  <polygon points="104,116 124,122 102,132" fill="url(#ibCenser)" stroke="#0c0a09" stroke-width="2.6"/>
-  <polygon points="56,158 64,176 72,158" fill="url(#ibCenser)" stroke="#0c0a09" stroke-width="2.6"/>
-  <!-- Molten Cracks & Dripping Magma -->
-  <path d="M44,126 L56,142 L48,152 M82,126 L72,142 L80,152" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/>
-  <path d="M88,112 Q96,134 92,158" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30,128 L120,128 Q114,176 75,186 Q36,176 30,128 Z" fill="url(#ibCenser2)" stroke="#0c0a09" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="32,136 10,142 34,154" fill="url(#ibCenser2)" stroke="#0c0a09" stroke-width="2.8"/>
+  <polygon points="118,136 140,142 116,154" fill="url(#ibCenser2)" stroke="#0c0a09" stroke-width="2.8"/>
+  <polygon points="66,182 75,202 84,182" fill="url(#ibCenser2)" stroke="#0c0a09" stroke-width="2.8"/>
+  <!-- Glowing Lava Veins & Dripping Magma -->
+  <g filter="url(#lavaGlowC)">
+    <path d="M52,146 L66,164 L58,176 M96,146 L84,164 L92,176" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M100,132 Q108,156 102,184" fill="none" stroke="#fef08a" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="102" cy="192" r="3.5" fill="#f97316"/>
+  </g>
 </svg>

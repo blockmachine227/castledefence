@@ -1,24 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130" width="150" height="130">
   <defs>
-    <linearGradient id="ibHelm" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#57534e"/><stop offset="55%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
+    <linearGradient id="ibHelm2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#78716c"/><stop offset="45%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
     </linearGradient>
+    <linearGradient id="eyeFlame" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lavaGlowH" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <!-- Hood & Scarf Collar (Neck pivot 60, 104) -->
-  <path d="M36,86 Q60,98 84,86 L78,108 Q60,114 42,108 Z" fill="#452719" stroke="#0c0a09" stroke-width="2.8"/>
-  <!-- Jagged Obsidian Horns -->
-  <polygon points="40,42 36,10 54,32" fill="url(#ibHelm)" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="80,42 84,10 66,32" fill="url(#ibHelm)" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="34,54 14,42 34,44" fill="url(#ibHelm)" stroke="#0c0a09" stroke-width="2.6"/>
-  <polygon points="86,54 106,42 86,44" fill="url(#ibHelm)" stroke="#0c0a09" stroke-width="2.6"/>
+  <!-- Hood & Scarf Collar (Neck pivot 75, 112) -->
+  <path d="M51,94 Q75,106 99,94 L93,116 Q75,122 57,116 Z" fill="#452719" stroke="#0c0a09" stroke-width="2.8"/>
+  <!-- Wispy Volcanic Smoke & Eye Fire Trails -->
+  <path d="M54,66 Q32,58 14,44 Q28,62 48,70 Z" fill="url(#eyeFlame)" opacity="0.85" filter="url(#lavaGlowH)"/>
+  <path d="M96,66 Q118,58 136,44 Q122,62 102,70 Z" fill="url(#eyeFlame)" opacity="0.85" filter="url(#lavaGlowH)"/>
+  <path d="M44,36 Q32,20 42,8 Q38,24 50,36 Z" fill="#57534e" opacity="0.45"/>
+  <path d="M106,36 Q118,20 108,8 Q112,24 100,36 Z" fill="#57534e" opacity="0.45"/>
+
+  <!-- Jagged Obsidian Horns with Volcanic Rock Facets -->
+  <polygon points="55,48 48,14 69,38" fill="url(#ibHelm2)" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="95,48 102,14 81,38" fill="url(#ibHelm2)" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="49,60 28,46 49,50" fill="url(#ibHelm2)" stroke="#0c0a09" stroke-width="2.6"/>
+  <polygon points="101,60 122,46 101,50" fill="url(#ibHelm2)" stroke="#0c0a09" stroke-width="2.6"/>
 
   <!-- Obsidian Demon Mask -->
-  <path d="M36,42 Q60,24 84,42 L80,82 L60,96 L40,82 Z" fill="url(#ibHelm)" stroke="#0c0a09" stroke-width="3.4" stroke-linejoin="round"/>
-  <!-- Lava Forehead Crack -->
-  <path d="M60,34 L56,50 L64,56 L60,64" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/>
-  <!-- Blazing Lava Eyes -->
-  <polygon points="44,58 56,62 52,68 42,64" fill="#fbbf24"/>
-  <polygon points="76,58 64,62 68,68 78,64" fill="#fbbf24"/>
-  <!-- Blazing Maw -->
-  <path d="M46,76 L54,84 L60,78 L66,84 L74,76 L70,88 L60,92 L50,88 Z" fill="#f97316" stroke="#0c0a09" stroke-width="2"/>
+  <path d="M51,48 Q75,30 99,48 L95,90 L75,104 L55,90 Z" fill="url(#ibHelm2)" stroke="#0c0a09" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Rock Facet Lines -->
+  <path d="M56,52 L66,64 M94,52 L84,64 M62,84 L75,78 L88,84" stroke="#57534e" stroke-width="1.6" fill="none"/>
+  <!-- Glowing Lava Forehead & Cheek Cracks -->
+  <g filter="url(#lavaGlowH)">
+    <path d="M75,38 L70,54 L79,60 L75,70" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+    <path d="M75,44 L73,54 L77,60" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M58,72 L64,78 M92,72 L86,78" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+    <!-- Blazing Lava Eyes -->
+    <polygon points="58,64 71,68 67,74 56,70" fill="#f97316"/>
+    <polygon points="60,65 69,68 66,72 59,69" fill="#fef08a"/>
+    <polygon points="92,64 79,68 83,74 94,70" fill="#f97316"/>
+    <polygon points="90,65 81,68 84,72 91,69" fill="#fef08a"/>
+    <!-- Blazing Maw -->
+    <path d="M60,82 L68,91 L75,84 L82,91 L90,82 L86,95 L75,100 L64,95 Z" fill="#dc2626" stroke="#0c0a09" stroke-width="2"/>
+    <path d="M64,86 L70,92 L75,87 L80,92 L86,86" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  </g>
 </svg>

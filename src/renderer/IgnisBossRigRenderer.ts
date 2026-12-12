@@ -44,10 +44,10 @@ const BONE_SPECS: Record<IgnisBossBoneKey, BoneSpec> = {
   leg_right: { src: 'assets/ignis_boss_rig/leg_right.svg', px: 50,  py: 16,  ox: 174, oy: 294 },
   leg_left:  { src: 'assets/ignis_boss_rig/leg_left.svg',  px: 38,  py: 16,  ox: 226, oy: 294 },
   torso:     { src: 'assets/ignis_boss_rig/torso.svg',     px: 105, py: 134, ox: 200, oy: 290 },
-  head:      { src: 'assets/ignis_boss_rig/head.svg',      px: 60,  py: 104, ox: 200, oy: 186 },
-  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.svg',  px: 26,  py: 42,  ox: 254, oy: 202 },
+  head:      { src: 'assets/ignis_boss_rig/head.svg',      px: 75,  py: 112, ox: 200, oy: 186 },
+  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.svg',  px: 26,  py: 52,  ox: 254, oy: 202 },
   arm_right: { src: 'assets/ignis_boss_rig/arm_right.svg', px: 72,  py: 42,  ox: 146, oy: 202 },
-  censer:    { src: 'assets/ignis_boss_rig/censer.svg',    px: 64,  py: 14,  ox: 98,  oy: 262 },
+  censer:    { src: 'assets/ignis_boss_rig/censer.svg',    px: 75,  py: 28,  ox: 98,  oy: 262 },
 };
 
 function clamp01(v: number): number {
@@ -252,7 +252,45 @@ export class IgnisBossRigRenderer {
     // Native artwork holds the censer on viewer's LEFT (-X); mirror horizontally once so
     // the censer faces & swings FORWARD (+X) when moving right (facingLeft = false).
     ctx.scale(anim.facingLeft ? 1 : -1, 1);
+
+    // Volcanic Heat Haze Backdrop Aura behind boss body
+    if (!isFrozen) {
+      const heatPulse = 0.78 + Math.sin(time * 5.2) * 0.22;
+      const heatGrad = ctx.createRadialGradient(0, -TARGET_HEIGHT_PX * 0.48, 8, 0, -TARGET_HEIGHT_PX * 0.48, 68);
+      heatGrad.addColorStop(0, `rgba(251, 146, 60, ${0.42 * heatPulse})`);
+      heatGrad.addColorStop(0.55, `rgba(220, 38, 38, ${0.24 * heatPulse})`);
+      heatGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = heatGrad;
+      ctx.beginPath();
+      ctx.arc(0, -TARGET_HEIGHT_PX * 0.48, 68, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     this.drawHierarchy(ctx, pose);
+
+    // Rising Volcanic Embers & Ash Smoke Wisps around boss & censer
+    if (!isFrozen) {
+      for (let eIdx = 0; eIdx < 12; eIdx++) {
+        const life = (time * (0.65 + (eIdx % 4) * 0.18) + eIdx * 0.27) % 1;
+        const ex = Math.sin(eIdx * 2.1 + time * 2.4) * (24 + (eIdx % 3) * 10) - (eIdx % 2 === 0 ? 16 : 0);
+        const ey = -10 - life * 125;
+        const eAlpha = Math.sin(life * Math.PI) * 0.92;
+        ctx.fillStyle = eIdx % 3 === 0 ? `rgba(254, 240, 138, ${eAlpha})` : `rgba(249, 115, 22, ${eAlpha})`;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 1.8 + (1 - life) * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let sIdx = 0; sIdx < 4; sIdx++) {
+        const sLife = (time * 0.45 + sIdx * 0.25) % 1;
+        const sx = -32 + Math.sin(time * 2.0 + sIdx * 1.7) * 8;
+        const sy = -42 - sLife * 65;
+        const sAlpha = Math.sin(sLife * Math.PI) * 0.36;
+        ctx.fillStyle = `rgba(41, 37, 36, ${sAlpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6 + sLife * 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     // Molten Censer Sweep Flame Arc & Ground Magma Shockwave (in forward -X local space)
     if (isAttacking && atkP > 0.42 && atkP < 0.85) {
