@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import type { AnimationController } from './AnimationController';
 import { BossRigRenderer } from './BossRigRenderer';
+import { AshDrakeRigRenderer } from './AshDrakeRigRenderer';
 import { CalderaBossRigRenderer } from './CalderaBossRigRenderer';
 import type { Camera } from './Camera';
 import { drawCartoonBuildPlot } from './CartoonSprites';
@@ -60,6 +61,7 @@ export class CanvasRenderer {
   private readonly enemyArt = new EnemyArtRenderer();
   private readonly soldierArt = new SoldierArtRenderer();
   private readonly bossRig = new BossRigRenderer();
+  private readonly ashDrakeRig = new AshDrakeRigRenderer();
   private readonly calderaBossRig = new CalderaBossRigRenderer();
   private readonly medusaRig = new MedusaRigRenderer();
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
@@ -2986,6 +2988,24 @@ export class CanvasRenderer {
 
       topY = drawY - bossTopOffset;
       bottomY = drawY + 22;
+    } else if (enemy.configId === 'ash_drake' && this.ashDrakeRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y - 38 + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      ctx.fillStyle = 'rgba(20, 8, 6, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, enemy.radius * 1.4, enemy.radius * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.ashDrakeRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 14;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" width="180" height="150">
+  <defs>
+    <linearGradient id="adMemB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.9"/><stop offset="50%" stop-color="#9a3412" stop-opacity="0.92"/><stop offset="100%" stop-color="#292524"/>
+    </linearGradient>
+    <filter id="adGlowB" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Far/Right Bat Wing (flipped to face right, Root pivot 26, 98) -->
+  <!-- Wing Membrane -->
+  <path d="M24,96 L84,42 L158,34 L144,68 L164,84 L126,96 L112,124 L76,108 L44,114 Z" fill="url(#adMemB)" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Glowing Lava Veins on Membrane -->
+  <g filter="url(#adGlowB)">
+    <path d="M46,84 L112,54 L142,46 M58,92 L120,82 M72,98 L104,112" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M84,66 L102,88" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- Obsidian Wing Bones & Claw -->
+  <path d="M22,96 L78,34 L164,28 L152,38 L84,46 L32,102 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="72,36 74,14 86,32" fill="#44403c" stroke="#0c0a09" stroke-width="2.4"/>
+  <path d="M82,44 L154,82 M82,46 L112,122" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

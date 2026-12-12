@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90" width="110" height="90">
+  <defs>
+    <filter id="adGlowL" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Tail & Clawed Hind Legs (flipped to face right, Hip pivot 56, 18) -->
+  <path d="M52,22 L28,58 L40,68 L60,34 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28,58 L16,74 L26,76 L36,64" fill="#1c1917" stroke="#0c0a09" stroke-width="2.4"/>
+  <!-- Near Leg -->
+  <path d="M62,18 Q76,40 84,56 L70,66 Q56,46 52,24 Z" fill="#44403c" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M78,56 L94,76 L78,76 L68,64" fill="#1c1917" stroke="#0c0a09" stroke-width="2.6"/>
+  <path d="M64,28 L76,52" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" filter="url(#adGlowL)"/>
+</svg>
