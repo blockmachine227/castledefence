@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import type { AnimationController } from './AnimationController';
 import { BossRigRenderer } from './BossRigRenderer';
+import { CalderaBossRigRenderer } from './CalderaBossRigRenderer';
 import type { Camera } from './Camera';
 import { drawCartoonBuildPlot } from './CartoonSprites';
 import { EnemyArtRenderer } from './EnemyArtRenderer';
@@ -59,6 +60,7 @@ export class CanvasRenderer {
   private readonly enemyArt = new EnemyArtRenderer();
   private readonly soldierArt = new SoldierArtRenderer();
   private readonly bossRig = new BossRigRenderer();
+  private readonly calderaBossRig = new CalderaBossRigRenderer();
   private readonly medusaRig = new MedusaRigRenderer();
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly frostTitanRig = new FrostTitanRigRenderer();
@@ -2947,6 +2949,39 @@ export class CanvasRenderer {
       ctx.fill();
 
       const bossTopOffset = this.ignisBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 22;
+    } else if (enemy.configId === 'caldera_colossus' && this.calderaBossRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Volcanic Caldera Colossus Boss aura & ground shadow
+      ctx.save();
+      ctx.translate(0, 16);
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+      aura.addColorStop(0, `rgba(251, 146, 60, ${0.5 * pulse})`);
+      aura.addColorStop(0.6, `rgba(220, 38, 38, ${0.34 * pulse})`);
+      aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(28, 12, 8, 0.56)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.calderaBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;

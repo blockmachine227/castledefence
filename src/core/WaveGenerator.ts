@@ -229,8 +229,12 @@ export function generateLaneWaveSpawns(
           ? bossCycle % 2 === 1
             ? 'frost_emperor'
             : 'frost_titan'
-          : isThemedMap
-            ? roster.signatureBoss
+          : mapTheme === 'volcanic'
+            ? bossCycle % 2 === 1
+              ? 'ignis_colossus'
+              : 'caldera_colossus'
+            : isThemedMap
+              ? roster.signatureBoss
           : mod === 1
             ? roster.signatureBoss
             : mod === 2

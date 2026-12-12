@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <defs>
+    <linearGradient id="cbRockH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#57534e"/><stop offset="50%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+    <filter id="cbGlowH" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Basalt Golem Head (flipped to face right, Neck pivot 52, 92) -->
+  <path d="M30,36 L44,14 L60,24 L74,16 L84,38 L86,74 L68,94 L42,92 L28,72 Z" fill="url(#cbRockH)" stroke="#0c0a09" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Rock Cracks & Crest -->
+  <path d="M36,42 L56,50 L78,42 M56,26 L56,48" fill="none" stroke="#1c1917" stroke-width="2.4"/>
+  <!-- Glowing Lava Eyes & Jagged Maw -->
+  <g filter="url(#cbGlowH)">
+    <path d="M38,44 L54,50 L74,44" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="42,54 54,58 50,63 40,60" fill="#f97316"/>
+    <circle cx="48" cy="58" r="2.2" fill="#fef08a"/>
+    <polygon points="78,54 66,58 70,63 80,60" fill="#f97316"/>
+    <circle cx="72" cy="58" r="2.2" fill="#fef08a"/>
+    <path d="M44,74 L56,82 L64,76 L76,82 L72,88 L56,90 L46,84 Z" fill="#f97316"/>
+    <path d="M48,77 L58,82 L68,78" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

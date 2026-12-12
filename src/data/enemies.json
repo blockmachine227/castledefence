@@ -327,6 +327,25 @@
     "accentColor": "#fde047"
   },
   {
+    "id": "caldera_colossus",
+    "name": "화산 거신 칼데라스 (Caldera Colossus)",
+    "shortLabel": "BOSS",
+    "archetype": "boss",
+    "maxHp": 1140,
+    "moveSpeed": 42,
+    "damage": 64,
+    "attackInterval": 1.5,
+    "damageType": "physical",
+    "armor": 0.54,
+    "magicResist": 0.4,
+    "isFlying": false,
+    "goldReward": 400,
+    "livesCost": 6,
+    "radius": 30,
+    "color": "#7c2d12",
+    "accentColor": "#f97316"
+  },
+  {
     "id": "ice_elemental",
     "name": "얼음 정령 (Ice Elemental)",
     "shortLabel": "얼음정령",

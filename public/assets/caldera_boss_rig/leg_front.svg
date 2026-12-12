@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" width="130" height="160">
+  <defs>
+    <linearGradient id="cbRockLF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#57534e"/><stop offset="55%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+    <filter id="cbGlowLF" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Front Leg (flipped to face right, Hip pivot 48, 24) -->
+  <path d="M22,22 Q54,6 88,24 L102,72 L86,124 L42,126 L36,78 Z" fill="url(#cbRockLF)" stroke="#0c0a09" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Knee Boulder Plate -->
+  <polygon points="62,48 92,42 104,68 78,86 58,68" fill="#44403c" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Glowing Lava Veins -->
+  <g filter="url(#cbGlowLF)">
+    <path d="M44,30 L68,54 L54,88 L72,118 M74,76 L90,94" fill="none" stroke="#f97316" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M46,32 L68,54" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <!-- Heavy Clawed Boulder Foot -->
+  <path d="M40,118 L90,118 L112,136 Q102,148 76,144 L40,142 Z" fill="#1c1917" stroke="#0c0a09" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="94,136 116,144 96,146" fill="#292524" stroke="#0c0a09" stroke-width="2.2"/>
+</svg>
