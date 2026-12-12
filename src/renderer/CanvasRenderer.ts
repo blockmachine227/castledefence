@@ -27,6 +27,7 @@ import {
   drawFortress25D,
 } from './MapArtBaker';
 import { SoldierArtRenderer } from './SoldierArtRenderer';
+import { FrostEmperorRigRenderer } from './FrostEmperorRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
@@ -50,6 +51,7 @@ export class CanvasRenderer {
   private readonly soldierArt = new SoldierArtRenderer();
   private readonly bossRig = new BossRigRenderer();
   private readonly medusaRig = new MedusaRigRenderer();
+  private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -2658,6 +2660,39 @@ export class CanvasRenderer {
       ctx.fill();
 
       const bossTopOffset = this.medusaRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 22;
+    } else if (enemy.configId === 'frost_emperor' && this.frostEmperorRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Glacial Frost Emperor Boss aura & ground shadow
+      ctx.save();
+      ctx.translate(0, 16);
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+      aura.addColorStop(0, `rgba(125, 211, 252, ${0.48 * pulse})`);
+      aura.addColorStop(0.6, `rgba(14, 165, 233, ${0.32 * pulse})`);
+      aura.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(8, 20, 36, 0.54)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.frostEmperorRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;

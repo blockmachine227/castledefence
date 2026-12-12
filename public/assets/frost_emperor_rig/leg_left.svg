@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160">
+  <defs>
+    <linearGradient id="furL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#d5e2ef"/>
+      <stop offset="100%" stop-color="#94abc4"/>
+    </linearGradient>
+    <linearGradient id="skinL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87accf"/>
+      <stop offset="100%" stop-color="#4e7499"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Leg (viewer's right) - Hip pivot at (48, 20) -->
+  <path d="M26,16 Q50,6 76,14 Q92,44 86,74 Q94,94 86,118 L78,124 L70,116 L62,124 L54,116 L46,122 L40,114 Q42,92 34,72 Q22,46 26,16 Z" fill="url(#furL)" stroke="#1b2a42" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Knee fold -->
+  <path d="M52,66 Q66,60 76,68" fill="none" stroke="#6482a1" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Bare Yeti Foot -->
+  <path d="M40,116 Q50,112 62,118 Q74,112 84,118 L98,132 Q104,142 94,145 L42,145 Q34,144 36,132 Z" fill="url(#skinL)" stroke="#1b2a42" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Toes -->
+  <path d="M62,145 Q62,135 68,135 M74,145 Q74,135 80,135 M86,144 Q86,135 92,135" fill="none" stroke="#1b2a42" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="64" cy="142" rx="2.5" ry="2" fill="#cbd5e1"/>
+  <ellipse cx="76" cy="142" rx="2.5" ry="2" fill="#cbd5e1"/>
+  <ellipse cx="88" cy="141" rx="2.5" ry="2" fill="#cbd5e1"/>
+</svg>

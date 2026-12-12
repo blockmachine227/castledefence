@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210" width="210" height="210">
+  <defs>
+    <linearGradient id="torsoFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b5a3c"/>
+      <stop offset="55%" stop-color="#5c3824"/>
+      <stop offset="100%" stop-color="#3a2013"/>
+    </linearGradient>
+    <linearGradient id="iceBuckle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8f5ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tattered Fur Loincloth -->
+  <path d="M52,148 L158,148 L174,174 L154,170 L144,188 L126,174 L110,196 L94,176 L74,190 L62,172 L40,176 Z" fill="#6b442d" stroke="#1b2a42" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M68,154 L76,178 M104,154 L108,184 M142,154 L138,176" stroke="#3a2013" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Muscular Yeti Torso -->
+  <path d="M46,34 Q105,18 164,34 Q182,66 168,104 L156,144 Q105,156 54,144 L42,104 Q28,66 46,34 Z" fill="url(#torsoFur)" stroke="#1b2a42" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pectoral & Ab Shading -->
+  <path d="M54,74 Q82,92 104,78 Q126,92 156,74" fill="none" stroke="#8aa3bd" stroke-width="3" stroke-linecap="round"/>
+  <path d="M74,104 Q105,112 136,104 M82,122 Q105,128 128,122" fill="none" stroke="#9cb2c9" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Crossed Leather Chest Straps -->
+  <path d="M52,48 L156,132 L144,142 L44,62 Z" fill="url(#leather)" stroke="#1b2a42" stroke-width="3"/>
+  <path d="M158,44 L56,132 L68,142 L166,58 Z" fill="url(#leather)" stroke="#1b2a42" stroke-width="3"/>
+  <!-- Center Iron Ring -->
+  <circle cx="106" cy="92" r="12" fill="none" stroke="#94a3b8" stroke-width="6"/>
+  <circle cx="106" cy="92" r="12" fill="none" stroke="#1b2a42" stroke-width="2.5"/>
+  <circle cx="106" cy="92" r="6" fill="none" stroke="#1b2a42" stroke-width="2"/>
+
+  <!-- Studded Leather Belt -->
+  <path d="M48,132 Q105,144 162,132 L166,154 Q105,166 44,154 Z" fill="url(#leather)" stroke="#1b2a42" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Belt Studs -->
+  <circle cx="62" cy="144" r="3.5" fill="#cbd5e1" stroke="#1b2a42" stroke-width="1.5"/>
+  <circle cx="78" cy="147" r="3.5" fill="#cbd5e1" stroke="#1b2a42" stroke-width="1.5"/>
+  <circle cx="134" cy="147" r="3.5" fill="#cbd5e1" stroke="#1b2a42" stroke-width="1.5"/>
+  <circle cx="150" cy="144" r="3.5" fill="#cbd5e1" stroke="#1b2a42" stroke-width="1.5"/>
+
+  <!-- Hexagonal Ice Crystal Buckle -->
+  <polygon points="106,126 126,136 126,158 106,168 86,158 86,136" fill="url(#iceBuckle)" stroke="#1b2a42" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="106,132 120,139 120,155 106,162 92,155 92,139" fill="none" stroke="#e0f2fe" stroke-width="1.8"/>
+  <path d="M106,132 L106,162 M92,139 L106,147 L120,139" fill="none" stroke="#1e4e79" stroke-width="1.8"/>
+</svg>

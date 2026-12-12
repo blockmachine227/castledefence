@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" width="280" height="140">
+  <defs>
+    <linearGradient id="clubIce" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="40%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+    <linearGradient id="clubDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5db4e5"/>
+      <stop offset="100%" stop-color="#1d5f91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Giant Spiked Ice Club (Grip pivot around 230, 95) -->
+  <!-- Main Tapered Ice Body -->
+  <polygon points="34,36 74,26 146,50 226,84 268,104 262,120 246,122 216,98 134,78 58,66 36,52" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Faceted Crystal Shading -->
+  <polygon points="34,36 74,26 92,46 58,52" fill="#d8f5ff" opacity="0.7"/>
+  <polygon points="58,66 134,78 216,98 190,82 94,54" fill="url(#clubDark)" opacity="0.55"/>
+  <path d="M50,48 L220,92" stroke="#e0f7ff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Pommel Crystal Knob -->
+  <polygon points="248,102 272,102 274,118 258,124 244,116" fill="#a8e2ff" stroke="#1b2a42" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Top Ice Spikes -->
+  <polygon points="56,30 64,4 78,28" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="86,32 100,12 108,38" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="116,42 132,26 136,48" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="146,52 162,40 162,58" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Front / Middle Ice Spikes -->
+  <polygon points="48,54 32,76 62,64" fill="url(#clubIce)" stroke="#1b2a42" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="68,46 92,48 76,56" fill="#e0f7ff" stroke="#1b2a42" stroke-width="2.2"/>
+  <polygon points="104,54 126,56 112,64" fill="#e0f7ff" stroke="#1b2a42" stroke-width="2.2"/>
+
+  <!-- Bottom Ice Spikes -->
+  <polygon points="74,68 72,90 92,70" fill="url(#clubDark)" stroke="#1b2a42" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="102,72 104,94 122,76" fill="url(#clubDark)" stroke="#1b2a42" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="134,78 136,96 150,80" fill="url(#clubDark)" stroke="#1b2a42" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>
