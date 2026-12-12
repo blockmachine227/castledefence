@@ -76,7 +76,10 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
   };
 }
 
-export function getWaveHpScale(waveNumber: number): number {
+const START_STAT_MULT = 1.2;
+const MAX_SCALING_WAVE = 200;
+
+function getRawWaveHpScale(waveNumber: number): number {
   const cfg = WAVE_SCALING_CONFIG;
   const w = Math.max(1, waveNumber);
   if (w <= LATE_WAVE_KNEE) {
@@ -90,7 +93,7 @@ export function getWaveHpScale(waveNumber: number): number {
   return at40 * Math.pow(1.03, w - ULTRA_LATE_KNEE);
 }
 
-export function getWaveDamageScale(waveNumber: number): number {
+function getRawWaveDamageScale(waveNumber: number): number {
   const cfg = WAVE_SCALING_CONFIG;
   const w = Math.max(1, waveNumber);
   if (w <= LATE_WAVE_KNEE) {
@@ -102,6 +105,20 @@ export function getWaveDamageScale(waveNumber: number): number {
   }
   const at40 = at20 * Math.pow(1.028, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
   return at40 * Math.pow(1.02, w - ULTRA_LATE_KNEE);
+}
+
+export function getWaveHpScale(waveNumber: number): number {
+  const raw = getRawWaveHpScale(waveNumber);
+  const raw200 = getRawWaveHpScale(MAX_SCALING_WAVE);
+  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(raw200);
+  return START_STAT_MULT * Math.pow(raw, exp);
+}
+
+export function getWaveDamageScale(waveNumber: number): number {
+  const raw = getRawWaveDamageScale(waveNumber);
+  const raw200 = getRawWaveDamageScale(MAX_SCALING_WAVE);
+  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(raw200);
+  return START_STAT_MULT * Math.pow(raw, exp);
 }
 
 export function getWaveCountScale(waveNumber: number): number {
