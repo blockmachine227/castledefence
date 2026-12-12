@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" width="180" height="150">
+  <defs>
+    <linearGradient id="igHeadFur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="hornIce" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Curved Segmented Ice Ram Horns (Neck pivot around 90, 120) -->
+  <!-- Left Horn (viewer's left) -->
+  <path d="M74,46 Q46,16 24,38 Q10,56 26,76 Q42,88 54,74 Q42,68 42,56 Q44,44 64,54 Z" fill="url(#hornIce)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M56,34 L48,46 M38,34 L36,48 M24,52 L34,60" stroke="#182436" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Right Horn (viewer's right) -->
+  <path d="M106,46 Q134,16 156,38 Q170,56 154,76 Q138,88 126,74 Q138,68 138,56 Q136,44 116,54 Z" fill="url(#hornIce)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M124,34 L132,46 M142,34 L144,48 M156,52 L146,60" stroke="#182436" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Ears -->
+  <polygon points="56,64 40,60 46,72" fill="#dce7f2" stroke="#182436" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="124,64 140,60 134,72" fill="#dce7f2" stroke="#182436" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- White Fur Mane & Beard -->
+  <path d="M60,52 L54,38 L68,42 L76,26 L88,38 L96,24 L106,40 L120,36 L116,52 L128,68 L120,86 L124,104 L110,114 L102,130 L90,122 L78,132 L70,114 L56,108 L60,90 L50,74 Z" fill="url(#igHeadFur)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+
+  <!-- Brow & Glowing Ice-Cyan Eyes -->
+  <path d="M64,58 Q78,52 90,60 Q102,52 114,58" fill="none" stroke="#182436" stroke-width="3.5" stroke-linecap="round"/>
+  <polygon points="68,62 82,66 78,71 67,68" fill="#0f172a"/>
+  <circle cx="75" cy="66" r="2.8" fill="#bae6fd"/>
+  <polygon points="112,62 98,66 102,71 113,68" fill="#0f172a"/>
+  <circle cx="105" cy="66" r="2.8" fill="#bae6fd"/>
+
+  <!-- Snout & Nose -->
+  <path d="M84,76 L90,72 L96,76 L93,81 L87,81 Z" fill="#334e68" stroke="#182436" stroke-width="2"/>
+
+  <!-- Roaring Mouth & Fangs -->
+  <path d="M72,85 Q90,79 108,85 Q110,104 102,110 Q90,114 78,110 Q70,104 72,85 Z" fill="#3b0d14" stroke="#182436" stroke-width="3"/>
+  <path d="M82,104 Q90,96 98,104 Q94,110 86,110 Z" fill="#e05a6d"/>
+  <polygon points="76,86 82,86 79,95" fill="#ffffff" stroke="#182436" stroke-width="1.4"/>
+  <polygon points="98,86 104,86 101,95" fill="#ffffff" stroke="#182436" stroke-width="1.4"/>
+  <polygon points="78,108 83,108 80,99" fill="#ffffff" stroke="#182436" stroke-width="1.4"/>
+  <polygon points="97,108 102,108 100,99" fill="#ffffff" stroke="#182436" stroke-width="1.4"/>
+</svg>

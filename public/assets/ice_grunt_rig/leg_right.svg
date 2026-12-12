@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160">
+  <defs>
+    <linearGradient id="igFurR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="hoofIceR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb0d4"/>
+      <stop offset="100%" stop-color="#35587a"/>
+    </linearGradient>
+  </defs>
+  <!-- Right Leg (viewer's left) - Hip pivot (64, 20) -->
+  <path d="M40,12 Q66,4 86,18 Q92,46 74,78 Q72,102 64,120 L54,124 L46,116 L38,124 L30,114 Q32,92 34,72 Q26,44 40,12 Z" fill="url(#igFurR)" stroke="#182436" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M48,66 Q58,58 66,68" fill="none" stroke="#8aa3bd" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Cloven Ice Hoof -->
+  <path d="M30,118 Q44,114 60,120 L62,142 Q50,148 44,140 L40,148 Q26,146 24,136 Z" fill="url(#hoofIceR)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M44,122 L44,142" stroke="#182436" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

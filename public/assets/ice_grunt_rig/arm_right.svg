@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 180" width="130" height="180">
+  <defs>
+    <linearGradient id="igArmFurR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#dce7f2"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="igIcePlateR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+    <linearGradient id="igWrapR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b5a3c"/>
+      <stop offset="100%" stop-color="#4d2d1b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Right Arm White Fur (Shoulder pivot 84, 54) -->
+  <path d="M54,48 Q84,38 96,68 Q78,94 64,116 L34,112 Q24,84 54,48 Z" fill="url(#igArmFurR)" stroke="#182436" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Leather Wrist Wraps -->
+  <path d="M36,102 L68,108 L64,132 L32,126 Z" fill="url(#igWrapR)" stroke="#182436" stroke-width="3.2"/>
+  <path d="M35,112 L66,118 M34,120 L65,126" stroke="#2d190e" stroke-width="2"/>
+
+  <!-- White Fur Clenched Fist -->
+  <path d="M22,126 Q38,118 58,128 Q68,142 60,158 Q44,168 24,160 Q14,148 22,126 Z" fill="url(#igArmFurR)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M36,144 Q46,142 52,150 M30,152 Q40,152 46,158" fill="none" stroke="#182436" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Spiked Ice Bracer -->
+  <path d="M18,96 L46,88 L50,126 L22,134 L12,116 Z" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="18,98 8,70 30,90" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="14,112 2,102 16,120" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Spiked Ice Pauldron -->
+  <path d="M38,44 Q72,26 108,44 L112,72 Q82,86 42,74 Z" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3.8" stroke-linejoin="round"/>
+  <polygon points="50,38 42,4 72,32" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="40,54 16,38 44,44" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="74,48 80,34 86,50" fill="#e0f7ff" stroke="#182436" stroke-width="2.2"/>
+  <rect x="86" y="54" width="22" height="22" rx="4" fill="url(#igIcePlateR)" stroke="#182436" stroke-width="3"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" width="220" height="170">
+  <defs>
+    <linearGradient id="igClubIce" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b7cb3"/>
+    </linearGradient>
+    <linearGradient id="igClubDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5db4e5"/>
+      <stop offset="100%" stop-color="#1d5f91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ice Hammer/Club (Grip pivot around 172, 118) -->
+  <!-- Handle Shaft -->
+  <polygon points="88,68 188,124 206,138 198,152 178,140 76,84" fill="url(#igClubIce)" stroke="#182436" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="186,126 210,136 206,154 190,154 180,140" fill="#a8e2ff" stroke="#182436" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Heavy Chunky Spiked Ice Head -->
+  <polygon points="28,44 64,22 104,34 114,68 88,98 46,96 24,74" fill="url(#igClubIce)" stroke="#182436" stroke-width="4.2" stroke-linejoin="round"/>
+  <!-- Facet Highlights -->
+  <polygon points="28,44 64,22 76,52 44,64" fill="#ffffff" opacity="0.65"/>
+  <polygon points="46,96 88,98 114,68 78,72" fill="url(#igClubDark)" opacity="0.6"/>
+  <path d="M44,64 L104,34 M76,52 L88,98" stroke="#182436" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Ice Spikes around Hammer Head -->
+  <polygon points="44,30 34,8 60,24" fill="#e0f7ff" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="82,28 106,10 100,36" fill="#e0f7ff" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="24,64 4,66 26,80" fill="#a8e2ff" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="56,96 50,118 72,98" fill="url(#igClubDark)" stroke="#182436" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="62,56 80,50 72,68" fill="#ffffff" stroke="#182436" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

@@ -29,6 +29,7 @@ import {
 import { SoldierArtRenderer } from './SoldierArtRenderer';
 import { FrostEmperorRigRenderer } from './FrostEmperorRigRenderer';
 import { FrostTitanRigRenderer } from './FrostTitanRigRenderer';
+import { IceGruntRigRenderer } from './IceGruntRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
@@ -54,6 +55,7 @@ export class CanvasRenderer {
   private readonly medusaRig = new MedusaRigRenderer();
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly frostTitanRig = new FrostTitanRigRenderer();
+  private readonly iceGruntRig = new IceGruntRigRenderer();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -2732,6 +2734,24 @@ export class CanvasRenderer {
 
       topY = drawY - bossTopOffset;
       bottomY = drawY + 22;
+    } else if (enemy.configId === 'ice_elemental' && this.iceGruntRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      ctx.fillStyle = 'rgba(8, 22, 40, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.iceGruntRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 14;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)
