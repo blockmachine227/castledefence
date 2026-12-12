@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 150" width="80" height="150">
+  <defs>
+    <linearGradient id="moCrimC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></linearGradient>
+    <linearGradient id="moBrassC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#713f12"/></linearGradient>
+  </defs>
+  <!-- Right Arm Heavy Twin Autocannon (Shoulder pivot 26, 32) -->
+  <polygon points="66,16 20,14 22,62 70,58" fill="url(#moCrimC)" stroke="#0f172a" stroke-width="2.5"/>
+  <rect x="32" y="58" width="44" height="36" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <rect x="38" y="94" width="13" height="44" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+  <rect x="57" y="94" width="13" height="44" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+  <rect x="36" y="130" width="17" height="7" fill="url(#moBrassC)" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="55" y="130" width="17" height="7" fill="url(#moBrassC)" stroke="#0f172a" stroke-width="1.5"/>
+</svg>

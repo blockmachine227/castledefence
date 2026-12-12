@@ -33,6 +33,7 @@ import { IceGruntRigRenderer } from './IceGruntRigRenderer';
 import { IceMageRigRenderer } from './IceMageRigRenderer';
 import { IceRamRigRenderer } from './IceRamRigRenderer';
 import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
+import { MechanicRigRenderer } from './MechanicRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { NecropolisRigRenderer } from './NecropolisRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
@@ -64,6 +65,7 @@ export class CanvasRenderer {
   private readonly iceMageRig = new IceMageRigRenderer();
   private readonly iceRamRig = new IceRamRigRenderer();
   private readonly iceWyvernRig = new IceWyvernRigRenderer();
+  private readonly mechanicRig = new MechanicRigRenderer();
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly renderScale: number;
@@ -2874,6 +2876,46 @@ export class CanvasRenderer {
 
       topY = drawY - unitTopOffset;
       bottomY = isNecroBoss ? drawY + 22 : drawY + 14;
+    } else if (this.mechanicRig.isReady(enemy.configId)) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      const isMechaBoss = enemy.configId === 'mecha_overlord';
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = (enemy.isFlying ? enemy.position.y - 36 : enemy.position.y) + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      if (isMechaBoss) {
+        const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+        ctx.save();
+        ctx.translate(0, 16);
+        ctx.scale(1, 0.52);
+        const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+        aura.addColorStop(0, `rgba(249, 115, 22, ${0.48 * pulse})`);
+        aura.addColorStop(0.6, `rgba(220, 38, 38, ${0.32 * pulse})`);
+        aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 74, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(24, 14, 10, 0.54)';
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 12, 18, 0.48)';
+        ctx.beginPath();
+        ctx.ellipse(0, enemy.isFlying ? 42 : 12, enemy.radius * 1.25, enemy.radius * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const unitTopOffset = this.mechanicRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = isMechaBoss ? drawY + 22 : drawY + 14;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)

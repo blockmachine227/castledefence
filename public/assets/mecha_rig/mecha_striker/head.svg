@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 60" width="70" height="60">
+  <defs>
+    <linearGradient id="mstHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+  </defs>
+  <!-- Sensor Dome Head (Neck pivot 35, 50) -->
+  <polygon points="15,24 55,24 61,48 9,48" fill="url(#mstHead)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="19,32 51,32 47,42 23,42" fill="#0f172a"/>
+  <polygon points="22,34 48,34 45,40 25,40" fill="#38bdf8"/>
+  <line x1="21" y1="24" x2="17" y2="10" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="17" cy="8" r="2.5" fill="#ef4444"/>
+</svg>

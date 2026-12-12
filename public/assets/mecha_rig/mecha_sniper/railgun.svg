@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80" width="170" height="80">
+  <defs>
+    <linearGradient id="snArmSteel" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#8b8f94"/><stop offset="50%" stop-color="#585b62"/><stop offset="100%" stop-color="#2e3035"/>
+    </linearGradient>
+    <linearGradient id="snRailGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+  </defs>
+  <!-- Coil Railgun & Arms (facing right, Shoulder pivot 26, 36) -->
+  <g stroke="#141210" stroke-width="2.2" stroke-linejoin="round">
+    <polygon points="154,32 44,26 36,46 154,46" fill="#6b7078"/>
+    <polygon points="152,54 44,52 44,64 152,62" fill="#4b4e54"/>
+    <line x1="144" y1="50" x2="58" y2="50" stroke="url(#snRailGlow)" stroke-width="5" stroke-dasharray="5,4"/>
+    <rect x="46" y="8" width="46" height="18" rx="4" fill="#35373c"/>
+    <circle cx="88" cy="17" r="7.5" fill="#f97316"/>
+    <circle cx="90" cy="15" r="3" fill="#fef08a" stroke="none"/>
+    <path d="M 22,36 L 54,54 L 64,44 L 32,26 Z" fill="url(#snArmSteel)"/>
+    <rect x="36" y="38" width="16" height="8" fill="#eab308" stroke-width="1.4"/>
+  </g>
+</svg>

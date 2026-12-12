@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60" width="80" height="60">
+  <defs>
+    <linearGradient id="moHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="moBrassH" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#713f12"/></linearGradient>
+  </defs>
+  <!-- Boss Armored Visor (Neck pivot 40, 50) -->
+  <polygon points="16,22 64,22 70,50 10,50" fill="url(#moHead)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="22,32 58,32 54,42 26,42" fill="#0f172a"/>
+  <polygon points="24,34 56,34 52,40 28,40" fill="#ef4444"/>
+  <polygon points="34,22 46,22 42,12 38,12" fill="url(#moBrassH)" stroke="#0f172a" stroke-width="1.5"/>
+</svg>

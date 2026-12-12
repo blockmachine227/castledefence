@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="snHead" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#8b8f94"/><stop offset="50%" stop-color="#585b62"/><stop offset="100%" stop-color="#2e3035"/>
+    </linearGradient>
+  </defs>
+  <!-- Sniper Head & Amber Monocle (facing right, Neck pivot 38, 66) -->
+  <g stroke="#141210" stroke-width="2.2" stroke-linejoin="round">
+    <ellipse cx="40" cy="42" rx="16" ry="18" fill="url(#snHead)"/>
+    <path d="M 66,36 Q 42,26 24,36 L 52,42 Z" fill="#585b62"/>
+    <line x1="28" y1="26" x2="24" y2="8"/>
+    <circle cx="50" cy="42" r="7" fill="#1c1917"/>
+    <circle cx="50" cy="42" r="4.5" fill="#f97316" stroke="none"/>
+    <circle cx="51" cy="41" r="2" fill="#fef08a" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 170" width="210" height="170">
+  <defs>
+    <linearGradient id="mstBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="mstCrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+    <linearGradient id="mstGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+  </defs>
+  <!-- Twin 12-Tube Shoulder Missile Pods (Hip pivot 105, 146) -->
+  <g transform="translate(8, 8)">
+    <rect x="0" y="0" width="54" height="46" rx="5" fill="url(#mstBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="4" y="4" width="46" height="38" rx="3" fill="#1e293b"/>
+    <circle cx="12" cy="12" r="3" fill="#ef4444"/><circle cx="23" cy="12" r="3" fill="#ef4444"/><circle cx="34" cy="12" r="3" fill="#ef4444"/><circle cx="44" cy="12" r="3" fill="#ef4444"/>
+    <circle cx="12" cy="23" r="3" fill="#f97316"/><circle cx="23" cy="23" r="3" fill="#ef4444"/><circle cx="34" cy="23" r="3" fill="#ef4444"/><circle cx="44" cy="23" r="3" fill="#f97316"/>
+    <circle cx="12" cy="34" r="3" fill="#ef4444"/><circle cx="23" cy="34" r="3" fill="#f97316"/><circle cx="34" cy="34" r="3" fill="#ef4444"/><circle cx="44" cy="34" r="3" fill="#ef4444"/>
+  </g>
+  <g transform="translate(148, 8)">
+    <rect x="0" y="0" width="54" height="46" rx="5" fill="url(#mstBody)" stroke="#0f172a" stroke-width="2.5"/>
+    <rect x="4" y="4" width="46" height="38" rx="3" fill="#1e293b"/>
+    <circle cx="10" cy="12" r="3" fill="#ef4444"/><circle cx="21" cy="12" r="3" fill="#f97316"/><circle cx="32" cy="12" r="3" fill="#ef4444"/><circle cx="43" cy="12" r="3" fill="#ef4444"/>
+    <circle cx="10" cy="23" r="3" fill="#f97316"/><circle cx="21" cy="23" r="3" fill="#ef4444"/><circle cx="32" cy="23" r="3" fill="#f97316"/><circle cx="43" cy="23" r="3" fill="#ef4444"/>
+    <circle cx="10" cy="34" r="3" fill="#ef4444"/><circle cx="21" cy="34" r="3" fill="#ef4444"/><circle cx="32" cy="34" r="3" fill="#ef4444"/><circle cx="43" cy="34" r="3" fill="#f97316"/>
+  </g>
+  <!-- Pelvis & Waist -->
+  <polygon points="71,132 139,132 129,156 81,156" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="93,134 117,134 111,158 99,158" fill="url(#mstCrim)" stroke="#0f172a" stroke-width="2"/>
+  <rect x="81" y="120" width="48" height="14" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  <!-- Torso & Arc Core -->
+  <polygon points="55,66 155,66 141,122 69,122" fill="url(#mstBody)" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="63,72 147,72 135,114 75,114" fill="url(#mstCrim)" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="73,76 105,94 137,76 131,86 105,102 79,86" fill="url(#mstGold)" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="105" cy="96" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="105" cy="96" r="9" fill="#38bdf8"/>
+  <circle cx="105" cy="96" r="4.5" fill="#e0f2fe"/>
+</svg>

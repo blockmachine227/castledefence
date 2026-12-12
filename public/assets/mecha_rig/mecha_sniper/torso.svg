@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" width="130" height="160">
+  <defs>
+    <linearGradient id="snTorso" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#8b8f94"/><stop offset="50%" stop-color="#585b62"/><stop offset="100%" stop-color="#2e3035"/>
+    </linearGradient>
+  </defs>
+  <!-- Power Backpack (facing right, Hip pivot 72, 136) -->
+  <rect x="20" y="34" width="38" height="58" rx="6" fill="#4b4e54" stroke="#141210" stroke-width="2.2"/>
+  <path d="M 62,88 Q 34,100 36,68" fill="none" stroke="#1c1917" stroke-width="4"/>
+  <!-- Torso, Pouches, Red Scarf & Camo Netting -->
+  <path d="M 54,62 L 104,62 L 100,140 L 60,140 Z" fill="url(#snTorso)" stroke="#141210" stroke-width="2.2"/>
+  <rect x="42" y="118" width="24" height="16" rx="3" fill="#6b5638" stroke="#141210" stroke-width="1.8"/>
+  <path d="M 56,46 Q 78,54 100,46 L 102,68 L 84,82 L 60,72 Z" fill="#b91c1c" stroke="#141210" stroke-width="2"/>
+  <path d="M 68,54 Q 38,50 28,78 L 48,94 L 68,76 Z" fill="#657348" stroke="#141210" stroke-width="2"/>
+</svg>

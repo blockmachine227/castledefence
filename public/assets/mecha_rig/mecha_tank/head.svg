@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="mtHead" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#8b8f94"/><stop offset="50%" stop-color="#565960"/><stop offset="100%" stop-color="#303237"/>
+    </linearGradient>
+  </defs>
+  <!-- Armored Helmet (Neck pivot 40, 66) -->
+  <g stroke="#141210" stroke-width="2.4" stroke-linejoin="round">
+    <ellipse cx="40" cy="40" rx="18" ry="20" fill="url(#mtHead)"/>
+    <rect x="26" y="32" width="28" height="12" rx="2" fill="#1c1917"/>
+    <circle cx="33" cy="38" r="4" fill="#f97316" stroke="none"/>
+    <circle cx="47" cy="38" r="4" fill="#f97316" stroke="none"/>
+    <circle cx="33" cy="38" r="2" fill="#fef08a" stroke="none"/>
+    <circle cx="47" cy="38" r="2" fill="#fef08a" stroke="none"/>
+    <rect x="30" y="48" width="20" height="8" rx="2" fill="#303237"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 130" width="80" height="130">
+  <defs>
+    <linearGradient id="snSteelF" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#8b8f94"/><stop offset="50%" stop-color="#585b62"/><stop offset="100%" stop-color="#2e3035"/>
+    </linearGradient>
+  </defs>
+  <!-- Recon Front/Right Leg (facing right, Hip pivot 30, 16) -->
+  <g stroke="#141210" stroke-width="2.2" stroke-linejoin="round" fill="url(#snSteelF)">
+    <path d="M 34,14 L 60,54 L 46,104 L 72,114 L 32,116 L 38,60 L 16,20 Z"/>
+    <circle cx="50" cy="58" r="8" fill="#70747a"/>
+  </g>
+</svg>

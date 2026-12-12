@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90" width="110" height="90">
+  <defs>
+    <radialGradient id="mdGlowL" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Left Swept Hazard Wing & Cyan Hover Thruster (Root pivot 98, 28) -->
+  <polygon points="102,26 18,6 10,32 86,54" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="22,10 36,13 30,34 16,30" fill="#eab308"/>
+  <polygon points="44,15 56,18 50,40 38,37" fill="#eab308"/>
+  <ellipse cx="62" cy="48" rx="22" ry="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <ellipse cx="62" cy="52" rx="16" ry="8" fill="#0284c7"/>
+  <ellipse cx="62" cy="64" rx="18" ry="16" fill="url(#mdGlowL)"/>
+</svg>
