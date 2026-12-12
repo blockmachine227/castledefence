@@ -33,6 +33,7 @@ import { IceGruntRigRenderer } from './IceGruntRigRenderer';
 import { IceMageRigRenderer } from './IceMageRigRenderer';
 import { IceRamRigRenderer } from './IceRamRigRenderer';
 import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
+import { IgnisBossRigRenderer } from './IgnisBossRigRenderer';
 import { MechanicRigRenderer } from './MechanicRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { NecropolisRigRenderer } from './NecropolisRigRenderer';
@@ -65,6 +66,7 @@ export class CanvasRenderer {
   private readonly iceMageRig = new IceMageRigRenderer();
   private readonly iceRamRig = new IceRamRigRenderer();
   private readonly iceWyvernRig = new IceWyvernRigRenderer();
+  private readonly ignisBossRig = new IgnisBossRigRenderer();
   private readonly mechanicRig = new MechanicRigRenderer();
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
@@ -2916,6 +2918,39 @@ export class CanvasRenderer {
 
       topY = drawY - unitTopOffset;
       bottomY = isMechaBoss ? drawY + 22 : drawY + 14;
+    } else if (enemy.configId === 'ignis_colossus' && this.ignisBossRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Volcanic Ignis Colossus Boss aura & ground shadow
+      ctx.save();
+      ctx.translate(0, 16);
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+      aura.addColorStop(0, `rgba(251, 146, 60, ${0.5 * pulse})`);
+      aura.addColorStop(0.6, `rgba(220, 38, 38, ${0.34 * pulse})`);
+      aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(28, 12, 8, 0.56)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 48, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.ignisBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 22;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)
