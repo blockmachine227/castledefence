@@ -204,6 +204,13 @@ export class CanvasRenderer {
       state.map.exitPoints && state.map.exitPoints.length > 0
         ? state.map.exitPoints
         : [state.map.exitPoint];
+    const mapTheme = state.map.theme ?? 'highland';
+    const isIllustratedExitMap =
+      mapTheme === 'highland' ||
+      mapTheme === 'mechanic' ||
+      mapTheme === 'volcanic' ||
+      mapTheme === 'glacial' ||
+      mapTheme === 'necropolis';
     const isMechanicMap = state.map.theme === 'mechanic';
     const castleKey =
       state.map.theme === 'necropolis'
@@ -218,6 +225,24 @@ export class CanvasRenderer {
       queue.push({
         sortY: exit.y + 38,
         draw: (c) => {
+          if (isIllustratedExitMap) {
+            const cx = Math.min(exit.x, state.map.width - 30);
+            const plaqueY = exit.y + 28;
+            c.save();
+            c.fillStyle = 'rgba(18, 16, 20, 0.92)';
+            c.strokeStyle = isMechanicMap ? '#38bdf8' : '#eab308';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.roundRect(cx - 24, plaqueY, 48, 21, 5);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#fca5a5';
+            c.font = 'bold 12px system-ui, sans-serif';
+            c.textAlign = 'center';
+            c.fillText(`♥ ${state.lives}`, cx, plaqueY + 15);
+            c.restore();
+            return;
+          }
           if (isMechanicMap) {
             // 2.5D Mechanic City Energy Core Finish Gate
             c.save();
