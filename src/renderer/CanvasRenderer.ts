@@ -806,12 +806,33 @@ export class CanvasRenderer {
   }
 
   private drawBuildNodes(state: GameState): void {
+    const isIllustratedMap =
+      state.map.theme === 'mechanic' ||
+      state.map.theme === 'volcanic' ||
+      state.map.theme === 'glacial';
     const occupiedNodeIds = new Set(state.towers.map((t) => t.nodeId));
     for (const node of state.map.buildNodes) {
       if (occupiedNodeIds.has(node.id)) continue;
       const isSelected =
         state.selection.kind === 'node' && state.selection.nodeId === node.id;
       const isHovered = state.hoveredNodeId === node.id;
+      if (isIllustratedMap) {
+        if (!isSelected && !isHovered) continue;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(node.position.x, node.position.y);
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 24, 15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected
+          ? 'rgba(250, 204, 21, 0.24)'
+          : 'rgba(255, 255, 255, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = isSelected ? '#facc15' : 'rgba(250, 204, 21, 0.8)';
+        ctx.lineWidth = isSelected ? 2.8 : 2.0;
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       drawCartoonBuildPlot(
         this.ctx,
         node.position.x,
