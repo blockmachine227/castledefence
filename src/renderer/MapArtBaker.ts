@@ -110,13 +110,18 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     drawAtmosphericOverlay(ctx, map);
   }
 
-  const props = map.theme === 'mechanic' ? [] : collectYSerializableProps(map, rand);
+  const props =
+    map.theme === 'mechanic' || map.theme === 'volcanic'
+      ? []
+      : collectYSerializableProps(map, rand);
 
   // Snapshot the baked offscreen canvas into an immutable PNG HTMLImageElement so Chromium/ANGLE
   // GPU eviction or sleep/wake cycles can NEVER blank out the terrain layer!
   const groundImage = new Image();
   if (map.theme === 'mechanic') {
     groundImage.src = 'assets/mechanic_city_map.jpg';
+  } else if (map.theme === 'volcanic') {
+    groundImage.src = 'assets/volcanic_caldera_map.jpg';
   } else {
     try {
       groundImage.src = canvas.toDataURL('image/png');
