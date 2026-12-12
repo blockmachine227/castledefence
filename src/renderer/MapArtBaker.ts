@@ -110,15 +110,19 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     drawAtmosphericOverlay(ctx, map);
   }
 
-  const props = collectYSerializableProps(map, rand);
+  const props = map.theme === 'mechanic' ? [] : collectYSerializableProps(map, rand);
 
   // Snapshot the baked offscreen canvas into an immutable PNG HTMLImageElement so Chromium/ANGLE
   // GPU eviction or sleep/wake cycles can NEVER blank out the terrain layer!
   const groundImage = new Image();
-  try {
-    groundImage.src = canvas.toDataURL('image/png');
-  } catch {
-    // Fallback to groundCanvas if data URL export is unavailable
+  if (map.theme === 'mechanic') {
+    groundImage.src = 'assets/mechanic_city_map.jpg';
+  } else {
+    try {
+      groundImage.src = canvas.toDataURL('image/png');
+    } catch {
+      // Fallback to groundCanvas if data URL export is unavailable
+    }
   }
 
   return { groundCanvas: canvas, groundImage, props };
