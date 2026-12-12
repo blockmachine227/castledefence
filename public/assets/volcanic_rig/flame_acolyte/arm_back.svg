@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" width="90" height="80">
+  <defs><filter id="faGlowAB"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Left/Back Clawed Ash Arm (facing right, Shoulder pivot 20, 24) -->
+  <path d="M16,18 L48,38 L66,52 L54,64 L36,48 L12,32 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M26,30 L48,46" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" filter="url(#faGlowAB)"/>
+  <polygon points="64,50 82,58 66,62" fill="#f97316" stroke="#0c0a09" stroke-width="1.8"/>
+  <polygon points="58,58 74,70 58,66" fill="#f97316" stroke="#0c0a09" stroke-width="1.8"/>
+</svg>

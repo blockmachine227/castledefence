@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110">
+  <defs>
+    <radialGradient id="faOrb" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#fef08a"/><stop offset="70%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/></radialGradient>
+    <filter id="faGlowOrb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Right/Front Arm Holding Swirling Fireball (facing right, Shoulder pivot 20, 62) -->
+  <path d="M14,58 L46,72 L72,54 L82,66 L48,88 L12,74 Z" fill="#44403c" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28,70 L56,74" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" filter="url(#faGlowOrb)"/>
+  <!-- Clawed Hand Cradling Vortex -->
+  <path d="M68,58 L78,44 L86,58 L78,70 Z" fill="#292524" stroke="#0c0a09" stroke-width="2.4"/>
+  <!-- Swirling Fireball Vortex -->
+  <g filter="url(#faGlowOrb)">
+    <circle cx="88" cy="36" r="24" fill="url(#faOrb)"/>
+    <path d="M72,36 Q88,14 104,36 Q88,58 72,36" fill="none" stroke="#fef08a" stroke-width="2.6"/>
+    <circle cx="88" cy="36" r="8" fill="#ffffff"/>
+  </g>
+</svg>

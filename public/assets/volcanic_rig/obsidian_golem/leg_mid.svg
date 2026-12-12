@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 100" width="90" height="100">
+  <defs><filter id="ogGL1"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Beetle Middle Armored Leg (facing right, Pivot 38, 18) -->
+  <path d="M32,14 L48,46 L52,74 L36,78 L28,48 L22,20 Z" fill="#44403c" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M38,24 L44,64" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" filter="url(#ogGL1)"/>
+  <path d="M36,76 L54,74 L68,88 L48,88 L34,86 Z" fill="#1c1917" stroke="#0c0a09" stroke-width="2.6"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 70" width="80" height="70">
+  <!-- Beetle Mandibles (facing right, Pivot 22, 24) -->
+  <path d="M18,22 Q48,14 64,38 L46,48 Q38,34 18,34 Z" fill="#44403c" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16,32 Q36,36 44,58 L28,54 Q22,42 12,38 Z" fill="#292524" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

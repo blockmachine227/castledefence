@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" width="140" height="160">
+  <defs>
+    <linearGradient id="faSmoke" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#292524"/><stop offset="60%" stop-color="#44403c" stop-opacity="0.88"/><stop offset="100%" stop-color="#57534e" stop-opacity="0.15"/></linearGradient>
+    <filter id="faGlowT"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Swirling Ash Smoke Wraith Tail (facing right, Pivot 76, 20) -->
+  <path d="M52,16 L102,16 Q114,56 82,88 Q52,114 96,136 Q66,154 36,132 Q18,108 54,78 Q72,56 52,16 Z" fill="url(#faSmoke)" stroke="#1c1917" stroke-width="2.6" stroke-linejoin="round"/>
+  <g filter="url(#faGlowT)">
+    <circle cx="72" cy="56" r="3.5" fill="#f97316"/>
+    <circle cx="58" cy="96" r="3" fill="#fef08a"/>
+    <circle cx="82" cy="118" r="2.5" fill="#f97316"/>
+  </g>
+</svg>

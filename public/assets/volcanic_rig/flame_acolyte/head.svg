@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs><filter id="faGlowH" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Hooded Ash Skull Head (facing right, Neck pivot 46, 86) -->
+  <path d="M24,78 Q22,28 52,14 L78,24 Q74,48 76,78 L58,90 L34,88 Z" fill="#292524" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Tattered Hood Tail -->
+  <path d="M38,24 Q18,12 10,22 L28,36 Z" fill="#44403c" stroke="#0c0a09" stroke-width="2.4"/>
+  <!-- Glowing Lava Skull Face -->
+  <path d="M40,44 Q58,34 72,48 L70,76 L54,84 L38,74 Z" fill="#1c1917" stroke="#0c0a09" stroke-width="2.6"/>
+  <g filter="url(#faGlowH)">
+    <polygon points="46,52 58,56 54,61 44,58" fill="#f97316"/><circle cx="52" cy="56" r="2" fill="#fef08a"/>
+    <polygon points="72,52 62,56 66,61 74,58" fill="#f97316"/><circle cx="67" cy="56" r="2" fill="#fef08a"/>
+    <path d="M46,70 L54,78 L60,72 L66,78 L70,70" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+</svg>

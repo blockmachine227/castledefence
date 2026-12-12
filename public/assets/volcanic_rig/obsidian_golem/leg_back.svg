@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 100" width="90" height="100">
+  <!-- Beetle Back Leg (facing right, Pivot 50, 18) -->
+  <path d="M44,12 L22,42 L12,72 L24,78 L36,48 L56,22 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12,72 L4,88 L20,86 L24,78" fill="#1c1917" stroke="#0c0a09" stroke-width="2.4"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120" width="140" height="120">
+  <defs><filter id="pbGlowT"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Curled Armored Centipede Tail Segments (facing right, Joint pivot 118, 66) -->
+  <path d="M124,62 Q86,96 42,74 Q16,52 38,24 Q58,34 52,58 Q74,70 112,48 Z" fill="#292524" stroke="#0c0a09" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Tail Spikes & Legs -->
+  <path d="M62,74 L56,104 L68,94 M84,78 L80,108 L92,98 M104,76 L102,106 L114,96" fill="none" stroke="#1c1917" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46,56 L78,66 L108,58" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" filter="url(#pbGlowT)"/>
+</svg>

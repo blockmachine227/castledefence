@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 70" width="80" height="70">
+  <!-- Centipede Pincer Mandibles (facing right, Pivot 20, 26) -->
+  <path d="M16,22 Q48,14 66,38 L48,48 Q38,32 16,32 Z" fill="#44403c" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M14,34 Q38,38 46,62 L28,56 Q22,42 12,38 Z" fill="#292524" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

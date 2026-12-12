@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 80" width="110" height="80">
+  <defs><filter id="pbGlowLg"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Articulated Centipede Scythe Legs (facing right, Mount pivot 54, 14) -->
+  <path d="M24,14 L10,44 L18,68 L28,44 L36,18 Z" fill="#292524" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M54,14 L64,46 L54,72 L46,46 L44,16 Z" fill="#44403c" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M82,16 L96,46 L86,70 L78,44 L72,18 Z" fill="#44403c" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M58,42 L54,68 M88,44 L86,68" stroke="#f97316" stroke-width="2" stroke-linecap="round" filter="url(#pbGlowLg)"/>
+</svg>

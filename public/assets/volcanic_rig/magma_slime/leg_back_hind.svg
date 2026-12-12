@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" width="80" height="90">
+  <defs><filter id="msGL1"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Back Hind Leg (facing right, Pivot 44, 16) -->
+  <path d="M30,12 Q52,6 60,26 L56,58 L32,60 L26,34 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44,24 L48,50" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" filter="url(#msGL1)"/>
+  <path d="M32,58 L60,58 L72,70 L56,70 L46,74 L30,68 Z" fill="#1c1917" stroke="#0c0a09" stroke-width="2.6"/>
+</svg>

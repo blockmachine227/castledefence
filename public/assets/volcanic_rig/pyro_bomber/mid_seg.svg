@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 140" width="130" height="140">
+  <defs>
+    <linearGradient id="pbCarap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#57534e"/><stop offset="55%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/></linearGradient>
+    <filter id="pbGlowM"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Arched Armored Centipede Mid Body (facing right, Center pivot 74, 72) -->
+  <path d="M18,74 Q42,26 88,16 Q116,44 102,88 Q78,118 36,114 Z" fill="url(#pbCarap)" stroke="#0c0a09" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Dorsal Spikes -->
+  <polygon points="46,36 44,12 64,28" fill="#44403c" stroke="#0c0a09" stroke-width="2.6"/>
+  <polygon points="70,24 76,4 88,20" fill="#44403c" stroke="#0c0a09" stroke-width="2.6"/>
+  <!-- Glowing Lava Segment Rings -->
+  <g filter="url(#pbGlowM)">
+    <path d="M36,78 Q62,64 88,76 M46,94 Q72,82 96,94 M58,52 L82,62" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M46,94 Q72,82 96,94" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+</svg>

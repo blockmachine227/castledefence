@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="200" height="140">
+  <defs>
+    <linearGradient id="ogCarapace" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#57534e"/><stop offset="55%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/></linearGradient>
+    <filter id="ogGlowB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Jagged Obsidian Beetle Carapace (facing right, Center pivot 100, 74) -->
+  <path d="M18,74 Q42,26 112,24 Q166,30 176,74 Q142,108 66,104 Q28,98 18,74 Z" fill="url(#ogCarapace)" stroke="#0c0a09" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Ridge Spikes -->
+  <polygon points="88,28 96,6 116,24" fill="#44403c" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="122,28 136,10 148,32" fill="#44403c" stroke="#0c0a09" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Glowing Molten Carapace Cracks -->
+  <g filter="url(#ogGlowB)">
+    <path d="M36,68 L74,52 L112,62 L148,44 M74,52 L88,88 M112,62 L134,86" fill="none" stroke="#f97316" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M74,52 L112,62" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

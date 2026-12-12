@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" width="80" height="90">
+  <defs><filter id="msGL2"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <!-- Back Foreleg (facing right, Pivot 36, 16) -->
+  <path d="M24,14 Q46,8 56,28 L58,58 L36,60 L24,36 Z" fill="#292524" stroke="#0c0a09" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40,24 L46,50" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" filter="url(#msGL2)"/>
+  <path d="M34,58 L62,58 L74,70 L58,72 L44,72 L30,66 Z" fill="#1c1917" stroke="#0c0a09" stroke-width="2.6"/>
+</svg>
