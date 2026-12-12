@@ -158,23 +158,23 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
     onlineFallbackUrl: iconify('knight-banner', '#fef08a'),
   },
   hero_archer: {
-    localPath: 'assets/hero_archer.svg',
+    localPath: 'assets/hero_archer.png',
     onlineFallbackUrl: iconify('hood', '#ffffff'),
   },
   hero_archer_attack: {
-    localPath: 'assets/hero_archer.svg',
+    localPath: 'assets/hero_archer.png',
     onlineFallbackUrl: iconify('hood', '#93c5fd'),
   },
   hero_archer_skill1: {
-    localPath: 'assets/hero_archer.svg',
+    localPath: 'assets/hero_archer.png',
     onlineFallbackUrl: iconify('hood', '#86efac'),
   },
   hero_archer_skill2: {
-    localPath: 'assets/hero_archer.svg',
+    localPath: 'assets/hero_archer.png',
     onlineFallbackUrl: iconify('hood', '#38bdf8'),
   },
   hero_archer_skill3: {
-    localPath: 'assets/hero_archer.svg',
+    localPath: 'assets/hero_archer.png',
     onlineFallbackUrl: iconify('hood', '#4ade80'),
   },
   hero_mage: {
