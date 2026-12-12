@@ -122,9 +122,8 @@ export class HeroArtRenderer {
     // 2. Separate VFX Layer (Behind): Hero-specific movement trails & afterimages
     this.updateAndDrawMovementVfx(ctx, hero, anim, x, y, time, dt);
 
-    const isIgnis = hero.configId === 'ignis';
     const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
-    const floatLift = isIgnis ? 7 + Math.sin(time * 4.0) * 2.5 : 0;
+    const floatLift = 0;
     const facingDir = isTerrakWall ? 1 : anim.facingLeft ? -1 : 1;
 
     ctx.save();

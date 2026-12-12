@@ -33,7 +33,7 @@ interface HorusFKPose {
   armRDy: number;
 }
 
-const TARGET_HEIGHT_PX = 78.2; // +15% from 68
+const TARGET_HEIGHT_PX = 90;
 const SOURCE_CHAR_HEIGHT = 614; // 632 - 18
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 632;
@@ -138,7 +138,7 @@ export class HorusRigRenderer {
       // Hovering / striding wing-assisted flight motion
       const flap = Math.sin(walkPhase * 1.35);
       const stride = Math.sin(walkPhase);
-      fk.torsoDy = -2.5 - Math.abs(flap) * 3.2;
+      fk.torsoDy = -14.5 - Math.abs(flap) * 3.2;
       fk.torsoRot = 7 + stride * 2.5;
       fk.headRot = -4 + stride * 1.5;
       fk.legsRot = 5 + stride * 4;
@@ -227,7 +227,7 @@ export class HorusRigRenderer {
   ): number {
     const fk = this.computeFKPose(pose, time, walkPhase, isMoving, effectProgress);
     const rootX = fk.torsoDx;
-    const rootY = (BONE_SPECS.torso.oy - GROUND_Y) * RIG_WORLD_SCALE + fk.torsoDy;
+    const rootY = (BONE_SPECS.torso.oy - GROUND_Y) * RIG_WORLD_SCALE + 12 + fk.torsoDy;
 
     const toLocal = (key: HorusBoneKey) => ({
       dx: (BONE_SPECS[key].ox - BONE_SPECS.torso.ox) * RIG_WORLD_SCALE,
@@ -269,6 +269,6 @@ export class HorusRigRenderer {
     ctx.restore();
     ctx.restore();
 
-    return TARGET_HEIGHT_PX - fk.torsoDy;
+    return TARGET_HEIGHT_PX - 12 - fk.torsoDy;
   }
 }

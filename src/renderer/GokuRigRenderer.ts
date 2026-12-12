@@ -23,7 +23,7 @@ interface GokuFKPose {
   armRDx: number;
 }
 
-const TARGET_HEIGHT_PX = 78.2;
+const TARGET_HEIGHT_PX = 90;
 const SOURCE_CHAR_HEIGHT = 1002; // 1012 - 10
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 1012;
@@ -123,7 +123,7 @@ export class GokuRigRenderer {
     if (isMoving && pose === 'idle') {
       // Flying forward with one fist extended ahead!
       const bob = Math.sin(walkPhase * 1.4);
-      fk.torsoDy = -11 + bob * 2.4;
+      fk.torsoDy = -22 + bob * 2.4;
       fk.torsoRot = 52;
       fk.headRot = -38;
       fk.legLRot = 18 + bob * 4;
@@ -252,7 +252,7 @@ export class GokuRigRenderer {
   ): number {
     const fk = this.computeFKPose(pose, time, walkPhase, isMoving, effectProgress);
     const rootX = fk.torsoDx;
-    const rootY = (BONE_SPECS.torso.oy - GROUND_Y) * RIG_WORLD_SCALE + fk.torsoDy;
+    const rootY = (BONE_SPECS.torso.oy - GROUND_Y) * RIG_WORLD_SCALE + 12 + fk.torsoDy;
 
     const toLocal = (key: GokuBoneKey) => ({
       dx: (BONE_SPECS[key].ox - BONE_SPECS.torso.ox) * RIG_WORLD_SCALE,
@@ -331,6 +331,6 @@ export class GokuRigRenderer {
     ctx.restore();
     ctx.restore();
 
-    return TARGET_HEIGHT_PX - fk.torsoDy;
+    return TARGET_HEIGHT_PX - 12 - fk.torsoDy;
   }
 }
