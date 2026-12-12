@@ -23,7 +23,7 @@ interface GokuFKPose {
   armRDx: number;
 }
 
-const TARGET_HEIGHT_PX = 90;
+const TARGET_HEIGHT_PX = 62;
 const SOURCE_CHAR_HEIGHT = 1002; // 1012 - 10
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 1012;

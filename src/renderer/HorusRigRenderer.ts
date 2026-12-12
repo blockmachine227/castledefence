@@ -33,7 +33,7 @@ interface HorusFKPose {
   armRDy: number;
 }
 
-const TARGET_HEIGHT_PX = 90;
+const TARGET_HEIGHT_PX = 62;
 const SOURCE_CHAR_HEIGHT = 614; // 632 - 18
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 632;
