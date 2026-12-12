@@ -31,6 +31,7 @@ import { FrostEmperorRigRenderer } from './FrostEmperorRigRenderer';
 import { FrostTitanRigRenderer } from './FrostTitanRigRenderer';
 import { IceGruntRigRenderer } from './IceGruntRigRenderer';
 import { IceMageRigRenderer } from './IceMageRigRenderer';
+import { IceRamRigRenderer } from './IceRamRigRenderer';
 import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
@@ -60,6 +61,7 @@ export class CanvasRenderer {
   private readonly frostTitanRig = new FrostTitanRigRenderer();
   private readonly iceGruntRig = new IceGruntRigRenderer();
   private readonly iceMageRig = new IceMageRigRenderer();
+  private readonly iceRamRig = new IceRamRigRenderer();
   private readonly iceWyvernRig = new IceWyvernRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly renderScale: number;
@@ -2812,6 +2814,24 @@ export class CanvasRenderer {
 
       topY = drawY - unitTopOffset;
       bottomY = drawY + 14;
+    } else if (enemy.configId === 'yeti_guardian' && this.iceRamRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + eAnim.knockY + eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      ctx.fillStyle = 'rgba(8, 22, 40, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, enemy.radius * 1.4, enemy.radius * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.iceRamRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 16;
     } else if (
       (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
       this.bossRig.isReady(enemy.configId)

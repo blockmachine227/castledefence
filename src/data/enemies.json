@@ -347,8 +347,8 @@
   },
   {
     "id": "yeti_guardian",
-    "name": "거대 설인 (Yeti Guardian)",
-    "shortLabel": "거대설인",
+    "name": "중장갑 얼음산양 (Ice Ram)",
+    "shortLabel": "얼음산양",
     "archetype": "armored",
     "maxHp": 122,
     "moveSpeed": 36,

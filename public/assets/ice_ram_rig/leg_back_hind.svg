@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="100" height="130">
+  <defs>
+    <linearGradient id="irFurB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2edf7"/>
+      <stop offset="100%" stop-color="#8ba6c2"/>
+    </linearGradient>
+    <linearGradient id="irPlateB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#2b6cb0"/>
+    </linearGradient>
+  </defs>
+  <!-- Back Hind Leg (facing right, Hip pivot 54, 20) -->
+  <path d="M36,14 Q58,6 70,22 Q64,52 50,74 L48,104 L30,100 Q34,74 36,48 Z" fill="url(#irFurB)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Shin Greave -->
+  <polygon points="30,64 52,68 48,100 28,96" fill="url(#irPlateB)" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M30,76 L50,80 M29,88 L49,92" stroke="#5c3824" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Ice Hoof -->
+  <polygon points="28,98 48,100 58,116 32,118 24,110" fill="#487096" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+</svg>

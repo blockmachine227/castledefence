@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="100" height="130">
+  <defs>
+    <linearGradient id="irFurFH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#9cb2c9"/>
+    </linearGradient>
+    <linearGradient id="irPlateFH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b6cb0"/>
+    </linearGradient>
+  </defs>
+  <!-- Front Hind Leg (facing right, Hip pivot 44, 20) -->
+  <path d="M26,14 Q52,6 68,24 Q68,54 56,74 L56,104 L36,102 Q36,74 30,48 Z" fill="url(#irFurFH)" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="34,62 56,66 56,100 34,98" fill="url(#irPlateFH)" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M34,76 L56,80 M34,88 L56,92" stroke="#5c3824" stroke-width="3.2" stroke-linecap="round"/>
+  <polygon points="34,98 56,100 66,118 38,118 30,110" fill="#537aa0" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 160" width="180" height="160">
+  <defs>
+    <linearGradient id="irHorn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#1d5f91"/>
+    </linearGradient>
+    <linearGradient id="irHelm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#76c7f0"/>
+      <stop offset="100%" stop-color="#2b6cb0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Far Horn (Neck pivot around 56, 108) -->
+  <path d="M98,44 Q124,14 150,36 Q168,58 148,86 L136,78 Q144,62 134,50 Q122,42 104,54 Z" fill="url(#irHorn)" stroke="#16263b" stroke-width="3.4" stroke-linejoin="round"/>
+  <polygon points="122,26 128,10 138,28" fill="#e0f7ff" stroke="#16263b" stroke-width="2.4"/>
+
+  <!-- White Fur Mane & Beard -->
+  <path d="M46,66 Q68,36 106,48 L120,86 L104,116 L84,134 L70,120 L54,126 L44,104 Z" fill="#dce7f2" stroke="#16263b" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Ears -->
+  <polygon points="58,64 38,54 48,74" fill="#dce7f2" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Armored Ice Faceplate & Gem -->
+  <polygon points="74,46 106,42 126,64 118,96 96,92 84,68" fill="url(#irHelm)" stroke="#16263b" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="102,42 114,56 102,70 90,56" fill="#e0f7ff" stroke="#16263b" stroke-width="2.4"/>
+
+  <!-- Glowing Cyan Eye -->
+  <polygon points="104,68 118,70 114,76 102,74" fill="#0f172a"/>
+  <circle cx="110" cy="72" r="3" fill="#7dd3fc"/>
+
+  <!-- Snout & Snarling Jaw -->
+  <path d="M114,88 L128,92 L126,108 L106,114 L96,102 Z" fill="#8bb0d4" stroke="#16263b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M104,102 Q116,98 124,104 L120,114 Q110,114 102,108 Z" fill="#3b0d14" stroke="#16263b" stroke-width="2.2"/>
+  <polygon points="108,103 113,103 110,110" fill="#ffffff"/>
+  <polygon points="118,103 122,103 120,110" fill="#ffffff"/>
+
+  <!-- Near Giant Runed Ice Ram Horn -->
+  <path d="M84,42 Q64,8 28,26 Q6,44 18,78 Q32,106 58,98 L62,84 Q42,84 34,68 Q28,48 48,42 Q66,40 76,58 Z" fill="url(#irHorn)" stroke="#16263b" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Horn Spikes & Icicles -->
+  <polygon points="44,24 38,6 58,20" fill="#e0f7ff" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="20,42 4,32 18,56" fill="#e0f7ff" stroke="#16263b" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="28,96 28,118 40,100" fill="#bae6fd" stroke="#16263b" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Glowing Ice Runes on Horn -->
+  <path d="M52,32 L58,36 L52,40 M34,48 L40,52 L34,56 M28,68 L34,72 L28,76" fill="none" stroke="#e0f7ff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
