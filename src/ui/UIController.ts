@@ -586,7 +586,7 @@ export class UIController {
         border: '#eab308',
       },
       sylvia: {
-        src: 'assets/hero_archer.png',
+        src: 'assets/hero_archer.svg',
         bg: 'radial-gradient(circle at 50% 35%, #1e3a5f, #0f172a)',
         border: '#60a5fa',
       },
@@ -1618,7 +1618,7 @@ export class UIController {
         border: '#eab308',
       },
       sylvia: {
-        src: 'assets/hero_archer.png',
+        src: 'assets/hero_archer.svg',
         bg: 'radial-gradient(circle at 50% 35%, #1e3a5f, #0f172a)',
         border: '#60a5fa',
       },
