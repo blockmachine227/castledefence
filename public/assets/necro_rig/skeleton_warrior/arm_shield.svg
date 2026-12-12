@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 110" width="90" height="110">
+  <!-- Left Arm + Round Skull Shield (Shoulder pivot 26, 30) -->
+  <polygon points="14,22 38,18 44,38 18,42" fill="#475569" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="26" y="36" width="12" height="34" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6"/>
+  <!-- Round Iron Shield -->
+  <circle cx="52" cy="64" r="30" fill="#475569" stroke="#1e293b" stroke-width="3.4"/>
+  <circle cx="52" cy="64" r="22" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="52" cy="64" r="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.4"/>
+</svg>

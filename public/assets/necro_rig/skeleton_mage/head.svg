@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <!-- Hooded Necromancer Skull (Neck pivot 55, 92) -->
+  <path d="M26,78 Q24,24 55,14 Q86,24 84,78 L72,92 L38,92 Z" fill="#4c1d95" stroke="#180d24" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M36,46 Q55,30 74,46 L72,78 Q55,88 38,78 Z" fill="#e2e8f0" stroke="#180d24" stroke-width="2.8"/>
+  <circle cx="46" cy="56" r="6" fill="#0f172a"/>
+  <circle cx="46" cy="56" r="3" fill="#4ade80"/>
+  <circle cx="64" cy="56" r="6" fill="#0f172a"/>
+  <circle cx="64" cy="56" r="3" fill="#4ade80"/>
+  <path d="M46,74 L64,74 M50,70 L50,78 M55,70 L55,78 M60,70 L60,78" stroke="#180d24" stroke-width="2"/>
+</svg>

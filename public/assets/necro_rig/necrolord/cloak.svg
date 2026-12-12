@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <!-- Necrolord Royal Tattered Cloak (Shoulder pivot 80, 32) -->
+  <path d="M54,22 Q104,12 146,42 L182,164 L160,152 L168,196 L140,168 L124,204 L102,172 L78,208 L60,174 L32,192 L42,84 Z" fill="#2e1b4b" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M116,56 L154,162 M86,66 L108,182" stroke="#22d3ee" stroke-width="2.5" opacity="0.45" stroke-linecap="round"/>
+</svg>

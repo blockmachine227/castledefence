@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 150" width="90" height="150">
+  <!-- Necrolord Left Armored Leg (Hip pivot 40, 18) -->
+  <polygon points="28,14 54,14 58,122 34,122" fill="#334155" stroke="#0f172a" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="44,54 58,68 44,84 30,68" fill="#22d3ee" stroke="#0f172a" stroke-width="2.6"/>
+  <path d="M34,118 L58,118 L68,136 L34,136 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3.4"/>
+</svg>

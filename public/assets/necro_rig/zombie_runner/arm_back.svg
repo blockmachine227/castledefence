@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <!-- Zombie Runner Back Clawed Arm (Shoulder pivot 26, 26) -->
+  <path d="M20,18 L64,46 L84,64 L76,78 L52,58 L14,34 Z" fill="#4d634d" stroke="#1b241b" stroke-width="3.4" stroke-linejoin="round"/>
+  <polygon points="80,62 98,74 82,76" fill="#a3e635" stroke="#1b241b" stroke-width="2"/>
+  <polygon points="74,72 90,86 74,82" fill="#a3e635" stroke="#1b241b" stroke-width="2"/>
+</svg>

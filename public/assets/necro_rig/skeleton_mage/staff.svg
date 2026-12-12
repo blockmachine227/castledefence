@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 220" width="90" height="220">
+  <!-- Plague Skull Staff (Grip pivot 44, 114) -->
+  <rect x="40" y="48" width="8" height="160" rx="3" fill="#4a3228" stroke="#180d24" stroke-width="2.8"/>
+  <!-- Horned Skull Topper & Glowing Plague Gem -->
+  <path d="M26,28 Q44,12 62,28 L58,52 L30,52 Z" fill="#cbd5e1" stroke="#180d24" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="28,28 14,10 34,20" fill="#94a3b8" stroke="#180d24" stroke-width="2.2"/>
+  <polygon points="60,28 74,10 54,20" fill="#94a3b8" stroke="#180d24" stroke-width="2.2"/>
+  <circle cx="44" cy="36" r="8" fill="#4ade80" stroke="#180d24" stroke-width="2"/>
+  <circle cx="44" cy="36" r="4" fill="#dcfce7"/>
+</svg>

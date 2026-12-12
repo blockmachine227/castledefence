@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 130" width="130" height="130">
+  <!-- Necrolord Horned Crown & Skull (Neck pivot 65, 108) -->
+  <polygon points="34,54 14,16 48,38" fill="#475569" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="96,54 116,16 82,38" fill="#475569" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M40,46 Q65,24 90,46 L86,96 L65,108 L44,96 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Crown Crest -->
+  <polygon points="44,44 56,22 65,36 74,22 86,44" fill="#64748b" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Glowing Cyan Eyes -->
+  <polygon points="48,60 60,64 56,69 46,66" fill="#22d3ee"/>
+  <polygon points="82,60 70,64 74,69 84,66" fill="#22d3ee"/>
+  <polygon points="65,70 61,78 69,78" fill="#0f172a"/>
+</svg>

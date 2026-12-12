@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 130" width="70" height="130">
+  <!-- Skeleton Mage Left Leg (Hip pivot 32, 16) -->
+  <rect x="26" y="14" width="10" height="44" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.8"/>
+  <rect x="27" y="60" width="9" height="44" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2.8"/>
+  <path d="M26,104 L40,104 L48,118 L26,116 Z" fill="#334155" stroke="#1e293b" stroke-width="2.8"/>
+</svg>

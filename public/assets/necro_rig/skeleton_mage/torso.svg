@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190" width="160" height="190">
+  <!-- Plague Robe Torso & Tattered Skirt (Hip pivot 80, 124) -->
+  <path d="M48,108 L112,108 L138,158 L118,152 L102,172 L80,156 L58,172 L42,152 L22,158 Z" fill="#4c1d95" stroke="#180d24" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M44,32 Q80,22 116,32 L112,112 Q80,120 48,112 Z" fill="#5b21b6" stroke="#180d24" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Exposed Ribcage & Plague Sash -->
+  <path d="M56,48 Q80,58 104,48 M58,64 Q80,74 102,64" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M46,104 Q80,114 114,104 L116,120 Q80,128 44,120 Z" fill="#3f2e3e" stroke="#180d24" stroke-width="3"/>
+  <circle cx="80" cy="112" r="9" fill="#4ade80" stroke="#180d24" stroke-width="2.6"/>
+</svg>

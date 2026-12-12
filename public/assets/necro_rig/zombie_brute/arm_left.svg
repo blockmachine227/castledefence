@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 160" width="110" height="160">
+  <!-- Left Arm with Iron Spiked Gauntlet (Shoulder pivot 26, 36) -->
+  <path d="M14,24 Q46,16 64,46 L76,104 L42,108 Q28,74 14,24 Z" fill="#5b6d5b" stroke="#1b241b" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Spiked Iron Gauntlet & Fist -->
+  <rect x="40" y="92" width="42" height="34" rx="6" fill="#475569" stroke="#1b241b" stroke-width="3.2"/>
+  <polygon points="78,96 98,88 82,110" fill="#94a3b8" stroke="#1b241b" stroke-width="2.4"/>
+  <path d="M42,124 Q62,118 78,128 L74,148 Q56,154 40,144 Z" fill="#6b806b" stroke="#1b241b" stroke-width="3.4"/>
+</svg>

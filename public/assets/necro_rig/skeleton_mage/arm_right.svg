@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 100" width="90" height="100">
+  <!-- Right Staff Arm (Shoulder pivot 64, 28; Wrist socket 24, 68) -->
+  <path d="M68,22 L32,54 L42,70 L76,40 Z" fill="#5b21b6" stroke="#180d24" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="26" cy="68" r="8" fill="#cbd5e1" stroke="#180d24" stroke-width="2.6"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Hulking Zombie Head (Neck pivot 60, 98) -->
+  <path d="M32,42 Q60,18 88,42 L92,82 Q60,98 28,82 Z" fill="#6b806b" stroke="#1b241b" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Exposed Skull Patch & Stitches -->
+  <path d="M42,26 Q60,22 72,34 L62,48 L44,44 Z" fill="#cbd5e1" stroke="#1b241b" stroke-width="2.6"/>
+  <!-- Glowing Plague Green Eyes -->
+  <circle cx="46" cy="56" r="6" fill="#0f172a"/>
+  <circle cx="46" cy="56" r="3.4" fill="#a3e635"/>
+  <circle cx="74" cy="56" r="6" fill="#0f172a"/>
+  <circle cx="74" cy="56" r="3.4" fill="#a3e635"/>
+  <!-- Roaring Jaw & Jagged Teeth -->
+  <path d="M38,70 Q60,64 82,70 L78,90 Q60,96 42,90 Z" fill="#2e1116" stroke="#1b241b" stroke-width="3"/>
+  <polygon points="44,70 50,70 47,80" fill="#fef3c7"/>
+  <polygon points="70,70 76,70 73,80" fill="#fef3c7"/>
+  <polygon points="48,89 54,89 51,80" fill="#fef3c7"/>
+  <polygon points="66,89 72,89 69,80" fill="#fef3c7"/>
+</svg>

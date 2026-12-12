@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="100" height="130">
+  <!-- Necrolord Right Scythe Arm (Shoulder pivot 74, 34; Wrist socket 24, 96) -->
+  <polygon points="34,34 56,12 90,24 86,48 48,56" fill="#475569" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round"/>
+  <polygon points="44,24 46,2 64,16" fill="#22d3ee" stroke="#0f172a" stroke-width="2.4"/>
+  <path d="M64,48 L36,96 L20,88 L46,44 Z" fill="#334155" stroke="#0f172a" stroke-width="3.2"/>
+  <circle cx="26" cy="96" r="10" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+</svg>

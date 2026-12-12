@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" width="90" height="90">
+  <!-- Gargoyle Left Clawed Arm (Shoulder pivot 20, 24) -->
+  <path d="M16,18 L52,44 L66,64 L54,72 L38,54 L10,32 Z" fill="#474254" stroke="#181420" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="62,62 78,74 62,74" fill="#cbd5e1" stroke="#181420" stroke-width="2"/>
+</svg>

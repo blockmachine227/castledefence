@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 130" width="90" height="130">
+  <!-- Zombie Runner Back Leg (facing right, Hip pivot 44, 18) -->
+  <path d="M30,12 Q48,6 58,20 L52,66 L44,104 L28,104 Q32,74 30,44 Z" fill="#4d634d" stroke="#1b241b" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M26,102 L46,102 L60,114 L24,116 Z" fill="#3a2c24" stroke="#1b241b" stroke-width="3" stroke-linejoin="round"/>
+</svg>

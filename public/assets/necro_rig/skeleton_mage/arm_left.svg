@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 100" width="90" height="100">
+  <!-- Left Casting Arm + Plague Orb (Shoulder pivot 24, 28) -->
+  <path d="M18,22 L54,48 L46,66 L12,42 Z" fill="#5b21b6" stroke="#180d24" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="58" cy="54" r="8" fill="#cbd5e1" stroke="#180d24" stroke-width="2.4"/>
+  <circle cx="68" cy="40" r="12" fill="#4ade80" opacity="0.75"/>
+  <circle cx="68" cy="40" r="6" fill="#bbf7d0"/>
+</svg>

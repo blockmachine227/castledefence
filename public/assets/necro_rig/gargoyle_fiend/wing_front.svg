@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130" width="150" height="130">
+  <!-- Gargoyle Front Bat Wing (Root pivot 118, 92) -->
+  <path d="M122,94 L68,40 L18,10 L36,44 L8,60 L46,72 L28,94 L76,90 L122,104 Z" fill="#575166" stroke="#181420" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M118,94 L22,16 M96,84 L38,50" stroke="#78718c" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

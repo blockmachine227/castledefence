@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" width="140" height="160">
+  <!-- Gargoyle Stone Body & Legs (Center pivot 70, 86) -->
+  <path d="M44,104 L26,136 L44,142 L58,116 Z" fill="#474254" stroke="#181420" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M84,104 L104,136 L86,144 L72,116 Z" fill="#575166" stroke="#181420" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Tail -->
+  <path d="M44,98 Q18,112 10,96 L22,92 L44,88 Z" fill="#474254" stroke="#181420" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Muscular Stone Torso -->
+  <path d="M44,44 Q70,28 96,44 L92,108 Q70,118 48,108 Z" fill="#575166" stroke="#181420" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M52,58 Q70,70 88,58 M58,78 Q70,84 82,78" fill="none" stroke="#363242" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

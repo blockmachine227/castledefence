@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" width="180" height="100">
+  <!-- Giant Butcher Cleaver (pointing right, Grip pivot 28, 56) -->
+  <rect x="8" y="50" width="38" height="12" rx="3" fill="#4a3228" stroke="#1b241b" stroke-width="2.8"/>
+  <polygon points="44,36 144,16 172,44 156,74 44,68" fill="#64748b" stroke="#1b241b" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="44,62 156,68 172,44 158,76 44,70" fill="#cbd5e1" stroke="#1b241b" stroke-width="2"/>
+  <circle cx="144" cy="34" r="7" fill="#1b241b"/>
+  <!-- Plague Blood Stain -->
+  <path d="M126,64 Q146,56 160,64 L152,72 L124,70 Z" fill="#84cc16" opacity="0.7"/>
+</svg>

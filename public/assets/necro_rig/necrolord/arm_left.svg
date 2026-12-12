@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="100" height="130">
+  <!-- Necrolord Left Spiked Pauldron & Clawed Arm (Shoulder pivot 24, 34) -->
+  <polygon points="10,24 44,12 66,34 52,56 14,48" fill="#475569" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round"/>
+  <polygon points="36,16 54,2 56,24" fill="#22d3ee" stroke="#0f172a" stroke-width="2.4"/>
+  <path d="M26,48 L52,92 L36,104 L14,56 Z" fill="#334155" stroke="#0f172a" stroke-width="3.2"/>
+  <polygon points="40,98 58,118 38,114" fill="#22d3ee" stroke="#0f172a" stroke-width="2.2"/>
+</svg>

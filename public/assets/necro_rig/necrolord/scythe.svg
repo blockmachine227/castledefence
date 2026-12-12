@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 250" width="160" height="250">
+  <!-- Giant Reaper Scythe (Grip pivot 54, 134) -->
+  <rect x="48" y="34" width="10" height="206" rx="4" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+  <!-- Giant Curved Cyan-Edged Scythe Blade -->
+  <path d="M44,34 Q108,8 152,58 Q112,42 56,62 Z" fill="#475569" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M52,36 Q108,14 148,54" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="53" cy="46" r="10" fill="#22d3ee" stroke="#0f172a" stroke-width="2.6"/>
+</svg>

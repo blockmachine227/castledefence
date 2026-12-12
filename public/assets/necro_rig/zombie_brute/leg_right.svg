@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 150" width="110" height="150">
+  <!-- Giant Zombie Right Leg (Hip pivot 56, 20) -->
+  <path d="M32,14 Q58,4 82,18 Q86,62 72,102 L78,124 L26,128 Q18,116 28,104 Q28,62 32,14 Z" fill="#5b6d5b" stroke="#1b241b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M38,44 L66,52 M36,76 L62,82" stroke="#364436" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24,114 L78,114 L82,130 L18,132 Z" fill="#3a2c24" stroke="#1b241b" stroke-width="3.2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150" width="140" height="150">
+  <!-- Hunched Zombie Runner Torso (facing right, Hip pivot 58, 114) -->
+  <path d="M38,44 Q68,18 106,36 L112,78 L86,118 L44,116 L32,80 Z" fill="#658065" stroke="#1b241b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Tattered Rags & Exposed Ribs -->
+  <path d="M42,84 L88,88 L94,126 L76,118 L64,132 L50,118 L36,126 Z" fill="#4a3728" stroke="#1b241b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M74,54 L98,58 M72,68 L94,72" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+</svg>

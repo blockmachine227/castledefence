@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <defs>
+    <linearGradient id="swHelm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- Skull & Jaw (Neck pivot 55, 92) -->
+  <path d="M34,48 Q55,28 76,48 L78,74 L68,80 L68,92 L42,92 L42,80 L32,74 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Iron Horned Helmet -->
+  <path d="M28,50 Q55,22 82,50 L78,56 Q55,44 32,56 Z" fill="url(#swHelm)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="32,44 14,22 38,34" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="78,44 96,22 72,34" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Eye Sockets & Glowing Green-Cyan Eyes -->
+  <circle cx="44" cy="60" r="7" fill="#0f172a"/>
+  <circle cx="44" cy="60" r="3.2" fill="#4ade80"/>
+  <circle cx="66" cy="60" r="7" fill="#0f172a"/>
+  <circle cx="66" cy="60" r="3.2" fill="#4ade80"/>
+  <!-- Nose & Teeth -->
+  <polygon points="55,66 51,73 59,73" fill="#0f172a"/>
+  <path d="M44,82 L66,82 M48,78 L48,88 M55,78 L55,88 M62,78 L62,88" stroke="#1e293b" stroke-width="2.2"/>
+</svg>

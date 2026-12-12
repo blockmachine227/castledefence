@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" width="180" height="200">
+  <!-- Necrolord Runed Plate Torso (Hip pivot 90, 134) -->
+  <polygon points="54,120 126,120 144,178 118,166 90,192 62,166 36,178" fill="#2e1b4b" stroke="#0f172a" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="44,32 136,32 124,124 56,124" fill="#334155" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Glowing Cyan Soul Core & Rib Plates -->
+  <polygon points="90,52 108,74 90,98 72,74" fill="#22d3ee" stroke="#0f172a" stroke-width="3"/>
+  <polygon points="90,62 98,74 90,86 82,74" fill="#ecfeff"/>
+  <path d="M54,48 L74,64 M126,48 L106,64 M56,104 L124,104" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Skull Belt Buckle -->
+  <rect x="52" y="114" width="76" height="16" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="90" cy="122" r="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.6"/>
+</svg>
