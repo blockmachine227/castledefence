@@ -2896,7 +2896,7 @@ export class GameEngine {
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
     const radius = isLv100 ? 500 : (skill.radius ?? 140);
     const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
-    const stunDur = skill.duration ?? 2.0;
+    const stunDur = isLv100 ? 4.0 : (skill.duration ?? 2.0);
     let hits = 0;
 
     for (const enemy of this.state.enemies) {
@@ -2910,8 +2910,8 @@ export class GameEngine {
         if (enemy.hp > 0) {
           this.applyStatusEffect(enemy, 'stun', stunDur, 1);
           if (isLv100) {
-            this.applyStatusEffect(enemy, 'armor_shred', 10.0, 0.8);
-            this.applyStatusEffect(enemy, 'mr_shred', 10.0, 0.8);
+            this.applyStatusEffect(enemy, 'armor_shred', 10.0, 0.99);
+            this.applyStatusEffect(enemy, 'mr_shred', 10.0, 0.99);
           }
         }
         hits++;
@@ -2929,7 +2929,7 @@ export class GameEngine {
     this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
     this.spawnFloatingText(
       isLv100
-        ? `🌌 Lv.100 차원의 흑마법! (${hits}명 기절 · 물방/마저 -80%)`
+        ? `🌌 Lv.100 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
         : `🌌 차원의 흑마법! (${hits}명 기절)`,
       targetPos,
       '#f0abfc',
