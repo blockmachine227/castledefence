@@ -5,7 +5,7 @@
   "width": 1572,
   "height": 800,
   "roadWidth": 44,
-  "startingGold": 1000,
+  "startingGold": 1500,
   "startingLives": 20,
   "heroSpawnPoint": { "x": 830, "y": 430 },
   "exitPoint": { "x": 1488, "y": 230 },
