@@ -1972,24 +1972,29 @@ export class UIController {
       : '';
 
     const playerHighHtml = state.playerId
-      ? `<div class="stat-box"><span>${this.escapeHtml(state.playerId)} 최고 점수</span><strong>${state.playerHighScore.toLocaleString()}</strong></div>`
+      ? `<div class="stat-box stat-box-full"><span>👑 ${this.escapeHtml(state.playerId)} 최고 점수</span><strong>${state.playerHighScore.toLocaleString()}</strong></div>`
       : '';
 
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
-        <h2>${titleText}</h2>
+        <div class="gameover-header">
+          <div class="gameover-badge">${isVictory ? 'VICTORY' : 'DEFEAT'}</div>
+          <h2>${titleText}</h2>
+        </div>
         <div class="stats-grid">
           <div class="stat-box"><span>스테이지</span><strong>STAGE ${state.stageIndex} / ${MAP_LIST.length} (+${(state.stageIndex - 1) * 5}%)</strong></div>
           <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${maxWaves}</strong></div>
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
-          <div class="stat-box"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
+          <div class="stat-box stat-box-highlight"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
           ${playerHighHtml}
         </div>
         ${recordSectionHtml}
-        <div class="action-row">
+        <div class="gameover-actions">
           ${nextStageBtnHtml}
-          <button class="btn ${hasNextStage ? '' : 'primary'}" data-action="restart">다시 도전</button>
-          <button class="btn" data-action="change-hero">영웅 재선택</button>
+          <div class="action-row">
+            <button class="btn ${hasNextStage ? '' : 'primary'}" data-action="restart">다시 도전</button>
+            <button class="btn" data-action="change-hero">영웅 재선택</button>
+          </div>
         </div>
       </div>
     `;
