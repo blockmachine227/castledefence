@@ -210,7 +210,10 @@ export class CanvasRenderer {
       mapTheme === 'mechanic' ||
       mapTheme === 'volcanic' ||
       mapTheme === 'glacial' ||
-      mapTheme === 'necropolis';
+      mapTheme === 'necropolis' ||
+      mapTheme === 'desert' ||
+      mapTheme === 'abyssal' ||
+      mapTheme === 'sky';
     const isMechanicMap = state.map.theme === 'mechanic';
     const castleKey =
       state.map.theme === 'necropolis'
@@ -697,7 +700,10 @@ export class CanvasRenderer {
       theme === 'volcanic' ||
       theme === 'mechanic' ||
       theme === 'glacial' ||
-      theme === 'necropolis'
+      theme === 'necropolis' ||
+      theme === 'desert' ||
+      theme === 'abyssal' ||
+      theme === 'sky'
     ) {
       return;
     }
@@ -840,7 +846,10 @@ export class CanvasRenderer {
       theme === 'mechanic' ||
       theme === 'volcanic' ||
       theme === 'glacial' ||
-      theme === 'necropolis';
+      theme === 'necropolis' ||
+      theme === 'desert' ||
+      theme === 'abyssal' ||
+      theme === 'sky';
     const occupiedNodeIds = new Set(state.towers.map((t) => t.nodeId));
     for (const node of state.map.buildNodes) {
       if (occupiedNodeIds.has(node.id)) continue;

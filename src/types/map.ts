@@ -62,7 +62,15 @@ export interface TerrainObstacleConfig {
 export interface MapConfig {
   id: string;
   name: string;
-  theme?: 'highland' | 'mechanic' | 'volcanic' | 'glacial' | 'necropolis';
+  theme?:
+    | 'highland'
+    | 'mechanic'
+    | 'volcanic'
+    | 'glacial'
+    | 'necropolis'
+    | 'desert'
+    | 'abyssal'
+    | 'sky';
   width: number;
   height: number;
   roadWidth: number;

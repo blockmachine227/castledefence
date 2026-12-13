@@ -1778,6 +1778,24 @@ export class UIController {
         desc: '출구 2 · 입구 2 · 타워 스팟 20개 · 언데드 군단',
         previewBg: 'linear-gradient(135deg, #140f1d 0%, #4c1d95 55%, #10b981 100%)',
       },
+      sunscorched_desert: {
+        badge: '북→남 사막 오아시스',
+        themeColor: '#f59e0b',
+        desc: '북쪽 입구 2 → 남쪽 피라미드 1 · 타워 스팟 26개 · 사막 & 오아시스',
+        previewBg: 'linear-gradient(135deg, #78350f 0%, #d97706 55%, #0d9488 100%)',
+      },
+      abyssal_coral_temple: {
+        badge: '북→남 심해 산호 신전',
+        themeColor: '#22d3ee',
+        desc: '북쪽 입구 2 → 남쪽 성소 2 · 타워 스팟 26개 · 심해 아틀란티스',
+        previewBg: 'linear-gradient(135deg, #082f49 0%, #0e7490 55%, #a855f7 100%)',
+      },
+      celestial_sky_citadel: {
+        badge: '북→남 천공 부유 성채',
+        themeColor: '#fde047',
+        desc: '북쪽 입구 2 → 남쪽 태양 성채 1 · 타워 스팟 20개 · 구름 위 공중 섬',
+        previewBg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #fef08a 100%)',
+      },
     };
     const mapCardsHtml = MAP_LIST.map((m, idx) => {
       const stageNum = idx + 1;
@@ -1799,7 +1817,13 @@ export class UIController {
               ? '#bae6fd'
               : m.theme === 'necropolis'
                 ? '#c084fc'
-                : '#e4cfa0';
+                : m.theme === 'desert'
+                  ? '#fcd34d'
+                  : m.theme === 'abyssal'
+                    ? '#67e8f9'
+                    : m.theme === 'sky'
+                      ? '#fef08a'
+                      : '#e4cfa0';
       const miniPaths = m.paths
         .map(
           (p) =>

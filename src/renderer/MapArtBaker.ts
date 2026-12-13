@@ -7,7 +7,7 @@ const INK = '#151210';
 
 export interface BakedMapProp {
   kind: 'tree' | 'cliff' | 'ruin';
-  theme?: 'highland' | 'mechanic' | 'volcanic' | 'glacial' | 'necropolis';
+  theme?: MapConfig['theme'];
   x: number;
   y: number;
   sortY: number;
@@ -124,6 +124,12 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     groundImage.src = 'assets/glacial_fortress_map.jpg';
   } else if (map.theme === 'necropolis') {
     groundImage.src = 'assets/necropolis_map.jpg';
+  } else if (map.theme === 'desert') {
+    groundImage.src = 'assets/desert_oasis_map.jpg';
+  } else if (map.theme === 'abyssal') {
+    groundImage.src = 'assets/abyssal_temple_map.jpg';
+  } else if (map.theme === 'sky') {
+    groundImage.src = 'assets/sky_citadel_map.jpg';
   } else {
     groundImage.src = 'assets/highland_canyon_map.jpg';
   }

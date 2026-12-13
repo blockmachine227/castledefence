@@ -3,6 +3,9 @@ import mechanicMapRaw from '../data/mechanic_map.json';
 import volcanicMapRaw from '../data/volcanic_map.json';
 import glacialMapRaw from '../data/glacial_map.json';
 import necropolisMapRaw from '../data/necropolis_map.json';
+import desertMapRaw from '../data/desert_map.json';
+import abyssalMapRaw from '../data/abyssal_map.json';
+import skyMapRaw from '../data/sky_map.json';
 import towersRaw from '../data/towers.json';
 import heroesRaw from '../data/heroes.json';
 import itemsRaw from '../data/items.json';
@@ -32,12 +35,18 @@ export const MECHANIC_MAP_CONFIG: MapConfig = mechanicMapRaw as MapConfig;
 export const VOLCANIC_MAP_CONFIG: MapConfig = volcanicMapRaw as MapConfig;
 export const GLACIAL_MAP_CONFIG: MapConfig = glacialMapRaw as MapConfig;
 export const NECROPOLIS_MAP_CONFIG: MapConfig = necropolisMapRaw as MapConfig;
+export const DESERT_MAP_CONFIG: MapConfig = desertMapRaw as MapConfig;
+export const ABYSSAL_MAP_CONFIG: MapConfig = abyssalMapRaw as MapConfig;
+export const SKY_MAP_CONFIG: MapConfig = skyMapRaw as MapConfig;
 export const MAP_LIST: MapConfig[] = [
   MAP_CONFIG,
   MECHANIC_MAP_CONFIG,
   VOLCANIC_MAP_CONFIG,
   GLACIAL_MAP_CONFIG,
   NECROPOLIS_MAP_CONFIG,
+  DESERT_MAP_CONFIG,
+  ABYSSAL_MAP_CONFIG,
+  SKY_MAP_CONFIG,
 ];
 export const MAP_BY_ID: Record<string, MapConfig> = MAP_LIST.reduce(
   (acc, m) => {

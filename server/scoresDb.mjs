@@ -39,7 +39,7 @@ export function upsertPlayerProfile(payload, playersPath = DEFAULT_PLAYERS_PATH)
   }
   const players = readPlayersFile(playersPath);
   const existing = players[id];
-  const reqStage = Math.max(1, Math.min(5, Math.floor(Number(payload?.unlockedStage) || 1)));
+  const reqStage = Math.max(1, Math.min(8, Math.floor(Number(payload?.unlockedStage) || 1)));
   const reqScore = Math.max(0, Math.floor(Number(payload?.highScore) || 0));
   const profile = {
     id,

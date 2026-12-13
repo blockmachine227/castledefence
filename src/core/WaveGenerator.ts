@@ -64,6 +64,42 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
       signatureBoss: 'necrolord',
     };
   }
+  if (mapTheme === 'desert') {
+    return {
+      grunt: 'goblin',
+      armored: 'obsidian_golem',
+      ranged: 'shadow_crossbowman',
+      rusher: 'pyro_bomber',
+      caster: 'flame_acolyte',
+      fast: 'wolf_knight',
+      flying: 'ash_drake',
+      signatureBoss: 'medusa',
+    };
+  }
+  if (mapTheme === 'abyssal') {
+    return {
+      grunt: 'ice_elemental',
+      armored: 'yeti_guardian',
+      ranged: 'ice_monolith',
+      rusher: 'zombie_runner',
+      caster: 'dark_acolyte',
+      fast: 'banshee',
+      flying: 'ice_wyvern',
+      signatureBoss: 'pirate_lord',
+    };
+  }
+  if (mapTheme === 'sky') {
+    return {
+      grunt: 'mecha_scout',
+      armored: 'mecha_tank',
+      ranged: 'mecha_sniper',
+      rusher: 'mecha_striker',
+      caster: 'skeleton_mage',
+      fast: 'wolf_knight',
+      flying: 'harpy',
+      signatureBoss: 'abyssal_archmage',
+    };
+  }
   return {
     grunt: 'goblin',
     armored: 'orc_knight',
