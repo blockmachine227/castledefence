@@ -748,6 +748,8 @@ export class CanvasRenderer {
   }
 
   private drawDriftingClouds(state: GameState): void {
+    void state;
+    return;
     const ctx = this.ctx;
     const t = state.elapsedTime;
 
