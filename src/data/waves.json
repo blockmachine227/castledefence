@@ -4,7 +4,7 @@
     "damageGrowthPerWave": 1.09,
     "countGrowthPerWave": 1.08,
     "goldGrowthPerWave": 1.04,
-    "bossEveryNWaves": 5,
+    "bossEveryNWaves": 10,
     "rewardCardEveryNWaves": 5,
     "maxWaves": 200,
     "wavePrepSeconds": 8,
