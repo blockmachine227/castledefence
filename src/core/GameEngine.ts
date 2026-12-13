@@ -7679,7 +7679,8 @@ export class GameEngine {
           tower.specialCooldown = 14.0;
           for (const tpEnemy of teleportTargets) {
             const oldPos = { ...tpEnemy.position };
-            const pushBack = tpEnemy.archetype === 'boss' ? 150 : 330;
+            const basePushBack = 330;
+            const pushBack = tpEnemy.archetype === 'boss' ? Math.round(basePushBack * 0.3) : basePushBack;
             tpEnemy.distanceTraveled = Math.max(0, tpEnemy.distanceTraveled - pushBack);
             tpEnemy.position = this.pathSystem.samplePosition(
               tpEnemy.pathId,
