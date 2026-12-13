@@ -8985,6 +8985,9 @@ export class GameEngine {
     if ((soldier.berserkerTimer ?? 0) > 0) {
       dmg = Math.max(1, Math.round(dmg * 1.15));
     }
+    if (!soldier.isTemporary && !soldier.isBarricade) {
+      dmg = Math.min(dmg, Math.max(1, Math.round(soldier.maxHp * 0.4)));
+    }
     soldier.hp -= dmg;
     soldier.outOfCombatTimer = 0;
 

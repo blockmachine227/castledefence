@@ -20,11 +20,11 @@
         "accentColor": "#93c5fd",
         "unitStats": {
           "count": 3,
-          "maxHp": 75,
+          "maxHp": 120,
           "damage": 7,
           "attackInterval": 1.0,
-          "armor": 0.1,
-          "respawnTime": 10,
+          "armor": 0.2,
+          "respawnTime": 7.5,
           "moveSpeed": 120,
           "engageRadius": 75
         }
@@ -44,11 +44,11 @@
         "accentColor": "#bfdbfe",
         "unitStats": {
           "count": 3,
-          "maxHp": 125,
+          "maxHp": 210,
           "damage": 12,
           "attackInterval": 0.95,
-          "armor": 0.25,
-          "respawnTime": 9.5,
+          "armor": 0.35,
+          "respawnTime": 7.0,
           "moveSpeed": 128,
           "engageRadius": 80
         }
@@ -68,11 +68,11 @@
         "accentColor": "#dbeafe",
         "unitStats": {
           "count": 3,
-          "maxHp": 190,
+          "maxHp": 340,
           "damage": 18,
           "attackInterval": 0.9,
-          "armor": 0.4,
-          "respawnTime": 9,
+          "armor": 0.5,
+          "respawnTime": 6.5,
           "moveSpeed": 135,
           "engageRadius": 85
         }
@@ -97,11 +97,11 @@
         "accentColor": "#fef08a",
         "unitStats": {
           "count": 3,
-          "maxHp": 320,
+          "maxHp": 640,
           "damage": 24,
           "attackInterval": 0.9,
-          "armor": 0.65,
-          "respawnTime": 8.5,
+          "armor": 0.72,
+          "respawnTime": 6.0,
           "moveSpeed": 140,
           "engageRadius": 90
         },
@@ -133,11 +133,11 @@
         "accentColor": "#fca5a5",
         "unitStats": {
           "count": 3,
-          "maxHp": 250,
+          "maxHp": 460,
           "damage": 34,
           "attackInterval": 0.68,
-          "armor": 0.2,
-          "respawnTime": 8,
+          "armor": 0.35,
+          "respawnTime": 5.5,
           "moveSpeed": 152,
           "engageRadius": 95,
           "critChance": 0.25,
@@ -161,7 +161,7 @@
       "baseCost": 160,
       "costMultiplier": 1.24,
       "damageBonusPerLevel": 0.28,
-      "hpBonusPerLevel": 0.3
+      "hpBonusPerLevel": 0.55
     }
   },
   "archer": {
