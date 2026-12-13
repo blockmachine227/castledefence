@@ -1781,19 +1781,19 @@ export class UIController {
       sunscorched_desert: {
         badge: '북→남 사막 오아시스',
         themeColor: '#f59e0b',
-        desc: '북쪽 입구 2 → 남쪽 피라미드 1 · 타워 스팟 26개 · 사막 & 오아시스',
+        desc: '북쪽 입구 2 → 남쪽 피라미드 1 · 타워 스팟 21개 · 사막 & 오아시스',
         previewBg: 'linear-gradient(135deg, #78350f 0%, #d97706 55%, #0d9488 100%)',
       },
       abyssal_coral_temple: {
         badge: '북→남 심해 산호 신전',
         themeColor: '#22d3ee',
-        desc: '북쪽 입구 2 → 남쪽 성소 2 · 타워 스팟 26개 · 심해 아틀란티스',
+        desc: '북쪽 입구 2 → 남쪽 성소 2 · 타워 스팟 21개 · 심해 아틀란티스',
         previewBg: 'linear-gradient(135deg, #082f49 0%, #0e7490 55%, #a855f7 100%)',
       },
       celestial_sky_citadel: {
         badge: '북→남 천공 부유 성채',
         themeColor: '#fde047',
-        desc: '북쪽 입구 2 → 남쪽 태양 성채 1 · 타워 스팟 20개 · 구름 위 공중 섬',
+        desc: '북쪽 입구 2 → 남쪽 태양 성채 1 · 타워 스팟 16개 · 구름 위 공중 섬',
         previewBg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #fef08a 100%)',
       },
     };

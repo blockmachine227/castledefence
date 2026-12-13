@@ -327,22 +327,6 @@
   ],
   "buildNodes": [
     {
-      "id": "S1",
-      "label": "S1",
-      "position": {
-        "x": 540,
-        "y": 212
-      }
-    },
-    {
-      "id": "S2",
-      "label": "S2",
-      "position": {
-        "x": 1034,
-        "y": 212
-      }
-    },
-    {
       "id": "S3",
       "label": "S3",
       "position": {
@@ -468,22 +452,6 @@
       "position": {
         "x": 956,
         "y": 646
-      }
-    },
-    {
-      "id": "S19",
-      "label": "S19",
-      "position": {
-        "x": 210,
-        "y": 490
-      }
-    },
-    {
-      "id": "S20",
-      "label": "S20",
-      "position": {
-        "x": 1360,
-        "y": 490
       }
     }
   ]
