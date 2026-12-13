@@ -2,7 +2,6 @@ import type { AssetManager, SpriteKey } from '../assets/AssetManager';
 import {
   CONSUMABLE_MAP,
   ENEMY_MAP,
-  EQUIPMENT_MAP,
   HERO_MAP,
   getTowerStats,
 } from '../config';
@@ -879,53 +878,7 @@ export class CanvasRenderer {
   private drawSelectionRanges(state: GameState): void {
     const ctx = this.ctx;
 
-    if (state.selection.kind === 'tower') {
-      const selectedTowerId = state.selection.towerId;
-      const tower = state.towers.find((t) => t.id === selectedTowerId);
-      if (tower) {
-        const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
-        const baseRadius =
-          tower.type === 'barracks' ? (stats.rallyRange ?? stats.range) : stats.range;
-        const radius =
-          tower.type === 'archer'
-            ? Math.round(baseRadius * state.modifiers.archerRangeMult)
-            : baseRadius;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(tower.position.x, tower.position.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle =
-          tower.type === 'barracks'
-            ? 'rgba(59, 130, 246, 0.16)'
-            : 'rgba(254, 240, 138, 0.14)';
-        ctx.fill();
-        ctx.strokeStyle =
-          tower.type === 'barracks'
-            ? 'rgba(37, 99, 235, 0.85)'
-            : 'rgba(250, 204, 21, 0.9)';
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([8, 6]);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else if (state.selection.kind === 'hero' && state.hero && state.hero.isAlive) {
-      const cfg = HERO_MAP[state.hero.configId];
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(
-        state.hero.position.x,
-        state.hero.position.y,
-        Math.max(cfg.stats.attackRange, 68),
-        0,
-        Math.PI * 2,
-      );
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(14, 165, 233, 0.85)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.restore();
-    } else if (state.selection.kind === 'enemy') {
+    if (state.selection.kind === 'enemy') {
       const selectedEnemyId = state.selection.enemyId;
       const enemy = state.enemies.find((e) => e.id === selectedEnemyId && e.hp > 0);
       if (enemy) {
@@ -2525,47 +2478,7 @@ export class CanvasRenderer {
       ctx.stroke();
     }
 
-    if (hero.configId === 'baldur') {
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, 150, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(59, 130, 246, 0.22)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    } else if (hero.configId === 'vulcan') {
-      const auraR = cfg.passive.values.auraRadius ?? 120;
-      const pulse = 0.65 + Math.sin(state.elapsedTime * 5) * 0.35;
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(249, 115, 22, ${0.06 * pulse})`;
-      ctx.fill();
-      ctx.strokeStyle = `rgba(251, 146, 60, ${0.32 * pulse})`;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([7, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (hero.configId === 'thor') {
-      const auraR = cfg.passive.values.chainRadius ?? 145;
-      const pulse = 0.65 + Math.sin(state.elapsedTime * 5.8) * 0.35;
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.26 * pulse})`;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([9, 6]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (hero.configId === 'mordred') {
-      const auraR = cfg.passive.values.harvestRadius ?? 115;
-      const pulse = 0.65 + Math.sin(state.elapsedTime * 4.8) * 0.35;
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, auraR, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(147, 51, 234, ${0.05 * pulse})`;
-      ctx.fill();
-      ctx.strokeStyle = `rgba(74, 222, 128, ${0.28 * pulse})`;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([8, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
+    if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
       const pulse = 0.7 + Math.sin(state.elapsedTime * 5.2) * 0.3;
       ctx.beginPath();
       ctx.arc(hero.position.x, hero.position.y, 125, 0, Math.PI * 2);
@@ -2574,17 +2487,6 @@ export class CanvasRenderer {
       ctx.strokeStyle = `rgba(232, 121, 249, ${0.62 * pulse})`;
       ctx.lineWidth = 2.2;
       ctx.setLineDash([9, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    if (state.inventory.equipmentSlots.includes('ring_of_greed')) {
-      const greedRadius = EQUIPMENT_MAP.ring_of_greed.bonuses.auraGoldRadius ?? 210;
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, greedRadius, 0, Math.PI * 2);
-      ctx.setLineDash([5, 6]);
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
-      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.setLineDash([]);
     }
