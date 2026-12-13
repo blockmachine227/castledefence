@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
 
 type FrostBoneKey =
   | 'leg_right'
@@ -51,6 +52,7 @@ function lerp(a: number, b: number, t: number): number {
  * torso bounce, head roar, and 2-stage shoulder+wrist club smash animation.
  */
 export class FrostEmperorRigRenderer {
+  private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<FrostBoneKey, HTMLImageElement>();
   private loadedCount = 0;
 
@@ -89,7 +91,7 @@ export class FrostEmperorRigRenderer {
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     ctx.drawImage(
-      img,
+      getFilteredSprite(img, this.filterMode),
       -spec.px * RIG_WORLD_SCALE,
       -spec.py * RIG_WORLD_SCALE,
       img.naturalWidth * RIG_WORLD_SCALE,
@@ -193,11 +195,7 @@ export class FrostEmperorRigRenderer {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (enemy.hitFlashTimer > 0) {
-      ctx.filter = 'brightness(2.2)';
-    } else if (isFrozen) {
-      ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-    }
+    this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
     // Character artwork faces right/front; flip when moving left
     ctx.scale(anim.facingLeft ? -1 : 1, 1);

@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
 
 export type VolcanicRigId =
   | 'magma_slime'
@@ -105,6 +106,7 @@ function lerp(a: number, b: number, t: number): number {
  * ember/lava crack details and tailored walk & attack animations.
  */
 export class VolcanicRigRenderer {
+  private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<VolcanicRigId, Map<string, HTMLImageElement>>();
   private readonly readyUnits = new Set<VolcanicRigId>();
 
@@ -154,7 +156,7 @@ export class VolcanicRigRenderer {
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     ctx.drawImage(
-      img,
+      getFilteredSprite(img, this.filterMode),
       -spec.px * scale,
       -spec.py * scale,
       img.naturalWidth * scale,
@@ -524,11 +526,7 @@ export class VolcanicRigRenderer {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (enemy.hitFlashTimer > 0) {
-      ctx.filter = 'brightness(2.2)';
-    } else if (isFrozen) {
-      ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-    }
+    this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
     // Flipped artwork faces RIGHT (+X); mirror only when facingLeft.
     ctx.scale(anim.facingLeft ? -1 : 1, 1);

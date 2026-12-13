@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
 
 type CalderaBoneKey =
   | 'leg_back'
@@ -58,6 +59,7 @@ function lerp(a: number, b: number, t: number): number {
  * colossal molten-basalt boulder fists, walk cycle, and sweeping fist smash.
  */
 export class CalderaBossRigRenderer {
+  private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<CalderaBoneKey, HTMLImageElement>();
   private loadedCount = 0;
 
@@ -96,7 +98,7 @@ export class CalderaBossRigRenderer {
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     ctx.drawImage(
-      img,
+      getFilteredSprite(img, this.filterMode),
       -spec.px * RIG_WORLD_SCALE,
       -spec.py * RIG_WORLD_SCALE,
       img.naturalWidth * RIG_WORLD_SCALE,
@@ -209,11 +211,7 @@ export class CalderaBossRigRenderer {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (enemy.hitFlashTimer > 0) {
-      ctx.filter = 'brightness(2.2)';
-    } else if (isFrozen) {
-      ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-    }
+    this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
     // Flipped artwork naturally faces RIGHT (+X); mirror only when facingLeft.
     ctx.scale(anim.facingLeft ? -1 : 1, 1);

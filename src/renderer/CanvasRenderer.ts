@@ -18,6 +18,7 @@ import { BossRigRenderer } from './BossRigRenderer';
 import { AshDrakeRigRenderer } from './AshDrakeRigRenderer';
 import { CalderaBossRigRenderer } from './CalderaBossRigRenderer';
 import { VolcanicRigRenderer } from './VolcanicRigRenderer';
+import { getFilteredSprite } from './SpriteFilterCache';
 import type { Camera } from './Camera';
 import { drawCartoonBuildPlot } from './CartoonSprites';
 import { EnemyArtRenderer } from './EnemyArtRenderer';
@@ -3219,11 +3220,10 @@ export class CanvasRenderer {
           (eAnim.facingLeft ? -1 : 1) * eAnim.scaleX * animScaleX,
           eAnim.scaleY * animScaleY,
         );
-        if (enemy.hitFlashTimer > 0) {
-          ctx.filter = 'brightness(2.2)';
-        } else if (isFrozen) {
-          ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-        }
+        const filteredImg = getFilteredSprite(
+          img,
+          enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal',
+        );
         const drawW =
           (isPirateBoss || isThemedSvg) && img.naturalHeight > 0
             ? sz * (img.naturalWidth / img.naturalHeight)
@@ -3231,12 +3231,11 @@ export class CanvasRenderer {
         if (enemy.configId === 'mecha_sniper') {
           ctx.save();
           ctx.scale(-1, 1);
-          ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+          ctx.drawImage(filteredImg, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
           ctx.restore();
         } else {
-          ctx.drawImage(img, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
+          ctx.drawImage(filteredImg, -drawW / 2, isCustomBoss ? -sz + 24 : -sz / 2, drawW, sz);
         }
-        ctx.filter = 'none';
 
         // Themed Attack Visual Overlay (Necropolis Slash / Mechanic Muzzle & Laser Burst)
         if (isThemedSvg && strikeWave > 0.08) {

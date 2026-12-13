@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
 
 export type NecroUnitId =
   | 'skeleton_warrior'
@@ -155,6 +156,7 @@ function lerp(a: number, b: number, t: number): number {
  * `zombie_runner`, `gargoyle_fiend`, `necrolord`, `banshee`).
  */
 export class NecropolisRigRenderer {
+  private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<string, HTMLImageElement>();
   private readonly readyUnits = new Set<NecroUnitId>();
 
@@ -204,7 +206,7 @@ export class NecropolisRigRenderer {
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     ctx.drawImage(
-      img,
+      getFilteredSprite(img, this.filterMode),
       -spec.px * scale,
       -spec.py * scale,
       img.naturalWidth * scale,
@@ -241,11 +243,7 @@ export class NecropolisRigRenderer {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (enemy.hitFlashTimer > 0) {
-      ctx.filter = 'brightness(2.2)';
-    } else if (isFrozen) {
-      ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-    }
+    this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
     ctx.scale(anim.facingLeft ? -1 : 1, 1);
 

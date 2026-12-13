@@ -1,5 +1,6 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
+import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
 
 interface BoneSpec {
   src: string;
@@ -71,6 +72,7 @@ const ARCHMAGE_BONES: Record<ArchmageBoneKey, BoneSpec> = {
  *    blazing magenta-orb arcane sword slashes, gothic shield guard, and skyward Abyssal Ritual!
  */
 export class BossRigRenderer {
+  private filterMode: SpriteFilterMode = 'normal';
   private readonly phantomImgs = new Map<PhantomBoneKey, HTMLImageElement>();
   private readonly archmageImgs = new Map<ArchmageBoneKey, HTMLImageElement>();
   private phantomLoaded = 0;
@@ -125,7 +127,7 @@ export class BossRigRenderer {
     ctx.translate(wx, wy);
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
-    ctx.drawImage(img, -spec.px, -spec.py);
+    ctx.drawImage(getFilteredSprite(img, this.filterMode), -spec.px, -spec.py);
     ctx.restore();
   }
 
@@ -157,11 +159,7 @@ export class BossRigRenderer {
     ctx.translate(0, 16);
     ctx.scale(facingDir * anim.scaleX, anim.scaleY);
 
-    if (enemy.hitFlashTimer > 0) {
-      ctx.filter = 'brightness(2.15)';
-    } else if (isFrozen) {
-      ctx.filter = 'hue-rotate(155deg) saturate(1.4) brightness(1.15)';
-    }
+    this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
     let topOffset = 160;
     if (enemy.configId === 'iron_overlord') {
