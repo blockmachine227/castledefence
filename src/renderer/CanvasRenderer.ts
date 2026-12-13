@@ -847,7 +847,7 @@ export class CanvasRenderer {
       const isSelected =
         state.selection.kind === 'node' && state.selection.nodeId === node.id;
       const isHovered = state.hoveredNodeId === node.id;
-      if (isIllustratedMap) {
+      if (isIllustratedMap && !(theme === 'highland' && node.id === 'N7')) {
         if (!isSelected && !isHovered) continue;
         const ctx = this.ctx;
         ctx.save();
