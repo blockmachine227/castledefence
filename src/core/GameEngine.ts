@@ -2901,7 +2901,7 @@ export class GameEngine {
 
     for (const enemy of this.state.enemies) {
       if (enemy.hp <= 0) continue;
-      if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
+      if (isLv100 || dist(targetPos, enemy.position) <= radius + enemy.radius) {
         this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
           fromPos: targetPos,
           isCrit: true,
@@ -2921,7 +2921,7 @@ export class GameEngine {
     this.spawnVisualEffect({
       kind: 'void_portal',
       position: targetPos,
-      radius,
+      radius: isLv100 ? 900 : radius,
       color: '#9333ea',
       duration: 0.9,
     });
@@ -2929,7 +2929,7 @@ export class GameEngine {
     this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
     this.spawnFloatingText(
       isLv100
-        ? `🌌 Lv.100 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
+        ? `🌌 Lv.100 전역 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
         : `🌌 차원의 흑마법! (${hits}명 기절)`,
       targetPos,
       '#f0abfc',
