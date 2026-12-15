@@ -30,7 +30,7 @@ interface UnitRigConfig {
 
 const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
   goblin: {
-    targetHeight: 54,
+    targetHeight: 49,
     sourceHeight: 350,
     groundY: 375,
     attackDur: 0.26,
@@ -45,7 +45,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   orc_knight: {
-    targetHeight: 84,
+    targetHeight: 68,
     sourceHeight: 370,
     groundY: 450,
     attackDur: 0.3,
@@ -61,7 +61,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   shadow_crossbowman: {
-    targetHeight: 74,
+    targetHeight: 67,
     sourceHeight: 405,
     groundY: 470,
     attackDur: 0.28,
@@ -76,7 +76,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   dark_acolyte: {
-    targetHeight: 76,
+    targetHeight: 68,
     sourceHeight: 405,
     groundY: 465,
     attackDur: 0.3,
@@ -91,7 +91,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   bomb_goblin: {
-    targetHeight: 70,
+    targetHeight: 63,
     sourceHeight: 415,
     groundY: 465,
     attackDur: 0.26,
@@ -105,7 +105,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   harpy: {
-    targetHeight: 76,
+    targetHeight: 68,
     sourceHeight: 360,
     groundY: 445,
     attackDur: 0.28,
@@ -118,7 +118,7 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
     },
   },
   wolf_knight: {
-    targetHeight: 84,
+    targetHeight: 68,
     sourceHeight: 350,
     groundY: 375,
     attackDur: 0.26,
