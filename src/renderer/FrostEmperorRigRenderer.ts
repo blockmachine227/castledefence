@@ -20,18 +20,18 @@ interface BoneSpec {
 }
 
 const TARGET_HEIGHT_PX = 148;
-const SOURCE_CHAR_HEIGHT = 430;
+const SOURCE_CHAR_HEIGHT = 390;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 430;
+const GROUND_Y = 400;
 
 const BONE_SPECS: Record<FrostBoneKey, BoneSpec> = {
-  leg_right: { src: 'assets/frost_emperor_rig/leg_right.svg', px: 66, py: 20, ox: 164, oy: 294 },
-  leg_left:  { src: 'assets/frost_emperor_rig/leg_left.svg',  px: 48, py: 20, ox: 236, oy: 294 },
-  torso:     { src: 'assets/frost_emperor_rig/torso.svg',     px: 105, py: 145, ox: 200, oy: 288 },
-  head:      { src: 'assets/frost_emperor_rig/head.svg',      px: 70, py: 108, ox: 200, oy: 196 },
-  arm_right: { src: 'assets/frost_emperor_rig/arm_right.svg', px: 84, py: 54, ox: 144, oy: 206 },
-  arm_left:  { src: 'assets/frost_emperor_rig/arm_left.svg',  px: 26, py: 72, ox: 256, oy: 204 },
-  club:      { src: 'assets/frost_emperor_rig/club.svg',      px: 224, py: 94, ox: 302, oy: 156 },
+  leg_right: { src: 'assets/frost_emperor_rig/leg_right.png', px: 68, py: 23, ox: 170, oy: 310 },
+  leg_left:  { src: 'assets/frost_emperor_rig/leg_left.png',  px: 43, py: 23, ox: 245, oy: 310 },
+  torso:     { src: 'assets/frost_emperor_rig/torso.png',     px: 88, py: 113, ox: 215, oy: 285 },
+  head:      { src: 'assets/frost_emperor_rig/head.png',      px: 48, py: 70, ox: 220, oy: 200 },
+  arm_right: { src: 'assets/frost_emperor_rig/arm_right.png', px: 65, py: 48, ox: 145, oy: 200 },
+  arm_left:  { src: 'assets/frost_emperor_rig/arm_left.png',  px: 23, py: 53, ox: 275, oy: 195 },
+  club:      { src: 'assets/frost_emperor_rig/club.png',      px: 182, py: 105, ox: 295, oy: 120 },
 };
 
 // Wrist socket offset relative to arm_left shoulder pivot (in source pixels)

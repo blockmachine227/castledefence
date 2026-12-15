@@ -19,17 +19,17 @@ interface BoneSpec {
 }
 
 const TARGET_HEIGHT_PX = 74;
-const SOURCE_CHAR_HEIGHT = 410;
+const SOURCE_CHAR_HEIGHT = 175;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 410;
+const GROUND_Y = 295;
 
 const BONE_SPECS: Record<YetiHunterBoneKey, BoneSpec> = {
-  leg_back:  { src: 'assets/yeti_hunter_rig/leg_back.svg',  px: 52, py: 22,  ox: 176, oy: 274 },
-  leg_front: { src: 'assets/yeti_hunter_rig/leg_front.svg', px: 44, py: 22,  ox: 224, oy: 274 },
-  torso:     { src: 'assets/yeti_hunter_rig/torso.svg',     px: 68, py: 140, ox: 196, oy: 272 },
-  head:      { src: 'assets/yeti_hunter_rig/head.svg',      px: 56, py: 108, ox: 250, oy: 192 },
-  arm_back:  { src: 'assets/yeti_hunter_rig/arm_back.svg',  px: 44, py: 30,  ox: 170, oy: 204 },
-  arm_front: { src: 'assets/yeti_hunter_rig/arm_front.svg', px: 38, py: 30,  ox: 244, oy: 196 },
+  leg_back:  { src: 'assets/yeti_hunter_rig/leg_back.png',  px: 52, py: 23, ox: 170, oy: 235 },
+  leg_front: { src: 'assets/yeti_hunter_rig/leg_front.png', px: 33, py: 23, ox: 215, oy: 230 },
+  torso:     { src: 'assets/yeti_hunter_rig/torso.png',     px: 63, py: 78, ox: 205, oy: 200 },
+  head:      { src: 'assets/yeti_hunter_rig/head.png',      px: 23, py: 46, ox: 225, oy: 165 },
+  arm_back:  { src: 'assets/yeti_hunter_rig/arm_back.png',  px: 47, py: 22, ox: 165, oy: 165 },
+  arm_front: { src: 'assets/yeti_hunter_rig/arm_front.png', px: 23, py: 28, ox: 245, oy: 185 },
 };
 
 function clamp01(v: number): number {

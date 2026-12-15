@@ -20,18 +20,18 @@ interface BoneSpec {
 }
 
 const TARGET_HEIGHT_PX = 148;
-const SOURCE_CHAR_HEIGHT = 430;
+const SOURCE_CHAR_HEIGHT = 365;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 430;
+const GROUND_Y = 380;
 
 const BONE_SPECS: Record<FrostTitanBoneKey, BoneSpec> = {
-  leg_right: { src: 'assets/frost_titan_rig/leg_right.svg', px: 64,  py: 22,  ox: 164, oy: 294 },
-  leg_left:  { src: 'assets/frost_titan_rig/leg_left.svg',  px: 48,  py: 22,  ox: 236, oy: 294 },
-  torso:     { src: 'assets/frost_titan_rig/torso.svg',     px: 105, py: 148, ox: 200, oy: 288 },
-  head:      { src: 'assets/frost_titan_rig/head.svg',      px: 68,  py: 108, ox: 200, oy: 194 },
-  arm_right: { src: 'assets/frost_titan_rig/arm_right.svg', px: 82,  py: 46,  ox: 144, oy: 204 },
-  arm_left:  { src: 'assets/frost_titan_rig/arm_left.svg',  px: 24,  py: 44,  ox: 254, oy: 204 },
-  shield:    { src: 'assets/frost_titan_rig/shield.svg',    px: 46,  py: 120, ox: 302, oy: 236 },
+  leg_right: { src: 'assets/frost_titan_rig/leg_right.png', px: 88, py: 28, ox: 140, oy: 280 },
+  leg_left:  { src: 'assets/frost_titan_rig/leg_left.png',  px: 53, py: 28, ox: 235, oy: 280 },
+  torso:     { src: 'assets/frost_titan_rig/torso.png',     px: 108, py: 168, ox: 200, oy: 250 },
+  head:      { src: 'assets/frost_titan_rig/head.png',      px: 53, py: 113, ox: 225, oy: 135 },
+  arm_right: { src: 'assets/frost_titan_rig/arm_right.png', px: 104, py: 43, ox: 125, oy: 155 },
+  arm_left:  { src: 'assets/frost_titan_rig/arm_left.png',  px: 33, py: 53, ox: 285, oy: 155 },
+  shield:    { src: 'assets/frost_titan_rig/shield.png',    px: 43, py: 149, ox: 335, oy: 195 },
 };
 
 const SHIELD_WRIST_DX = (BONE_SPECS.shield.ox - BONE_SPECS.arm_left.ox) * RIG_WORLD_SCALE;
