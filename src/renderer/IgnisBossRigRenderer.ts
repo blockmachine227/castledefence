@@ -34,21 +34,21 @@ interface IgnisFKPose {
 }
 
 const TARGET_HEIGHT_PX = 154;
-const SOURCE_CHAR_HEIGHT = 430;
+const SOURCE_CHAR_HEIGHT = 210;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 430;
-const TORSO_OX = 200;
-const TORSO_OY = 290;
+const GROUND_Y = 315;
+const TORSO_OX = 205;
+const TORSO_OY = 235;
 
 const BONE_SPECS: Record<IgnisBossBoneKey, BoneSpec> = {
-  cloak:     { src: 'assets/ignis_boss_rig/cloak.svg',     px: 60,  py: 30,  ox: 200, oy: 196 },
-  leg_right: { src: 'assets/ignis_boss_rig/leg_right.svg', px: 50,  py: 16,  ox: 174, oy: 294 },
-  leg_left:  { src: 'assets/ignis_boss_rig/leg_left.svg',  px: 38,  py: 16,  ox: 226, oy: 294 },
-  torso:     { src: 'assets/ignis_boss_rig/torso.svg',     px: 105, py: 134, ox: 200, oy: 290 },
-  head:      { src: 'assets/ignis_boss_rig/head.svg',      px: 75,  py: 112, ox: 200, oy: 186 },
-  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.svg',  px: 26,  py: 52,  ox: 254, oy: 202 },
-  arm_right: { src: 'assets/ignis_boss_rig/arm_right.svg', px: 72,  py: 42,  ox: 146, oy: 202 },
-  censer:    { src: 'assets/ignis_boss_rig/censer.svg',    px: 75,  py: 28,  ox: 98,  oy: 262 },
+  cloak:     { src: 'assets/ignis_boss_rig/cloak.png',     px: 53, py: 23, ox: 205, oy: 165 },
+  leg_right: { src: 'assets/ignis_boss_rig/leg_right.png', px: 33, py: 18, ox: 185, oy: 255 },
+  leg_left:  { src: 'assets/ignis_boss_rig/leg_left.png',  px: 23, py: 18, ox: 235, oy: 255 },
+  torso:     { src: 'assets/ignis_boss_rig/torso.png',     px: 53, py: 98, ox: 205, oy: 235 },
+  head:      { src: 'assets/ignis_boss_rig/head.png',      px: 36, py: 47, ox: 210, oy: 155 },
+  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.png',  px: 15, py: 60, ox: 242, oy: 165 },
+  arm_right: { src: 'assets/ignis_boss_rig/arm_right.png', px: 43, py: 18, ox: 175, oy: 170 },
+  censer:    { src: 'assets/ignis_boss_rig/censer.png',    px: 42, py: 23, ox: 145, oy: 185 },
 };
 
 function clamp01(v: number): number {

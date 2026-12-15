@@ -30,19 +30,19 @@ interface CalderaFKPose {
 }
 
 const TARGET_HEIGHT_PX = 158;
-const SOURCE_CHAR_HEIGHT = 430;
+const SOURCE_CHAR_HEIGHT = 225;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 430;
-const TORSO_OX = 200;
-const TORSO_OY = 276;
+const GROUND_Y = 320;
+const TORSO_OX = 195;
+const TORSO_OY = 215;
 
 const BONE_SPECS: Record<CalderaBoneKey, BoneSpec> = {
-  leg_back:  { src: 'assets/caldera_boss_rig/leg_back.svg',  px: 54,  py: 24,  ox: 158, oy: 288 },
-  leg_front: { src: 'assets/caldera_boss_rig/leg_front.svg', px: 48,  py: 24,  ox: 242, oy: 288 },
-  torso:     { src: 'assets/caldera_boss_rig/torso.svg',     px: 108, py: 152, ox: 200, oy: 276 },
-  head:      { src: 'assets/caldera_boss_rig/head.svg',      px: 52,  py: 92,  ox: 212, oy: 174 },
-  arm_back:  { src: 'assets/caldera_boss_rig/arm_back.svg',  px: 94,  py: 58,  ox: 130, oy: 194 },
-  arm_front: { src: 'assets/caldera_boss_rig/arm_front.svg', px: 44,  py: 54,  ox: 274, oy: 192 },
+  leg_back:  { src: 'assets/caldera_boss_rig/leg_back.png',  px: 63, py: 28, ox: 165, oy: 245 },
+  leg_front: { src: 'assets/caldera_boss_rig/leg_front.png', px: 38, py: 28, ox: 220, oy: 245 },
+  torso:     { src: 'assets/caldera_boss_rig/torso.png',     px: 83, py: 122, ox: 195, oy: 215 },
+  head:      { src: 'assets/caldera_boss_rig/head.png',      px: 33, py: 53, ox: 195, oy: 165 },
+  arm_back:  { src: 'assets/caldera_boss_rig/arm_back.png',  px: 23, py: 38, ox: 245, oy: 155 },
+  arm_front: { src: 'assets/caldera_boss_rig/arm_front.png', px: 97, py: 43, ox: 125, oy: 165 },
 };
 
 function clamp01(v: number): number {
