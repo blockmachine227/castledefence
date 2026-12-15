@@ -28,7 +28,7 @@ interface UnitRigConfig {
 
 const VOLCANIC_CONFIGS: Record<VolcanicRigId, UnitRigConfig> = {
   magma_slime: {
-    targetHeightPx: 64,
+    targetHeightPx: 58,
     sourceCharHeight: 205,
     groundY: 295,
     bodyOx: 195,
@@ -44,7 +44,7 @@ const VOLCANIC_CONFIGS: Record<VolcanicRigId, UnitRigConfig> = {
     },
   },
   obsidian_golem: {
-    targetHeightPx: 80,
+    targetHeightPx: 72,
     sourceCharHeight: 205,
     groundY: 300,
     bodyOx: 185,
@@ -60,7 +60,7 @@ const VOLCANIC_CONFIGS: Record<VolcanicRigId, UnitRigConfig> = {
     },
   },
   flame_acolyte: {
-    targetHeightPx: 76,
+    targetHeightPx: 61,
     sourceCharHeight: 205,
     groundY: 310,
     bodyOx: 195,
@@ -75,7 +75,7 @@ const VOLCANIC_CONFIGS: Record<VolcanicRigId, UnitRigConfig> = {
     },
   },
   pyro_bomber: {
-    targetHeightPx: 68,
+    targetHeightPx: 61,
     sourceCharHeight: 190,
     groundY: 295,
     bodyOx: 205,

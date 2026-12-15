@@ -29,7 +29,7 @@ interface CalderaFKPose {
   armFRot?: number;
 }
 
-const TARGET_HEIGHT_PX = 158;
+const TARGET_HEIGHT_PX = 142;
 const SOURCE_CHAR_HEIGHT = 225;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 320;

@@ -28,7 +28,7 @@ interface AshDrakeFKPose {
   wingBackSy?: number;
 }
 
-const TARGET_HEIGHT_PX = 88;
+const TARGET_HEIGHT_PX = 79;
 const SOURCE_CHAR_HEIGHT = 200;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 300;
