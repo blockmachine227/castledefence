@@ -29,7 +29,7 @@ interface UnitRigConfig {
 
 const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
   goblin: {
-    targetHeight: 68,
+    targetHeight: 54,
     sourceHeight: 350,
     groundY: 375,
     attackDur: 0.26,
