@@ -8,7 +8,8 @@ export type HighlandUnitId =
   | 'shadow_crossbowman'
   | 'dark_acolyte'
   | 'bomb_goblin'
-  | 'harpy';
+  | 'harpy'
+  | 'wolf_knight';
 
 interface BoneSpec {
   src: string;
@@ -116,6 +117,25 @@ const RIG_CONFIGS: Record<HighlandUnitId, UnitRigConfig> = {
       head:       { src: 'assets/highland_rig/harpy/head.png',       px: 23, py: 63, ox: 275, oy: 225 },
     },
   },
+  wolf_knight: {
+    targetHeight: 84,
+    sourceHeight: 350,
+    groundY: 375,
+    attackDur: 0.26,
+    rootBone: 'wolf_body',
+    bones: {
+      tail:            { src: 'assets/highland_rig/wolf_knight/tail.png',            px: 88, py: 44, ox: 88, oy: 225 },
+      leg_back_rear:   { src: 'assets/highland_rig/wolf_knight/leg_back_rear.png',   px: 38, py: 18, ox: 165, oy: 290 },
+      leg_back_front:  { src: 'assets/highland_rig/wolf_knight/leg_back_front.png',  px: 33, py: 23, ox: 305, oy: 275 },
+      wolf_body:       { src: 'assets/highland_rig/wolf_knight/wolf_body.png',       px: 138, py: 108, ox: 205, oy: 225 },
+      wolf_head:       { src: 'assets/highland_rig/wolf_knight/wolf_head.png',       px: 23, py: 78, ox: 305, oy: 200 },
+      leg_front_rear:  { src: 'assets/highland_rig/wolf_knight/leg_front_rear.png',  px: 58, py: 23, ox: 115, oy: 270 },
+      leg_front_front: { src: 'assets/highland_rig/wolf_knight/leg_front_front.png', px: 58, py: 33, ox: 240, oy: 235 },
+      rider_cape:      { src: 'assets/highland_rig/wolf_knight/rider_cape.png',      px: 123, py: 32, ox: 142, oy: 75 },
+      rider_body:      { src: 'assets/highland_rig/wolf_knight/rider_body.png',      px: 68, py: 172, ox: 185, oy: 175 },
+      rider_sword_arm: { src: 'assets/highland_rig/wolf_knight/rider_sword_arm.png', px: 38, py: 88, ox: 150, oy: 88 },
+    },
+  },
 };
 
 function clamp01(v: number): number {
@@ -218,6 +238,78 @@ export class HighlandRigRenderer {
     ctx.imageSmoothingQuality = 'high';
     this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
     ctx.scale(anim.facingLeft ? -1 : 1, 1);
+
+    // 0. Wolf Dark Knight (`wolf_knight`)
+    if (unitId === 'wolf_knight') {
+      const gallop = anim.walkPhase * 1.7;
+      const gWave = isMoving ? Math.sin(gallop) : 0;
+      const gCos = isMoving ? Math.cos(gallop) : 0;
+      let rootDy = isMoving ? -Math.abs(gWave) * 4.0 : breath * 0.9;
+      let bodyPitch = isMoving ? gCos * 5.5 : 0;
+      let legBR = isMoving ? gWave * 28 : 0;
+      let legBF = isMoving ? -gWave * 28 : 0;
+      let legFR = isMoving ? -gCos * 26 : 0;
+      let legFF = isMoving ? gCos * 26 : 0;
+      let wHeadRot = isMoving ? -gCos * 4 : breath * 2;
+      let tailRot = isMoving ? -12 + Math.sin(gallop * 2) * 10 : breath * 5;
+      let riderBounce = isMoving ? -Math.abs(gWave) * 2.5 : breath * 0.8;
+      let swordRot = isMoving ? gWave * 8 : breath * 2.5;
+      let capeRot = isMoving ? -8 - Math.abs(gWave) * 8 : breath * 3;
+
+      if (isAttacking) {
+        if (atkP < 0.34) {
+          const e = Math.sin((atkP / 0.34) * Math.PI * 0.5);
+          bodyPitch = -10 * e;
+          wHeadRot = -14 * e;
+          swordRot = lerp(0, -52, e);
+          capeRot = 12 * e;
+        } else if (atkP < 0.66) {
+          const e = Math.sin(((atkP - 0.34) / 0.32) * Math.PI * 0.5);
+          bodyPitch = lerp(-10, 12, e);
+          wHeadRot = lerp(-14, 18, e);
+          swordRot = lerp(-52, 68, e);
+          capeRot = lerp(12, -16, e);
+        } else {
+          const e = (atkP - 0.66) / 0.34;
+          bodyPitch = lerp(12, 0, e);
+          wHeadRot = lerp(18, 0, e);
+          swordRot = lerp(68, 0, e);
+          capeRot = lerp(-16, 0, e);
+        }
+      }
+
+      const ry = (rootSpec.oy - cfg.groundY) * scale + rootDy;
+      ctx.save();
+      ctx.translate(0, ry);
+      ctx.rotate((bodyPitch * Math.PI) / 180);
+
+      const tl = toLocal('tail');
+      this.drawBoneAt(ctx, unitId, 'tail', scale, tl.dx, tl.dy, tailRot);
+      const lbr = toLocal('leg_back_rear');
+      this.drawBoneAt(ctx, unitId, 'leg_back_rear', scale, lbr.dx, lbr.dy, legBR);
+      const lbf = toLocal('leg_back_front');
+      this.drawBoneAt(ctx, unitId, 'leg_back_front', scale, lbf.dx, lbf.dy, legBF);
+
+      this.drawBoneAt(ctx, unitId, 'wolf_body', scale, 0, 0);
+
+      const wh = toLocal('wolf_head');
+      this.drawBoneAt(ctx, unitId, 'wolf_head', scale, wh.dx, wh.dy, wHeadRot);
+      const lfr = toLocal('leg_front_rear');
+      this.drawBoneAt(ctx, unitId, 'leg_front_rear', scale, lfr.dx, lfr.dy, legFR);
+      const lff = toLocal('leg_front_front');
+      this.drawBoneAt(ctx, unitId, 'leg_front_front', scale, lff.dx, lff.dy, legFF);
+
+      const rc = toLocal('rider_cape');
+      this.drawBoneAt(ctx, unitId, 'rider_cape', scale, rc.dx, rc.dy + riderBounce, capeRot);
+      const rb = toLocal('rider_body');
+      this.drawBoneAt(ctx, unitId, 'rider_body', scale, rb.dx, rb.dy + riderBounce, -bodyPitch * 0.25);
+      const rsa = toLocal('rider_sword_arm');
+      this.drawBoneAt(ctx, unitId, 'rider_sword_arm', scale, rsa.dx, rsa.dy + riderBounce, swordRot);
+
+      ctx.restore();
+      ctx.restore();
+      return cfg.targetHeight - rootDy;
+    }
 
     // 1. Flying Wyvern (`harpy`)
     if (unitId === 'harpy') {
