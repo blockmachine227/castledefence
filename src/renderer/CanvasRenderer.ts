@@ -32,6 +32,7 @@ import {
 import { SoldierArtRenderer } from './SoldierArtRenderer';
 import { FrostEmperorRigRenderer } from './FrostEmperorRigRenderer';
 import { FrostTitanRigRenderer } from './FrostTitanRigRenderer';
+import { HighlandRigRenderer } from './HighlandRigRenderer';
 import { IceGruntRigRenderer } from './IceGruntRigRenderer';
 import { IceMageRigRenderer } from './IceMageRigRenderer';
 import { IceRamRigRenderer } from './IceRamRigRenderer';
@@ -74,6 +75,7 @@ export class CanvasRenderer {
   private readonly iceWyvernRig = new IceWyvernRigRenderer();
   private readonly ignisBossRig = new IgnisBossRigRenderer();
   private readonly mechanicRig = new MechanicRigRenderer();
+  private readonly highlandRig = new HighlandRigRenderer();
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly renderScale: number;
@@ -2924,6 +2926,26 @@ export class CanvasRenderer {
 
       topY = drawY - unitTopOffset;
       bottomY = isMechaBoss ? drawY + 12 : drawY + 10;
+    } else if (!enemy.isFrog && this.highlandRig.isReady(enemy.configId)) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY =
+        (enemy.isFlying ? enemy.position.y - 36 : enemy.position.y + 10) +
+        eAnim.knockY +
+        eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+      ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.32)' : 'rgba(10, 12, 18, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, enemy.isFlying ? 46 : 0, enemy.radius * 1.2, enemy.radius * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const unitTopOffset = this.highlandRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = drawY + 10;
     } else if (enemy.configId === 'ignis_colossus' && this.ignisBossRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
