@@ -75,6 +75,7 @@ export class UIController {
   private idPromptSubmitting = false;
   private idDraft = getCurrentPlayerId() ?? '';
   private idPromptError: string | null = null;
+  private stageAdvanceTimer: number | null = null;
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
     this.root = root;
@@ -267,6 +268,12 @@ export class UIController {
       }
     });
 
+    this.heroModalEl.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target.id !== 'endless-mode-checkbox') return;
+      this.engine.setGameMode(target.checked ? 'endless' : 'stage');
+    });
+
     this.heroModalEl.addEventListener('submit', (e) => {
       const form = (e.target as HTMLElement).closest('.id-prompt-form');
       if (!form) return;
@@ -330,9 +337,14 @@ export class UIController {
       void this.handleScoreSubmit();
     });
 
+    this.gameOverModalEl.addEventListener('focusin', () => {
+      this.clearStageAdvanceTimer();
+    });
+
     this.gameOverModalEl.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!target) return;
+      this.clearStageAdvanceTimer();
       if (target.dataset.action === 'restart') {
         this.engine.startGame();
       } else if (target.dataset.action === 'next-stage') {
@@ -342,6 +354,13 @@ export class UIController {
         void this.refreshHallOfFame();
       }
     });
+  }
+
+  private clearStageAdvanceTimer(): void {
+    if (this.stageAdvanceTimer !== null) {
+      window.clearTimeout(this.stageAdvanceTimer);
+      this.stageAdvanceTimer = null;
+    }
   }
 
   private async refreshHallOfFame(): Promise<void> {
@@ -555,7 +574,11 @@ export class UIController {
           <span class="map-hud-item gold">💰 ${state.gold}</span>
           <span class="map-hud-item kills">☠️ ${state.totalKills}</span>
           <span class="map-hud-sep"></span>
-          <span class="map-hud-wave">💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 200}</span>
+          <span class="map-hud-wave">${
+            state.gameMode === 'endless'
+              ? `💀 WAVE ${state.wave.currentWave} (무한)`
+              : `💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 200}`
+          }</span>
           <span class="map-hud-sub">${waveSub}</span>
         </div>
       </div>
@@ -1799,7 +1822,7 @@ export class UIController {
     };
     const mapCardsHtml = MAP_LIST.map((m, idx) => {
       const stageNum = idx + 1;
-      const isLocked = false;
+      const isLocked = state.gameMode === 'stage' && stageNum > state.unlockedStage;
       const isSelected = m.id === chosenMap.id;
       const meta = mapMeta[m.id] ?? {
         badge: '무한 전장',
@@ -1914,11 +1937,16 @@ export class UIController {
       `
       : '';
 
+    const modeSubtitle =
+      state.gameMode === 'endless'
+        ? `${chosenMap.name} · ${chosen.title} ${chosen.name} · 무한모드${playerBadgeHtml}`
+        : `STAGE ${state.stageIndex} / ${MAP_LIST.length} (${chosenMap.name}) · ${chosen.title} ${chosen.name} · 목표 200 WAVE${playerBadgeHtml}`;
+
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
         <div class="modal-header hero-select-topbar">
-          <h1>🏰 KINGDOM ENDLESS — 영웅 & 전장 선택</h1>
-          <p>${chosenMap.name} · ${chosen.title} ${chosen.name} · 목표 200 WAVE${playerBadgeHtml}</p>
+          <h1>🏰 Castle Defence</h1>
+          <p>${modeSubtitle}</p>
         </div>
         <div class="lobby-dual-layout">
           <div class="lobby-hero-pane">
@@ -1934,7 +1962,13 @@ export class UIController {
             </div>
           </div>
           <div class="lobby-map-pane">
-            <div class="lobby-section-label">🗺️ 전장 맵 선택 (${MAP_LIST.length}종)</div>
+            <div class="lobby-section-header-row">
+              <div class="lobby-section-label">🗺️ 맵 선택</div>
+              <label class="mode-toggle-label" title="체크 시 무한모드, 미선택 시 스테이지 모드">
+                <input type="checkbox" id="endless-mode-checkbox" ${state.gameMode === 'endless' ? 'checked' : ''} />
+                <span>무한모드</span>
+              </label>
+            </div>
             <div class="map-select-list">${mapCardsHtml}</div>
           </div>
           <div class="lobby-hof-pane">
@@ -1958,6 +1992,7 @@ export class UIController {
 
   private renderGameOverModal(state: GameState): void {
     if (state.phase !== 'game_over') {
+      this.clearStageAdvanceTimer();
       this.scoreSubmitted = false;
       this.scoreSubmitting = false;
       this.scoreSubmitMessage = null;
@@ -1968,9 +2003,38 @@ export class UIController {
 
     const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
     const isVictory = state.victory;
-    const titleText = isVictory
-      ? `🏆 최종 승리! (${maxWaves} WAVE 정복)`
-      : '성채 함락 (GAME OVER)';
+    const isStageMode = state.gameMode === 'stage';
+    const hasNextStage = isVictory && isStageMode && state.stageIndex < MAP_LIST.length;
+
+    const badgeText = !isVictory
+      ? 'DEFEAT'
+      : isStageMode
+        ? hasNextStage
+          ? 'STAGE CLEAR'
+          : 'ALL STAGES CLEAR'
+        : 'VICTORY';
+
+    const titleText = !isVictory
+      ? '성채 함락 (GAME OVER)'
+      : isStageMode
+        ? hasNextStage
+          ? `🎉 STAGE ${state.stageIndex} 클리어! (${maxWaves} WAVE 정복)`
+          : `🏆 전 스테이지 클리어! (${maxWaves} WAVE 정복)`
+        : `🏆 최종 승리! (${maxWaves} WAVE 정복)`;
+
+    const nextMap = hasNextStage ? MAP_LIST[state.stageIndex] : null;
+    const stageClearBannerHtml = hasNextStage && nextMap
+      ? `<div class="stage-clear-banner">✨ 스테이지 클리어! 잠시 후 STAGE ${state.stageIndex + 1} (${this.escapeHtml(nextMap.name)})로 전환됩니다...</div>`
+      : '';
+
+    if (hasNextStage && this.stageAdvanceTimer === null && !this.scoreSubmitted && !this.scoreSubmitting) {
+      this.stageAdvanceTimer = window.setTimeout(() => {
+        this.stageAdvanceTimer = null;
+        if (this.engine.getState().phase === 'game_over') {
+          this.engine.advanceToNextStage();
+        }
+      }, 3500);
+    }
 
     const recordSectionHtml = this.scoreSubmitted
       ? `<div class="score-record-done">${this.escapeHtml(this.scoreSubmitMessage ?? '✅ 명예의 전당에 기록되었습니다!')}</div>`
@@ -1990,7 +2054,6 @@ export class UIController {
         </form>
       `;
 
-    const hasNextStage = isVictory && state.stageIndex < MAP_LIST.length;
     const nextStageBtnHtml = hasNextStage
       ? `<button class="btn primary" data-action="next-stage">➡️ 다음 스테이지 (STAGE ${state.stageIndex + 1} · 난이도 +${state.stageIndex * 5}%)</button>`
       : '';
@@ -2002,12 +2065,13 @@ export class UIController {
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
         <div class="gameover-header">
-          <div class="gameover-badge">${isVictory ? 'VICTORY' : 'DEFEAT'}</div>
+          <div class="gameover-badge">${badgeText}</div>
           <h2>${titleText}</h2>
         </div>
+        ${stageClearBannerHtml}
         <div class="stats-grid">
           <div class="stat-box"><span>스테이지</span><strong>STAGE ${state.stageIndex} / ${MAP_LIST.length} (+${(state.stageIndex - 1) * 5}%)</strong></div>
-          <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${maxWaves}</strong></div>
+          <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${state.gameMode === 'endless' ? '∞' : maxWaves}</strong></div>
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box stat-box-highlight"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
           ${playerHighHtml}

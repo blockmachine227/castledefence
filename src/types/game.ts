@@ -192,9 +192,11 @@ export interface GlobalModifiers {
 }
 
 export type OverlayModal = 'none' | 'inventory' | 'shop';
+export type GameMode = 'stage' | 'endless';
 
 export interface GameState {
   phase: GamePhase;
+  gameMode: GameMode;
   activeOverlay: OverlayModal;
   speed: GameSpeed;
   elapsedTime: number;

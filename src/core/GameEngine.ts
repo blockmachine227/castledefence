@@ -23,6 +23,7 @@ import type {
   EnemyInstance,
   EquipmentId,
   EquipmentSlotIndex,
+  GameMode,
   GameSpeed,
   GameState,
   HeroComputedStats,
@@ -137,14 +138,9 @@ export class GameEngine {
 
   private createInitialState(
     selectedHeroId: HeroId,
-    selectedMapId = 'shattered_ravine_citadel',
+    selectedMapId?: string,
   ): GameState {
-    const mapCfg = MAP_BY_ID[selectedMapId] ?? MAP_CONFIG;
-    this.pathSystem = new PathSystem(mapCfg);
-    const warnDur = WAVE_SCALING_CONFIG.waveWarningSeconds;
-    const northPreview = buildLaneWavePreview(1, 'north', mapCfg.theme);
-    const southPreview = buildLaneWavePreview(1, 'south', mapCfg.theme);
-
+    const gameMode: GameMode = this.state?.gameMode ?? 'stage';
     const playerId = this.state?.playerId ?? getCurrentPlayerId();
     const cachedPlayer = playerId ? getCachedPlayer(playerId) : null;
     const unlockedStage = Math.min(
@@ -152,12 +148,22 @@ export class GameEngine {
       Math.max(this.getUnlockedStage(), cachedPlayer?.unlockedStage ?? 1),
     );
     const playerHighScore = Math.max(this.state?.playerHighScore ?? 0, cachedPlayer?.highScore ?? 0);
+
+    const defaultStageMapId = MAP_LIST[unlockedStage - 1]?.id ?? 'shattered_ravine_citadel';
+    const resolvedMapId = selectedMapId ?? (gameMode === 'stage' ? defaultStageMapId : 'shattered_ravine_citadel');
+    const mapCfg = MAP_BY_ID[resolvedMapId] ?? MAP_CONFIG;
+    this.pathSystem = new PathSystem(mapCfg);
+    const warnDur = WAVE_SCALING_CONFIG.waveWarningSeconds;
+    const northPreview = buildLaneWavePreview(1, 'north', mapCfg.theme);
+    const southPreview = buildLaneWavePreview(1, 'south', mapCfg.theme);
+
     const safeMapCfg = mapCfg;
     const safeStageIndex = this.getStageNumber(safeMapCfg.id);
     const stageDifficultyMult = Number((1 + (safeStageIndex - 1) * 0.05).toFixed(2));
 
     return {
       phase: 'hero_select',
+      gameMode,
       activeOverlay: 'none',
       speed: 1,
       elapsedTime: 0,
@@ -617,6 +623,39 @@ export class GameEngine {
     } catch {
       // ignore storage errors
     }
+    if (this.state.gameMode === 'stage') {
+      const stageMap = MAP_LIST[safeUnlocked - 1];
+      if (stageMap) {
+        this.state.selectedMapId = stageMap.id;
+        this.state.map = stageMap;
+        this.state.stageIndex = safeUnlocked;
+        this.state.stageDifficultyMult = Number((1 + (safeUnlocked - 1) * 0.05).toFixed(2));
+        this.pathSystem = new PathSystem(stageMap);
+      }
+    }
+    this.emit();
+  }
+
+  private getEffectiveMaxWaves(): number {
+    return this.state.gameMode === 'endless'
+      ? Number.POSITIVE_INFINITY
+      : (WAVE_SCALING_CONFIG.maxWaves ?? 200);
+  }
+
+  setGameMode(mode: GameMode): void {
+    if (this.state.gameMode === mode) return;
+    this.state.gameMode = mode;
+    if (mode === 'stage') {
+      const targetStage = Math.min(MAP_LIST.length, Math.max(1, this.state.unlockedStage));
+      const stageMap = MAP_LIST[targetStage - 1];
+      if (stageMap) {
+        this.state.selectedMapId = stageMap.id;
+        this.state.map = stageMap;
+        this.state.stageIndex = targetStage;
+        this.state.stageDifficultyMult = Number((1 + (targetStage - 1) * 0.05).toFixed(2));
+        this.pathSystem = new PathSystem(stageMap);
+      }
+    }
     this.emit();
   }
 
@@ -635,6 +674,9 @@ export class GameEngine {
     const mapCfg = MAP_BY_ID[mapId];
     if (!mapCfg) return;
     const stageNum = this.getStageNumber(mapCfg.id);
+    if (this.state.gameMode === 'stage' && stageNum > this.state.unlockedStage) {
+      return;
+    }
     this.state.selectedMapId = mapCfg.id;
     this.state.map = mapCfg;
     this.state.stageIndex = stageNum;
@@ -1752,7 +1794,7 @@ export class GameEngine {
 
   deployLaneWave(side: LaneSide, isEarlyCall = false): void {
     if (this.state.phase !== 'playing') return;
-    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const maxWaves = this.getEffectiveMaxWaves();
     if (this.state.wave.currentWave >= maxWaves) return;
 
     const isInitialBattleStart = !this.state.wave.battleStarted;
@@ -1841,7 +1883,7 @@ export class GameEngine {
   }
 
   private refreshWaveScheduleSummary(): void {
-    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const maxWaves = this.getEffectiveMaxWaves();
     const wave = this.state.wave;
     const { north, south } = wave.lanes;
 
@@ -5620,7 +5662,7 @@ export class GameEngine {
   }
 
   private checkWaveCompletions(): void {
-    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const maxWaves = this.getEffectiveMaxWaves();
     const wave = this.state.wave;
     let triggerReward = false;
 
@@ -5706,7 +5748,7 @@ export class GameEngine {
   }
 
   private updateWaveSpawner(dt: number): void {
-    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const maxWaves = this.getEffectiveMaxWaves();
     const wave = this.state.wave;
 
     // Wait for player to click a Skull medallion / START BATTLE button before starting waves!
