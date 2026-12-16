@@ -33,22 +33,22 @@ interface IgnisFKPose {
   censerRot?: number;
 }
 
-const TARGET_HEIGHT_PX = 139;
-const SOURCE_CHAR_HEIGHT = 210;
+const TARGET_HEIGHT_PX = 145;
+const SOURCE_CHAR_HEIGHT = 445;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 315;
-const TORSO_OX = 205;
-const TORSO_OY = 235;
+const GROUND_Y = 490;
+const TORSO_OX = 270;
+const TORSO_OY = 250;
 
 const BONE_SPECS: Record<IgnisBossBoneKey, BoneSpec> = {
-  cloak:     { src: 'assets/ignis_boss_rig/cloak.png',     px: 53, py: 23, ox: 205, oy: 165 },
-  leg_right: { src: 'assets/ignis_boss_rig/leg_right.png', px: 33, py: 18, ox: 185, oy: 255 },
-  leg_left:  { src: 'assets/ignis_boss_rig/leg_left.png',  px: 23, py: 18, ox: 235, oy: 255 },
-  torso:     { src: 'assets/ignis_boss_rig/torso.png',     px: 53, py: 98, ox: 205, oy: 235 },
-  head:      { src: 'assets/ignis_boss_rig/head.png',      px: 36, py: 47, ox: 210, oy: 155 },
-  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.png',  px: 15, py: 60, ox: 242, oy: 165 },
-  arm_right: { src: 'assets/ignis_boss_rig/arm_right.png', px: 43, py: 18, ox: 175, oy: 170 },
-  censer:    { src: 'assets/ignis_boss_rig/censer.png',    px: 42, py: 23, ox: 145, oy: 185 },
+  cloak:     { src: 'assets/ignis_boss_rig/cloak.png',     px: 147, py: 28, ox: 195, oy: 275 },
+  leg_right: { src: 'assets/ignis_boss_rig/leg_right.png', px: 118, py: 28, ox: 220, oy: 315 },
+  leg_left:  { src: 'assets/ignis_boss_rig/leg_left.png',  px: 48, py: 28, ox: 315, oy: 315 },
+  torso:     { src: 'assets/ignis_boss_rig/torso.png',     px: 103, py: 138, ox: 270, oy: 250 },
+  head:      { src: 'assets/ignis_boss_rig/head.png',      px: 73, py: 100, ox: 290, oy: 145 },
+  arm_left:  { src: 'assets/ignis_boss_rig/arm_left.png',  px: 28, py: 53, ox: 355, oy: 170 },
+  arm_right: { src: 'assets/ignis_boss_rig/arm_right.png', px: 78, py: 58, ox: 195, oy: 175 },
+  censer:    { src: 'assets/ignis_boss_rig/censer.png',    px: 117, py: 193, ox: 155, oy: 215 },
 };
 
 function clamp01(v: number): number {

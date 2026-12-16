@@ -28,19 +28,19 @@ interface AshDrakeFKPose {
   wingBackSy?: number;
 }
 
-const TARGET_HEIGHT_PX = 79;
-const SOURCE_CHAR_HEIGHT = 200;
+const TARGET_HEIGHT_PX = 82;
+const SOURCE_CHAR_HEIGHT = 430;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 300;
-const BODY_OX = 210;
-const BODY_OY = 225;
+const GROUND_Y = 490;
+const BODY_OX = 260;
+const BODY_OY = 320;
 
 const BONE_SPECS: Record<AshDrakeBoneKey, BoneSpec> = {
-  wing_back:  { src: 'assets/ash_drake_rig/wing_back.png',  px: 23, py: 65, ox: 275, oy: 200 },
-  legs:       { src: 'assets/ash_drake_rig/legs.png',       px: 52, py: 18, ox: 175, oy: 235 },
-  body:       { src: 'assets/ash_drake_rig/body.png',       px: 83, py: 93, ox: 210, oy: 225 },
-  head:       { src: 'assets/ash_drake_rig/head.png',       px: 23, py: 43, ox: 235, oy: 215 },
-  wing_front: { src: 'assets/ash_drake_rig/wing_front.png', px: 158, py: 90, ox: 185, oy: 195 },
+  wing_back:  { src: 'assets/ash_drake_rig/wing_back.png',  px: 23, py: 100, ox: 285, oy: 245 },
+  legs:       { src: 'assets/ash_drake_rig/legs.png',       px: 98, py: 28, ox: 235, oy: 365 },
+  body:       { src: 'assets/ash_drake_rig/body.png',       px: 233, py: 103, ox: 260, oy: 320 },
+  head:       { src: 'assets/ash_drake_rig/head.png',       px: 33, py: 83, ox: 340, oy: 290 },
+  wing_front: { src: 'assets/ash_drake_rig/wing_front.png', px: 233, py: 142, ox: 255, oy: 270 },
 };
 
 function clamp01(v: number): number {
