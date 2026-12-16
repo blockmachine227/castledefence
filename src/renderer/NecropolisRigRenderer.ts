@@ -25,6 +25,7 @@ interface UnitRigConfig {
   groundY: number;
   attackDur: number;
   rootBone: string;
+  flipX?: boolean;
   bones: Record<string, BoneSpec>;
 }
 
@@ -84,6 +85,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     groundY: 495,
     attackDur: 0.24,
     rootBone: 'torso',
+    flipX: true,
     bones: {
       leg_back:  { src: 'assets/necro_rig/zombie_runner/leg_back.png',  px: 58, py: 23, ox: 155, oy: 310 },
       leg_front: { src: 'assets/necro_rig/zombie_runner/leg_front.png', px: 28, py: 23, ox: 220, oy: 310 },
@@ -99,6 +101,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     groundY: 475,
     attackDur: 0.26,
     rootBone: 'body',
+    flipX: true,
     bones: {
       wing_back:  { src: 'assets/necro_rig/gargoyle_fiend/wing_back.png',  px: 43, py: 94, ox: 245, oy: 135 },
       body:       { src: 'assets/necro_rig/gargoyle_fiend/body.png',       px: 103, py: 93, ox: 185, oy: 240 },
@@ -245,7 +248,7 @@ export class NecropolisRigRenderer {
     ctx.imageSmoothingQuality = 'high';
     this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
-    ctx.scale(anim.facingLeft ? -1 : 1, 1);
+    ctx.scale(anim.facingLeft !== !!cfg.flipX ? -1 : 1, 1);
 
     let rootDx = 0;
     let rootDy = breath * 1.1;
