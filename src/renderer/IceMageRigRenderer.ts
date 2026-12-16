@@ -21,19 +21,19 @@ interface BoneSpec {
 }
 
 const TARGET_HEIGHT_PX = 76;
-const SOURCE_CHAR_HEIGHT = 200;
+const SOURCE_CHAR_HEIGHT = 445;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 305;
+const GROUND_Y = 485;
 
 const BONE_SPECS: Record<IceMageBoneKey, BoneSpec> = {
-  cloak:     { src: 'assets/ice_mage_rig/cloak.png',     px: 63, py: 23, ox: 210, oy: 185 },
-  leg_right: { src: 'assets/ice_mage_rig/leg_right.png', px: 37, py: 18, ox: 190, oy: 250 },
-  leg_left:  { src: 'assets/ice_mage_rig/leg_left.png',  px: 23, py: 18, ox: 235, oy: 250 },
-  torso:     { src: 'assets/ice_mage_rig/torso.png',     px: 58, py: 83, ox: 210, oy: 225 },
-  head:      { src: 'assets/ice_mage_rig/head.png',      px: 35, py: 48, ox: 210, oy: 155 },
-  arm_left:  { src: 'assets/ice_mage_rig/arm_left.png',  px: 20, py: 43, ox: 242, oy: 165 },
-  arm_right: { src: 'assets/ice_mage_rig/arm_right.png', px: 33, py: 18, ox: 175, oy: 170 },
-  staff:     { src: 'assets/ice_mage_rig/staff.png',     px: 51, py: 81, ox: 155, oy: 185 },
+  cloak:     { src: 'assets/ice_mage_rig/cloak.png',     px: 136, py: 38, ox: 200, oy: 250 },
+  leg_right: { src: 'assets/ice_mage_rig/leg_right.png', px: 68, py: 28, ox: 215, oy: 355 },
+  leg_left:  { src: 'assets/ice_mage_rig/leg_left.png',  px: 33, py: 28, ox: 285, oy: 355 },
+  torso:     { src: 'assets/ice_mage_rig/torso.png',     px: 88, py: 133, ox: 260, oy: 280 },
+  head:      { src: 'assets/ice_mage_rig/head.png',      px: 58, py: 91, ox: 265, oy: 165 },
+  arm_left:  { src: 'assets/ice_mage_rig/arm_left.png',  px: 23, py: 48, ox: 325, oy: 205 },
+  arm_right: { src: 'assets/ice_mage_rig/arm_right.png', px: 44, py: 48, ox: 200, oy: 195 },
+  staff:     { src: 'assets/ice_mage_rig/staff.png',     px: 73, py: 203, ox: 170, oy: 225 },
 };
 
 const STAFF_HAND_DX = (BONE_SPECS.staff.ox - BONE_SPECS.arm_right.ox) * RIG_WORLD_SCALE;

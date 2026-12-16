@@ -18,18 +18,18 @@ interface BoneSpec {
   oy: number;
 }
 
-const TARGET_HEIGHT_PX = 104;
-const SOURCE_CHAR_HEIGHT = 200;
+const TARGET_HEIGHT_PX = 106;
+const SOURCE_CHAR_HEIGHT = 435;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 300;
+const GROUND_Y = 480;
 
 const BONE_SPECS: Record<IceWyvernBoneKey, BoneSpec> = {
-  beast_body:  { src: 'assets/ice_wyvern_rig/beast_body.png',  px: 98, py: 63, ox: 210, oy: 235 },
-  wing_back:   { src: 'assets/ice_wyvern_rig/wing_back.png',   px: 23, py: 75, ox: 245, oy: 185 },
-  wing_front:  { src: 'assets/ice_wyvern_rig/wing_front.png',  px: 150, py: 86, ox: 185, oy: 190 },
-  rider_torso: { src: 'assets/ice_wyvern_rig/rider_torso.png', px: 48, py: 69, ox: 200, oy: 175 },
-  rider_arm:   { src: 'assets/ice_wyvern_rig/rider_arm.png',   px: 13, py: 18, ox: 225, oy: 145 },
-  spear:       { src: 'assets/ice_wyvern_rig/spear.png',       px: 83, py: 50, ox: 245, oy: 165 },
+  beast_body:  { src: 'assets/ice_wyvern_rig/beast_body.png',  px: 227, py: 103, ox: 270, oy: 330 },
+  wing_back:   { src: 'assets/ice_wyvern_rig/wing_back.png',   px: 28, py: 122, ox: 280, oy: 225 },
+  wing_front:  { src: 'assets/ice_wyvern_rig/wing_front.png',  px: 223, py: 158, ox: 245, oy: 255 },
+  rider_torso: { src: 'assets/ice_wyvern_rig/rider_torso.png', px: 78, py: 72, ox: 235, oy: 245 },
+  rider_arm:   { src: 'assets/ice_wyvern_rig/rider_arm.png',   px: 13, py: 26, ox: 280, oy: 200 },
+  spear:       { src: 'assets/ice_wyvern_rig/spear.png',       px: 108, py: 63, ox: 330, oy: 205 },
 };
 
 const SPEAR_HAND_DX = (BONE_SPECS.spear.ox - BONE_SPECS.rider_arm.ox) * RIG_WORLD_SCALE;

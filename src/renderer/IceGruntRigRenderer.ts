@@ -19,19 +19,19 @@ interface BoneSpec {
   oy: number;
 }
 
-const TARGET_HEIGHT_PX = 68;
-const SOURCE_CHAR_HEIGHT = 360;
+const TARGET_HEIGHT_PX = 70;
+const SOURCE_CHAR_HEIGHT = 445;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 380;
+const GROUND_Y = 485;
 
 const BONE_SPECS: Record<IceGruntBoneKey, BoneSpec> = {
-  leg_right: { src: 'assets/ice_grunt_rig/leg_right.png', px: 68, py: 23, ox: 145, oy: 295 },
-  leg_left:  { src: 'assets/ice_grunt_rig/leg_left.png',  px: 43, py: 23, ox: 225, oy: 295 },
-  torso:     { src: 'assets/ice_grunt_rig/torso.png',     px: 93, py: 113, ox: 185, oy: 265 },
-  head:      { src: 'assets/ice_grunt_rig/head.png',      px: 73, py: 83, ox: 185, oy: 185 },
-  arm_right: { src: 'assets/ice_grunt_rig/arm_right.png', px: 70, py: 33, ox: 115, oy: 195 },
-  arm_left:  { src: 'assets/ice_grunt_rig/arm_left.png',  px: 23, py: 63, ox: 245, oy: 180 },
-  club:      { src: 'assets/ice_grunt_rig/club.png',      px: 103, py: 100, ox: 265, oy: 115 },
+  leg_right: { src: 'assets/ice_grunt_rig/leg_right.png', px: 93, py: 28, ox: 185, oy: 340 },
+  leg_left:  { src: 'assets/ice_grunt_rig/leg_left.png',  px: 48, py: 28, ox: 270, oy: 340 },
+  torso:     { src: 'assets/ice_grunt_rig/torso.png',     px: 103, py: 158, ox: 230, oy: 295 },
+  head:      { src: 'assets/ice_grunt_rig/head.png',      px: 68, py: 98, ox: 255, oy: 215 },
+  arm_right: { src: 'assets/ice_grunt_rig/arm_right.png', px: 77, py: 63, ox: 135, oy: 210 },
+  arm_left:  { src: 'assets/ice_grunt_rig/arm_left.png',  px: 28, py: 43, ox: 320, oy: 225 },
+  club:      { src: 'assets/ice_grunt_rig/club.png',      px: 118, py: 183, ox: 405, oy: 205 },
 };
 
 const CLUB_WRIST_DX = (BONE_SPECS.club.ox - BONE_SPECS.arm_left.ox) * RIG_WORLD_SCALE;

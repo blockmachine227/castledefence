@@ -19,17 +19,17 @@ interface BoneSpec {
 }
 
 const TARGET_HEIGHT_PX = 84;
-const SOURCE_CHAR_HEIGHT = 190;
+const SOURCE_CHAR_HEIGHT = 365;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 300;
+const GROUND_Y = 470;
 
 const BONE_SPECS: Record<IceRamBoneKey, BoneSpec> = {
-  leg_back_hind:  { src: 'assets/ice_ram_rig/leg_back_hind.png',  px: 23, py: 18, ox: 175, oy: 250 },
-  leg_back_fore:  { src: 'assets/ice_ram_rig/leg_back_fore.png',  px: 23, py: 18, ox: 245, oy: 240 },
-  body:           { src: 'assets/ice_ram_rig/body.png',           px: 82, py: 78, ox: 185, oy: 220 },
-  leg_front_hind: { src: 'assets/ice_ram_rig/leg_front_hind.png', px: 38, py: 18, ox: 135, oy: 240 },
-  leg_front_fore: { src: 'assets/ice_ram_rig/leg_front_fore.png', px: 33, py: 23, ox: 205, oy: 235 },
-  head:           { src: 'assets/ice_ram_rig/head.png',           px: 43, py: 71, ox: 235, oy: 185 },
+  leg_back_hind:  { src: 'assets/ice_ram_rig/leg_back_hind.png',  px: 58, py: 28, ox: 195, oy: 340 },
+  leg_back_fore:  { src: 'assets/ice_ram_rig/leg_back_fore.png',  px: 48, py: 28, ox: 385, oy: 330 },
+  body:           { src: 'assets/ice_ram_rig/body.png',           px: 208, py: 138, ox: 235, oy: 275 },
+  leg_front_hind: { src: 'assets/ice_ram_rig/leg_front_hind.png', px: 68, py: 28, ox: 125, oy: 330 },
+  leg_front_fore: { src: 'assets/ice_ram_rig/leg_front_fore.png', px: 58, py: 28, ox: 295, oy: 330 },
+  head:           { src: 'assets/ice_ram_rig/head.png',           px: 63, py: 97, ox: 320, oy: 225 },
 };
 
 function clamp01(v: number): number {
