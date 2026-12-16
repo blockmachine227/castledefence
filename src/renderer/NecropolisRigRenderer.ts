@@ -36,6 +36,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     groundY: 482,
     attackDur: 0.26,
     rootBone: 'torso',
+    flipX: true,
     bones: {
       leg_right:  { src: 'assets/necro_rig/skeleton_warrior/leg_right.png',  px: 58, py: 23, ox: 155, oy: 310 },
       leg_left:   { src: 'assets/necro_rig/skeleton_warrior/leg_left.png',   px: 33, py: 23, ox: 245, oy: 310 },
@@ -85,7 +86,6 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     groundY: 495,
     attackDur: 0.24,
     rootBone: 'torso',
-    flipX: true,
     bones: {
       leg_back:  { src: 'assets/necro_rig/zombie_runner/leg_back.png',  px: 58, py: 23, ox: 155, oy: 310 },
       leg_front: { src: 'assets/necro_rig/zombie_runner/leg_front.png', px: 28, py: 23, ox: 220, oy: 310 },
@@ -134,6 +134,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     groundY: 475,
     attackDur: 0.28,
     rootBone: 'torso',
+    flipX: true,
     bones: {
       veil:      { src: 'assets/necro_rig/banshee/veil.png',      px: 93, py: 76, ox: 185, oy: 105 },
       gown:      { src: 'assets/necro_rig/banshee/gown.png',      px: 103, py: 23, ox: 195, oy: 260 },
