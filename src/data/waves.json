@@ -39,11 +39,11 @@
       "id": "card_t4_discount",
       "title": "왕실 기술 지원",
       "icon": "👑",
-      "description": "모든 타워의 4티어 최종 진화 비용이 영구적으로 20% 감소합니다.",
+      "description": "모든 타워의 4티어 최종 진화 및 오버클럭 비용이 영구적으로 5% 감소합니다.",
       "category": "stat_boost",
       "rarity": "epic",
       "effectKey": "t4EvolutionDiscount",
-      "effectValue": 0.2
+      "effectValue": 0.05
     },
     {
       "id": "card_mage_dmg",

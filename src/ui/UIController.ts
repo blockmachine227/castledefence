@@ -15,7 +15,6 @@ import {
   TOWER_LIST,
   WAVE_SCALING_CONFIG,
   getHeroSkillUnlockLevel,
-  getOverclockCost,
   getTowerStats,
   isHeroSkillUnlocked,
 } from '../config';
@@ -938,7 +937,7 @@ export class UIController {
           })
           .join(',');
       } else {
-        const ocCost = getOverclockCost(tower.type, tower.overclockLevel);
+        const ocCost = this.engine.getEffectiveOverclockCost(tower.type, tower.overclockLevel);
         affordSig = `${ocCost}:${state.gold >= ocCost ? '1' : '0'}`;
       }
 
@@ -982,7 +981,7 @@ export class UIController {
           `);
         });
       } else {
-        const ocCost = getOverclockCost(tower.type, tower.overclockLevel);
+        const ocCost = this.engine.getEffectiveOverclockCost(tower.type, tower.overclockLevel);
         const canAfford = state.gold >= ocCost;
         buttons.push(`
           <button class="radial-btn evo-btn pos-top" data-action="overclock" data-tower-id="${tower.id}" data-hover-key="overclock:${tower.id}" ${canAfford ? '' : 'disabled'}>
@@ -1315,7 +1314,7 @@ export class UIController {
       const tower = state.towers.find((t) => t.id === val);
       if (!tower) return null;
       const oc = TOWER_CONFIGS[tower.type].overclock;
-      const cost = getOverclockCost(tower.type, tower.overclockLevel);
+      const cost = this.engine.getEffectiveOverclockCost(tower.type, tower.overclockLevel);
       return `
         <div class="panel-card">
           <div class="info-highlight-box">

@@ -583,6 +583,12 @@ export class GameEngine {
     return Math.max(50, Math.round(baseCost * (1 - discount)));
   }
 
+  getEffectiveOverclockCost(type: TowerBaseType, currentLevel: number): number {
+    const baseCost = getOverclockCost(type, currentLevel);
+    const discount = clamp(this.state.modifiers.t4EvolutionDiscount, 0, 0.6);
+    return Math.max(50, Math.round(baseCost * (1 - discount)));
+  }
+
   getTotalStashCount(): number {
     const cTotal = Object.values(this.state.inventory.stashConsumables).reduce(
       (sum, n) => sum + n,
@@ -2078,7 +2084,7 @@ export class GameEngine {
     const tower = this.state.towers.find((t) => t.id === towerId);
     if (!tower || tower.tier !== 4) return false;
 
-    const cost = getOverclockCost(tower.type, tower.overclockLevel);
+    const cost = this.getEffectiveOverclockCost(tower.type, tower.overclockLevel);
     if (this.state.gold < cost) return false;
 
     this.state.gold -= cost;
