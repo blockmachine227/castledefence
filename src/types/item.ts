@@ -24,7 +24,6 @@ export type EquipmentId =
   | 'titan_gauntlet'
   | 'phoenix_pendant'
   | 'sage_tome'
-  | 'scale_of_equivalence'
   | 'wanderer_compass'
   | 'parasitic_carapace'
   | 'refraction_prism'

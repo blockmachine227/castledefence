@@ -477,16 +477,7 @@ export class GameEngine {
       berserkerSpdMult *
       horusSpdMult *
       gokuSpdMult;
-    let effectiveAttackInterval = Math.max(0.18, base.attackInterval / totalSpeedMult);
-
-    // ⚖️ Scale of Equivalence: locks attack speed to 1.0 (1.00s interval), converting all excess attack speed ratio into damage!
-    if (this.hasEquipped('scale_of_equivalence')) {
-      const mult = this.getEquipmentLevelMultiplier('scale_of_equivalence');
-      const rawAps = 1 / effectiveAttackInterval;
-      const excessRatio = Math.max(0, rawAps - 1.0);
-      totalDmgMult *= 1 + excessRatio * mult;
-      effectiveAttackInterval = 1.0;
-    }
+    const effectiveAttackInterval = Math.max(0.18, base.attackInterval / totalSpeedMult);
 
     const rawArmor = clamp(
       base.armor + lvlBonus * lc.armorPerLevel + armorBonus + barricadeArmorBonus,
@@ -6342,13 +6333,7 @@ export class GameEngine {
             hero.consecutiveTargetId = target.id;
             hero.consecutiveHits = 1;
           }
-          if (this.hasEquipped('scale_of_equivalence')) {
-            // Scale locks attack speed at 1.0; convert Sylvia's Wind Focus attack speed into extra damage!
-            interval = 1.0;
-            scalePassiveDmgBoost = 1 + hero.consecutiveHits * speedPerStack;
-          } else {
-            interval = computed.attackInterval / (1 + hero.consecutiveHits * speedPerStack);
-          }
+          interval = computed.attackInterval / (1 + hero.consecutiveHits * speedPerStack);
           heroArmorPen = hero.consecutiveHits * penPerStack; // Up to 50% armor penetration at 5 stacks!
           if (hero.consecutiveHits >= 3) {
             this.emitJuice({

@@ -368,16 +368,6 @@
       }
     },
     {
-      "id": "scale_of_equivalence",
-      "name": "등가교환의 저울",
-      "shortLabel": "등가교환 저울",
-      "icon": "⚖️",
-      "description": "영웅의 공격 속도가 1.0(기본)으로 고정되는 대신, 초과된 공격 속도 비율만큼 공격력이 영구 증폭됩니다.",
-      "shopCost": 240,
-      "color": "#fbbf24",
-      "bonuses": {}
-    },
-    {
       "id": "wanderer_compass",
       "name": "방랑자의 나침반",
       "shortLabel": "방랑자 나침반",
