@@ -1,8 +1,9 @@
 import {
+  BASE_EQUIPMENT_LIST,
   CONSUMABLE_MAP,
   ENEMY_MAP,
-  EQUIPMENT_LIST,
   EQUIPMENT_MAP,
+  FUSION_EQUIPMENT_LIST,
   HERO_LEVELING_CONFIG,
   HERO_MAP,
   MAP_BY_ID,
@@ -21,6 +22,7 @@ import {
 import type {
   ConsumableId,
   EnemyInstance,
+  EquipmentFamilyId,
   EquipmentId,
   EquipmentSlotIndex,
   GameMode,
@@ -346,8 +348,27 @@ export class GameEngine {
 
   // ==================== STAT COMPUTATION HELPERS ====================
 
+  private static readonly MYTHIC_GRANTS_EFFECTS: Partial<Record<EquipmentId, EquipmentId[]>> = {
+    fusion_warlord_blade: ['shadow_step_charm'],
+    fusion_aegis_fortress: ['iron_resolve_plate', 'eclipse_cuirass'],
+    fusion_crimson_heart: ['parasitic_carapace', 'soul_reaper_relic'],
+    fusion_primordial_core: ['inferno_cloak', 'thunder_armor', 'earthshaker_gauntlet', 'vital_bloom_heart'],
+    fusion_tempest_halo: ['wanderer_compass', 'eagle_eye_sight', 'refraction_prism'],
+    fusion_chronos_crown: ['mana_siphon_crystal', 'rewind_ring'],
+    fusion_sovereign_relic: ['repulsion_gauntlet', 'adaptive_carapace', 'tyrant_crown', 'void_mirror_plate'],
+  };
+
   getEquipmentLevel(itemId: EquipmentId): number {
-    return Math.max(1, this.state.inventory.equipmentLevels[itemId] ?? 1);
+    let best = this.state.inventory.equipmentLevels[itemId] ?? 0;
+    for (const [mythicId, granted] of Object.entries(GameEngine.MYTHIC_GRANTS_EFFECTS)) {
+      if (
+        granted?.includes(itemId) &&
+        this.state.inventory.equipmentSlots.includes(mythicId as EquipmentId)
+      ) {
+        best = Math.max(best, (this.state.inventory.equipmentLevels[mythicId as EquipmentId] ?? 1) + 1);
+      }
+    }
+    return Math.max(1, best);
   }
 
   getEquipmentLevelMultiplier(itemId: EquipmentId): number {
@@ -355,7 +376,16 @@ export class GameEngine {
   }
 
   private hasEquipped(itemId: EquipmentId): boolean {
-    return this.state.inventory.equipmentSlots.includes(itemId);
+    if (this.state.inventory.equipmentSlots.includes(itemId)) return true;
+    for (const [mythicId, granted] of Object.entries(GameEngine.MYTHIC_GRANTS_EFFECTS)) {
+      if (
+        granted?.includes(itemId) &&
+        this.state.inventory.equipmentSlots.includes(mythicId as EquipmentId)
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   getHeroComputedStats(): HeroComputedStats | null {
@@ -1635,6 +1665,69 @@ export class GameEngine {
     return { isLevelUp: false, newLevel: 1 };
   }
 
+  canFuseFamily(family: EquipmentFamilyId): boolean {
+    const familyItems = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
+    if (familyItems.length < 4) return false;
+    const inv = this.state.inventory;
+    return familyItems.every(
+      (e) => inv.equipmentSlots.includes(e.id) || inv.stashEquipment.includes(e.id),
+    );
+  }
+
+  fuseEquipmentFamily(family: EquipmentFamilyId): EquipmentId | null {
+    if (!this.canFuseFamily(family)) return null;
+    const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === family);
+    if (!mythic) return null;
+
+    const inv = this.state.inventory;
+    const familyItems = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
+    let vacatedSlotIdx = -1;
+
+    for (const item of familyItems) {
+      const slotIdx = inv.equipmentSlots.indexOf(item.id);
+      if (slotIdx !== -1) {
+        inv.equipmentSlots[slotIdx] = null;
+        if (vacatedSlotIdx === -1) vacatedSlotIdx = slotIdx;
+        continue;
+      }
+      const stashIdx = inv.stashEquipment.indexOf(item.id);
+      if (stashIdx !== -1) {
+        inv.stashEquipment.splice(stashIdx, 1);
+      }
+    }
+
+    const alreadyOwned =
+      inv.equipmentSlots.includes(mythic.id) || inv.stashEquipment.includes(mythic.id);
+    if (alreadyOwned) {
+      const nextLv = (inv.equipmentLevels[mythic.id] ?? 1) + 1;
+      inv.equipmentLevels[mythic.id] = nextLv;
+    } else {
+      inv.equipmentLevels[mythic.id] = 1;
+      if (vacatedSlotIdx !== -1) {
+        inv.equipmentSlots[vacatedSlotIdx] = mythic.id;
+      } else {
+        const emptySlotIdx = inv.equipmentSlots.findIndex((s) => s === null);
+        if (emptySlotIdx !== -1) {
+          inv.equipmentSlots[emptySlotIdx] = mythic.id;
+        } else {
+          inv.stashEquipment.push(mythic.id);
+        }
+      }
+    }
+
+    this.recalculateHeroStats();
+    const fxPos = this.state.hero?.position ?? MAP_CONFIG.chokePoint.position;
+    this.spawnFloatingText(
+      `✨ 특급 융합! ${mythic.icon} ${mythic.name} 탄생!`,
+      { x: fxPos.x, y: fxPos.y - 38 },
+      '#fbbf24',
+      { fontSize: 16, scalePop: true, vy: -32 },
+    );
+    this.emitSound('reward');
+    this.emit();
+    return mythic.id;
+  }
+
   // ==================== HERO SKILL TARGETING ====================
 
   // ==================== TACTICAL SHOP ====================
@@ -1658,7 +1751,7 @@ export class GameEngine {
     if (this.state.gold < cost) return false;
 
     this.state.gold -= cost;
-    const rolled = EQUIPMENT_LIST[Math.floor(Math.random() * EQUIPMENT_LIST.length)];
+    const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
     const res = this.grantEquipmentItem(rolled.id, undefined, '유물 상자');
     this.state.lastShopNotice = res.isLevelUp
       ? `⬆️ ${rolled.icon} [${rolled.name}] Lv.${res.newLevel} 레벨업!`
@@ -1779,7 +1872,7 @@ export class GameEngine {
     } else if (card.category === 'equipment' && card.grantEquipmentId) {
       this.grantEquipmentItem(card.grantEquipmentId, center, '보상 유물');
     } else if (card.category === 'random_equipment') {
-      const rolled = EQUIPMENT_LIST[Math.floor(Math.random() * EQUIPMENT_LIST.length)];
+      const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
       this.grantEquipmentItem(rolled.id, center, '보상 유물');
     }
 
@@ -6355,7 +6448,8 @@ export class GameEngine {
             : 1.0;
         const isHeroCrit = computed.critChance > 0 && Math.random() < computed.critChance;
         // 🔮 Mana Siphon Crystal: -25% basic attack damage in exchange for -0.4s skill CD per hit
-        const manaSiphonPenalty = this.hasEquipped('mana_siphon_crystal') ? 0.75 : 1.0;
+        const hasChronos = this.state.inventory.equipmentSlots.includes('fusion_chronos_crown');
+        const manaSiphonPenalty = !hasChronos && this.hasEquipped('mana_siphon_crystal') ? 0.75 : 1.0;
 
         // 🧭 Wanderer's Compass: at 100% movement charge, next attack becomes a 2.5x True Damage Dash Strike!
         let isCompassStrike = false;
@@ -8870,6 +8964,19 @@ export class GameEngine {
       this.spawnParticles(attacker.position, 5, '#7dd3fc', 40, 120, 1.8, 3.6, 0.28, -20);
     }
 
+    // 🪞 Void Mirror Plate / Sovereign Relic: reflects 30% (45% mythic) of incoming damage as true damage!
+    if (this.hasEquipped('void_mirror_plate') && attacker.hp > 0 && attacker.damage > 0) {
+      const isMythicSovereign = this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic');
+      const vmMult = this.getEquipmentLevelMultiplier('void_mirror_plate');
+      const reflectRatio = (isMythicSovereign ? 0.45 : 0.30) * vmMult;
+      const reflectDmg = Math.max(1, Math.round(attacker.damage * reflectRatio));
+      this.applyDamageToEnemy(attacker, reflectDmg, 'true', 'hero', {
+        fromPos: hero.position,
+        labelPrefix: '🪞반사',
+      });
+      this.spawnParticles(attacker.position, 5, '#a78bfa', 35, 110, 1.8, 3.4, 0.25, -18);
+    }
+
     // 💎 Terrak Crystal Carapace Passive + Last Bastion reflection:
     // Always reflects 25% of Terrak's attack damage as crystal thorns + 30% slow (1.5s) to melee attackers;
     // when Last Bastion wall is active, ALSO reflects 50% of incoming melee attack damage!
@@ -9347,7 +9454,7 @@ export class GameEngine {
       this.triggerHitStop(0.08);
       this.triggerScreenShake(14, 0.5, 0.035, enemy.position);
       // Boss Kill Guaranteed Equipment Loot Drop (Duplicate = Auto Item Level-Up!)
-      const rolledEquip = EQUIPMENT_LIST[Math.floor(Math.random() * EQUIPMENT_LIST.length)];
+      const rolledEquip = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
       this.grantEquipmentItem(rolledEquip.id, enemy.position, '보스 처치 전리품');
     } else if (enemy.archetype === 'rusher') {
       this.spawnVisualEffect({

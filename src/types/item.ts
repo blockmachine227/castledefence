@@ -12,6 +12,16 @@ export type ConsumableId =
   | 'berserker_elixir'
   | 'gale_scroll';
 
+export type EquipmentFamilyId =
+  | 'attack'
+  | 'defense'
+  | 'arcane'
+  | 'vitality'
+  | 'elemental'
+  | 'precision'
+  | 'utility'
+  | 'dominion';
+
 export type EquipmentId =
   | 'berserker_axe'
   | 'guardian_cuirass'
@@ -44,7 +54,15 @@ export type EquipmentId =
   | 'sapphire_chalice'
   | 'mana_font_ring'
   | 'celestial_mana_stone'
-  | 'arcane_circlet';
+  | 'void_mirror_plate'
+  | 'fusion_warlord_blade'
+  | 'fusion_aegis_fortress'
+  | 'fusion_eternal_grimoire'
+  | 'fusion_crimson_heart'
+  | 'fusion_primordial_core'
+  | 'fusion_tempest_halo'
+  | 'fusion_chronos_crown'
+  | 'fusion_sovereign_relic';
 
 export type EquipmentSlotIndex = 0 | 1 | 2 | 3;
 
@@ -95,6 +113,9 @@ export interface EquipmentConfig {
   description: string;
   shopCost: number;
   color: string;
+  family: EquipmentFamilyId;
+  rank?: 1 | 2 | 3 | 4;
+  isMythic?: boolean;
   bonuses: EquipmentStatBonuses;
 }
 

@@ -1,10 +1,12 @@
 import type { SoundManager } from '../audio/SoundManager';
 import {
+  BASE_EQUIPMENT_LIST,
   CONSUMABLE_LIST,
   CONSUMABLE_MAP,
   ENEMY_MAP,
-  EQUIPMENT_LIST,
+  EQUIPMENT_FAMILY_META,
   EQUIPMENT_MAP,
+  FUSION_EQUIPMENT_LIST,
   HERO_LEVELING_CONFIG,
   HERO_LIST,
   HERO_MAP,
@@ -35,6 +37,7 @@ import {
 } from '../core/PlayerProfileService';
 import type {
   ConsumableId,
+  EquipmentFamilyId,
   EquipmentId,
   EquipmentSlotIndex,
   GameState,
@@ -313,6 +316,8 @@ export class UIController {
         this.engine.buyRandomEquipmentBox();
       } else if (action === 'buy-equip') {
         this.engine.buyEquipment(target.dataset.itemId as EquipmentId);
+      } else if (action === 'fuse-family') {
+        this.engine.fuseEquipmentFamily(target.dataset.familyId as EquipmentFamilyId);
       }
     });
 
@@ -1498,6 +1503,45 @@ export class UIController {
       ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
       : '';
 
+    const fusionRowsHtml = EQUIPMENT_FAMILY_META.map((meta) => {
+      const family = meta.id;
+      const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
+      const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === family);
+      const ownedCount = members.filter(
+        (m) =>
+          state.inventory.equipmentSlots.includes(m.id) ||
+          state.inventory.stashEquipment.includes(m.id),
+      ).length;
+      const mythicOwned = mythic
+        ? state.inventory.equipmentSlots.includes(mythic.id) ||
+          state.inventory.stashEquipment.includes(mythic.id)
+        : false;
+      const canFuse = ownedCount === members.length && !!mythic;
+      const memberTags = members
+        .map((m) => {
+          const has =
+            state.inventory.equipmentSlots.includes(m.id) ||
+            state.inventory.stashEquipment.includes(m.id);
+          return `<span style="opacity:${has ? '1' : '0.4'};color:${has ? m.color : '#94a3b8'}">${m.icon}${m.shortLabel}</span>`;
+        })
+        .join(' · ');
+
+      return `
+        <div class="stash-row">
+          <div class="stash-row-head">
+            <span style="color:#e2e8f0">${meta.icon} ${meta.name} (${ownedCount}/${members.length})</span>
+            ${
+              mythicOwned
+                ? `<span class="badge" style="color:#fde047">✨ ${mythic?.name} 보유중</span>`
+                : `<button class="btn primary" data-action="fuse-family" data-family="${family}" ${canFuse ? '' : 'disabled'}>✨ 특급 융합</button>`
+            }
+          </div>
+          <div class="desc-text" style="margin-top:4px">${memberTags}</div>
+          ${mythic ? `<div class="desc-text" style="margin-top:3px;color:#fde68a">특급: ${mythic.icon} ${mythic.name} — ${mythic.description}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
     this.overlayModalEl.innerHTML = `
       <div class="overlay-modal">
         <div class="modal-top-bar">
@@ -1520,6 +1564,8 @@ export class UIController {
             <div class="equipped-row cols-2">${equipSlotsHtml}</div>
             <h3>🗡️ 영웅 장비 임시 보관함</h3>
             <div class="stash-list">${equipmentStashHtml}</div>
+            <h3>✨ 계열별 특급 융합 (4종 수집 시 합성)</h3>
+            <div class="stash-list">${fusionRowsHtml}</div>
           </div>
         </div>
       </div>
@@ -1550,7 +1596,7 @@ export class UIController {
       `;
     }).join('');
 
-    const poolSummary = EQUIPMENT_LIST.map((e) => {
+    const poolSummary = BASE_EQUIPMENT_LIST.map((e) => {
       const owned =
         state.inventory.equipmentSlots.includes(e.id) ||
         state.inventory.stashEquipment.includes(e.id);
@@ -1573,7 +1619,7 @@ export class UIController {
         <div class="shop-gacha-card">
           <div>
             <div style="font-size:14.5px;font-weight:900;color:#fde047">👑 영웅 장비 획득 & 레벨업 안내</div>
-            <div class="desc-text" style="margin-top:4px;color:#e2e8f0">영웅 패시브 장비(${EQUIPMENT_LIST.length}종)는 <strong>보스 처치(10n 웨이브)</strong> 또는 5웨이브 유물 보상으로 획득합니다. <strong>이미 보유한 장비를 다시 획득하면 자동으로 레벨업(레벨당 효과 +35%)</strong>됩니다!</div>
+            <div class="desc-text" style="margin-top:4px;color:#e2e8f0">영웅 패시브 장비(${BASE_EQUIPMENT_LIST.length}종)는 <strong>보스 처치(10n 웨이브)</strong> 또는 5웨이브 유물 보상으로 획득합니다. <strong>이미 보유한 장비를 다시 획득하면 자동으로 레벨업(레벨당 효과 +35%)</strong>됩니다!</div>
             <div class="desc-text" style="margin-top:5px">드롭 목록: ${poolSummary}</div>
           </div>
         </div>

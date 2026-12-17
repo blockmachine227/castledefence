@@ -17,6 +17,7 @@ import type {
   EndlessScalingConfig,
   EnemyConfig,
   EquipmentConfig,
+  EquipmentFamilyId,
   EquipmentId,
   HeroConfig,
   HeroId,
@@ -142,6 +143,27 @@ export const CONSUMABLE_MAP: Record<ConsumableId, ConsumableConfig> =
 
 export const EQUIPMENT_LIST: EquipmentConfig[] =
   itemsRaw.equipment as unknown as EquipmentConfig[];
+
+export const BASE_EQUIPMENT_LIST: EquipmentConfig[] =
+  EQUIPMENT_LIST.filter((eq) => !eq.isMythic);
+
+export const FUSION_EQUIPMENT_LIST: EquipmentConfig[] =
+  EQUIPMENT_LIST.filter((eq) => Boolean(eq.isMythic));
+
+export const EQUIPMENT_FAMILY_META: Array<{
+  id: EquipmentFamilyId;
+  name: string;
+  icon: string;
+}> = [
+  { id: 'attack', name: '맹공 계열', icon: '⚔️' },
+  { id: 'defense', name: '수호 계열', icon: '🛡️' },
+  { id: 'arcane', name: '마력 계열', icon: '🔮' },
+  { id: 'vitality', name: '흡혈·생존 계열', icon: '🩸' },
+  { id: 'elemental', name: '원소 계열', icon: '🌋' },
+  { id: 'precision', name: '정밀·기동 계열', icon: '🎯' },
+  { id: 'utility', name: '시간·유틸 계열', icon: '⏳' },
+  { id: 'dominion', name: '지배·변이 계열', icon: '🧬' },
+];
 
 export const EQUIPMENT_MAP: Record<EquipmentId, EquipmentConfig> =
   EQUIPMENT_LIST.reduce(

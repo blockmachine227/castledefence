@@ -220,322 +220,157 @@
       "name": "광전사의 도끼",
       "shortLabel": "광전사 도끼",
       "icon": "🪓",
-      "description": "영웅 공격력 +25%, 공격 속도 +15%.",
+      "description": "영웅 공격력 +22%, 공격 속도 +12%.",
       "shopCost": 220,
       "color": "#f97316",
+      "family": "attack",
       "bonuses": {
-        "damagePct": 0.25,
-        "attackSpeedPct": 0.15
-      }
-    },
-    {
-      "id": "guardian_cuirass",
-      "name": "수호자의 흉갑",
-      "shortLabel": "수호자 흉갑",
-      "icon": "🛡️",
-      "description": "영웅 최대 체력 +40%, 물리 방어력 +15%, 초당 체력 재생 +12.",
-      "shopCost": 220,
-      "color": "#60a5fa",
-      "bonuses": {
-        "maxHpPct": 0.4,
-        "armorBonus": 0.15,
-        "hpRegenPerSec": 12
-      }
-    },
-    {
-      "id": "archmage_orb",
-      "name": "대마법사의 오브",
-      "shortLabel": "대마법사 오브",
-      "icon": "🔮",
-      "description": "영웅 스킬 쿨타임 20% 감소, 스킬 데미지 +25%.",
-      "shopCost": 240,
-      "color": "#c084fc",
-      "bonuses": {
-        "skillCooldownReductionPct": 0.2,
-        "skillDamagePct": 0.25
-      }
-    },
-    {
-      "id": "ring_of_greed",
-      "name": "탐욕의 반지",
-      "shortLabel": "탐욕의 반지",
-      "icon": "💍",
-      "description": "영웅 주변 반경 210 내에서 적이 처치될 때마다 추가 골드 +6G 획득.",
-      "shopCost": 200,
-      "color": "#facc15",
-      "bonuses": {
-        "auraGoldBonus": 6,
-        "auraGoldRadius": 210
-      }
-    },
-    {
-      "id": "vampiric_fang",
-      "name": "흡혈의 송곳니",
-      "shortLabel": "흡혈 송곳니",
-      "icon": "🦇",
-      "description": "영웅 공격력 +18%, 공격 피해의 22%만큼 생명력 흡수.",
-      "shopCost": 250,
-      "color": "#f43f5e",
-      "bonuses": {
-        "damagePct": 0.18,
-        "lifestealPct": 0.22
-      }
-    },
-    {
-      "id": "winged_boots",
-      "name": "바람의 장화",
-      "shortLabel": "바람 장화",
-      "icon": "🪽",
-      "description": "영웅 이동 속도 +38%, 공격 속도 +20%, 스킬 쿨타임 10% 감소.",
-      "shopCost": 230,
-      "color": "#38bdf8",
-      "bonuses": {
-        "moveSpeedPct": 0.38,
-        "attackSpeedPct": 0.2,
-        "skillCooldownReductionPct": 0.1
-      }
-    },
-    {
-      "id": "runic_mantle",
-      "name": "룬 수호 망토",
-      "shortLabel": "룬 망토",
-      "icon": "🧥",
-      "description": "최대 체력 +25%, 물리 방어 +10%, 마법 저항 +30%, 초당 재생 +8.",
-      "shopCost": 240,
-      "color": "#818cf8",
-      "bonuses": {
-        "maxHpPct": 0.25,
-        "armorBonus": 0.1,
-        "magicResistBonus": 0.3,
-        "hpRegenPerSec": 8
-      }
+        "damagePct": 0.22,
+        "attackSpeedPct": 0.12
+      },
+      "rank": 1
     },
     {
       "id": "assassin_dagger",
       "name": "암살자의 비수",
       "shortLabel": "암살 비수",
       "icon": "🗡️",
-      "description": "공격력 +20%, 공격 속도 +12%, 치명타 확률 +25% (2배 피해).",
-      "shopCost": 260,
+      "description": "영웅 공격력 +24%, 공격 속도 +14%, 치명타 확률 +20% (2배 피해).",
+      "shopCost": 240,
       "color": "#fb7185",
+      "family": "attack",
       "bonuses": {
-        "damagePct": 0.2,
-        "attackSpeedPct": 0.12,
-        "critChanceBonus": 0.25
-      }
+        "damagePct": 0.24,
+        "attackSpeedPct": 0.14,
+        "critChanceBonus": 0.2
+      },
+      "rank": 2
     },
     {
       "id": "titan_gauntlet",
       "name": "거인의 건틀릿",
       "shortLabel": "거인 건틀릿",
       "icon": "🥊",
-      "description": "최대 체력 +30%, 공격력 +32%, 물리 방어 +8%.",
-      "shopCost": 270,
+      "description": "영웅 공격력 +30%, 최대 체력 +25%, 물리 방어 +8%.",
+      "shopCost": 260,
       "color": "#d97706",
+      "family": "attack",
+      "bonuses": {
+        "damagePct": 0.3,
+        "maxHpPct": 0.25,
+        "armorBonus": 0.08
+      },
+      "rank": 3
+    },
+    {
+      "id": "shadow_step_charm",
+      "name": "질풍의 쌍검 부적",
+      "shortLabel": "쌍검 부적",
+      "icon": "⚔️",
+      "description": "영웅 공격력 +26%, 3회 기본 공격마다 방어력을 무시하는 일섬 추가 타격(공격력의 0.75배 고정 피해).",
+      "shopCost": 280,
+      "color": "#f87171",
+      "family": "attack",
+      "bonuses": {
+        "damagePct": 0.26
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_warlord_blade",
+      "name": "패왕의 멸망검",
+      "shortLabel": "패왕 멸망검",
+      "icon": "⚔️",
+      "description": "[특급] 공격력 +65%, 공속 +30%, 치명타 확률 +35%, 3회 공격마다 방어 무시 일섬 추가 타격.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "attack",
+      "bonuses": {
+        "damagePct": 0.65,
+        "attackSpeedPct": 0.3,
+        "critChanceBonus": 0.35,
+        "maxHpPct": 0.25
+      },
+      "isMythic": true
+    },
+    {
+      "id": "guardian_cuirass",
+      "name": "수호자의 흉갑",
+      "shortLabel": "수호자 흉갑",
+      "icon": "🛡️",
+      "description": "영웅 최대 체력 +35%, 물리 방어력 +12%, 초당 체력 재생 +10.",
+      "shopCost": 220,
+      "color": "#60a5fa",
+      "family": "defense",
+      "bonuses": {
+        "maxHpPct": 0.35,
+        "armorBonus": 0.12,
+        "hpRegenPerSec": 10
+      },
+      "rank": 1
+    },
+    {
+      "id": "runic_mantle",
+      "name": "룬 수호 망토",
+      "shortLabel": "룬 망토",
+      "icon": "🧥",
+      "description": "최대 체력 +30%, 물리 방어 +10%, 마법 저항 +25%, 초당 재생 +10.",
+      "shopCost": 240,
+      "color": "#818cf8",
+      "family": "defense",
       "bonuses": {
         "maxHpPct": 0.3,
-        "damagePct": 0.32,
-        "armorBonus": 0.08
-      }
-    },
-    {
-      "id": "phoenix_pendant",
-      "name": "불사조의 펜던트",
-      "shortLabel": "불사조 목걸이",
-      "icon": "🔥",
-      "description": "최대 체력 +20%, 초당 체력 재생 +28, 스킬 데미지 +20%, 마법 저항 +15%.",
-      "shopCost": 280,
-      "color": "#ef4444",
-      "bonuses": {
-        "maxHpPct": 0.2,
-        "hpRegenPerSec": 28,
-        "skillDamagePct": 0.2,
-        "magicResistBonus": 0.15
-      }
-    },
-    {
-      "id": "sage_tome",
-      "name": "현자의 비전서",
-      "shortLabel": "현자 비전서",
-      "icon": "📖",
-      "description": "영웅 경험치(EXP) 획득량 +50%, 스킬 쿨타임 10% 감소, 스킬 데미지 +15%.",
-      "shopCost": 240,
-      "color": "#34d399",
-      "bonuses": {
-        "xpGainPct": 0.5,
-        "skillCooldownReductionPct": 0.1,
-        "skillDamagePct": 0.15
-      }
-    },
-    {
-      "id": "wanderer_compass",
-      "name": "방랑자의 나침반",
-      "shortLabel": "방랑자 나침반",
-      "icon": "🧭",
-      "description": "영웅이 이동할 때마다 이동 거리 비례 에너지가 충전되며, 100% 충전 시 다음 첫 공격이 방어 무시 돌진 일격(2.5배)으로 변화합니다.",
-      "shopCost": 220,
-      "color": "#38bdf8",
-      "bonuses": {}
-    },
-    {
-      "id": "parasitic_carapace",
-      "name": "기생 포자 갑각",
-      "shortLabel": "기생 포자",
-      "icon": "🦠",
-      "description": "영웅에게 피격된 적에게 '포자' 감염. 감염된 적이 사망하면 주변 적 2명에게 전이되며 영웅 체력 3% 회복.",
-      "shopCost": 250,
-      "color": "#84cc16",
-      "bonuses": {}
-    },
-    {
-      "id": "refraction_prism",
-      "name": "차원 굴절 프리즘",
-      "shortLabel": "굴절 프리즘",
-      "icon": "🪞",
-      "description": "원거리 평타 및 투사체가 적을 관통하지 않고 가장 가까운 다른 적에게 최대 3회 도탄(튕김)됩니다 (튕길 때마다 피해량 15% 감소).",
-      "shopCost": 260,
-      "color": "#67e8f9",
-      "bonuses": {}
-    },
-    {
-      "id": "rewind_ring",
-      "name": "역행의 모래반지",
-      "shortLabel": "역행 모래반지",
-      "icon": "⏳",
-      "description": "영웅이 치명적 피해를 입으면 사망 대신 3초 전의 위치와 체력 상태로 시간 역행합니다 (웨이브당 1회 발동).",
-      "shopCost": 270,
-      "color": "#fcd34d",
-      "bonuses": {}
-    },
-    {
-      "id": "tyrant_crown",
-      "name": "폭군의 왕관",
-      "shortLabel": "폭군의 왕관",
-      "icon": "👑",
-      "description": "주변 반경 220 내 아군 병사가 1명 사망할 때마다 영웅의 공격력과 이동 속도가 8% 증가합니다 (웨이브 내 최대 10중첩).",
-      "shopCost": 250,
-      "color": "#c084fc",
-      "bonuses": {}
-    },
-    {
-      "id": "mana_siphon_crystal",
-      "name": "마력 흡수 수정",
-      "shortLabel": "마력 흡수 수정",
-      "icon": "🔮",
-      "description": "영웅의 일반 공격이 적을 때릴 때마다 마나 +4 회복 및 모든 스킬 쿨타임 0.4초 감소, 대신 기본 공격 피해량 25% 감소.",
-      "shopCost": 230,
-      "color": "#a855f7",
-      "bonuses": {}
-    },
-    {
-      "id": "repulsion_gauntlet",
-      "name": "반발력 건틀릿",
-      "shortLabel": "반발력 건틀릿",
-      "icon": "🧲",
-      "description": "근접 공격 시마다 적을 뒤로 밀쳐내며, 밀려난 적이 다른 적이나 벽에 부딪히면 추가 충돌 피해 + 0.5초 기절.",
-      "shopCost": 240,
-      "color": "#60a5fa",
-      "bonuses": {}
-    },
-    {
-      "id": "eclipse_cuirass",
-      "name": "일식의 흉갑",
-      "shortLabel": "일식의 흉갑",
-      "icon": "🌓",
-      "description": "체력 50% 이상일 때는 공격력 +35%, 체력 50% 미만으로 떨어지면 즉시 방어력 +50% 및 초당 재생 +30으로 태세 전환.",
-      "shopCost": 260,
-      "color": "#f59e0b",
-      "bonuses": {}
-    },
-    {
-      "id": "adaptive_carapace",
-      "name": "적응형 변이 외피",
-      "shortLabel": "적응형 외피",
-      "icon": "🧬",
-      "description": "가장 최근에 받은 피해 유형(물리 또는 마법)에 대해 해당 속성 저항력 +45%를 즉시 획득합니다 (다른 속성 피격 시 전환).",
-      "shopCost": 250,
-      "color": "#34d399",
-      "bonuses": {}
+        "armorBonus": 0.1,
+        "magicResistBonus": 0.25,
+        "hpRegenPerSec": 10
+      },
+      "rank": 2
     },
     {
       "id": "iron_resolve_plate",
       "name": "불굴의 철벽 갑주",
       "shortLabel": "철벽 갑주",
       "icon": "🛡️",
-      "description": "영웅 체력이 45% 이하일 때 받는 모든 피해 25% 감소 및 비전투 초당 체력 회복 2배.",
-      "shopCost": 240,
-      "color": "#60a5fa",
-      "bonuses": {}
-    },
-    {
-      "id": "eagle_eye_sight",
-      "name": "매의 눈 조준경",
-      "shortLabel": "매의 눈",
-      "icon": "🎯",
-      "description": "4회 기본 공격마다 1.75배 치명타 피해 + 2초간 적 이동속도 35% 둔화.",
-      "shopCost": 245,
-      "color": "#4ade80",
-      "bonuses": {}
-    },
-    {
-      "id": "vital_bloom_heart",
-      "name": "세계수의 마력 심장",
-      "shortLabel": "마력 심장",
-      "icon": "🌺",
-      "description": "스킬 사용 시 최대 체력 8% 즉시 회복 + 반경 120 내 적의 마법 저항 2.5초간 20% 감소.",
+      "description": "최대 체력 +25%, 물리 방어 +14%, 체력이 45% 이하일 때 받는 모든 피해 25% 감소 및 비전투 회복 2배.",
       "shopCost": 250,
-      "color": "#e879f9",
-      "bonuses": {}
+      "color": "#60a5fa",
+      "family": "defense",
+      "bonuses": {
+        "maxHpPct": 0.25,
+        "armorBonus": 0.14
+      },
+      "rank": 3
     },
     {
-      "id": "shadow_step_charm",
-      "name": "질풍의 쌍검 부적",
-      "shortLabel": "쌍검 부적",
-      "icon": "🗡️",
-      "description": "3회 기본 공격마다 적 방어력을 무시하는 일섬 추가 타격(공격력의 0.65배 고정 피해).",
-      "shopCost": 255,
-      "color": "#f87171",
-      "bonuses": {}
+      "id": "eclipse_cuirass",
+      "name": "일식의 흉갑",
+      "shortLabel": "일식의 흉갑",
+      "icon": "🌓",
+      "description": "최대 체력 +30%, 체력 50% 이상 시 공격력 +35%, 체력 50% 미만 시 방어력 +50% 및 초당 재생 +30.",
+      "shopCost": 270,
+      "color": "#f59e0b",
+      "family": "defense",
+      "bonuses": {
+        "maxHpPct": 0.3
+      },
+      "rank": 4
     },
     {
-      "id": "inferno_cloak",
-      "name": "업화의 불꽃 망토",
-      "shortLabel": "불꽃 망토",
-      "icon": "🔥",
-      "description": "전투 중 반경 120 내 모든 지상 적에게 초당 5 지속 마법 화염 피해를 입힙니다.",
-      "shopCost": 235,
-      "color": "#fb923c",
-      "bonuses": {}
-    },
-    {
-      "id": "thunder_armor",
-      "name": "천둥번개 흉갑",
-      "shortLabel": "천둥 흉갑",
-      "icon": "⚡",
-      "description": "피격 시 공격자에게 영웅 공격력의 25% 마법 반격 피해 + 2초간 이동속도 25% 둔화.",
-      "shopCost": 245,
-      "color": "#38bdf8",
-      "bonuses": {}
-    },
-    {
-      "id": "soul_reaper_relic",
-      "name": "사신의 영혼 수확 낫",
-      "shortLabel": "영혼 낫",
-      "icon": "💀",
-      "description": "3회 기본 공격마다 체력 +35 회복 + 반경 115 광역 영혼 파동(0.75배 마법 피해).",
-      "shopCost": 260,
-      "color": "#a855f7",
-      "bonuses": {}
-    },
-    {
-      "id": "earthshaker_gauntlet",
-      "name": "거인의 대지 건틀릿",
-      "shortLabel": "대지 건틀릿",
-      "icon": "🪨",
-      "description": "3회 기본 공격마다 반경 100 내 지상 적에게 1.3배 물리 대지 충격파 + 0.7초 기절.",
-      "shopCost": 260,
-      "color": "#c084fc",
-      "bonuses": {}
+      "id": "fusion_aegis_fortress",
+      "name": "불멸의 아이기스 갑주",
+      "shortLabel": "아이기스 갑주",
+      "icon": "🛡️",
+      "description": "[특급] 최대 체력 +80%, 물리 방어 +30%, 마법 저항 +35%, 초당 재생 +40, 철벽·일식 방어 태세 동시 발동.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "defense",
+      "bonuses": {
+        "maxHpPct": 0.8,
+        "armorBonus": 0.3,
+        "magicResistBonus": 0.35,
+        "hpRegenPerSec": 40
+      },
+      "isMythic": true
     },
     {
       "id": "sapphire_chalice",
@@ -545,52 +380,458 @@
       "description": "영웅 최대 마나 +35%, 마나 재생 +4/s, 스킬 피해량 +15% 증가.",
       "shopCost": 220,
       "color": "#38bdf8",
+      "family": "arcane",
       "bonuses": {
         "maxMpPct": 0.35,
         "mpRegenPerSec": 4,
         "skillDamagePct": 0.15
-      }
+      },
+      "rank": 1
     },
     {
       "id": "mana_font_ring",
       "name": "마나 샘의 반지",
       "shortLabel": "마나 반지",
       "icon": "💍",
-      "description": "영웅 마나 재생 +6/s, 스킬 마나 소모량 20% 감소, 스킬 쿨타임 10% 감소.",
+      "description": "영웅 최대 마나 +60, 마나 재생 +6/s, 스킬 마나 소모량 18% 감소, 스킬 쿨타임 10% 감소.",
       "shopCost": 240,
       "color": "#60a5fa",
+      "family": "arcane",
       "bonuses": {
+        "maxMpBonus": 60,
         "mpRegenPerSec": 6,
-        "manaCostReductionPct": 0.2,
+        "manaCostReductionPct": 0.18,
         "skillCooldownReductionPct": 0.1
-      }
+      },
+      "rank": 2
     },
     {
       "id": "celestial_mana_stone",
       "name": "천공의 마나석",
       "shortLabel": "천공 마나석",
       "icon": "💠",
-      "description": "영웅 최대 마나 +120, 마나 재생 +8/s.",
-      "shopCost": 240,
+      "description": "영웅 최대 마나 +130, 마나 재생 +9/s, 스킬 피해량 +18% 증가.",
+      "shopCost": 260,
       "color": "#38bdf8",
+      "family": "arcane",
       "bonuses": {
-        "maxMpBonus": 120,
-        "mpRegenPerSec": 8
-      }
+        "maxMpBonus": 130,
+        "mpRegenPerSec": 9,
+        "skillDamagePct": 0.18
+      },
+      "rank": 3
     },
     {
-      "id": "arcane_circlet",
-      "name": "아케인 서클릿",
-      "shortLabel": "아케인 서클릿",
-      "icon": "👑",
-      "description": "영웅 최대 마나 +180, 마나 재생 +10/s, 스킬 마나 소모량 25% 감소.",
+      "id": "archmage_orb",
+      "name": "대마법사의 오브",
+      "shortLabel": "대마법사 오브",
+      "icon": "🔮",
+      "description": "영웅 최대 마나 +160, 마나 재생 +11/s, 스킬 쿨타임 22% 감소, 스킬 데미지 +28%.",
+      "shopCost": 280,
+      "color": "#c084fc",
+      "family": "arcane",
+      "bonuses": {
+        "maxMpBonus": 160,
+        "mpRegenPerSec": 11,
+        "skillCooldownReductionPct": 0.22,
+        "skillDamagePct": 0.28
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_eternal_grimoire",
+      "name": "영원의 아케인 성전",
+      "shortLabel": "아케인 성전",
+      "icon": "🔮",
+      "description": "[특급] 최대 마나 +320, 마나 재생 +22/s, 스킬 쿨타임 35% 감소, 스킬 데미지 +55%, 스킬 마나 소모량 35% 감소.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "arcane",
+      "bonuses": {
+        "maxMpBonus": 320,
+        "mpRegenPerSec": 22,
+        "skillCooldownReductionPct": 0.35,
+        "skillDamagePct": 0.55,
+        "manaCostReductionPct": 0.35
+      },
+      "isMythic": true
+    },
+    {
+      "id": "vampiric_fang",
+      "name": "흡혈의 송곳니",
+      "shortLabel": "흡혈 송곳니",
+      "icon": "🦇",
+      "description": "영웅 공격력 +18%, 공격 피해의 22%만큼 생명력 흡수.",
+      "shopCost": 230,
+      "color": "#f43f5e",
+      "family": "vitality",
+      "bonuses": {
+        "damagePct": 0.18,
+        "lifestealPct": 0.22
+      },
+      "rank": 1
+    },
+    {
+      "id": "phoenix_pendant",
+      "name": "불사조의 펜던트",
+      "shortLabel": "불사조 목걸이",
+      "icon": "🔥",
+      "description": "최대 체력 +22%, 초당 체력 재생 +28, 스킬 데미지 +20%, 마법 저항 +15%.",
+      "shopCost": 250,
+      "color": "#ef4444",
+      "family": "vitality",
+      "bonuses": {
+        "maxHpPct": 0.22,
+        "hpRegenPerSec": 28,
+        "skillDamagePct": 0.2,
+        "magicResistBonus": 0.15
+      },
+      "rank": 2
+    },
+    {
+      "id": "parasitic_carapace",
+      "name": "기생 포자 갑각",
+      "shortLabel": "기생 포자",
+      "icon": "🦠",
+      "description": "최대 체력 +20%, 피격 적에게 '포자' 감염. 감염 적 사망 시 주변 2명 전이 + 영웅 체력 3% 회복.",
+      "shopCost": 260,
+      "color": "#84cc16",
+      "family": "vitality",
+      "bonuses": {
+        "maxHpPct": 0.2
+      },
+      "rank": 3
+    },
+    {
+      "id": "soul_reaper_relic",
+      "name": "사신의 영혼 수확 낫",
+      "shortLabel": "영혼 낫",
+      "icon": "💀",
+      "description": "공격력 +20%, 3회 기본 공격마다 체력 +40 회복 + 반경 115 광역 영혼 파동(0.85배 마법 피해).",
+      "shopCost": 270,
+      "color": "#a855f7",
+      "family": "vitality",
+      "bonuses": {
+        "damagePct": 0.2
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_crimson_heart",
+      "name": "불멸자의 진홍 심장",
+      "shortLabel": "진홍 심장",
+      "icon": "🩸",
+      "description": "[특급] 최대 체력 +55%, 공격력 +45%, 생명력 흡수 35%, 초당 재생 +40, 포자 전이 + 3타마다 영혼 파동·회복.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "vitality",
+      "bonuses": {
+        "maxHpPct": 0.55,
+        "damagePct": 0.45,
+        "lifestealPct": 0.35,
+        "hpRegenPerSec": 40,
+        "magicResistBonus": 0.2
+      },
+      "isMythic": true
+    },
+    {
+      "id": "inferno_cloak",
+      "name": "업화의 불꽃 망토",
+      "shortLabel": "불꽃 망토",
+      "icon": "🔥",
+      "description": "마법 저항 +12%, 전투 중 반경 120 내 모든 지상 적에게 초당 5 지속 마법 화염 피해.",
+      "shopCost": 230,
+      "color": "#fb923c",
+      "family": "elemental",
+      "bonuses": {
+        "magicResistBonus": 0.12
+      },
+      "rank": 1
+    },
+    {
+      "id": "thunder_armor",
+      "name": "천둥번개 흉갑",
+      "shortLabel": "천둥 흉갑",
+      "icon": "⚡",
+      "description": "최대 체력 +15%, 피격 시 공격자에게 영웅 공격력의 28% 마법 반격 피해 + 2초간 이동속도 25% 둔화.",
+      "shopCost": 245,
+      "color": "#38bdf8",
+      "family": "elemental",
+      "bonuses": {
+        "maxHpPct": 0.15
+      },
+      "rank": 2
+    },
+    {
+      "id": "earthshaker_gauntlet",
+      "name": "거인의 대지 건틀릿",
+      "shortLabel": "대지 건틀릿",
+      "icon": "🪨",
+      "description": "공격력 +18%, 3회 기본 공격마다 반경 100 내 지상 적에게 1.35배 물리 대지 충격파 + 0.7초 기절.",
       "shopCost": 260,
       "color": "#c084fc",
+      "family": "elemental",
       "bonuses": {
-        "maxMpBonus": 180,
-        "mpRegenPerSec": 10,
-        "manaCostReductionPct": 0.25
-      }
+        "damagePct": 0.18
+      },
+      "rank": 3
+    },
+    {
+      "id": "vital_bloom_heart",
+      "name": "세계수의 마력 심장",
+      "shortLabel": "마력 심장",
+      "icon": "🌺",
+      "description": "스킬 피해 +20%, 스킬 사용 시 최대 체력 9% 즉시 회복 + 반경 120 내 적 마법 저항 2.5초간 20% 감소.",
+      "shopCost": 270,
+      "color": "#e879f9",
+      "family": "elemental",
+      "bonuses": {
+        "skillDamagePct": 0.2
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_primordial_core",
+      "name": "태초의 원소 핵",
+      "shortLabel": "태초 원소핵",
+      "icon": "🌋",
+      "description": "[특급] 공격력 +40%, 스킬 피해 +45%, 화염 오라·번개 반격·3타 대지 충격파(기절)·스킬 시전 회복 동시 발동.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "elemental",
+      "bonuses": {
+        "damagePct": 0.4,
+        "skillDamagePct": 0.45,
+        "maxHpPct": 0.25,
+        "magicResistBonus": 0.2
+      },
+      "isMythic": true
+    },
+    {
+      "id": "winged_boots",
+      "name": "바람의 장화",
+      "shortLabel": "바람 장화",
+      "icon": "🪽",
+      "description": "영웅 이동 속도 +38%, 공격 속도 +20%, 스킬 쿨타임 10% 감소.",
+      "shopCost": 230,
+      "color": "#38bdf8",
+      "family": "precision",
+      "bonuses": {
+        "moveSpeedPct": 0.38,
+        "attackSpeedPct": 0.2,
+        "skillCooldownReductionPct": 0.1
+      },
+      "rank": 1
+    },
+    {
+      "id": "wanderer_compass",
+      "name": "방랑자의 나침반",
+      "shortLabel": "방랑자 나침반",
+      "icon": "🧭",
+      "description": "이동 속도 +20%, 이동 거리 비례 에너지 충전 (100% 충전 시 다음 첫 공격이 방어 무시 2.5배 돌진 일격).",
+      "shopCost": 240,
+      "color": "#38bdf8",
+      "family": "precision",
+      "bonuses": {
+        "moveSpeedPct": 0.2
+      },
+      "rank": 2
+    },
+    {
+      "id": "eagle_eye_sight",
+      "name": "매의 눈 조준경",
+      "shortLabel": "매의 눈",
+      "icon": "🎯",
+      "description": "치명타 확률 +15%, 4회 기본 공격마다 1.85배 치명타 피해 + 2초간 적 이동속도 35% 둔화.",
+      "shopCost": 255,
+      "color": "#4ade80",
+      "family": "precision",
+      "bonuses": {
+        "critChanceBonus": 0.15
+      },
+      "rank": 3
+    },
+    {
+      "id": "refraction_prism",
+      "name": "차원 굴절 프리즘",
+      "shortLabel": "굴절 프리즘",
+      "icon": "🪞",
+      "description": "공격 속도 +18%, 원거리 평타 및 투사체가 가장 가까운 다른 적에게 최대 3회 도탄됩니다 (튕길 때마다 피해 15% 감소).",
+      "shopCost": 270,
+      "color": "#67e8f9",
+      "family": "precision",
+      "bonuses": {
+        "attackSpeedPct": 0.18
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_tempest_halo",
+      "name": "폭풍의 천리안",
+      "shortLabel": "폭풍 천리안",
+      "icon": "🎯",
+      "description": "[특급] 이동 속도 +60%, 공격 속도 +40%, 치명타 확률 +30%, 방랑자 돌진·매의 눈 강타·3회 도탄 동시 발동.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "precision",
+      "bonuses": {
+        "moveSpeedPct": 0.6,
+        "attackSpeedPct": 0.4,
+        "critChanceBonus": 0.3,
+        "skillCooldownReductionPct": 0.15
+      },
+      "isMythic": true
+    },
+    {
+      "id": "ring_of_greed",
+      "name": "탐욕의 반지",
+      "shortLabel": "탐욕의 반지",
+      "icon": "💍",
+      "description": "영웅 주변 반경 210 내에서 적이 처치될 때마다 추가 골드 +8G 획득.",
+      "shopCost": 200,
+      "color": "#facc15",
+      "family": "utility",
+      "bonuses": {
+        "auraGoldBonus": 8,
+        "auraGoldRadius": 210
+      },
+      "rank": 1
+    },
+    {
+      "id": "sage_tome",
+      "name": "현자의 비전서",
+      "shortLabel": "현자 비전서",
+      "icon": "📖",
+      "description": "영웅 경험치(EXP) 획득량 +55%, 스킬 쿨타임 12% 감소, 스킬 데미지 +15%.",
+      "shopCost": 240,
+      "color": "#34d399",
+      "family": "utility",
+      "bonuses": {
+        "xpGainPct": 0.55,
+        "skillCooldownReductionPct": 0.12,
+        "skillDamagePct": 0.15
+      },
+      "rank": 2
+    },
+    {
+      "id": "mana_siphon_crystal",
+      "name": "마력 흡수 수정",
+      "shortLabel": "마력 흡수 수정",
+      "icon": "🔮",
+      "description": "일반 공격 적중 시 마나 +5 회복 및 모든 스킬 쿨타임 0.45초 감소, 대신 기본 공격 피해량 25% 감소.",
+      "shopCost": 250,
+      "color": "#a855f7",
+      "family": "utility",
+      "bonuses": {},
+      "rank": 3
+    },
+    {
+      "id": "rewind_ring",
+      "name": "역행의 모래반지",
+      "shortLabel": "역행 모래반지",
+      "icon": "⏳",
+      "description": "이동 속도 +15%, 치명적 피해 시 사망 대신 3초 전 위치와 체력으로 시간 역행 (웨이브당 1회).",
+      "shopCost": 270,
+      "color": "#fcd34d",
+      "family": "utility",
+      "bonuses": {
+        "moveSpeedPct": 0.15
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_chronos_crown",
+      "name": "크로노스의 영원시계",
+      "shortLabel": "크로노스 시계",
+      "icon": "⏳",
+      "description": "[특급] 주변 처치 +16G, EXP +90%, 쿨타임 -25%, 평타 시 마나+쿨감(패널티 없음), 사망 시 시간 역행.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "utility",
+      "bonuses": {
+        "auraGoldBonus": 16,
+        "auraGoldRadius": 240,
+        "xpGainPct": 0.9,
+        "skillCooldownReductionPct": 0.25,
+        "skillDamagePct": 0.25,
+        "moveSpeedPct": 0.25
+      },
+      "isMythic": true
+    },
+    {
+      "id": "repulsion_gauntlet",
+      "name": "반발력 건틀릿",
+      "shortLabel": "반발력 건틀릿",
+      "icon": "🧲",
+      "description": "공격력 +14%, 근접 공격 시마다 적을 뒤로 밀쳐내며 다른 적이나 벽에 부딪히면 추가 충돌 피해 + 0.5초 기절.",
+      "shopCost": 240,
+      "color": "#60a5fa",
+      "family": "dominion",
+      "bonuses": {
+        "damagePct": 0.14
+      },
+      "rank": 1
+    },
+    {
+      "id": "adaptive_carapace",
+      "name": "적응형 변이 외피",
+      "shortLabel": "적응형 외피",
+      "icon": "🧬",
+      "description": "최대 체력 +18%, 가장 최근에 받은 피해 유형(물리/마법) 저항력 +45%를 즉시 획득합니다.",
+      "shopCost": 250,
+      "color": "#34d399",
+      "family": "dominion",
+      "bonuses": {
+        "maxHpPct": 0.18
+      },
+      "rank": 2
+    },
+    {
+      "id": "tyrant_crown",
+      "name": "폭군의 왕관",
+      "shortLabel": "폭군의 왕관",
+      "icon": "👑",
+      "description": "공격력 +16%, 반경 220 내 아군 병사 사망마다 영웅 공격력·이동 속도 +8% 증가 (웨이브당 최대 10중첩).",
+      "shopCost": 260,
+      "color": "#c084fc",
+      "family": "dominion",
+      "bonuses": {
+        "damagePct": 0.16
+      },
+      "rank": 3
+    },
+    {
+      "id": "void_mirror_plate",
+      "name": "공허 반사 갑주",
+      "shortLabel": "공허 갑주",
+      "icon": "🪞",
+      "description": "최대 체력 +22%, 물리 방어 +12%, 마법 저항 +12%, 피격 시 받은 피해의 30%를 공격자에게 고정 피해로 반사.",
+      "shopCost": 275,
+      "color": "#a78bfa",
+      "family": "dominion",
+      "bonuses": {
+        "maxHpPct": 0.22,
+        "armorBonus": 0.12,
+        "magicResistBonus": 0.12
+      },
+      "rank": 4
+    },
+    {
+      "id": "fusion_sovereign_relic",
+      "name": "패왕의 지배 인장",
+      "shortLabel": "지배 인장",
+      "icon": "👑",
+      "description": "[특급] 최대 체력 +50%, 공격력 +45%, 물방/마저 +25%, 넉백·적응형 저항·폭군 중첩·받은 피해 45% 고정 반사.",
+      "shopCost": 0,
+      "color": "#fbbf24",
+      "family": "dominion",
+      "bonuses": {
+        "maxHpPct": 0.5,
+        "damagePct": 0.45,
+        "armorBonus": 0.25,
+        "magicResistBonus": 0.25
+      },
+      "isMythic": true
     }
   ]
 }
