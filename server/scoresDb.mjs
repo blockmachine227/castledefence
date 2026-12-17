@@ -28,8 +28,20 @@ function normalizePlayerId(rawId) {
   return typeof rawId === 'string' ? rawId.trim().slice(0, 20) : '';
 }
 
+const MASTER_PLAYER_ID = '아빠';
+const MASTER_DIAMONDS = 999999999;
+const DEFAULT_STARTING_DIAMONDS = 100;
+
 export function getAllPlayers(playersPath = DEFAULT_PLAYERS_PATH) {
-  return readPlayersFile(playersPath);
+  const players = readPlayersFile(playersPath);
+  for (const [id, profile] of Object.entries(players)) {
+    if (id === MASTER_PLAYER_ID && profile && typeof profile === 'object') {
+      profile.diamonds = MASTER_DIAMONDS;
+    } else if (profile && typeof profile === 'object' && typeof profile.diamonds !== 'number') {
+      profile.diamonds = DEFAULT_STARTING_DIAMONDS;
+    }
+  }
+  return players;
 }
 
 export function upsertPlayerProfile(payload, playersPath = DEFAULT_PLAYERS_PATH) {
@@ -41,10 +53,20 @@ export function upsertPlayerProfile(payload, playersPath = DEFAULT_PLAYERS_PATH)
   const existing = players[id];
   const reqStage = Math.max(1, Math.min(8, Math.floor(Number(payload?.unlockedStage) || 1)));
   const reqScore = Math.max(0, Math.floor(Number(payload?.highScore) || 0));
+  const hasDiamonds = payload?.diamonds !== undefined && payload?.diamonds !== null && Number.isFinite(Number(payload.diamonds));
+  const existingDiamonds = typeof existing?.diamonds === 'number' ? Math.max(0, Math.floor(existing.diamonds)) : DEFAULT_STARTING_DIAMONDS;
+  const nextDiamonds =
+    id === MASTER_PLAYER_ID
+      ? MASTER_DIAMONDS
+      : hasDiamonds
+        ? Math.max(0, Math.floor(Number(payload.diamonds)))
+        : existingDiamonds;
+
   const profile = {
     id,
     unlockedStage: existing ? Math.max(Number(existing.unlockedStage) || 1, reqStage) : reqStage,
     highScore: existing ? Math.max(Number(existing.highScore) || 0, reqScore) : reqScore,
+    diamonds: nextDiamonds,
     updatedAt: new Date().toISOString(),
   };
   players[id] = profile;

@@ -45,6 +45,9 @@ import type { SoundEvent } from '../audio/SoundManager';
 import { canTargetEnemy, computeDamage, findBestTarget, findChainTargets } from './CombatSystem';
 import { PathSystem } from './PathSystem';
 import {
+  DEFAULT_STARTING_DIAMONDS,
+  MASTER_DIAMONDS,
+  MASTER_PLAYER_ID,
   getCachedPlayer,
   getCurrentPlayerId,
   savePlayerProgress,
@@ -148,6 +151,10 @@ export class GameEngine {
       Math.max(this.getUnlockedStage(), cachedPlayer?.unlockedStage ?? 1),
     );
     const playerHighScore = Math.max(this.state?.playerHighScore ?? 0, cachedPlayer?.highScore ?? 0);
+    const diamonds =
+      playerId === MASTER_PLAYER_ID
+        ? MASTER_DIAMONDS
+        : (cachedPlayer?.diamonds ?? this.state?.diamonds ?? DEFAULT_STARTING_DIAMONDS);
 
     const defaultStageMapId = MAP_LIST[unlockedStage - 1]?.id ?? 'shattered_ravine_citadel';
     const resolvedMapId = selectedMapId ?? (gameMode === 'stage' ? defaultStageMapId : 'shattered_ravine_citadel');
@@ -168,6 +175,8 @@ export class GameEngine {
       speed: 1,
       elapsedTime: 0,
       gold: safeMapCfg.startingGold,
+      diamonds,
+      lastClearDiamonds: 0,
       lives: safeMapCfg.startingLives,
       maxLives: safeMapCfg.startingLives,
       totalKills: 0,
@@ -618,6 +627,10 @@ export class GameEngine {
     this.state.playerId = profile.id;
     this.state.playerHighScore = Math.max(0, Math.floor(profile.highScore) || 0);
     this.state.unlockedStage = safeUnlocked;
+    this.state.diamonds =
+      profile.id === MASTER_PLAYER_ID
+        ? MASTER_DIAMONDS
+        : Math.max(0, Math.floor(profile.diamonds ?? DEFAULT_STARTING_DIAMONDS));
     try {
       localStorage.setItem('castledefence_unlocked_stage_v1', String(safeUnlocked));
     } catch {
@@ -634,6 +647,18 @@ export class GameEngine {
       }
     }
     this.emit();
+  }
+
+  private grantDiamonds(amount: number): number {
+    const gain = Math.max(0, Math.floor(amount));
+    if (gain <= 0) return 0;
+    if (this.state.playerId === MASTER_PLAYER_ID) {
+      this.state.diamonds = MASTER_DIAMONDS;
+    } else {
+      this.state.diamonds = Math.max(0, Math.floor(this.state.diamonds + gain));
+    }
+    this.syncPlayerProgress();
+    return gain;
   }
 
   private getEffectiveMaxWaves(): number {
@@ -662,7 +687,12 @@ export class GameEngine {
   private syncPlayerProgress(): void {
     if (!this.state.playerId) return;
     this.state.playerHighScore = Math.max(this.state.playerHighScore, this.state.score);
-    void savePlayerProgress(this.state.playerId, this.state.unlockedStage, this.state.playerHighScore);
+    void savePlayerProgress(
+      this.state.playerId,
+      this.state.unlockedStage,
+      this.state.playerHighScore,
+      this.state.diamonds,
+    );
   }
 
   selectHeroForLobby(heroId: HeroId): void {
@@ -1129,13 +1159,15 @@ export class GameEngine {
     } else if (itemId === 'thunder_scroll') {
       if (!worldPos) return false;
       const radius = cfg.radius ?? 155;
-      const dmg = cfg.values.damage ?? 220;
+      const hpPct = cfg.values.hpPct ?? 0.35;
+      const bossHpPct = cfg.values.bossHpPct ?? 0.12;
       const stunDur = cfg.duration ?? 2.5;
       let hits = 0;
 
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
+          const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
           this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable');
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -1175,14 +1207,18 @@ export class GameEngine {
     } else if (itemId === 'meteor_flask') {
       if (!worldPos) return false;
       const radius = cfg.radius ?? 145;
-      const dmg = cfg.values.damage ?? 180;
+      const hpPct = cfg.values.hpPct ?? 0.28;
+      const bossHpPct = cfg.values.bossHpPct ?? 0.10;
       const burnDur = cfg.duration ?? 5.0;
-      const burnDps = cfg.values.burnDps ?? 35;
+      const burnPct = cfg.values.burnPctPerSec ?? 0.05;
+      const bossBurnPct = cfg.values.bossBurnPctPerSec ?? 0.02;
       let hits = 0;
 
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
+          const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
+          const burnDps = enemy.maxHp * (enemy.archetype === 'boss' ? bossBurnPct : burnPct);
           this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable');
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'burn', burnDur, burnDps);
@@ -1321,7 +1357,8 @@ export class GameEngine {
       if (!worldPos) return false;
       const radius = cfg.radius ?? 150;
       const duration = cfg.duration ?? 6.0;
-      const poisonDps = cfg.values.poisonDps ?? 25;
+      const poisonPct = cfg.values.poisonPctPerSec ?? 0.045;
+      const bossPoisonPct = cfg.values.bossPoisonPctPerSec ?? 0.02;
       const armorShred = cfg.values.armorShred ?? 0.35;
       const mrShred = cfg.values.mrShred ?? 0.35;
       let hits = 0;
@@ -1329,6 +1366,7 @@ export class GameEngine {
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
+          const poisonDps = enemy.maxHp * (enemy.archetype === 'boss' ? bossPoisonPct : poisonPct);
           this.applyStatusEffect(enemy, 'poison', duration, poisonDps);
           this.applyStatusEffect(enemy, 'armor_shred', duration, armorShred);
           this.applyStatusEffect(enemy, 'mr_shred', duration, mrShred);
@@ -1604,12 +1642,13 @@ export class GameEngine {
 
   buyConsumable(itemId: ConsumableId): boolean {
     const cfg = CONSUMABLE_MAP[itemId];
-    if (!cfg || this.state.gold < cfg.shopCost) return false;
+    if (!cfg || this.state.diamonds < cfg.shopCost) return false;
 
-    this.state.gold -= cfg.shopCost;
+    this.state.diamonds -= cfg.shopCost;
     this.state.inventory.stashConsumables[itemId] =
       (this.state.inventory.stashConsumables[itemId] ?? 0) + 1;
-    this.state.lastShopNotice = `${cfg.icon} [${cfg.name}] 구매 완료! 보관함에 추가되었습니다.`;
+    this.state.lastShopNotice = `${cfg.icon} [${cfg.name}] 구매 완료! (💎 -${cfg.shopCost})`;
+    this.syncPlayerProgress();
     this.emitSound('coin');
     this.emit();
     return true;
@@ -5704,6 +5743,9 @@ export class GameEngine {
 
     if (wave.highestCompletedWave >= maxWaves && !wave.inProgress && this.state.phase === 'playing') {
       this.state.score += this.state.lives * 500;
+      const clearDiamonds = Math.max(120, Math.min(300, Math.round(150 + this.state.score / 10000)));
+      this.state.lastClearDiamonds = clearDiamonds;
+      this.grantDiamonds(clearDiamonds);
       this.state.victory = true;
       this.state.phase = 'game_over';
       this.unlockNextStage(this.state.stageIndex);
@@ -9225,6 +9267,17 @@ export class GameEngine {
     this.state.totalKills += 1;
     this.state.wave.killedInWave += 1;
     this.state.score += goldGain * 10;
+
+    if (enemy.archetype === 'boss') {
+      const bossDiamonds = 50 + Math.floor(Math.random() * 151);
+      this.grantDiamonds(bossDiamonds);
+      this.spawnFloatingText(
+        `💎 +${bossDiamonds} 다이아몬드!`,
+        { x: enemy.position.x, y: enemy.position.y - 26 },
+        '#38bdf8',
+        { fontSize: 15, scalePop: true },
+      );
+    }
 
     // 🦠 Parasitic Carapace: when a spore-infected enemy dies, spread spores to 2 nearby enemies & heal Hero 3% max HP!
     if (enemy.statusEffects.some((s) => s.type === 'spore')) {

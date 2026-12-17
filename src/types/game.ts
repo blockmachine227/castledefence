@@ -201,6 +201,8 @@ export interface GameState {
   speed: GameSpeed;
   elapsedTime: number;
   gold: number;
+  diamonds: number;
+  lastClearDiamonds: number;
   lives: number;
   maxLives: number;
   totalKills: number;

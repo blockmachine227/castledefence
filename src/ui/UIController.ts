@@ -1907,7 +1907,7 @@ export class UIController {
             .join('');
 
     const playerBadgeHtml = state.playerId
-      ? ` · 🪪 ${this.escapeHtml(state.playerId)} (STAGE ${state.unlockedStage} · 최고 ${state.playerHighScore.toLocaleString()}점)`
+      ? ` · 🪪 ${this.escapeHtml(state.playerId)} (STAGE ${state.unlockedStage} · 💎 ${state.diamonds.toLocaleString()} · 최고 ${state.playerHighScore.toLocaleString()}점)`
       : '';
 
     const idPromptHtml = this.idPromptOpen
@@ -2062,6 +2062,11 @@ export class UIController {
       ? `<div class="stat-box stat-box-full"><span>👑 ${this.escapeHtml(state.playerId)} 최고 점수</span><strong>${state.playerHighScore.toLocaleString()}</strong></div>`
       : '';
 
+    const clearDiamondsHtml =
+      state.lastClearDiamonds > 0
+        ? `<div class="stat-box stat-box-full"><span>💎 클리어 보상 다이아몬드</span><strong style="color:#7dd3fc">+${state.lastClearDiamonds.toLocaleString()} 💎 (보유 ${state.diamonds.toLocaleString()} 💎)</strong></div>`
+        : '';
+
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
         <div class="gameover-header">
@@ -2074,6 +2079,7 @@ export class UIController {
           <div class="stat-box"><span>도달 웨이브</span><strong>WAVE ${state.wave.currentWave} / ${state.gameMode === 'endless' ? '∞' : maxWaves}</strong></div>
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box stat-box-highlight"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
+          ${clearDiamondsHtml}
           ${playerHighHtml}
         </div>
         ${recordSectionHtml}
