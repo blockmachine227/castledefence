@@ -890,11 +890,11 @@ export class UIController {
         .map((it) => {
           const fam = TOWER_CONFIGS[it.type];
           const t1 = fam.tiers[0];
-          const canAfford = state.gold >= t1.cost;
+          const canAfford = state.gold >= this.engine.getEffectiveEvolutionCost(t1.cost);
           return `
             <button class="radial-btn ${it.posClass}" data-action="build" data-node-id="${nodeId}" data-type="${it.type}" data-hover-key="build:${it.type}" ${canAfford ? '' : 'disabled'}>
               <span class="radial-icon">${it.icon}</span>
-              <span class="radial-cost ${canAfford ? '' : 'cant-afford'}">${t1.cost}</span>
+              <span class="radial-cost ${canAfford ? '' : 'cant-afford'}">${this.engine.getEffectiveEvolutionCost(t1.cost)}</span>
             </button>
           `;
         })
@@ -928,7 +928,7 @@ export class UIController {
       if (tower.tier < 3) {
         const nextTier = (tower.tier + 1) as 2 | 3;
         const nextStats = getTowerStats(tower.type, nextTier, null);
-        affordSig = state.gold >= nextStats.cost ? '1' : '0';
+        affordSig = state.gold >= this.engine.getEffectiveEvolutionCost(nextStats.cost) ? '1' : '0';
       } else if (tower.tier === 3) {
         affordSig = family.specializations
           .map((spec) => {
@@ -950,11 +950,11 @@ export class UIController {
       if (tower.tier < 3) {
         const nextTier = (tower.tier + 1) as 2 | 3;
         const nextStats = getTowerStats(tower.type, nextTier, null);
-        const canAfford = state.gold >= nextStats.cost;
+        const canAfford = state.gold >= this.engine.getEffectiveEvolutionCost(nextStats.cost);
         buttons.push(`
           <button class="radial-btn pos-top" data-action="upgrade" data-tower-id="${tower.id}" data-hover-key="upgrade:${tower.id}" ${canAfford ? '' : 'disabled'}>
             <span class="radial-icon">⬆️</span>
-            <span class="radial-cost ${canAfford ? '' : 'cant-afford'}">${nextStats.cost}</span>
+            <span class="radial-cost ${canAfford ? '' : 'cant-afford'}">${this.engine.getEffectiveEvolutionCost(nextStats.cost)}</span>
           </button>
         `);
       } else if (tower.tier === 3) {
@@ -1260,7 +1260,7 @@ export class UIController {
           <div class="info-highlight-box">
             <div class="build-option-top">
               <span style="color:${t1.accentColor}">🔨 ${fam.name}</span>
-              <span class="cost-tag">${t1.cost}G</span>
+              <span class="cost-tag">${this.engine.getEffectiveEvolutionCost(t1.cost)}G</span>
             </div>
             <div class="desc-text" style="color:#f8fafc">${fam.roleDescription}</div>
             <div class="desc-text">공격력 ${t1.damage} · 사거리 ${t1.rallyRange ?? t1.range} · ${t1.targetDomain === 'both' ? '지상+공중' : '지상 전용'}</div>
@@ -1279,7 +1279,7 @@ export class UIController {
           <div class="info-highlight-box">
             <div class="build-option-top">
               <span style="color:#fde047">⬆️ ${next.name} (Tier ${nextTier})</span>
-              <span class="cost-tag">${next.cost}G</span>
+              <span class="cost-tag">${this.engine.getEffectiveEvolutionCost(next.cost)}G</span>
             </div>
             <div class="desc-text" style="color:#f8fafc">공격력 ${next.damage} · 사거리 ${next.rallyRange ?? next.range}${next.unitStats ? ` · 병사 HP ${next.unitStats.maxHp} / 방어 ${Math.round(next.unitStats.armor * 100)}%` : ''}</div>
           </div>

@@ -580,13 +580,13 @@ export class GameEngine {
 
   getEffectiveEvolutionCost(baseCost: number): number {
     const discount = clamp(this.state.modifiers.t4EvolutionDiscount, 0, 0.6);
-    return Math.max(50, Math.round(baseCost * (1 - discount)));
+    return Math.max(10, Math.round(baseCost * (1 - discount)));
   }
 
   getEffectiveOverclockCost(type: TowerBaseType, currentLevel: number): number {
     const baseCost = getOverclockCost(type, currentLevel);
     const discount = clamp(this.state.modifiers.t4EvolutionDiscount, 0, 0.6);
-    return Math.max(50, Math.round(baseCost * (1 - discount)));
+    return Math.max(10, Math.round(baseCost * (1 - discount)));
   }
 
   getTotalStashCount(): number {
@@ -1977,9 +1977,10 @@ export class GameEngine {
     if (this.state.towers.some((t) => t.nodeId === nodeId)) return false;
 
     const tier1 = TOWER_CONFIGS[type].tiers[0];
-    if (this.state.gold < tier1.cost) return false;
+    const actualCost = this.getEffectiveEvolutionCost(tier1.cost);
+    if (this.state.gold < actualCost) return false;
 
-    this.state.gold -= tier1.cost;
+    this.state.gold -= actualCost;
 
     const rallyPoint =
       type === 'barracks'
@@ -1994,7 +1995,7 @@ export class GameEngine {
       specializationId: null,
       overclockLevel: 0,
       position: { ...node.position },
-      totalInvestedGold: tier1.cost,
+      totalInvestedGold: actualCost,
       attackCooldown: 0,
       specialCooldown: 0,
       stunTimer: 0,
@@ -2023,11 +2024,12 @@ export class GameEngine {
 
     const nextTier = (tower.tier + 1) as 2 | 3;
     const nextStats = getTowerStats(tower.type, nextTier, null);
-    if (this.state.gold < nextStats.cost) return false;
+    const actualCost = this.getEffectiveEvolutionCost(nextStats.cost);
+    if (this.state.gold < actualCost) return false;
 
-    this.state.gold -= nextStats.cost;
+    this.state.gold -= actualCost;
     tower.tier = nextTier;
-    tower.totalInvestedGold += nextStats.cost;
+    tower.totalInvestedGold += actualCost;
 
     if (tower.type === 'barracks') {
       this.syncBarracksSoldiers(tower, false);
