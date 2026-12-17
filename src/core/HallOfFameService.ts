@@ -106,7 +106,7 @@ export async function submitHallOfFameScore(
       id: Date.now(),
       nickname: cleanNick,
       score: Math.max(0, Math.floor(payload.score)),
-      wave: Math.max(0, Math.min(200, Math.floor(payload.wave))),
+      wave: Math.max(0, Math.floor(payload.wave)),
       kills: Math.max(0, Math.floor(payload.kills)),
       heroId: payload.heroId,
       heroName: payload.heroName,

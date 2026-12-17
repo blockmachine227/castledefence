@@ -109,7 +109,7 @@ export function insertScore(payload, dbPath = DEFAULT_DB_PATH) {
   const rawNick = typeof payload?.nickname === 'string' ? payload.nickname.trim() : '';
   const nickname = (rawNick || '무명 용사').slice(0, 16);
   const score = Math.max(0, Math.floor(Number(payload?.score) || 0));
-  const wave = Math.max(0, Math.min(200, Math.floor(Number(payload?.wave) || 0)));
+  const wave = Math.max(0, Math.floor(Number(payload?.wave) || 0));
   const kills = Math.max(0, Math.floor(Number(payload?.kills) || 0));
   const heroId = typeof payload?.heroId === 'string' ? payload.heroId.slice(0, 32) : 'baldur';
   const heroName = typeof payload?.heroName === 'string' ? payload.heroName.slice(0, 48) : '발두르';
