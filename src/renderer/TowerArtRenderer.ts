@@ -104,8 +104,8 @@ export class TowerArtRenderer {
       let drawW: number;
       let drawH: number;
       if (isTallSniper) {
-        // Evolved Tier 3 watchtower proportions (170/143 wider for sniper barrels)
-        drawW = (130 * (170 / 143)) / 1.62;
+        // Stealth Optic & Spotter Pod (1:1 sprite aspect ratio)
+        drawW = 160 / 1.62;
         drawH = 160 / 1.62;
       } else {
         // Tier 4 max: 130x160 (scaled by 0.7 via towerScale); each lower tier is 10% smaller
