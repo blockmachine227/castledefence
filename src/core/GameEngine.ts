@@ -366,6 +366,7 @@ export class GameEngine {
     let damagePct = 0;
     let attackSpeedPct = 0;
     let maxHpPct = 0;
+    let maxMpBonus = 0;
     let maxMpPct = 0;
     let mpRegenBonus = 0;
     let manaCostReductionPct = 0;
@@ -389,6 +390,7 @@ export class GameEngine {
       damagePct += (b.damagePct ?? 0) * mult;
       attackSpeedPct += (b.attackSpeedPct ?? 0) * mult;
       maxHpPct += (b.maxHpPct ?? 0) * mult;
+      maxMpBonus += (b.maxMpBonus ?? 0) * mult;
       maxMpPct += (b.maxMpPct ?? 0) * mult;
       mpRegenBonus += (b.mpRegenPerSec ?? 0) * mult;
       manaCostReductionPct += (b.manaCostReductionPct ?? 0) * mult;
@@ -506,10 +508,10 @@ export class GameEngine {
 
     const baseMaxMp = base.maxMp ?? 160;
     const baseMpRegen = base.mpRegenPerSec ?? 6.0;
-    const maxMp = Math.round(baseMaxMp * (1 + lvlBonus * lc.mpPctPerLevel) * (1 + maxMpPct));
+    const maxMp = Math.round(baseMaxMp * (1 + maxMpPct) + maxMpBonus);
     const manaBoostMult = (hero.manaBoostTimer ?? 0) > 0 ? 2.0 : 1.0;
     const mpRegenPerSec = Number(
-      ((baseMpRegen * (1 + lvlBonus * lc.mpRegenPctPerLevel) + mpRegenBonus) * manaBoostMult).toFixed(2),
+      ((baseMpRegen + mpRegenBonus) * manaBoostMult).toFixed(2),
     );
     const manaCostMult = Math.max(0.3, 1 - manaCostReductionPct);
 

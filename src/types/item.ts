@@ -42,7 +42,9 @@ export type EquipmentId =
   | 'soul_reaper_relic'
   | 'earthshaker_gauntlet'
   | 'sapphire_chalice'
-  | 'mana_font_ring';
+  | 'mana_font_ring'
+  | 'celestial_mana_stone'
+  | 'arcane_circlet';
 
 export type EquipmentSlotIndex = 0 | 1 | 2 | 3;
 
@@ -68,6 +70,7 @@ export interface EquipmentStatBonuses {
   damagePct?: number;
   attackSpeedPct?: number;
   maxHpPct?: number;
+  maxMpBonus?: number;
   maxMpPct?: number;
   mpRegenPerSec?: number;
   manaCostReductionPct?: number;

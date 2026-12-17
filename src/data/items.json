@@ -564,6 +564,34 @@
         "manaCostReductionPct": 0.2,
         "skillCooldownReductionPct": 0.1
       }
+    },
+    {
+      "id": "celestial_mana_stone",
+      "name": "천공의 마나석",
+      "shortLabel": "천공 마나석",
+      "icon": "💠",
+      "description": "영웅 최대 마나 +120, 최대 마나 +50%, 마나 재생 +8/s.",
+      "shopCost": 240,
+      "color": "#38bdf8",
+      "bonuses": {
+        "maxMpBonus": 120,
+        "maxMpPct": 0.5,
+        "mpRegenPerSec": 8
+      }
+    },
+    {
+      "id": "arcane_circlet",
+      "name": "아케인 서클릿",
+      "shortLabel": "아케인 서클릿",
+      "icon": "👑",
+      "description": "영웅 최대 마나 +180, 마나 재생 +10/s, 스킬 마나 소모량 25% 감소.",
+      "shopCost": 260,
+      "color": "#c084fc",
+      "bonuses": {
+        "maxMpBonus": 180,
+        "mpRegenPerSec": 10,
+        "manaCostReductionPct": 0.25
+      }
     }
   ]
 }
