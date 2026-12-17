@@ -570,12 +570,11 @@
       "name": "천공의 마나석",
       "shortLabel": "천공 마나석",
       "icon": "💠",
-      "description": "영웅 최대 마나 +120, 최대 마나 +50%, 마나 재생 +8/s.",
+      "description": "영웅 최대 마나 +120, 마나 재생 +8/s.",
       "shopCost": 240,
       "color": "#38bdf8",
       "bonuses": {
         "maxMpBonus": 120,
-        "maxMpPct": 0.5,
         "mpRegenPerSec": 8
       }
     },
