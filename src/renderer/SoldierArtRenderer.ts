@@ -16,7 +16,51 @@ export interface SoldierRenderBounds {
  * - Reinforcements (Lv.1/Lv.2 Royal Vanguard Spearman & Lv.3 Emerald Ranger Marksman)
  * - Barracks T1-T3 Kingdom Footmen & Sorcerer Runic Basalt Rock Golems
  */
+type UnitSpriteKey = 'paladin' | 'barbarian' | 'golem';
+
+const UNIT_SPRITE_PATHS: Record<UnitSpriteKey, string> = {
+  paladin: 'assets/units/paladin.png',
+  barbarian: 'assets/units/barbarian.png',
+  golem: 'assets/units/golem.png',
+};
+
 export class SoldierArtRenderer {
+  private readonly unitSprites = new Map<UnitSpriteKey, HTMLImageElement>();
+
+  constructor() {
+    for (const key of Object.keys(UNIT_SPRITE_PATHS) as UnitSpriteKey[]) {
+      const img = new Image();
+      img.src = UNIT_SPRITE_PATHS[key];
+      this.unitSprites.set(key, img);
+    }
+  }
+
+  private getUnitSprite(key: UnitSpriteKey): HTMLImageElement | null {
+    const img = this.unitSprites.get(key);
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  private drawUnitSprite(
+    ctx: CanvasRenderingContext2D,
+    img: HTMLImageElement,
+    drawSize: number,
+    anim: UnitAnimState,
+    soldier: SoldierInstance,
+    time: number,
+  ): void {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const breath = 1 + Math.sin(time * 4.2 + soldier.slotIndex * 1.3) * 0.024;
+    const swingAngle =
+      anim.swingTimer > 0 ? Math.sin(Math.min(1, anim.swingTimer / 0.22) * Math.PI) * 0.16 : 0;
+    ctx.translate(0, 14);
+    ctx.rotate(swingAngle);
+    ctx.scale(1, breath);
+    ctx.drawImage(img, -drawSize * 0.5, -drawSize, drawSize, drawSize);
+    ctx.restore();
+  }
+
   drawSoldier(
     ctx: CanvasRenderingContext2D,
     soldier: SoldierInstance,
@@ -47,17 +91,38 @@ export class SoldierArtRenderer {
     let bottomOffset = 14;
 
     if (soldier.isGolem) {
-      this.drawRockGolem(ctx, anim, time);
-      topOffset = 30;
-      bottomOffset = 15;
+      const sprite = this.getUnitSprite('golem');
+      if (sprite) {
+        this.drawUnitSprite(ctx, sprite, 62, anim, soldier, time);
+        topOffset = 40;
+        bottomOffset = 15;
+      } else {
+        this.drawRockGolem(ctx, anim, time);
+        topOffset = 30;
+        bottomOffset = 15;
+      }
     } else if (soldier.isPaladin) {
-      this.drawPaladin(ctx, soldier, anim, time);
-      topOffset = 33;
-      bottomOffset = 15;
+      const sprite = this.getUnitSprite('paladin');
+      if (sprite) {
+        this.drawUnitSprite(ctx, sprite, 54, anim, soldier, time);
+        topOffset = 35;
+        bottomOffset = 15;
+      } else {
+        this.drawPaladin(ctx, soldier, anim, time);
+        topOffset = 33;
+        bottomOffset = 15;
+      }
     } else if (soldier.isBarbarian) {
-      this.drawBarbarian(ctx, anim, time);
-      topOffset = 32;
-      bottomOffset = 15;
+      const sprite = this.getUnitSprite('barbarian');
+      if (sprite) {
+        this.drawUnitSprite(ctx, sprite, 54, anim, soldier, time);
+        topOffset = 35;
+        bottomOffset = 15;
+      } else {
+        this.drawBarbarian(ctx, anim, time);
+        topOffset = 32;
+        bottomOffset = 15;
+      }
     } else if (soldier.isArcherUnit) {
       this.drawArcherReinforcement(ctx, soldier, anim, time);
       topOffset = 30;
