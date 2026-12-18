@@ -72,7 +72,7 @@
           "damageReduction": 0.5,
           "healRatio": 0.15
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "sacred_bastion",
@@ -93,7 +93,7 @@
           "blockDuration": 5,
           "blockCapacity": 5
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -164,7 +164,7 @@
         "range": 220,
         "damage": 195,
         "damageType": "true",
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "tempest_volley",
@@ -183,7 +183,7 @@
           "poisonDps": 24,
           "armorPen": 0.5
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -260,7 +260,7 @@
           "wallLength": 124,
           "wallThickness": 36
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "carnivorous_bloom",
@@ -281,7 +281,7 @@
           "mrShred": 0.35,
           "executeThreshold": 0.18
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -351,7 +351,7 @@
         "values": {
           "slashes": 6
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "crimson_crescent",
@@ -366,7 +366,7 @@
         "damage": 225,
         "damageType": "true",
         "duration": 1.8,
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -444,7 +444,7 @@
           "slowRatio": 0.4,
           "burnDps": 24
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "supernova_burst",
@@ -464,7 +464,7 @@
           "burnDuration": 5,
           "healRatio": 0.3
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -538,7 +538,7 @@
         "values": {
           "armorShred": 0.3
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "bifrost_tempest",
@@ -553,7 +553,7 @@
         "damage": 215,
         "damageType": "magic",
         "duration": 2.2,
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -628,7 +628,7 @@
           "mrShred": 0.35,
           "healPerHit": 40
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "hellgate_stampede",
@@ -649,7 +649,7 @@
           "slowRatio": 0.4,
           "burnDps": 26
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -731,7 +731,7 @@
           "zoneDps": 25,
           "slowRatio": 0.7
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "last_bastion",
@@ -751,7 +751,7 @@
           "reflectRatio": 0.5,
           "regenMultiplier": 3
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -828,7 +828,7 @@
         "values": {
           "slowRatio": 0.8
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "dimension_obliterate",
@@ -843,7 +843,7 @@
         "damage": 225,
         "damageType": "magic",
         "duration": 2,
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -919,7 +919,7 @@
         "values": {
           "healRatio": 0.35
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "transmutation_nova",
@@ -938,7 +938,7 @@
           "zoneDps": 40,
           "slowRatio": 0.5
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -1013,7 +1013,7 @@
           "shred": 0.3,
           "burnDps": 45
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "wings_of_horus",
@@ -1035,7 +1035,7 @@
           "speedBonus": 0.45,
           "damageBonus": 0.3
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   },
@@ -1108,7 +1108,7 @@
           "slowRatio": 0.45,
           "mrShred": 0.3
         },
-        "manaCost": 110
+        "manaCost": 100
       },
       {
         "id": "spirit_bomb",
@@ -1129,7 +1129,7 @@
           "speedBonus": 0.5,
           "damageBonus": 0.35
         },
-        "manaCost": 160
+        "manaCost": 130
       }
     ]
   }
