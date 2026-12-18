@@ -27,7 +27,7 @@ export interface EndlessScalingConfig {
   earlyCallBonusPerSecond: number;
 }
 
-export type RogueliteCardCategory = 'stat_boost' | 'consumable' | 'equipment' | 'random_equipment';
+export type RogueliteCardCategory = 'stat_boost' | 'consumable' | 'equipment' | 'random_equipment' | 'diamonds';
 
 export interface RogueliteCardConfig {
   id: string;
@@ -41,6 +41,8 @@ export interface RogueliteCardConfig {
   grantConsumableId?: ConsumableId;
   grantConsumableCharges?: number;
   grantEquipmentId?: EquipmentId;
+  minDiamonds?: number;
+  maxDiamonds?: number;
 }
 
 export interface ScheduledSpawn {

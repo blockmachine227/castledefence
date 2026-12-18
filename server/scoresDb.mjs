@@ -55,12 +55,29 @@ export function upsertPlayerProfile(payload, playersPath = DEFAULT_PLAYERS_PATH)
   const reqScore = Math.max(0, Math.floor(Number(payload?.highScore) || 0));
   const hasDiamonds = payload?.diamonds !== undefined && payload?.diamonds !== null && Number.isFinite(Number(payload.diamonds));
   const existingDiamonds = typeof existing?.diamonds === 'number' ? Math.max(0, Math.floor(existing.diamonds)) : DEFAULT_STARTING_DIAMONDS;
-  const nextDiamonds =
-    id === MASTER_PLAYER_ID
-      ? MASTER_DIAMONDS
-      : hasDiamonds
-        ? Math.max(0, Math.floor(Number(payload.diamonds)))
-        : existingDiamonds;
+
+  const clientUpdatedAtMs = typeof payload?.updatedAt === 'string' ? Date.parse(payload.updatedAt) : Number.NaN;
+  const serverUpdatedAtMs = typeof existing?.updatedAt === 'string' ? Date.parse(existing.updatedAt) : Number.NaN;
+  const clientIsNewer =
+    Number.isFinite(clientUpdatedAtMs) &&
+    (!Number.isFinite(serverUpdatedAtMs) || clientUpdatedAtMs > serverUpdatedAtMs);
+
+  let nextDiamonds;
+  if (id === MASTER_PLAYER_ID) {
+    nextDiamonds = MASTER_DIAMONDS;
+  } else if (existing) {
+    if (payload?.forceDiamonds === true && hasDiamonds) {
+      nextDiamonds = Math.max(0, Math.floor(Number(payload.diamonds)));
+    } else if (hasDiamonds && clientIsNewer) {
+      nextDiamonds = Math.max(0, Math.floor(Number(payload.diamonds)));
+    } else {
+      nextDiamonds = existingDiamonds;
+    }
+  } else {
+    nextDiamonds = hasDiamonds
+      ? Math.max(0, Math.floor(Number(payload.diamonds)))
+      : DEFAULT_STARTING_DIAMONDS;
+  }
 
   const profile = {
     id,

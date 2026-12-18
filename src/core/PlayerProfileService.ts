@@ -91,12 +91,23 @@ function mergePlayerRecords(
         diamonds: resolveProfileDiamonds(item.id, item.diamonds),
       };
     } else {
+      const prevTime = Date.parse(prev.updatedAt);
+      const itemTime = Date.parse(item.updatedAt);
+      const preferPrev =
+        Number.isFinite(prevTime) && (!Number.isFinite(itemTime) || prevTime > itemTime);
+      const chosenDiamonds =
+        item.id === MASTER_PLAYER_ID
+          ? MASTER_DIAMONDS
+          : preferPrev
+            ? resolveProfileDiamonds(item.id, prev.diamonds)
+            : resolveProfileDiamonds(item.id, item.diamonds ?? prev.diamonds);
+
       merged[key] = {
         id: item.id,
         unlockedStage: Math.max(Number(prev.unlockedStage) || 1, Number(item.unlockedStage) || 1),
         highScore: Math.max(Number(prev.highScore) || 0, Number(item.highScore) || 0),
-        diamonds: resolveProfileDiamonds(item.id, item.diamonds ?? prev.diamonds),
-        updatedAt: item.updatedAt || prev.updatedAt,
+        diamonds: chosenDiamonds,
+        updatedAt: preferPrev ? prev.updatedAt : (item.updatedAt || prev.updatedAt),
       };
     }
   }
@@ -149,7 +160,12 @@ export async function loadOrCreatePlayer(rawId: string): Promise<PlayerProfile> 
         id,
         unlockedStage: baseStage,
         highScore: baseScore,
-        ...(existingLocal || id === MASTER_PLAYER_ID ? { diamonds: baseDiamonds } : {}),
+        forceDiamonds: false,
+        ...(existingLocal
+          ? { diamonds: baseDiamonds, updatedAt: existingLocal.updatedAt }
+          : id === MASTER_PLAYER_ID
+            ? { diamonds: MASTER_DIAMONDS }
+            : {}),
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -185,6 +201,7 @@ export async function savePlayerProgress(
   unlockedStage: number,
   highScore: number,
   diamonds?: number,
+  forceDiamonds = true,
 ): Promise<PlayerProfile> {
   const id = normalizePlayerId(rawId);
   if (!id) {
@@ -220,6 +237,8 @@ export async function savePlayerProgress(
         unlockedStage: nextStage,
         highScore: nextScore,
         diamonds: nextDiamonds,
+        forceDiamonds: diamonds !== undefined && forceDiamonds,
+        updatedAt: localProfile.updatedAt,
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

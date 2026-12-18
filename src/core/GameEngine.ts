@@ -179,6 +179,8 @@ export class GameEngine {
       gold: safeMapCfg.startingGold,
       diamonds,
       lastClearDiamonds: 0,
+      sessionDiamondsEarned: 0,
+      sessionDiamondsSpent: 0,
       lives: safeMapCfg.startingLives,
       maxLives: safeMapCfg.startingLives,
       totalKills: 0,
@@ -681,6 +683,7 @@ export class GameEngine {
   private grantDiamonds(amount: number): number {
     const gain = Math.max(0, Math.floor(amount));
     if (gain <= 0) return 0;
+    this.state.sessionDiamondsEarned += gain;
     if (this.state.playerId === MASTER_PLAYER_ID) {
       this.state.diamonds = MASTER_DIAMONDS;
     } else {
@@ -1730,17 +1733,61 @@ export class GameEngine {
 
   // ==================== HERO SKILL TARGETING ====================
 
-  // ==================== TACTICAL SHOP ====================
+  // ==================== TACTICAL SHOP (DIAMOND ONLY) ====================
+
+  private spendDiamonds(cost: number): boolean {
+    const amount = Math.max(0, Math.floor(cost));
+    if (amount <= 0 || this.state.diamonds < amount) return false;
+    this.state.diamonds = Math.max(0, Math.floor(this.state.diamonds - amount));
+    this.state.sessionDiamondsSpent += amount;
+    this.syncPlayerProgress();
+    return true;
+  }
+
+  private addConsumableToInventory(
+    itemId: ConsumableId,
+    qty: number,
+  ): 'quickslot_refill' | 'quickslot_equip' | 'stash' {
+    const existingSlot = this.state.inventory.quickSlots.find(
+      (s) => s.itemId === itemId && s.charges > 0,
+    );
+    if (existingSlot) {
+      existingSlot.charges += qty;
+      return 'quickslot_refill';
+    }
+
+    const emptySlot = this.state.inventory.quickSlots.find(
+      (s) => !s.itemId || s.charges <= 0,
+    );
+    if (emptySlot) {
+      emptySlot.itemId = itemId;
+      emptySlot.charges = qty;
+      emptySlot.cooldownRemaining = 0;
+      return 'quickslot_equip';
+    }
+
+    this.state.inventory.stashConsumables[itemId] =
+      (this.state.inventory.stashConsumables[itemId] ?? 0) + qty;
+    return 'stash';
+  }
 
   buyConsumable(itemId: ConsumableId): boolean {
     const cfg = CONSUMABLE_MAP[itemId];
-    if (!cfg || this.state.diamonds < cfg.shopCost) return false;
+    if (!cfg) return false;
+    if (!this.spendDiamonds(cfg.shopCost)) {
+      this.state.lastShopNotice = `⚠️ 다이아몬드가 부족합니다! (필요 💎 ${cfg.shopCost} / 보유 💎 ${this.state.diamonds.toLocaleString()})`;
+      this.emit();
+      return false;
+    }
 
-    this.state.diamonds -= cfg.shopCost;
-    this.state.inventory.stashConsumables[itemId] =
-      (this.state.inventory.stashConsumables[itemId] ?? 0) + 1;
-    this.state.lastShopNotice = `${cfg.icon} [${cfg.name}] 구매 완료! (💎 -${cfg.shopCost})`;
-    this.syncPlayerProgress();
+    const dest = this.addConsumableToInventory(itemId, 1);
+    const destLabel =
+      dest === 'quickslot_refill'
+        ? '퀵슬롯 충전'
+        : dest === 'quickslot_equip'
+          ? '빈 퀵슬롯 자동 장착'
+          : '보관함 추가';
+    this.state.lastShopNotice = `${cfg.icon} [${cfg.name}] ${destLabel} 완료! (💎 -${cfg.shopCost})`;
     this.emitSound('coin');
     this.emit();
     return true;
@@ -1748,27 +1795,36 @@ export class GameEngine {
 
   buyRandomEquipmentBox(): boolean {
     const cost = SHOP_CONFIG.randomEquipmentBoxCost;
-    if (this.state.gold < cost) return false;
+    if (!this.spendDiamonds(cost)) {
+      this.state.lastShopNotice = `⚠️ 다이아몬드가 부족합니다! (필요 💎 ${cost} / 보유 💎 ${this.state.diamonds.toLocaleString()})`;
+      this.emit();
+      return false;
+    }
 
-    this.state.gold -= cost;
     const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
-    const res = this.grantEquipmentItem(rolled.id, undefined, '유물 상자');
+    const res = this.grantEquipmentItem(rolled.id, undefined, '다이아 유물 상자');
     this.state.lastShopNotice = res.isLevelUp
-      ? `⬆️ ${rolled.icon} [${rolled.name}] Lv.${res.newLevel} 레벨업!`
-      : `🎁 ${rolled.icon} [${rolled.name}] Lv.1 획득!`;
+      ? `⬆️ ${rolled.icon} [${rolled.name}] Lv.${res.newLevel} 레벨업! (💎 -${cost})`
+      : `🎁 ${rolled.icon} [${rolled.name}] Lv.1 획득! (💎 -${cost})`;
+    this.emitSound('reward');
     this.emit();
     return true;
   }
 
   buyEquipment(itemId: EquipmentId): boolean {
     const cfg = EQUIPMENT_MAP[itemId];
-    if (!cfg || this.state.gold < cfg.shopCost) return false;
+    if (!cfg || cfg.isMythic || cfg.shopCost <= 0) return false;
+    if (!this.spendDiamonds(cfg.shopCost)) {
+      this.state.lastShopNotice = `⚠️ 다이아몬드가 부족합니다! (필요 💎 ${cfg.shopCost} / 보유 💎 ${this.state.diamonds.toLocaleString()})`;
+      this.emit();
+      return false;
+    }
 
-    this.state.gold -= cfg.shopCost;
-    const res = this.grantEquipmentItem(cfg.id, undefined, '상점 구매');
+    const res = this.grantEquipmentItem(cfg.id, undefined, '다이아 상점');
     this.state.lastShopNotice = res.isLevelUp
-      ? `⬆️ ${cfg.icon} [${cfg.name}] Lv.${res.newLevel} 레벨업!`
-      : `${cfg.icon} [${cfg.name}] Lv.1 획득!`;
+      ? `⬆️ ${cfg.icon} [${cfg.name}] Lv.${res.newLevel} 레벨업! (💎 -${cfg.shopCost})`
+      : `👑 ${cfg.icon} [${cfg.name}] Lv.1 획득! (💎 -${cfg.shopCost})`;
+    this.emitSound('coin');
     this.emit();
     return true;
   }
@@ -1874,6 +1930,18 @@ export class GameEngine {
     } else if (card.category === 'random_equipment') {
       const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
       this.grantEquipmentItem(rolled.id, center, '보상 유물');
+    } else if (card.category === 'diamonds') {
+      const minD = card.minDiamonds ?? 50;
+      const maxD = card.maxDiamonds ?? 200;
+      const gained = minD + Math.floor(Math.random() * (maxD - minD + 1));
+      this.grantDiamonds(gained);
+      this.spawnFloatingText(
+        `💎 왕실 보석함! +${gained} 다이아몬드`,
+        center,
+        '#38bdf8',
+        { fontSize: 16, scalePop: true },
+      );
+      this.emitSound('coin');
     }
 
     this.state.pendingRewardCards = [];
@@ -5820,6 +5888,17 @@ export class GameEngine {
         '#4ade80',
         { fontSize: 14, scalePop: true },
       );
+
+      if (this.state.gameMode === 'endless' && checkWave > 0 && checkWave % 200 === 0) {
+        const milestoneDiamonds = Math.max(120, Math.min(300, Math.round(150 + this.state.score / 10000)));
+        this.grantDiamonds(milestoneDiamonds);
+        this.spawnFloatingText(
+          `💎 WAVE ${checkWave} 돌파 보상! +${milestoneDiamonds} 💎`,
+          { x: MAP_CONFIG.chokePoint.position.x, y: 155 },
+          '#38bdf8',
+          { fontSize: 16, scalePop: true },
+        );
+      }
 
       if (checkWave >= maxWaves) {
         break;

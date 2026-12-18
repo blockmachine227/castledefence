@@ -78,7 +78,7 @@ export const HERO_MAP: Record<HeroId, HeroConfig> = HERO_LIST.reduce(
 );
 
 export const SHOP_CONFIG = {
-  randomEquipmentBoxCost: itemsRaw.shop?.randomEquipmentBoxCost ?? 220,
+  randomEquipmentBoxCost: itemsRaw.shop?.randomEquipmentBoxCost ?? 120,
 };
 
 export const HERO_SKILL_UNLOCK_LEVELS: Record<1 | 2 | 3, number> = {

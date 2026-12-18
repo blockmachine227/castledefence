@@ -203,6 +203,8 @@ export interface GameState {
   gold: number;
   diamonds: number;
   lastClearDiamonds: number;
+  sessionDiamondsEarned: number;
+  sessionDiamondsSpent: number;
   lives: number;
   maxLives: number;
   totalKills: number;

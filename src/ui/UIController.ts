@@ -13,6 +13,7 @@ import {
   MAP_BY_ID,
   MAP_CONFIG,
   MAP_LIST,
+  SHOP_CONFIG,
   TOWER_CONFIGS,
   TOWER_LIST,
   WAVE_SCALING_CONFIG,
@@ -28,6 +29,9 @@ import {
   submitHallOfFameScore,
 } from '../core/HallOfFameService';
 import {
+  DEFAULT_STARTING_DIAMONDS,
+  MASTER_DIAMONDS,
+  MASTER_PLAYER_ID,
   type PlayerProfile,
   fetchAllPlayers,
   getCurrentPlayerId,
@@ -75,8 +79,11 @@ export class UIController {
   private playersCache: Record<string, PlayerProfile> = readLocalPlayers();
   private idPromptOpen = false;
   private idPromptSubmitting = false;
+  private idPromptAutoStart = true;
   private idDraft = getCurrentPlayerId() ?? '';
   private idPromptError: string | null = null;
+  private shopTab: 'consumables' | 'equipment' = 'consumables';
+  private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
@@ -90,6 +97,13 @@ export class UIController {
 
   getCanvas(): HTMLCanvasElement {
     return this.canvasEl;
+  }
+
+  private formatCompactDiamonds(n: number): string {
+    if (n >= 100_000_000) return '999M+';
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
+    return n.toLocaleString();
   }
 
   private buildShell(): void {
@@ -230,6 +244,21 @@ export class UIController {
         }
         return;
       }
+      const openIdBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="open-id-prompt"]');
+      if (openIdBtn) {
+        const state = this.engine.getState();
+        this.idDraft = state.playerId ?? getCurrentPlayerId() ?? this.idDraft ?? '';
+        this.idPromptError = null;
+        this.idPromptAutoStart = false;
+        this.idPromptOpen = true;
+        this.sync(state, true);
+        setTimeout(() => {
+          const input = this.heroModalEl.querySelector<HTMLInputElement>('#player-id-input');
+          input?.focus();
+          input?.select();
+        }, 0);
+        return;
+      }
       const heroCard = (e.target as HTMLElement).closest<HTMLElement>('[data-hero-id]');
       if (heroCard) {
         this.engine.selectHeroForLobby(heroCard.dataset.heroId as HeroId);
@@ -245,6 +274,7 @@ export class UIController {
         const state = this.engine.getState();
         this.idDraft = state.playerId ?? getCurrentPlayerId() ?? this.idDraft ?? '';
         this.idPromptError = null;
+        this.idPromptAutoStart = true;
         this.idPromptOpen = true;
         this.sync(state, true);
         setTimeout(() => {
@@ -296,6 +326,15 @@ export class UIController {
         this.engine.openOverlay('none');
       } else if (action === 'switch-overlay') {
         this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop');
+      } else if (action === 'shop-tab') {
+        const tab = target.dataset.tab;
+        if (tab === 'consumables' || tab === 'equipment') {
+          this.shopTab = tab;
+          this.sync(this.engine.getState(), true);
+        }
+      } else if (action === 'shop-family') {
+        this.shopFamilyFilter = (target.dataset.family as 'all' | EquipmentFamilyId) ?? 'all';
+        this.sync(this.engine.getState(), true);
       } else if (action === 'equip-consumable') {
         this.engine.equipConsumableToQuickSlot(
           target.dataset.itemId as ConsumableId,
@@ -317,7 +356,9 @@ export class UIController {
       } else if (action === 'buy-equip') {
         this.engine.buyEquipment(target.dataset.itemId as EquipmentId);
       } else if (action === 'fuse-family') {
-        this.engine.fuseEquipmentFamily(target.dataset.familyId as EquipmentFamilyId);
+        this.engine.fuseEquipmentFamily(
+          (target.dataset.familyId || target.dataset.family) as EquipmentFamilyId,
+        );
       }
     });
 
@@ -385,12 +426,15 @@ export class UIController {
 
   private getIdPreviewText(rawId: string): string {
     const cleanId = normalizePlayerId(rawId);
-    if (!cleanId) return 'ID를 입력하면 저장된 스테이지와 최고 점수를 불러옵니다.';
+    if (!cleanId) return 'ID를 입력하면 저장된 스테이지와 다이아몬드, 최고 점수를 불러옵니다.';
+    if (cleanId === MASTER_PLAYER_ID) {
+      return `👑 마스터 ID (${MASTER_PLAYER_ID}) — 접속 시 💎 ${MASTER_DIAMONDS.toLocaleString()} 자동 부여!`;
+    }
     const existing = this.playersCache[cleanId];
     if (existing) {
-      return `📁 기존 기록 — 해금 STAGE ${existing.unlockedStage} · 최고 점수 ${existing.highScore.toLocaleString()}점`;
+      return `📁 기존 기록 — STAGE ${existing.unlockedStage} · 💎 ${existing.diamonds.toLocaleString()} · 최고 점수 ${existing.highScore.toLocaleString()}점`;
     }
-    return '✨ 신규 ID — STAGE 1부터 시작하며 파일에 기록됩니다.';
+    return `✨ 신규 ID — STAGE 1 · 기본 💎 ${DEFAULT_STARTING_DIAMONDS} 지급 (아이디별 영구 저장)`;
   }
 
   private async handleIdPromptSubmit(): Promise<void> {
@@ -418,7 +462,11 @@ export class UIController {
       this.engine.applyPlayerProfile(profile);
       this.idPromptOpen = false;
       this.idPromptSubmitting = false;
-      this.engine.startGame();
+      if (this.idPromptAutoStart) {
+        this.engine.startGame();
+      } else {
+        this.sync(this.engine.getState(), true);
+      }
     } catch {
       this.idPromptSubmitting = false;
       this.idPromptError = 'ID 저장 중 오류가 발생했습니다. 다시 시도해주세요.';
@@ -499,6 +547,15 @@ export class UIController {
       this.sound.isMuted(),
       Math.round(this.sound.getVolume() * 100),
       state.gold,
+      state.diamonds,
+      state.playerId ?? '',
+      state.gameMode,
+      state.unlockedStage,
+      state.lastClearDiamonds,
+      state.sessionDiamondsEarned,
+      state.sessionDiamondsSpent,
+      this.shopTab,
+      this.shopFamilyFilter,
       state.lives,
       state.totalKills,
       state.selectedHeroId,
@@ -576,6 +633,7 @@ export class UIController {
         <div class="map-hud-row">
           <span class="map-hud-item lives">❤️ ${state.lives}/${state.maxLives}</span>
           <span class="map-hud-item gold">💰 ${state.gold}</span>
+          <span class="map-hud-item diamonds" title="보유 다이아몬드: ${state.diamonds.toLocaleString()} (아이템 상점 전용)">💎 ${this.formatCompactDiamonds(state.diamonds)}</span>
           <span class="map-hud-item kills">☠️ ${state.totalKills}</span>
           <span class="map-hud-sep"></span>
           <span class="map-hud-wave">${
@@ -822,11 +880,12 @@ export class UIController {
       </button>
     `;
     const shopBtnHtml = `
-      <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 상점">
+      <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 다이아몬드 아이템 상점 (보유 💎 ${state.diamonds.toLocaleString()})">
         <span class="hotkey-badge">W</span>
+        <span class="charge-badge diamond-badge">💎 ${this.formatCompactDiamonds(state.diamonds)}</span>
         <span class="slot-icon">🛒</span>
         <span class="slot-name">상점</span>
-        <span class="slot-desc">아이템·뽑기 구매</span>
+        <span class="slot-desc">다이아 아이템 상점</span>
       </button>
     `;
 
@@ -1533,7 +1592,7 @@ export class UIController {
             ${
               mythicOwned
                 ? `<span class="badge" style="color:#fde047">✨ ${mythic?.name} 보유중</span>`
-                : `<button class="btn primary" data-action="fuse-family" data-family="${family}" ${canFuse ? '' : 'disabled'}>✨ 특급 융합</button>`
+                : `<button class="btn primary" data-action="fuse-family" data-family-id="${family}" ${canFuse ? '' : 'disabled'}>✨ 특급 융합</button>`
             }
           </div>
           <div class="desc-text" style="margin-top:4px">${memberTags}</div>
@@ -1547,14 +1606,14 @@ export class UIController {
         <div class="modal-top-bar">
           <h2>🎒 아이템 보관함 & 장비 장착</h2>
           <div class="hud-group">
-            <button class="btn shop-btn" data-action="switch-overlay" data-overlay="shop">🛒 상점으로 이동</button>
+            <button class="btn shop-btn" data-action="switch-overlay" data-overlay="shop">🛒 상점으로 이동 (💎 ${this.formatCompactDiamonds(state.diamonds)})</button>
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
         </div>
         ${statSummary}
         <div class="inv-columns">
           <div class="inv-box">
-            <h3>⚡ 장착된 전장 소모품 (단축키 Q / W / E)</h3>
+            <h3>⚡ 장착된 전장 소모품 (단축키 5 / 6 / 7)</h3>
             <div class="equipped-row cols-3">${quickSlotsHtml}</div>
             <h3>📦 소모품 임시 보관함</h3>
             <div class="stash-list">${consumableStashHtml}</div>
@@ -1573,56 +1632,185 @@ export class UIController {
   }
 
   private renderShopContent(state: GameState): void {
+    const isWarnNotice = Boolean(
+      state.lastShopNotice &&
+        (state.lastShopNotice.includes('부족') || state.lastShopNotice.startsWith('⚠️')),
+    );
     const noticeHtml = state.lastShopNotice
-      ? `<div class="notice-banner">${state.lastShopNotice}</div>`
+      ? `<div class="notice-banner ${isWarnNotice ? 'warn' : ''}">${this.escapeHtml(state.lastShopNotice)}</div>`
       : '';
 
-    const consumablesHtml = CONSUMABLE_LIST.map((cfg) => {
-      const canAfford = state.gold >= cfg.shopCost;
-      const ownedStash = state.inventory.stashConsumables[cfg.id] ?? 0;
-      return `
-        <div class="shop-item-card">
-          <div>
-            <div class="stash-row-head">
-              <span style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
-              <span class="badge">보관함 ${ownedStash}개</span>
-            </div>
-            <div class="desc-text" style="margin-top:6px">${cfg.description}</div>
+    const isMaster = state.playerId === MASTER_PLAYER_ID;
+    const playerLabel = state.playerId ? `🪪 ${this.escapeHtml(state.playerId)}` : '🪪 비회원';
+    const walletPillHtml = `
+      <div class="shop-wallet-pill">
+        <span>${playerLabel}</span>
+        ${isMaster ? '<span class="badge master">MASTER</span>' : ''}
+        <strong style="color:#7dd3fc">💎 ${state.diamonds.toLocaleString()}</strong>
+      </div>
+    `;
+
+    const economyBarHtml = `
+      <div class="shop-economy-bar">
+        <div class="shop-eco-row">
+          <div class="shop-eco-session">
+            <span>이번 판 획득 <strong style="color:#38bdf8">+💎 ${state.sessionDiamondsEarned.toLocaleString()}</strong></span>
+            <span>·</span>
+            <span>소비 <strong style="color:#f472b6">-💎 ${state.sessionDiamondsSpent.toLocaleString()}</strong></span>
           </div>
-          <button class="btn primary" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'}>
-            구매 — ${cfg.shopCost}G
+          <div class="shop-eco-chips">
+            <span class="shop-eco-chip">👹 보스 처치 50~200💎</span>
+            <span class="shop-eco-chip">🏆 5W 보상 50~200💎</span>
+            <span class="shop-eco-chip">🏰 200W 클리어 ~200💎</span>
+          </div>
+        </div>
+        <div class="desc-text" style="color:#bae6fd">
+          모든 상점 아이템은 <strong>다이아몬드(💎)로만 구매</strong>할 수 있습니다. 골드(G)는 타워 건설·강화 전용입니다.
+        </div>
+      </div>
+    `;
+
+    const tabsHtml = `
+      <div class="shop-tabs">
+        <button class="shop-tab-btn ${this.shopTab === 'consumables' ? 'active' : ''}" data-action="shop-tab" data-tab="consumables">
+          ⚡ 전술 소모품 (${CONSUMABLE_LIST.length}종)
+        </button>
+        <button class="shop-tab-btn ${this.shopTab === 'equipment' ? 'active' : ''}" data-action="shop-tab" data-tab="equipment">
+          👑 영웅 장비 & 유물 상자 (${BASE_EQUIPMENT_LIST.length}종)
+        </button>
+      </div>
+    `;
+
+    let bodyHtml = '';
+    if (this.shopTab === 'consumables') {
+      const consumablesHtml = CONSUMABLE_LIST.map((cfg) => {
+        const canAfford = state.diamonds >= cfg.shopCost;
+        const ownedStash = state.inventory.stashConsumables[cfg.id] ?? 0;
+        const equippedQty = state.inventory.quickSlots
+          .filter((s) => s.itemId === cfg.id && s.charges > 0)
+          .reduce((sum, s) => sum + s.charges, 0);
+        const ownedLabel =
+          equippedQty > 0 && ownedStash > 0
+            ? `장착 ${equippedQty} · 보관 ${ownedStash}`
+            : equippedQty > 0
+              ? `장착 ${equippedQty}개`
+              : ownedStash > 0
+                ? `보관 ${ownedStash}개`
+                : '미보유';
+        const modeLabel = cfg.targetMode === 'instant' ? '⚡ 즉시 발동' : '🎯 위치 지정';
+        return `
+          <div class="shop-item-card">
+            <div>
+              <div class="stash-row-head">
+                <span style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
+                <span class="badge ${equippedQty + ownedStash > 0 ? 'rare' : ''}">${ownedLabel}</span>
+              </div>
+              <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s</div>
+              <div class="desc-text" style="margin-top:6px">${cfg.description}</div>
+            </div>
+            <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'}>
+              💎 ${cfg.shopCost} 구매
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      bodyHtml = `
+        <h3 class="shop-section-title">⚡ 전술 소모품 구매 — 구매 즉시 퀵슬롯(5/6/7) 충전 또는 보관함 이동</h3>
+        <div class="shop-grid">${consumablesHtml}</div>
+      `;
+    } else {
+      const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
+      const canAffordBox = state.diamonds >= boxCost;
+      const filterChips = [
+        `<button class="shop-filter-chip ${this.shopFamilyFilter === 'all' ? 'active' : ''}" data-action="shop-family" data-family="all">전체 (${BASE_EQUIPMENT_LIST.length})</button>`,
+        ...EQUIPMENT_FAMILY_META.map((meta) => {
+          const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === meta.id);
+          const ownedCount = members.filter(
+            (m) =>
+              state.inventory.equipmentSlots.includes(m.id) ||
+              state.inventory.stashEquipment.includes(m.id),
+          ).length;
+          return `<button class="shop-filter-chip ${this.shopFamilyFilter === meta.id ? 'active' : ''}" data-action="shop-family" data-family="${meta.id}">${meta.icon} ${meta.name} (${ownedCount}/${members.length})</button>`;
+        }),
+      ].join('');
+
+      const visibleEquipment =
+        this.shopFamilyFilter === 'all'
+          ? BASE_EQUIPMENT_LIST
+          : BASE_EQUIPMENT_LIST.filter((e) => e.family === this.shopFamilyFilter);
+
+      const familyMetaMap = Object.fromEntries(
+        EQUIPMENT_FAMILY_META.map((m) => [m.id, m]),
+      ) as Record<EquipmentFamilyId, (typeof EQUIPMENT_FAMILY_META)[number]>;
+
+      const equipmentCardsHtml = visibleEquipment
+        .map((eq) => {
+          const meta = familyMetaMap[eq.family];
+          const inSlot = state.inventory.equipmentSlots.includes(eq.id);
+          const inStash = state.inventory.stashEquipment.includes(eq.id);
+          const owned = inSlot || inStash;
+          const lv = state.inventory.equipmentLevels[eq.id] ?? 0;
+          const canAfford = state.diamonds >= eq.shopCost;
+          const statusBadge = inSlot
+            ? `<span class="badge tier4">장착 Lv.${lv}</span>`
+            : inStash
+              ? `<span class="badge epic">보관 Lv.${lv}</span>`
+              : `<span class="badge">미보유</span>`;
+
+          return `
+            <div class="shop-item-card">
+              <div>
+                <div class="stash-row-head">
+                  <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  ${statusBadge}
+                </div>
+                <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
+                <div class="desc-text" style="margin-top:6px">${eq.description}</div>
+              </div>
+              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'}>
+                ${owned ? `💎 ${eq.shopCost} 레벨업 (Lv.${lv + 1})` : `💎 ${eq.shopCost} 구매`}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      bodyHtml = `
+        <div class="shop-gacha-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (32종 중 1종 즉시 획득)</div>
+            <div class="desc-text" style="margin-top:4px;color:#e2e8f0">기본 영웅 장비 ${BASE_EQUIPMENT_LIST.length}종 중 1종을 즉시 획득합니다. <strong>이미 보유한 장비가 나오면 자동 레벨업(효과 +35%/Lv)</strong>됩니다!</div>
+          </div>
+          <button class="btn primary diamond-buy-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'}>
+            💎 ${boxCost} 뽑기
           </button>
         </div>
+        <div class="shop-family-filters">${filterChips}</div>
+        <div class="shop-grid">${equipmentCardsHtml}</div>
+        <div class="shop-fusion-hint">
+          <div class="desc-text" style="color:#fde68a">
+            ✨ <strong>특급 융합 장비(8종)는 상점 비매품</strong>입니다. 각 계열 기본 장비 4종을 모두 모은 뒤 <strong>보관함(Q)</strong>에서 특급 장비로 융합 제작할 수 있습니다.
+          </div>
+          <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합 이동</button>
+        </div>
       `;
-    }).join('');
-
-    const poolSummary = BASE_EQUIPMENT_LIST.map((e) => {
-      const owned =
-        state.inventory.equipmentSlots.includes(e.id) ||
-        state.inventory.stashEquipment.includes(e.id);
-      const lv = state.inventory.equipmentLevels[e.id];
-      return `${e.icon}${e.shortLabel}${owned && lv ? `(Lv.${lv})` : ''}`;
-    }).join(' · ');
+    }
 
     this.overlayModalEl.innerHTML = `
       <div class="overlay-modal">
         <div class="modal-top-bar">
-          <h2>🛒 전술 소모품 상점 (보유 골드: ${state.gold}G)</h2>
+          <h2>💎 다이아몬드 아이템 상점</h2>
           <div class="hud-group">
+            ${walletPillHtml}
             <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 열기</button>
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
         </div>
+        ${economyBarHtml}
         ${noticeHtml}
-        <h3 class="shop-section-title">⚡ 전장 소모품 구매 (${CONSUMABLE_LIST.length}종)</h3>
-        <div class="shop-grid">${consumablesHtml}</div>
-        <div class="shop-gacha-card">
-          <div>
-            <div style="font-size:14.5px;font-weight:900;color:#fde047">👑 영웅 장비 획득 & 레벨업 안내</div>
-            <div class="desc-text" style="margin-top:4px;color:#e2e8f0">영웅 패시브 장비(${BASE_EQUIPMENT_LIST.length}종)는 <strong>보스 처치(10n 웨이브)</strong> 또는 5웨이브 유물 보상으로 획득합니다. <strong>이미 보유한 장비를 다시 획득하면 자동으로 레벨업(레벨당 효과 +35%)</strong>됩니다!</div>
-            <div class="desc-text" style="margin-top:5px">드롭 목록: ${poolSummary}</div>
-          </div>
-        </div>
+        ${tabsHtml}
+        ${bodyHtml}
       </div>
     `;
   }
@@ -1643,7 +1831,9 @@ export class UIController {
             ? '영구 패시브 강화'
             : card.category === 'consumable'
               ? '전장 소모품 보급'
-              : '영웅 유물 지급';
+              : card.category === 'diamonds'
+                ? '다이아몬드 보급'
+                : '영웅 유물 지급';
         const rarityClass = card.rarity;
         return `
           <button class="reward-card ${rarityClass}" data-reward-card-id="${card.id}">
@@ -1960,12 +2150,12 @@ export class UIController {
         <div class="id-prompt-backdrop">
           <form class="id-prompt-card id-prompt-form">
             <h3>🪪 지휘관 ID 입력</h3>
-            <p class="id-prompt-desc">입력한 ID를 파일에 저장하여 현재 해금 스테이지와 최고 점수를 관리합니다.</p>
+            <p class="id-prompt-desc">입력한 ID를 파일에 저장하여 해금 스테이지·다이아몬드·최고 점수를 관리합니다.</p>
             <input
               id="player-id-input"
               type="text"
               maxlength="20"
-              placeholder="지휘관 ID 입력 (예: dragon, kim01)"
+              placeholder="지휘관 ID 입력 (예: dragon, 아빠)"
               value="${this.escapeHtml(this.idDraft)}"
               ${this.idPromptSubmitting ? 'disabled' : ''}
             />
@@ -1974,7 +2164,7 @@ export class UIController {
             <div class="id-prompt-actions">
               <button type="button" class="btn" data-action="cancel-id-prompt" ${this.idPromptSubmitting ? 'disabled' : ''}>취소</button>
               <button type="submit" class="btn primary" ${this.idPromptSubmitting ? 'disabled' : ''}>
-                ${this.idPromptSubmitting ? '불러오는 중...' : '⚔️ 확인 및 출격'}
+                ${this.idPromptSubmitting ? '불러오는 중...' : this.idPromptAutoStart ? '⚔️ 확인 및 출격' : '✅ ID 적용'}
               </button>
             </div>
           </form>
@@ -1987,11 +2177,18 @@ export class UIController {
         ? `${chosenMap.name} · ${chosen.title} ${chosen.name} · 무한모드${playerBadgeHtml}`
         : `STAGE ${state.stageIndex} / ${MAP_LIST.length} (${chosenMap.name}) · ${chosen.title} ${chosen.name} · 목표 200 WAVE${playerBadgeHtml}`;
 
+    const idSwitchLabel = state.playerId
+      ? `🪪 ${this.escapeHtml(state.playerId)} · ID 변경`
+      : '🪪 지휘관 ID 설정';
+
     this.heroModalEl.innerHTML = `
       <div class="hero-select-modal">
         <div class="modal-header hero-select-topbar">
           <h1>🏰 Castle Defence</h1>
-          <p>${modeSubtitle}</p>
+          <div class="hero-select-topbar-right">
+            <p>${modeSubtitle}</p>
+            <button type="button" class="btn sm id-switch-btn" data-action="open-id-prompt">${idSwitchLabel}</button>
+          </div>
         </div>
         <div class="lobby-dual-layout">
           <div class="lobby-hero-pane">
@@ -2112,6 +2309,11 @@ export class UIController {
         ? `<div class="stat-box stat-box-full"><span>💎 클리어 보상 다이아몬드</span><strong style="color:#7dd3fc">+${state.lastClearDiamonds.toLocaleString()} 💎 (보유 ${state.diamonds.toLocaleString()} 💎)</strong></div>`
         : '';
 
+    const sessionDiamondsHtml =
+      state.sessionDiamondsEarned > 0
+        ? `<div class="stat-box stat-box-full"><span>💎 이번 전투 획득 다이아몬드</span><strong style="color:#38bdf8">+${state.sessionDiamondsEarned.toLocaleString()} 💎 · 보유 ${state.diamonds.toLocaleString()} 💎</strong></div>`
+        : '';
+
     this.gameOverModalEl.innerHTML = `
       <div class="gameover-modal ${isVictory ? 'victory' : ''}">
         <div class="gameover-header">
@@ -2125,6 +2327,7 @@ export class UIController {
           <div class="stat-box"><span>총 처치 수</span><strong>${state.totalKills.toLocaleString()}</strong></div>
           <div class="stat-box stat-box-highlight"><span>최종 점수</span><strong>${state.score.toLocaleString()}</strong></div>
           ${clearDiamondsHtml}
+          ${sessionDiamondsHtml}
           ${playerHighHtml}
         </div>
         ${recordSectionHtml}
