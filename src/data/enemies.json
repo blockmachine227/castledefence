@@ -587,7 +587,7 @@
     "attackInterval": 1.2,
     "attackRange": 150,
     "damageType": "magic",
-    "armor": 0.1,
+    "armor": 1,
     "magicResist": 0.55,
     "isFlying": false,
     "goldReward": 32,

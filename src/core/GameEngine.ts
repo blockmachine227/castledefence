@@ -9363,6 +9363,17 @@ export class GameEngine {
   ): void {
     if (enemy.hp <= 0) return;
 
+    if (enemy.configId === 'banshee' && damageType !== 'magic') {
+      if (enemy.hitFlashTimer <= 0) {
+        enemy.hitFlashTimer = 0.25;
+        this.spawnFloatingText('👻 물리 면역', { x: enemy.position.x, y: enemy.position.y - 14 }, '#94a3b8', {
+          fontSize: 11,
+          vy: -18,
+        });
+      }
+      return;
+    }
+
     const isCrit = opts?.isCrit ?? false;
     const armorPen = opts?.armorPen ?? 0;
 

@@ -1311,6 +1311,7 @@ export class UIController {
           <div class="selected-stat-pill"><span>마법저항</span><strong>${Math.round(enemy.magicResist * 100)}%</strong></div>
         </div>
         ${statusHtml}
+        ${enemy.configId === 'banshee' ? '<div class="desc-text" style="color:#67e8f9;font-weight:700">👻 특수 특성: 마법 공격에만 피해를 입습니다</div>' : ''}
         <div class="selected-tower-footer">
           <span style="color:#fde047">처치 보상 +${enemy.goldReward}G</span>
           <span style="color:#fca5a5">라이프 피해 -${enemy.livesCost}</span>
