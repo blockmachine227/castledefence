@@ -5615,15 +5615,32 @@ export class GameEngine {
   // ==================== INPUT RESOLUTION ====================
 
   setHoverPosition(worldPos: Vec2 | null): void {
-    this.state.hoveredWorldPos = worldPos;
-    if (!worldPos) {
+    if (
+      !worldPos ||
+      (this.state.phase !== 'playing' && this.state.phase !== 'paused') ||
+      this.state.activeOverlay !== 'none'
+    ) {
+      this.state.hoveredWorldPos = null;
       this.state.hoveredNodeId = null;
       return;
     }
-    const hitNode = this.state.map.buildNodes.find(
-      (n) => dist(n.position, worldPos) <= 28,
-    );
-    this.state.hoveredNodeId = hitNode ? hitNode.id : null;
+    this.state.hoveredWorldPos = worldPos;
+    if (this.state.interactionMode.type !== 'default') {
+      this.state.hoveredNodeId = null;
+      return;
+    }
+    let hitId: string | null = null;
+    const nodes = this.state.map.buildNodes;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const dx = n.position.x - worldPos.x;
+      const dy = n.position.y - worldPos.y;
+      if (dx * dx + dy * dy <= 784) {
+        hitId = n.id;
+        break;
+      }
+    }
+    this.state.hoveredNodeId = hitId;
   }
 
   handleMapClick(worldPos: Vec2, button: 'left' | 'right'): void {

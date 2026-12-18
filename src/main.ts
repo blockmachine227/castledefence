@@ -84,30 +84,48 @@ engine.subscribe((state) => {
   ui.sync(state);
 });
 
+// Canvas rect cache & per-frame mousemove throttling (prevents forced layout thrashing on mousemove)
+let cachedCanvasRect: { left: number; top: number; width: number; height: number } | null = null;
+const refreshCanvasRect = () => {
+  const r = canvas.getBoundingClientRect();
+  if (r.width > 0 && r.height > 0) {
+    cachedCanvasRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+  }
+};
+refreshCanvasRect();
+window.addEventListener('resize', refreshCanvasRect, { passive: true });
+window.addEventListener('scroll', refreshCanvasRect, { passive: true });
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(refreshCanvasRect);
+  ro.observe(canvas);
+}
+
+let pendingMouseClient: { x: number; y: number } | null = null;
+
 // Canvas pointer events
-canvas.addEventListener('mousemove', (e) => {
-  const pos = CanvasRenderer.screenToWorld(
-    canvas,
-    e.clientX,
-    e.clientY,
-    MAP_CONFIG.width,
-    MAP_CONFIG.height,
-  );
-  engine.setHoverPosition(pos);
-});
+canvas.addEventListener(
+  'mousemove',
+  (e) => {
+    pendingMouseClient = { x: e.clientX, y: e.clientY };
+  },
+  { passive: true },
+);
 
 canvas.addEventListener('mouseleave', () => {
+  pendingMouseClient = null;
   engine.setHoverPosition(null);
 });
 
 canvas.addEventListener('click', (e) => {
   sound.unlock();
+  refreshCanvasRect();
   const pos = CanvasRenderer.screenToWorld(
     canvas,
     e.clientX,
     e.clientY,
     MAP_CONFIG.width,
     MAP_CONFIG.height,
+    cachedCanvasRect,
   );
   engine.handleMapClick(pos, 'left');
 });
@@ -115,12 +133,14 @@ canvas.addEventListener('click', (e) => {
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   sound.unlock();
+  refreshCanvasRect();
   const pos = CanvasRenderer.screenToWorld(
     canvas,
     e.clientX,
     e.clientY,
     MAP_CONFIG.width,
     MAP_CONFIG.height,
+    cachedCanvasRect,
   );
   engine.handleMapClick(pos, 'right');
 });
@@ -176,6 +196,20 @@ let lastTime = performance.now();
 function loop(now: number): void {
   const realDt = (now - lastTime) / 1000;
   lastTime = now;
+
+  if (pendingMouseClient) {
+    if (!cachedCanvasRect) refreshCanvasRect();
+    const pos = CanvasRenderer.screenToWorld(
+      canvas,
+      pendingMouseClient.x,
+      pendingMouseClient.y,
+      MAP_CONFIG.width,
+      MAP_CONFIG.height,
+      cachedCanvasRect,
+    );
+    pendingMouseClient = null;
+    engine.setHoverPosition(pos);
+  }
 
   engine.update(realDt);
   const state = engine.getState();

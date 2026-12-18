@@ -6595,8 +6595,11 @@ export class CanvasRenderer {
     clientY: number,
     logicalWidth: number,
     logicalHeight: number,
+    cachedRect?: { left: number; top: number; width: number; height: number } | null,
   ): Vec2 {
-    const rect = canvas.getBoundingClientRect();
+    const rect = cachedRect && cachedRect.width > 0 && cachedRect.height > 0
+      ? cachedRect
+      : canvas.getBoundingClientRect();
     return {
       x: ((clientX - rect.left) / rect.width) * logicalWidth,
       y: ((clientY - rect.top) / rect.height) * logicalHeight,
