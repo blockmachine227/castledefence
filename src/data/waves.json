@@ -142,16 +142,6 @@
       "description": "무작위 영웅 장비 1종을 즉시 획득합니다. (이미 보유한 장비 획득 시 자동 레벨업!)",
       "category": "random_equipment",
       "rarity": "epic"
-    },
-    {
-      "id": "card_diamond_chest",
-      "title": "왕실 다이아 보석함",
-      "icon": "💎",
-      "description": "다이아몬드 50 ~ 200개를 무작위로 즉시 획득합니다. (아이디별 영구 저장)",
-      "category": "diamonds",
-      "rarity": "rare",
-      "minDiamonds": 50,
-      "maxDiamonds": 200
     }
   ]
 }
