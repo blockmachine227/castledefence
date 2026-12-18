@@ -121,6 +121,7 @@ export interface HeroInstance {
   terrakBoulderSkillDmgMult?: number;
   autoSkillTimer: number;
   autoSkillNextSlot: HeroSkillSlot;
+  autoCastSlots: [boolean, boolean, boolean];
   statusEffects: ActiveStatusEffect[];
   equippedItemIds: [string | null, string | null, string | null, string | null];
 }

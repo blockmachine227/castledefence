@@ -820,8 +820,9 @@ export class GameEngine {
       terrakBonusDamage: 0,
       terrakBonusSkillPct: 0,
       terrakWallTimer: 0,
-      autoSkillTimer: cfg.passive.values.autoCastInterval ?? 20,
+      autoSkillTimer: 0,
       autoSkillNextSlot: 1,
+      autoCastSlots: [false, false, false],
       statusEffects: [],
       equippedItemIds: [null, null, null, null],
     };
@@ -2757,6 +2758,27 @@ export class GameEngine {
     } else {
       this.selectHero();
     }
+  }
+
+  toggleHeroSkillAutoCast(skillSlot: HeroSkillSlot): boolean {
+    const hero = this.state.hero;
+    if (!hero) return false;
+    if (!isHeroSkillUnlocked(hero.level, skillSlot)) {
+      const reqLv = getHeroSkillUnlockLevel(skillSlot);
+      this.spawnFloatingText(`🔒 ${reqLv}레벨에 해금됩니다!`, hero.position, '#fca5a5');
+      return false;
+    }
+    const idx = skillSlot - 1;
+    const next = !hero.autoCastSlots[idx];
+    hero.autoCastSlots[idx] = next;
+    const sk = HERO_MAP[hero.configId].skills[idx];
+    this.spawnFloatingText(
+      next ? `⚡ ${sk.name} 자동시전 ON` : `⏸ ${sk.name} 자동시전 OFF`,
+      hero.position,
+      next ? '#fde047' : '#94a3b8',
+    );
+    this.emit();
+    return next;
   }
 
   activateHeroSkill(skillSlot: HeroSkillSlot): boolean {
@@ -6321,47 +6343,41 @@ export class GameEngine {
       }
     }
 
-    // All Heroes Auto-Cast: automatically casts a ready skill every 20s on enemies in range!
+    // Optional Per-Skill Auto-Cast (toggled via right-click, no timer restriction)
     if (this.state.wave.battleStarted && !(hero.configId === 'terrak' && hero.terrakWallTimer > 0)) {
-      const intervalSec = cfg.passive.values.autoCastInterval ?? 20;
-      hero.autoSkillTimer = Math.max(0, hero.autoSkillTimer - dt);
-      if (hero.autoSkillTimer <= 0) {
-        const order: HeroSkillSlot[] = [
-          hero.autoSkillNextSlot,
-          (((hero.autoSkillNextSlot) % 3) + 1) as HeroSkillSlot,
-          (((hero.autoSkillNextSlot + 1) % 3) + 1) as HeroSkillSlot,
-        ];
-        for (const slot of order) {
-          if (!isHeroSkillUnlocked(hero.level, slot)) continue;
-          if (hero.skillCooldowns[slot - 1] > 0) continue;
-          const sk = cfg.skills[slot - 1];
-          const autoManaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
-          if (hero.mp < autoManaCost) continue;
-          // Terrak's Last Bastion is manual-only (never auto-cast)
-          if (sk.id === 'last_bastion') continue;
-          const domain =
-            sk.id === 'unyielding_shout' ||
-            (hero.configId === 'vulcan' && sk.id !== 'supernova_burst')
-              ? 'ground'
-              : 'both';
-          const autoRange =
-            sk.id === 'arcane_boulder' ||
-            sk.id === 'mjolnir_throw' ||
-            sk.id === 'bifrost_tempest' ||
-            sk.id === 'reaper_charge'
-              ? sk.range
-              : Math.min(sk.range, cfg.stats.attackRange);
-          const autoTarget =
-            findBestTarget(hero.position, autoRange, domain, this.state.enemies) ??
-            (hero.engagedEnemyIds.length > 0
-              ? this.state.enemies.find((e) => e.id === hero.engagedEnemyIds[0] && e.hp > 0) ?? null
-              : null);
-          if (!autoTarget) continue;
-          if (this.executeHeroSkill(slot, { ...autoTarget.position }, true)) {
-            hero.autoSkillTimer = intervalSec;
-            hero.autoSkillNextSlot = ((slot % 3) + 1) as HeroSkillSlot;
-            break;
-          }
+      const order: HeroSkillSlot[] = [
+        hero.autoSkillNextSlot,
+        (((hero.autoSkillNextSlot) % 3) + 1) as HeroSkillSlot,
+        (((hero.autoSkillNextSlot + 1) % 3) + 1) as HeroSkillSlot,
+      ];
+      for (const slot of order) {
+        if (!hero.autoCastSlots[slot - 1]) continue;
+        if (!isHeroSkillUnlocked(hero.level, slot)) continue;
+        if (hero.skillCooldowns[slot - 1] > 0) continue;
+        const sk = cfg.skills[slot - 1];
+        const autoManaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
+        if (hero.mp < autoManaCost) continue;
+        const domain =
+          sk.id === 'unyielding_shout' ||
+          (hero.configId === 'vulcan' && sk.id !== 'supernova_burst')
+            ? 'ground'
+            : 'both';
+        const autoRange =
+          sk.id === 'arcane_boulder' ||
+          sk.id === 'mjolnir_throw' ||
+          sk.id === 'bifrost_tempest' ||
+          sk.id === 'reaper_charge'
+            ? sk.range
+            : Math.min(sk.range, cfg.stats.attackRange);
+        const autoTarget =
+          findBestTarget(hero.position, autoRange, domain, this.state.enemies) ??
+          (hero.engagedEnemyIds.length > 0
+            ? this.state.enemies.find((e) => e.id === hero.engagedEnemyIds[0] && e.hp > 0) ?? null
+            : null);
+        if (!autoTarget) continue;
+        if (this.executeHeroSkill(slot, { ...autoTarget.position }, true)) {
+          hero.autoSkillNextSlot = ((slot % 3) + 1) as HeroSkillSlot;
+          break;
         }
       }
     }

@@ -204,6 +204,13 @@ export class UIController {
       }
     });
 
+    this.bottomHudEl.addEventListener('contextmenu', (e) => {
+      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action="cast-hero-skill"]');
+      if (!target) return;
+      e.preventDefault();
+      this.engine.toggleHeroSkillAutoCast(Number(target.dataset.skillSlot) as HeroSkillSlot);
+    });
+
     // Side panel clicks
     this.sidePanelEl.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -522,7 +529,7 @@ export class UIController {
       : '';
     const heroRespawnBucket = state.hero ? Math.ceil(state.hero.respawnTimer) : 0;
     const skillCdSig = state.hero
-      ? `${Math.ceil(state.hero.skillCooldowns[0])}:${Math.ceil(state.hero.skillCooldowns[1])}:${Math.ceil(state.hero.skillCooldowns[2])}:${Math.ceil(state.hero.bladeDanceTimer)}:${Math.ceil(state.hero.damageReductionTimer)}:${Math.ceil(state.hero.berserkerTimer * 5)}:${Math.floor(state.hero.compassCharge / 10)}:${state.hero.tyrantStacks}:${state.hero.rewindUsedThisWave ? 1 : 0}:${state.hero.eclipseDarkForm ? 1 : 0}:${state.hero.adaptiveResistType ?? ''}:${state.hero.terrakBonusDamage}:${Math.round(state.hero.terrakBonusSkillPct * 100)}:${Math.ceil(state.hero.terrakWallTimer * 5)}`
+      ? `${Math.ceil(state.hero.skillCooldowns[0])}:${Math.ceil(state.hero.skillCooldowns[1])}:${Math.ceil(state.hero.skillCooldowns[2])}:${state.hero.autoCastSlots.map((v) => (v ? 1 : 0)).join('')}:${Math.ceil(state.hero.bladeDanceTimer)}:${Math.ceil(state.hero.damageReductionTimer)}:${Math.ceil(state.hero.berserkerTimer * 5)}:${Math.floor(state.hero.compassCharge / 10)}:${state.hero.tyrantStacks}:${state.hero.rewindUsedThisWave ? 1 : 0}:${state.hero.eclipseDarkForm ? 1 : 0}:${state.hero.adaptiveResistType ?? ''}:${state.hero.terrakBonusDamage}:${Math.round(state.hero.terrakBonusSkillPct * 100)}:${Math.ceil(state.hero.terrakWallTimer * 5)}`
       : '';
     const countdownBucket = `${Math.ceil(state.wave.lanes.north.countdown)}:${Math.ceil(state.wave.lanes.south.countdown)}`;
     const hornBucket = Math.ceil(state.modifiers.goldenHornTimer * 5); // 0.2s ticks
@@ -846,17 +853,18 @@ export class UIController {
               const effectiveCd = Math.max(1, Math.round(sk.cooldown * computed.skillCooldownMult));
               const manaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
               const noMana = unlocked && hero.mp < manaCost;
-              const disabled = !unlocked || cd > 0 || noMana || !hero.isAlive;
+              const onCooldown = unlocked && (cd > 0 || noMana || !hero.isAlive);
+              const isAutoCast = unlocked && Boolean(hero.autoCastSlots?.[idx]);
               const isTargeting =
                 unlocked &&
                 !noMana &&
                 state.interactionMode.type === 'cast_skill' &&
                 state.interactionMode.skillSlot === slotNum;
               const titleText = unlocked
-                ? `[${hotkey}] ${sk.name} (마나 ${manaCost} · CD ${effectiveCd}s): ${sk.description}`
+                ? `[${hotkey}] ${sk.name} (마나 ${manaCost} · CD ${effectiveCd}s) | 좌클릭: 시전 · 우클릭: 자동시전 ${isAutoCast ? 'ON (해제)' : 'OFF (활성화)'} — ${sk.description}`
                 : `[잠금 · Lv.${unlockLv} 해금] ${sk.name}: ${sk.description}`;
               return `
-                <button class="hero-skill-btn ${isTargeting ? 'targeting' : ''} ${unlocked ? (noMana ? 'no-mana' : '') : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${disabled ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
+                <button class="hero-skill-btn ${isAutoCast ? 'auto-cast' : ''} ${isTargeting ? 'targeting' : ''} ${unlocked ? `${noMana ? 'no-mana ' : ''}${onCooldown ? 'on-cooldown' : ''}` : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${!unlocked ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
                   <span class="hotkey-badge">${hotkey}</span>
                   <span class="charge-badge" style="background:${unlocked ? (noMana ? '#1e293b' : '#1d4ed8') : '#334155'}">${unlocked ? `💧${manaCost}` : `Lv.${unlockLv}`}</span>
                   <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
