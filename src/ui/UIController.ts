@@ -1654,18 +1654,16 @@ export class UIController {
       <div class="shop-economy-bar">
         <div class="shop-eco-row">
           <div class="shop-eco-session">
-            <span>이번 판 획득 <strong style="color:#38bdf8">+💎 ${state.sessionDiamondsEarned.toLocaleString()}</strong></span>
+            <span>획득 <strong style="color:#38bdf8">+💎 ${state.sessionDiamondsEarned.toLocaleString()}</strong></span>
             <span>·</span>
             <span>소비 <strong style="color:#f472b6">-💎 ${state.sessionDiamondsSpent.toLocaleString()}</strong></span>
+            <span class="shop-eco-policy">· 💎 다이아 전용 (골드는 타워 전용)</span>
           </div>
           <div class="shop-eco-chips">
-            <span class="shop-eco-chip">👹 보스 처치 50~200💎</span>
+            <span class="shop-eco-chip">👹 보스 50~200💎</span>
             <span class="shop-eco-chip">🏆 5W 보상 50~200💎</span>
-            <span class="shop-eco-chip">🏰 200W 클리어 ~200💎</span>
+            <span class="shop-eco-chip">🏰 200W ~200💎</span>
           </div>
-        </div>
-        <div class="desc-text" style="color:#bae6fd">
-          모든 상점 아이템은 <strong>다이아몬드(💎)로만 구매</strong>할 수 있습니다. 골드(G)는 타워 건설·강화 전용입니다.
         </div>
       </div>
     `;
@@ -1691,32 +1689,32 @@ export class UIController {
           .reduce((sum, s) => sum + s.charges, 0);
         const ownedLabel =
           equippedQty > 0 && ownedStash > 0
-            ? `장착 ${equippedQty} · 보관 ${ownedStash}`
+            ? `장착${equippedQty}·보관${ownedStash}`
             : equippedQty > 0
-              ? `장착 ${equippedQty}개`
+              ? `장착 ${equippedQty}`
               : ownedStash > 0
-                ? `보관 ${ownedStash}개`
-                : '미보유';
-        const modeLabel = cfg.targetMode === 'instant' ? '⚡ 즉시 발동' : '🎯 위치 지정';
+                ? `보관 ${ownedStash}`
+                : '0';
+        const modeLabel = cfg.targetMode === 'instant' ? '⚡즉시' : '🎯지정';
         return `
           <div class="shop-item-card">
-            <div>
+            <div class="shop-item-info">
               <div class="stash-row-head">
-                <span style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
+                <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
                 <span class="badge ${equippedQty + ownedStash > 0 ? 'rare' : ''}">${ownedLabel}</span>
               </div>
               <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s</div>
-              <div class="desc-text" style="margin-top:6px">${cfg.description}</div>
+              <div class="desc-text shop-item-desc">${cfg.description}</div>
             </div>
-            <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'}>
-              💎 ${cfg.shopCost} 구매
+            <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'} title="💎 ${cfg.shopCost} 구매">
+              <span>💎 ${cfg.shopCost}</span>
+              <span class="buy-sub">구매</span>
             </button>
           </div>
         `;
       }).join('');
 
       bodyHtml = `
-        <h3 class="shop-section-title">⚡ 전술 소모품 구매 — 구매 즉시 퀵슬롯(5/6/7) 충전 또는 보관함 이동</h3>
         <div class="shop-grid">${consumablesHtml}</div>
       `;
     } else {
@@ -1753,23 +1751,24 @@ export class UIController {
           const lv = state.inventory.equipmentLevels[eq.id] ?? 0;
           const canAfford = state.diamonds >= eq.shopCost;
           const statusBadge = inSlot
-            ? `<span class="badge tier4">장착 Lv.${lv}</span>`
+            ? `<span class="badge tier4">Lv.${lv}</span>`
             : inStash
-              ? `<span class="badge epic">보관 Lv.${lv}</span>`
-              : `<span class="badge">미보유</span>`;
+              ? `<span class="badge epic">보관${lv}</span>`
+              : '';
 
           return `
-            <div class="shop-item-card">
-              <div>
+            <div class="shop-item-card compact-equip">
+              <div class="shop-item-info">
                 <div class="stash-row-head">
-                  <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
                   ${statusBadge}
                 </div>
                 <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
-                <div class="desc-text" style="margin-top:6px">${eq.description}</div>
+                <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
-              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'}>
-                ${owned ? `💎 ${eq.shopCost} 레벨업 (Lv.${lv + 1})` : `💎 ${eq.shopCost} 구매`}
+              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="${owned ? `💎 ${eq.shopCost} 레벨업 (Lv.${lv + 1})` : `💎 ${eq.shopCost} 구매`}">
+                <span>💎 ${eq.shopCost}</span>
+                <span class="buy-sub">${owned ? `Lv.${lv + 1}` : '구매'}</span>
               </button>
             </div>
           `;
@@ -1779,31 +1778,31 @@ export class UIController {
       bodyHtml = `
         <div class="shop-gacha-card">
           <div>
-            <div style="font-size:14.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (32종 중 1종 즉시 획득)</div>
-            <div class="desc-text" style="margin-top:4px;color:#e2e8f0">기본 영웅 장비 ${BASE_EQUIPMENT_LIST.length}종 중 1종을 즉시 획득합니다. <strong>이미 보유한 장비가 나오면 자동 레벨업(효과 +35%/Lv)</strong>됩니다!</div>
+            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 중복 시 +35% 레벨업)</div>
           </div>
           <button class="btn primary diamond-buy-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'}>
-            💎 ${boxCost} 뽑기
+            <span>💎 ${boxCost}</span>
+            <span class="buy-sub">뽑기</span>
           </button>
         </div>
         <div class="shop-family-filters">${filterChips}</div>
-        <div class="shop-grid">${equipmentCardsHtml}</div>
+        <div class="shop-grid shop-grid-equip">${equipmentCardsHtml}</div>
         <div class="shop-fusion-hint">
           <div class="desc-text" style="color:#fde68a">
-            ✨ <strong>특급 융합 장비(8종)는 상점 비매품</strong>입니다. 각 계열 기본 장비 4종을 모두 모은 뒤 <strong>보관함(Q)</strong>에서 특급 장비로 융합 제작할 수 있습니다.
+            ✨ <strong>특급 융합 장비(8종)는 상점 비매품</strong>입니다. 계열별 4종 수집 후 <strong>보관함(Q)</strong>에서 융합할 수 있습니다.
           </div>
-          <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합 이동</button>
+          <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합</button>
         </div>
       `;
     }
 
     this.overlayModalEl.innerHTML = `
-      <div class="overlay-modal">
+      <div class="overlay-modal shop-modal">
         <div class="modal-top-bar">
           <h2>💎 다이아몬드 아이템 상점</h2>
           <div class="hud-group">
             ${walletPillHtml}
-            <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 열기</button>
+            <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함</button>
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
         </div>
