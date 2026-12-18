@@ -135,30 +135,37 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   sound.unlock();
-  if (e.key === ' ') {
+  if (e.key === ' ' || e.code === 'Space') {
+    if (e.repeat) return;
     e.preventDefault();
     engine.togglePause();
   } else if (e.key === 'Escape') {
     engine.clearSelection();
-  } else if (e.key === '1') {
+  } else if (e.key === '1' || e.code === 'Digit1') {
+    if (e.repeat) return;
     engine.toggleHeroSelection();
-  } else if (e.key === '2') {
+  } else if (e.key === '2' || e.code === 'Digit2') {
     engine.activateHeroSkill(1);
-  } else if (e.key === '3') {
+  } else if (e.key === '3' || e.code === 'Digit3') {
     engine.activateHeroSkill(2);
-  } else if (e.key === '4') {
+  } else if (e.key === '4' || e.code === 'Digit4') {
     engine.activateHeroSkill(3);
-  } else if (e.key === '5') {
+  } else if (e.key === '5' || e.code === 'Digit5') {
     engine.activateQuickSlot(0);
-  } else if (e.key === '6') {
+  } else if (e.key === '6' || e.code === 'Digit6') {
     engine.activateQuickSlot(1);
-  } else if (e.key === '7') {
+  } else if (e.key === '7' || e.code === 'Digit7') {
     engine.activateQuickSlot(2);
-  } else if (e.key.toLowerCase() === 'q') {
+  } else if (e.code === 'KeyQ' || e.key.toLowerCase() === 'q' || e.key === 'ㅂ') {
+    if (e.repeat) return;
+    e.preventDefault();
     engine.openOverlay('inventory');
-  } else if (e.key.toLowerCase() === 'w') {
+  } else if (e.code === 'KeyW' || e.key.toLowerCase() === 'w' || e.key === 'ㅈ') {
+    if (e.repeat) return;
+    e.preventDefault();
     engine.openOverlay('shop');
-  } else if (e.key.toLowerCase() === 'm') {
+  } else if (e.code === 'KeyM' || e.key.toLowerCase() === 'm' || e.key === 'ㅡ') {
+    if (e.repeat) return;
     sound.toggleMute();
     ui.sync(engine.getState(), true);
   }
