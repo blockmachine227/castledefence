@@ -9449,17 +9449,6 @@ export class GameEngine {
     this.state.wave.killedInWave += 1;
     this.state.score += goldGain * 10;
 
-    if (enemy.archetype === 'boss') {
-      const bossDiamonds = 50 + Math.floor(Math.random() * 151);
-      this.grantDiamonds(bossDiamonds);
-      this.spawnFloatingText(
-        `💎 +${bossDiamonds} 다이아몬드!`,
-        { x: enemy.position.x, y: enemy.position.y - 26 },
-        '#38bdf8',
-        { fontSize: 15, scalePop: true },
-      );
-    }
-
     // 🦠 Parasitic Carapace: when a spore-infected enemy dies, spread spores to 2 nearby enemies & heal Hero 3% max HP!
     if (enemy.statusEffects.some((s) => s.type === 'spore')) {
       const spreadTargets = this.state.enemies
@@ -9532,9 +9521,21 @@ export class GameEngine {
     if (enemy.archetype === 'boss') {
       this.triggerHitStop(0.08);
       this.triggerScreenShake(14, 0.5, 0.035, enemy.position);
-      // Boss Kill Guaranteed Equipment Loot Drop (Duplicate = Auto Item Level-Up!)
-      const rolledEquip = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
-      this.grantEquipmentItem(rolledEquip.id, enemy.position, '보스 처치 전리품');
+      // Boss Kill Loot Roll: Equipment OR Diamonds (50~200)
+      if (Math.random() < 0.5) {
+        const rolledEquip = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
+        this.grantEquipmentItem(rolledEquip.id, enemy.position, '보스 처치 전리품');
+      } else {
+        const bossDiamonds = 50 + Math.floor(Math.random() * 151);
+        this.grantDiamonds(bossDiamonds);
+        this.spawnFloatingText(
+          `💎 보스 전리품! +${bossDiamonds} 다이아몬드`,
+          { x: enemy.position.x, y: enemy.position.y - 26 },
+          '#38bdf8',
+          { fontSize: 15, scalePop: true },
+        );
+        this.emitSound('reward');
+      }
     } else if (enemy.archetype === 'rusher') {
       this.spawnVisualEffect({
         kind: 'explosion',

@@ -1,6 +1,6 @@
 {
   "shop": {
-    "randomEquipmentBoxCost": 120
+    "randomEquipmentBoxCost": 240
   },
   "consumables": [
     {
@@ -221,7 +221,7 @@
       "shortLabel": "광전사 도끼",
       "icon": "🪓",
       "description": "영웅 공격력 +22%, 공격 속도 +12%.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#f97316",
       "family": "attack",
       "bonuses": {
@@ -236,7 +236,7 @@
       "shortLabel": "암살 비수",
       "icon": "🗡️",
       "description": "영웅 공격력 +24%, 공격 속도 +14%, 치명타 확률 +20% (2배 피해).",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#fb7185",
       "family": "attack",
       "bonuses": {
@@ -252,7 +252,7 @@
       "shortLabel": "거인 건틀릿",
       "icon": "🥊",
       "description": "영웅 공격력 +30%, 최대 체력 +25%, 물리 방어 +8%.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#d97706",
       "family": "attack",
       "bonuses": {
@@ -268,7 +268,7 @@
       "shortLabel": "쌍검 부적",
       "icon": "⚔️",
       "description": "영웅 공격력 +26%, 3회 기본 공격마다 방어력을 무시하는 일섬 추가 타격(공격력의 0.75배 고정 피해).",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#f87171",
       "family": "attack",
       "bonuses": {
@@ -299,7 +299,7 @@
       "shortLabel": "수호자 흉갑",
       "icon": "🛡️",
       "description": "영웅 최대 체력 +35%, 물리 방어력 +12%, 초당 체력 재생 +10.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
@@ -315,7 +315,7 @@
       "shortLabel": "룬 망토",
       "icon": "🧥",
       "description": "최대 체력 +30%, 물리 방어 +10%, 마법 저항 +25%, 초당 재생 +10.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#818cf8",
       "family": "defense",
       "bonuses": {
@@ -332,7 +332,7 @@
       "shortLabel": "철벽 갑주",
       "icon": "🛡️",
       "description": "최대 체력 +25%, 물리 방어 +14%, 체력이 45% 이하일 때 받는 모든 피해 25% 감소 및 비전투 회복 2배.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
@@ -347,7 +347,7 @@
       "shortLabel": "일식의 흉갑",
       "icon": "🌓",
       "description": "최대 체력 +30%, 체력 50% 이상 시 공격력 +35%, 체력 50% 미만 시 방어력 +50% 및 초당 재생 +30.",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#f59e0b",
       "family": "defense",
       "bonuses": {
@@ -378,7 +378,7 @@
       "shortLabel": "마력 성배",
       "icon": "🏺",
       "description": "영웅 최대 마나 +35%, 마나 재생 +4/s, 스킬 피해량 +15% 증가.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -394,7 +394,7 @@
       "shortLabel": "마나 반지",
       "icon": "💍",
       "description": "영웅 최대 마나 +60, 마나 재생 +6/s, 스킬 마나 소모량 18% 감소, 스킬 쿨타임 10% 감소.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#60a5fa",
       "family": "arcane",
       "bonuses": {
@@ -411,7 +411,7 @@
       "shortLabel": "천공 마나석",
       "icon": "💠",
       "description": "영웅 최대 마나 +130, 마나 재생 +9/s, 스킬 피해량 +18% 증가.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -427,7 +427,7 @@
       "shortLabel": "대마법사 오브",
       "icon": "🔮",
       "description": "영웅 최대 마나 +160, 마나 재생 +11/s, 스킬 쿨타임 22% 감소, 스킬 데미지 +28%.",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#c084fc",
       "family": "arcane",
       "bonuses": {
@@ -462,7 +462,7 @@
       "shortLabel": "흡혈 송곳니",
       "icon": "🦇",
       "description": "영웅 공격력 +18%, 공격 피해의 22%만큼 생명력 흡수.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#f43f5e",
       "family": "vitality",
       "bonuses": {
@@ -477,7 +477,7 @@
       "shortLabel": "불사조 목걸이",
       "icon": "🔥",
       "description": "최대 체력 +22%, 초당 체력 재생 +28, 스킬 데미지 +20%, 마법 저항 +15%.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#ef4444",
       "family": "vitality",
       "bonuses": {
@@ -494,7 +494,7 @@
       "shortLabel": "기생 포자",
       "icon": "🦠",
       "description": "최대 체력 +20%, 피격 적에게 '포자' 감염. 감염 적 사망 시 주변 2명 전이 + 영웅 체력 3% 회복.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#84cc16",
       "family": "vitality",
       "bonuses": {
@@ -508,7 +508,7 @@
       "shortLabel": "영혼 낫",
       "icon": "💀",
       "description": "공격력 +20%, 3회 기본 공격마다 체력 +40 회복 + 반경 115 광역 영혼 파동(0.85배 마법 피해).",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#a855f7",
       "family": "vitality",
       "bonuses": {
@@ -540,7 +540,7 @@
       "shortLabel": "불꽃 망토",
       "icon": "🔥",
       "description": "마법 저항 +12%, 전투 중 반경 120 내 모든 지상 적에게 초당 5 지속 마법 화염 피해.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {
@@ -554,7 +554,7 @@
       "shortLabel": "천둥 흉갑",
       "icon": "⚡",
       "description": "최대 체력 +15%, 피격 시 공격자에게 영웅 공격력의 28% 마법 반격 피해 + 2초간 이동속도 25% 둔화.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#38bdf8",
       "family": "elemental",
       "bonuses": {
@@ -568,7 +568,7 @@
       "shortLabel": "대지 건틀릿",
       "icon": "🪨",
       "description": "공격력 +18%, 3회 기본 공격마다 반경 100 내 지상 적에게 1.35배 물리 대지 충격파 + 0.7초 기절.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#c084fc",
       "family": "elemental",
       "bonuses": {
@@ -582,7 +582,7 @@
       "shortLabel": "마력 심장",
       "icon": "🌺",
       "description": "스킬 피해 +20%, 스킬 사용 시 최대 체력 9% 즉시 회복 + 반경 120 내 적 마법 저항 2.5초간 20% 감소.",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#e879f9",
       "family": "elemental",
       "bonuses": {
@@ -613,7 +613,7 @@
       "shortLabel": "바람 장화",
       "icon": "🪽",
       "description": "영웅 이동 속도 +38%, 공격 속도 +20%, 스킬 쿨타임 10% 감소.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#38bdf8",
       "family": "precision",
       "bonuses": {
@@ -629,7 +629,7 @@
       "shortLabel": "방랑자 나침반",
       "icon": "🧭",
       "description": "이동 속도 +20%, 이동 거리 비례 에너지 충전 (100% 충전 시 다음 첫 공격이 방어 무시 2.5배 돌진 일격).",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#38bdf8",
       "family": "precision",
       "bonuses": {
@@ -643,7 +643,7 @@
       "shortLabel": "매의 눈",
       "icon": "🎯",
       "description": "치명타 확률 +15%, 4회 기본 공격마다 1.85배 치명타 피해 + 2초간 적 이동속도 35% 둔화.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#4ade80",
       "family": "precision",
       "bonuses": {
@@ -657,7 +657,7 @@
       "shortLabel": "굴절 프리즘",
       "icon": "🪞",
       "description": "공격 속도 +18%, 원거리 평타 및 투사체가 가장 가까운 다른 적에게 최대 3회 도탄됩니다 (튕길 때마다 피해 15% 감소).",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#67e8f9",
       "family": "precision",
       "bonuses": {
@@ -688,7 +688,7 @@
       "shortLabel": "탐욕의 반지",
       "icon": "💍",
       "description": "영웅 주변 반경 210 내에서 적이 처치될 때마다 추가 골드 +8G 획득.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#facc15",
       "family": "utility",
       "bonuses": {
@@ -703,7 +703,7 @@
       "shortLabel": "현자 비전서",
       "icon": "📖",
       "description": "영웅 경험치(EXP) 획득량 +55%, 스킬 쿨타임 12% 감소, 스킬 데미지 +15%.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#34d399",
       "family": "utility",
       "bonuses": {
@@ -719,7 +719,7 @@
       "shortLabel": "마력 흡수 수정",
       "icon": "🔮",
       "description": "일반 공격 적중 시 마나 +5 회복 및 모든 스킬 쿨타임 0.45초 감소, 대신 기본 공격 피해량 25% 감소.",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#a855f7",
       "family": "utility",
       "bonuses": {},
@@ -731,7 +731,7 @@
       "shortLabel": "역행 모래반지",
       "icon": "⏳",
       "description": "이동 속도 +15%, 치명적 피해 시 사망 대신 3초 전 위치와 체력으로 시간 역행 (웨이브당 1회).",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#fcd34d",
       "family": "utility",
       "bonuses": {
@@ -764,7 +764,7 @@
       "shortLabel": "반발력 건틀릿",
       "icon": "🧲",
       "description": "공격력 +14%, 근접 공격 시마다 적을 뒤로 밀쳐내며 다른 적이나 벽에 부딪히면 추가 충돌 피해 + 0.5초 기절.",
-      "shopCost": 180,
+      "shopCost": 360,
       "color": "#60a5fa",
       "family": "dominion",
       "bonuses": {
@@ -778,7 +778,7 @@
       "shortLabel": "적응형 외피",
       "icon": "🧬",
       "description": "최대 체력 +18%, 가장 최근에 받은 피해 유형(물리/마법) 저항력 +45%를 즉시 획득합니다.",
-      "shopCost": 200,
+      "shopCost": 400,
       "color": "#34d399",
       "family": "dominion",
       "bonuses": {
@@ -792,7 +792,7 @@
       "shortLabel": "폭군의 왕관",
       "icon": "👑",
       "description": "공격력 +16%, 반경 220 내 아군 병사 사망마다 영웅 공격력·이동 속도 +8% 증가 (웨이브당 최대 10중첩).",
-      "shopCost": 220,
+      "shopCost": 440,
       "color": "#c084fc",
       "family": "dominion",
       "bonuses": {
@@ -806,7 +806,7 @@
       "shortLabel": "공허 갑주",
       "icon": "🪞",
       "description": "최대 체력 +22%, 물리 방어 +12%, 마법 저항 +12%, 피격 시 받은 피해의 30%를 공격자에게 고정 피해로 반사.",
-      "shopCost": 240,
+      "shopCost": 480,
       "color": "#a78bfa",
       "family": "dominion",
       "bonuses": {

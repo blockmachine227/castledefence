@@ -1660,8 +1660,8 @@ export class UIController {
             <span class="shop-eco-policy">· 💎 다이아 전용 (골드는 타워 전용)</span>
           </div>
           <div class="shop-eco-chips">
-            <span class="shop-eco-chip">👹 보스 50~200💎</span>
-            <span class="shop-eco-chip">🏆 5W 보상 50~200💎</span>
+            <span class="shop-eco-chip">👹 보스 확률 50~200💎</span>
+            <span class="shop-eco-chip">🏆 5W 확률 50~200💎</span>
             <span class="shop-eco-chip">🏰 200W ~200💎</span>
           </div>
         </div>
