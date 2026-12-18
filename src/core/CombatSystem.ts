@@ -19,7 +19,14 @@ export function computeDamage(
   return Math.max(1, Math.round(rawDamage * (1 - effectiveResist)));
 }
 
-export function canTargetEnemy(domain: TargetDomain, enemy: EnemyInstance): boolean {
+export function canTargetEnemy(
+  domain: TargetDomain,
+  enemy: EnemyInstance,
+  damageType?: DamageType,
+): boolean {
+  if (damageType && damageType !== 'magic' && enemy.configId === 'banshee') {
+    return false;
+  }
   if (domain === 'both') return true;
   if (domain === 'ground') return !enemy.isFlying;
   return enemy.isFlying;
@@ -33,13 +40,14 @@ export function findBestTarget(
   range: number,
   domain: TargetDomain,
   enemies: EnemyInstance[],
+  damageType?: DamageType,
 ): EnemyInstance | null {
   let best: EnemyInstance | null = null;
   let bestRemaining = Infinity;
 
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
-    if (!canTargetEnemy(domain, enemy)) continue;
+    if (!canTargetEnemy(domain, enemy, damageType)) continue;
     if (dist(origin, enemy.position) > range) continue;
 
     const remaining = enemy.totalPathLength - enemy.distanceTraveled;

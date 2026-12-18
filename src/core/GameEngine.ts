@@ -7797,6 +7797,7 @@ export class GameEngine {
           effectiveRange,
           'both',
           this.state.enemies,
+          stats.damageType,
         );
         if (duTarget) {
           tower.ultimateCooldown = 14.0;
@@ -7852,6 +7853,7 @@ export class GameEngine {
           effectiveRange,
           'ground',
           this.state.enemies,
+          stats.damageType,
         );
         const flyers = this.state.enemies
           .filter((e) => e.hp > 0 && e.isFlying)
@@ -7901,6 +7903,7 @@ export class GameEngine {
           effectiveRange,
           stats.targetDomain,
           this.state.enemies,
+          stats.damageType,
         );
         tower.targetEnemyId = target ? target.id : null;
       }
@@ -7912,6 +7915,7 @@ export class GameEngine {
           effectiveRange,
           'ground',
           this.state.enemies,
+          stats.damageType,
         );
         if (vineTarget) {
           tower.specialCooldown = 14.0;
