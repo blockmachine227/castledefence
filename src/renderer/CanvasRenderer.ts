@@ -178,7 +178,6 @@ export class CanvasRenderer {
     this.drawParticles(state);
     this.drawFloatingTexts(state);
     this.drawDriftingClouds(state);
-    this.drawCrosshairReticle(state);
     ctx.restore();
 
     // 5. Unshaken Boss Vignette, Portal 10s Wave Warning Medallions & Mode Banner
@@ -6442,61 +6441,6 @@ export class CanvasRenderer {
       ctx.fillText(summary || '적 부대 접근 중', boxX + 10, boxY + 33);
       ctx.restore();
     }
-  }
-
-  private drawCrosshairReticle(state: GameState): void {
-    const pos = state.hoveredWorldPos;
-    if (!pos) return;
-    const ctx = this.ctx;
-    const rot = (performance.now() * 0.0024) % (Math.PI * 2);
-    const arm = 24; // 2x larger high-visibility crosshair!
-    const gap = 7;
-
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-    ctx.rotate(rot);
-    ctx.lineCap = 'round';
-
-    // Dark high-contrast outline so it stands out even over bright late-game VFX
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
-    ctx.lineWidth = 5.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 16, 0, Math.PI * 2);
-    ctx.moveTo(-arm, 0);
-    ctx.lineTo(-gap, 0);
-    ctx.moveTo(gap, 0);
-    ctx.lineTo(arm, 0);
-    ctx.moveTo(0, -arm);
-    ctx.lineTo(0, -gap);
-    ctx.moveTo(0, gap);
-    ctx.lineTo(0, arm);
-    ctx.stroke();
-
-    // Bright gold/white inner crosshair
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 16, 0, Math.PI * 2);
-    ctx.moveTo(-arm, 0);
-    ctx.lineTo(-gap, 0);
-    ctx.moveTo(gap, 0);
-    ctx.lineTo(arm, 0);
-    ctx.moveTo(0, -arm);
-    ctx.lineTo(0, -gap);
-    ctx.moveTo(0, gap);
-    ctx.lineTo(0, arm);
-    ctx.stroke();
-
-    // Crisp center dot
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.restore();
   }
 
   private drawModeBanner(state: GameState): void {
