@@ -385,51 +385,6 @@ export function drawWrithingVineSnare(
     ctx.ellipse(x, y, radius * snareEase, ry * snareEase, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Outer & inner elliptical briar snare rings with perimeter thorns
-    const rings = [
-      { rScale: 0.96, dir: 1, thick: 2.3, color: '#16a34a' },
-      { rScale: 0.64, dir: -1, thick: 1.9, color: '#4ade80' },
-    ];
-    for (const ring of rings) {
-      const rxR = radius * ring.rScale * snareEase;
-      const ryR = ry * ring.rScale * snareEase;
-      ctx.save();
-      ctx.strokeStyle = '#073b1c';
-      ctx.lineWidth = ring.thick + 1.8;
-      ctx.beginPath();
-      ctx.ellipse(x, y, rxR, ryR, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = ring.color;
-      ctx.lineWidth = ring.thick;
-      ctx.stroke();
-
-      // Perimeter briar spikes & sprouting leaves around the snare ellipse
-      const spikeCount = 12;
-      for (let s = 0; s < spikeCount; s++) {
-        const a = (s / spikeCount) * Math.PI * 2 + waveTime * 0.08 * ring.dir;
-        const sx = x + Math.cos(a) * rxR;
-        const sy = y + Math.sin(a) * ryR;
-        const outAngle = a + Math.sin(waveTime + s) * 0.14;
-        const spikeLen = 7 * snareEase;
-        ctx.fillStyle = '#22c55e';
-        ctx.strokeStyle = '#073b1c';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(sx - Math.sin(a) * 2.5, sy + Math.cos(a) * 2.5);
-        ctx.lineTo(sx + Math.cos(outAngle) * spikeLen, sy + Math.sin(outAngle) * spikeLen);
-        ctx.lineTo(sx + Math.sin(a) * 2.5, sy - Math.cos(a) * 2.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        if (s % 3 === 0) {
-          drawSproutingLeaf(ctx, sx, sy, outAngle + 0.5, 6.5, snareEase);
-        }
-      }
-      ctx.restore();
-    }
-
     // Crisscrossing writhing thorny vine bands binding the snare interior
     const maxT = 0.2 + 0.8 * snareEase;
     const layers = [
