@@ -51,6 +51,11 @@ import type {
   TowerSpecializationId,
 } from '../types';
 
+import { AlchemistRigRenderer } from '../renderer/AlchemistRigRenderer';
+import { GokuRigRenderer } from '../renderer/GokuRigRenderer';
+import { HorusRigRenderer } from '../renderer/HorusRigRenderer';
+import { WarlockRigRenderer } from '../renderer/WarlockRigRenderer';
+
 declare const __LAST_UPDATED__: string;
 
 export class UIController {
@@ -85,6 +90,11 @@ export class UIController {
   private shopTab: 'consumables' | 'equipment' | 'sell' = 'consumables';
   private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
+  private readonly warlockRig = new WarlockRigRenderer();
+  private readonly alchemistRig = new AlchemistRigRenderer();
+  private readonly horusRig = new HorusRigRenderer();
+  private readonly gokuRig = new GokuRigRenderer();
+  private heroPreviewRafId: number | null = null;
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
     this.root = root;
@@ -1903,8 +1913,69 @@ export class UIController {
     `;
   }
 
+  private stopHeroPreview(): void {
+    if (this.heroPreviewRafId !== null) {
+      cancelAnimationFrame(this.heroPreviewRafId);
+      this.heroPreviewRafId = null;
+    }
+  }
+
+  private getPreviewRig(heroId: HeroId): WarlockRigRenderer | AlchemistRigRenderer | HorusRigRenderer | GokuRigRenderer | null {
+    if (heroId === 'warlock') return this.warlockRig;
+    if (heroId === 'alchemist') return this.alchemistRig;
+    if (heroId === 'horus') return this.horusRig;
+    if (heroId === 'goku') return this.gokuRig;
+    return null;
+  }
+
+  private startHeroPreview(heroId: HeroId): void {
+    this.stopHeroPreview();
+    const rig = this.getPreviewRig(heroId);
+    if (!rig) return;
+    const canvas = this.heroModalEl.querySelector<HTMLCanvasElement>('#hero-detail-rig-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const scale = heroId === 'goku' ? 5.2 : heroId === 'horus' ? 5.0 : heroId === 'warlock' ? 5.0 : 5.5;
+    const footY = heroId === 'goku' ? 378 : heroId === 'horus' ? 374 : 376;
+    const startMs = performance.now();
+
+    const frame = (now: number) => {
+      if (!canvas.isConnected) {
+        this.heroPreviewRafId = null;
+        return;
+      }
+      const t = (now - startMs) / 1000;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Soft ground pedestal shadow for 3D grounding
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(canvas.width / 2, footY + 46, 78, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (rig.isReady()) {
+        ctx.save();
+        ctx.translate(canvas.width / 2, footY);
+        ctx.scale(scale, scale);
+        if (heroId === 'goku') {
+          this.gokuRig.draw(ctx, 'idle', t, 0, false, 0, false);
+        } else {
+          rig.draw(ctx, 'idle', t, 0, false, 0);
+        }
+        ctx.restore();
+      }
+      this.heroPreviewRafId = requestAnimationFrame(frame);
+    };
+    this.heroPreviewRafId = requestAnimationFrame(frame);
+  }
+
   private renderHeroModal(state: GameState): void {
     if (state.phase !== 'hero_select') {
+      this.stopHeroPreview();
       this.heroModalEl.classList.add('hidden');
       return;
     }
@@ -2003,7 +2074,13 @@ export class UIController {
         <div class="hero-detail-left">
           <div class="hero-detail-head">
             <div class="hero-detail-portrait" style="background:${chosenPortrait ? chosenPortrait.bg : chosen.color};border-color:${chosenPortrait ? chosenPortrait.border : '#facc15'}">
-              ${chosenPortrait ? `<img src="${chosenPortrait.src}" alt="${chosen.name}" class="hero-detail-img" />` : chosen.roleLabel}
+              ${
+                this.getPreviewRig(chosen.id)
+                  ? `<canvas id="hero-detail-rig-canvas" width="392" height="448" class="hero-detail-rig-canvas"></canvas>`
+                  : chosenPortrait
+                    ? `<img src="${chosenPortrait.src}" alt="${chosen.name}" class="hero-detail-img" />`
+                    : chosen.roleLabel
+              }
             </div>
             <div class="hero-detail-identity">
               <div class="hero-identity-header">
@@ -2268,6 +2345,7 @@ export class UIController {
         ${idPromptHtml}
       </div>
     `;
+    this.startHeroPreview(chosen.id);
   }
 
   private formatLastUpdated(): string {

@@ -1950,6 +1950,12 @@ body {
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.88));
 }
 
+.hero-detail-rig-canvas {
+  width: 196px;
+  height: 224px;
+  display: block;
+}
+
 .hero-detail-identity {
   display: flex;
   flex-direction: column;
