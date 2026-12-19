@@ -8116,58 +8116,6 @@ export class GameEngine {
         }
       }
 
-      // Ranger T4-A 2nd special: Storm Arrow Volley (AoE armor shred + poison every 12s)
-      if (tower.specializationId === 'rangers' && (tower.ultimateCooldown ?? 0) <= 0) {
-        const volleyTarget =
-          target ??
-          findBestTarget(
-            tower.position,
-            effectiveRange,
-            'both',
-            this.state.enemies,
-            stats.damageType,
-          );
-        if (volleyTarget) {
-          tower.ultimateCooldown = 12.0;
-          const volleyRadius = 110;
-          const volleyDmg = Math.round(effectiveDamage * 2.2);
-          const poisonDur = 3.0 + ocLv * 0.6;
-          const poisonPotency = Math.round(14 * (1 + ocLv * 0.28));
-          let hits = 0;
-
-          for (const enemy of this.state.enemies) {
-            if (enemy.hp <= 0) continue;
-            if (dist(volleyTarget.position, enemy.position) <= volleyRadius + enemy.radius) {
-              this.applyDamageToEnemy(enemy, volleyDmg, 'physical', tower.id, {
-                fromPos: tower.position,
-                labelPrefix: '화살비',
-              });
-              if (enemy.hp > 0) {
-                this.applyStatusEffect(enemy, 'armor_shred', 4.0, 0.25);
-                this.applyStatusEffect(enemy, 'poison', poisonDur, poisonPotency);
-              }
-              hits++;
-            }
-          }
-
-          this.spawnVisualEffect({
-            kind: 'leaf_storm',
-            position: { ...volleyTarget.position },
-            radius: volleyRadius,
-            color: '#4ade80',
-            duration: 0.6,
-          });
-          this.spawnParticles(volleyTarget.position, 26, '#86efac', 55, 190, 2.5, 5.2, 0.55, 65);
-          this.spawnFloatingText(
-            `🏹 폭풍 화살비! (${hits}명)`,
-            { x: volleyTarget.position.x, y: volleyTarget.position.y - 20 },
-            '#a7f3d0',
-            { fontSize: 15, scalePop: true },
-          );
-          this.emitSound('arrow');
-        }
-      }
-
       // Arcane Wizard T4-A special: Arcane Teleport (count = 2 + floor(overclockLevel / 10))
       if (tower.specializationId === 'arcane_wizard' && tower.specialCooldown <= 0 && target) {
         const maxTeleport = 2 + Math.floor(ocLv / 10);
@@ -8399,9 +8347,9 @@ export class GameEngine {
             ? 'bolt'
             : 'shell';
 
-      const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.6 : undefined;
+      const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.8 : undefined;
       const rangerPoisonDps =
-        tower.specializationId === 'rangers' ? Math.round(14 * (1 + ocLv * 0.28)) : undefined;
+        tower.specializationId === 'rangers' ? Math.round(14 * (1 + ocLv * 0.45)) : undefined;
       const sorcererCurseDur = tower.specializationId === 'sorcerer' ? 4.0 + ocLv * 0.5 : undefined;
       const sorcererCurseDps =
         tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.28)) : undefined;

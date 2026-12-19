@@ -259,7 +259,7 @@
         "branch": "A",
         "name": "레인저 (Rangers)",
         "shortLabel": "레인저",
-        "roleSummary": "극한의 공속 + 맹독(지속 피해) + 덩굴 속박(둔화 50%) + 폭풍 화살비(광역 방어 감소)",
+        "roleSummary": "극한의 공속 + 맹독 화살(레벨업 시 지속·독 피해 대폭 상승) + 덩굴 속박(둔화 50%)",
         "cost": 230,
         "damage": 36,
         "attackInterval": 0.28,
@@ -273,7 +273,7 @@
           {
             "id": "poison_arrows",
             "name": "맹독 화살",
-            "description": "피격된 적에게 지속 중독 피해 (오버클럭 시 지속 시간·독 피해 계속 상승)",
+            "description": "피격된 적에게 지속 중독 피해 (오버클럭 1레벨당 지속 +0.8초 · 독 피해 +45% 상승)",
             "duration": 3,
             "value": 14
           },
@@ -284,15 +284,6 @@
             "cooldown": 14,
             "duration": 2.2,
             "radius": 88
-          },
-          {
-            "id": "ranger_arrow_volley",
-            "name": "폭풍 화살비",
-            "description": "12초마다 적 위치에 화살비를 내려 반경 110 내 모든 지상/공중 적에게 공격력 2.2배 물리 피해 + 방어력 25% 감소(4초) + 맹독 적용",
-            "cooldown": 12,
-            "duration": 4,
-            "radius": 110,
-            "value": 2.2
           }
         ]
       },
