@@ -103,10 +103,12 @@ export class TowerArtRenderer {
     if (sprite) {
       // Tier 4 max: 130x160 (scaled by 0.7 via towerScale); each lower tier is 10% smaller
       const tierScale = Math.pow(0.9, Math.max(0, 4 - tower.tier));
-      const drawW = (130 * tierScale) / 1.62;
+      let drawW = (130 * tierScale) / 1.62;
       let drawH = (160 * tierScale) / 1.62;
       if (tower.specializationId === 'sorcerer') {
         drawH *= 1.1;
+      } else if (tower.specializationId === 'musketeers' && sprite.naturalHeight > 0) {
+        drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
       }
       renderedSpriteH = drawH * towerScale;
 
