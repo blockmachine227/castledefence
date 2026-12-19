@@ -79,6 +79,7 @@ export class UIController {
   private hallOfFameLoaded = false;
   private scoreSubmitted = false;
   private scoreSubmitting = false;
+  private scoreAutoSubmitStarted = false;
   private scoreSubmitMessage: string | null = null;
   private nicknameDraft = getSavedNickname();
   private playersCache: Record<string, PlayerProfile> = readLocalPlayers();
@@ -531,13 +532,18 @@ export class UIController {
     }
   }
 
-  private async handleScoreSubmit(): Promise<void> {
+  private async handleScoreSubmit(overrideNickname?: string): Promise<void> {
     if (this.scoreSubmitted || this.scoreSubmitting) return;
     const state = this.engine.getState();
     if (state.phase !== 'game_over') return;
 
     const inputEl = this.gameOverModalEl.querySelector<HTMLInputElement>('#hall-nickname-input');
-    const nickname = (inputEl?.value ?? this.nicknameDraft).trim().slice(0, 16) || '무명 용사';
+    const rawName =
+      overrideNickname ??
+      state.playerId ??
+      inputEl?.value ??
+      this.nicknameDraft;
+    const nickname = rawName.trim().slice(0, 16) || '무명 용사';
     this.nicknameDraft = nickname;
     this.scoreSubmitting = true;
     this.sync(state, true);
@@ -558,7 +564,7 @@ export class UIController {
     this.hallOfFameLoaded = true;
     this.scoreSubmitting = false;
     this.scoreSubmitted = true;
-    this.scoreSubmitMessage = `✅ [${result.entry.nickname}] 명예의 전당 ${result.rank}위 기록 완료!`;
+    this.scoreSubmitMessage = `✅ [${result.entry.nickname}] 명예의 전당 ${result.rank}위 자동 기록 완료!`;
     this.sync(this.engine.getState(), true);
   }
 
@@ -2542,11 +2548,23 @@ export class UIController {
       this.clearStageAdvanceTimer();
       this.scoreSubmitted = false;
       this.scoreSubmitting = false;
+      this.scoreAutoSubmitStarted = false;
       this.scoreSubmitMessage = null;
       this.gameOverModalEl.classList.add('hidden');
       return;
     }
     this.gameOverModalEl.classList.remove('hidden');
+
+    if (
+      state.playerId &&
+      !this.scoreAutoSubmitStarted &&
+      !this.scoreSubmitted &&
+      !this.scoreSubmitting
+    ) {
+      this.scoreAutoSubmitStarted = true;
+      void this.handleScoreSubmit(state.playerId);
+      return;
+    }
 
     const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
     const isVictory = state.victory;
@@ -2574,7 +2592,7 @@ export class UIController {
       ? `<div class="stage-clear-banner">✨ 스테이지 클리어! 잠시 후 STAGE ${state.stageIndex + 1} (${this.escapeHtml(nextMap.name)})로 전환됩니다...</div>`
       : '';
 
-    if (hasNextStage && this.stageAdvanceTimer === null && !this.scoreSubmitted && !this.scoreSubmitting) {
+    if (hasNextStage && this.stageAdvanceTimer === null && !this.scoreSubmitting) {
       this.stageAdvanceTimer = window.setTimeout(() => {
         this.stageAdvanceTimer = null;
         if (this.engine.getState().phase === 'game_over') {
@@ -2585,21 +2603,23 @@ export class UIController {
 
     const recordSectionHtml = this.scoreSubmitted
       ? `<div class="score-record-done">${this.escapeHtml(this.scoreSubmitMessage ?? '✅ 명예의 전당에 기록되었습니다!')}</div>`
-      : `
-        <form class="score-record-form">
-          <input
-            id="hall-nickname-input"
-            type="text"
-            maxlength="16"
-            placeholder="닉네임 입력 (최대 16자)"
-            value="${this.escapeHtml(this.nicknameDraft)}"
-            ${this.scoreSubmitting ? 'disabled' : ''}
-          />
-          <button type="submit" class="btn primary" ${this.scoreSubmitting ? 'disabled' : ''}>
-            ${this.scoreSubmitting ? '저장 중...' : '🏆 점수 기록'}
-          </button>
-        </form>
-      `;
+      : state.playerId
+        ? `<div class="score-record-done">💾 [${this.escapeHtml(state.playerId)}] 명예의 전당 점수 자동 기록 중...</div>`
+        : `
+          <form class="score-record-form">
+            <input
+              id="hall-nickname-input"
+              type="text"
+              maxlength="16"
+              placeholder="닉네임 입력 (최대 16자)"
+              value="${this.escapeHtml(this.nicknameDraft)}"
+              ${this.scoreSubmitting ? 'disabled' : ''}
+            />
+            <button type="submit" class="btn primary" ${this.scoreSubmitting ? 'disabled' : ''}>
+              ${this.scoreSubmitting ? '저장 중...' : '🏆 점수 기록'}
+            </button>
+          </form>
+        `;
 
     const nextStageBtnHtml = hasNextStage
       ? `<button class="btn primary" data-action="next-stage">➡️ 다음 스테이지 (STAGE ${state.stageIndex + 1} · 난이도 +${state.stageIndex * 5}%)</button>`
