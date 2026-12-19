@@ -122,6 +122,27 @@ export class GameEngine {
     return minS + Math.random() * (maxS - minS);
   }
 
+  /** 최상위 룰: Lv.100 강화 스킬의 최소 쿨타임 (초). 7초 이내 재시전 시 일반 스킬로 시전됨. */
+  private static readonly LV100_SKILL_MIN_COOLDOWN = 7.0;
+  private static readonly LV100_SKILL_IDS = new Set([
+    'spirit_bomb',
+    'dimension_obliterate',
+    'wings_of_horus',
+    'transmutation_nova',
+    'arrow_rain',
+    'razor_leaf_storm',
+    'blade_dance',
+    'sacred_bastion',
+    'bifrost_tempest',
+    'hellgate_stampede',
+    'last_bastion',
+  ]);
+
+  private isLv100SkillReady(hero: NonNullable<GameState['hero']>, slot: HeroSkillSlot): boolean {
+    if (hero.level < 100) return false;
+    return (hero.lv100SkillCooldowns?.[slot - 1] ?? 0) <= 0;
+  }
+
   private createStarterFullSetInventory(_heroId: HeroId): GameState['inventory'] {
     // Starter loadout: 3 consumables only (no starter hero equipment).
     // Hero equipment is looted randomly from Boss kills, 5-wave relic rewards, or the Shop!
@@ -807,6 +828,7 @@ export class GameEngine {
       attackCooldown: 0,
       outOfCombatTimer: 0,
       skillCooldowns: [0, 0, 0],
+      lv100SkillCooldowns: [0, 0, 0],
       engagedEnemyIds: [],
       targetEnemyId: null,
       consecutiveTargetId: null,
@@ -3058,6 +3080,7 @@ export class GameEngine {
     hero: NonNullable<GameState['hero']>,
     skill: (typeof HERO_MAP)['goku']['skills'][number],
     skillDmgMult: number,
+    isLv100Override?: boolean,
   ): boolean {
     const radius = skill.radius ?? 200;
     const dmg = Math.round((skill.damage ?? 320) * skillDmgMult);
@@ -3069,7 +3092,7 @@ export class GameEngine {
     this.recalculateHeroStats();
     hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * healRatio));
 
-    const isMaxSsj = hero.level >= 100;
+    const isMaxSsj = isLv100Override ?? hero.level >= 100;
     let hits = 0;
     if (isMaxSsj) {
       const aliveEnemies = this.state.enemies
@@ -3274,9 +3297,10 @@ export class GameEngine {
     skill: (typeof HERO_MAP)['warlock']['skills'][number],
     worldPos: Vec2 | undefined,
     skillDmgMult: number,
+    isLv100Override?: boolean,
   ): boolean {
     if (!worldPos) return false;
-    const isLv100 = hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 100;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
     const radius = isLv100 ? 500 : (skill.radius ?? 140);
     const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
@@ -3333,8 +3357,9 @@ export class GameEngine {
     hero: NonNullable<GameState['hero']>,
     skill: (typeof HERO_MAP)['horus']['skills'][number],
     skillDmgMult: number,
+    isLv100Override?: boolean,
   ): boolean {
-    const isLv100 = hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 100;
     const radius = isLv100 ? 300 : (skill.radius ?? 190);
     const dmg = Math.round((skill.damage ?? 260) * skillDmgMult);
     const buffDur = skill.duration ?? 6.0;
@@ -3600,9 +3625,10 @@ export class GameEngine {
     skill: (typeof HERO_MAP)['alchemist']['skills'][number],
     worldPos: Vec2 | undefined,
     skillDmgMult: number,
+    isLv100Override?: boolean,
   ): boolean {
     if (!worldPos) return false;
-    const isLv100 = hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 100;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
     const radius = isLv100 ? 300 : (skill.radius ?? 135);
     const dur = skill.duration ?? 5.0;
@@ -3742,6 +3768,8 @@ export class GameEngine {
         : 1.0;
     const skillDmgMult =
       computed.skillDamageMult * this.state.modifiers.heroDamageMult * ignisPassiveBoost;
+    // Top-level rule: Lv.100 skill enhancement has a 7s minimum cooldown; casting within 7s casts the normal skill.
+    const isLv100Ready = this.isLv100SkillReady(hero, skillSlot);
     // Enforce global rule: skill cast range never exceeds hero's basic attackRange!
     const maxCastRange =
       skill.id === 'arcane_boulder'
@@ -3863,7 +3891,7 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'arrow_rain') {
       if (!worldPos) return false;
-      const isLv100 = hero.level >= 100;
+      const isLv100 = isLv100Ready;
       const targetPos = isLv100
         ? { x: this.state.map.width / 2, y: this.state.map.height / 2 }
         : this.clampToRange(hero.position, worldPos, skill.range);
@@ -3947,7 +3975,7 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'razor_leaf_storm') {
       if (!worldPos) return false;
-      const isLv100 = hero.level >= 100;
+      const isLv100 = isLv100Ready;
       if (isLv100) {
         const stormRadius = 400;
         let affected = 0;
@@ -4169,25 +4197,25 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
-      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'solar_dive') {
       executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'eye_of_ra') {
       executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'wings_of_horus') {
-      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'rapid_ki_blast') {
       executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'kamehameha') {
       executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'spirit_bomb') {
-      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'carnivorous_bloom') {
       if (!worldPos) return false;
       const targetPos = this.clampToRange(hero.position, worldPos, maxCastRange);
@@ -4399,10 +4427,11 @@ export class GameEngine {
       this.emitSound('slash');
       executed = true;
     } else if (skill.id === 'blade_dance') {
-      const isLv100 = hero.level >= 100;
+      const isLv100 = isLv100Ready;
       const dur = isLv100 ? 10.0 : (skill.duration ?? 3.0);
       const bdRadius = isLv100 ? 300 : (skill.radius ?? 110);
       hero.bladeDanceTimer = dur;
+      hero.bladeDanceLv100Active = isLv100;
       hero.bladeDanceTickTimer = 0; // slash immediately on next tick
       if (isLv100) {
         hero.invulnerableTimer = Math.max(hero.invulnerableTimer ?? 0, 10.0);
@@ -4463,27 +4492,27 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
-      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'solar_dive') {
       executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'eye_of_ra') {
       executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'wings_of_horus') {
-      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'rapid_ki_blast') {
       executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'kamehameha') {
       executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'spirit_bomb') {
-      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'sacred_bastion') {
-      const isLv100 = hero.level >= 100;
+      const isLv100 = isLv100Ready;
       const radius = skill.radius ?? 175;
       const dmg = Math.round((skill.damage ?? 95) * skillDmgMult);
       const slowDur = skill.duration ?? 2.5;
@@ -4987,7 +5016,7 @@ export class GameEngine {
       this.emitSound('lightning');
       executed = true;
     } else if (skill.id === 'bifrost_tempest') {
-      if (hero.level >= 100) {
+      if (isLv100Ready) {
         let hits = 0;
         for (const enemy of [...this.state.enemies]) {
           if (enemy.hp <= 0) continue;
@@ -5198,7 +5227,7 @@ export class GameEngine {
       this.emitSound('slash');
       executed = true;
     } else if (skill.id === 'hellgate_stampede') {
-      if (hero.level >= 100) {
+      if (isLv100Ready) {
         const gateRadius = 300;
         const gatePos = { ...hero.position };
         this.state.zones.push({
@@ -5298,12 +5327,13 @@ export class GameEngine {
         executed = true;
       }
     } else if (skill.id === 'last_bastion') {
-      const isLv100 = hero.level >= 100;
+      const isLv100 = isLv100Ready;
       // Last Bastion (최후의 벽): Terrak transforms into a giant Crystal Wall for 5s (99% physical armor, 90% magic resist, blocks up to 10 enemies)!
       const dur = isLv100 ? 10.0 : (skill.duration ?? 10.0);
       const pullRadius = skill.radius ?? 200;
 
       hero.terrakWallTimer = Math.max(hero.terrakWallTimer, dur);
+      hero.terrakWallLv100Active = isLv100;
       hero.moveTarget = null;
 
       if (isLv100) {
@@ -5555,25 +5585,25 @@ export class GameEngine {
       this.emitSound('magic');
       executed = true;
     } else if (skill.id === 'dimension_obliterate') {
-      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeWarlockDimensionObliterate(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'acid_flask') {
       executed = this.executeAlchemistAcidFlask(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'vitality_elixir') {
       executed = this.executeAlchemistVitalityElixir(hero, skill);
     } else if (skill.id === 'transmutation_nova') {
-      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult);
+      executed = this.executeAlchemistTransmutationNova(hero, skill, worldPos, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'solar_dive') {
       executed = this.executeHorusSolarDive(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'eye_of_ra') {
       executed = this.executeHorusEyeOfRa(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'wings_of_horus') {
-      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult);
+      executed = this.executeHorusWingsOfHorus(hero, skill, skillDmgMult, isLv100Ready);
     } else if (skill.id === 'rapid_ki_blast') {
       executed = this.executeGokuRapidKiBlast(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'kamehameha') {
       executed = this.executeGokuKamehameha(hero, skill, worldPos, skillDmgMult);
     } else if (skill.id === 'spirit_bomb') {
-      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult);
+      executed = this.executeGokuSpiritBomb(hero, skill, skillDmgMult, isLv100Ready);
     }
 
     if (!executed) return false;
@@ -5631,6 +5661,10 @@ export class GameEngine {
 
     hero.mp = Math.max(0, hero.mp - manaCost);
     hero.skillCooldowns[idx] = skill.cooldown * computed.skillCooldownMult;
+    if (isLv100Ready && GameEngine.LV100_SKILL_IDS.has(skill.id)) {
+      if (!hero.lv100SkillCooldowns) hero.lv100SkillCooldowns = [0, 0, 0];
+      hero.lv100SkillCooldowns[idx] = GameEngine.LV100_SKILL_MIN_COOLDOWN;
+    }
     this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerSkillCast);
     if (!isAutoCast) {
       this.state.interactionMode = { type: 'default' };
@@ -6308,6 +6342,11 @@ export class GameEngine {
     hero.skillCooldowns[0] = Math.max(0, hero.skillCooldowns[0] - dt);
     hero.skillCooldowns[1] = Math.max(0, hero.skillCooldowns[1] - dt);
     hero.skillCooldowns[2] = Math.max(0, hero.skillCooldowns[2] - dt);
+    if (hero.lv100SkillCooldowns) {
+      hero.lv100SkillCooldowns[0] = Math.max(0, hero.lv100SkillCooldowns[0] - dt);
+      hero.lv100SkillCooldowns[1] = Math.max(0, hero.lv100SkillCooldowns[1] - dt);
+      hero.lv100SkillCooldowns[2] = Math.max(0, hero.lv100SkillCooldowns[2] - dt);
+    }
     const prevPassiveBuff = hero.passiveBuffTimer;
     hero.passiveBuffTimer = Math.max(0, hero.passiveBuffTimer - dt);
     hero.damageReductionTimer = Math.max(0, hero.damageReductionTimer - dt);
@@ -6400,8 +6439,8 @@ export class GameEngine {
       if (hero.bladeDanceTickTimer <= 0) {
         hero.bladeDanceTickTimer = 0.5;
         const skill2 = cfg.skills[1];
-        const radius = hero.level >= 100 ? 300 : (skill2.radius ?? 110);
-        const lv100Mult = hero.level >= 100 ? 20 : 1;
+        const radius = hero.bladeDanceLv100Active ? 300 : (skill2.radius ?? 110);
+        const lv100Mult = hero.bladeDanceLv100Active ? 20 : 1;
         const slashDmg = Math.round(
           (skill2.damage ?? 48) *
             computed.skillDamageMult *
@@ -6514,7 +6553,7 @@ export class GameEngine {
             ? 'ground'
             : 'both';
         const isGlobalLv100Skill =
-          hero.level >= 100 &&
+          this.isLv100SkillReady(hero, slot) &&
           (sk.id === 'spirit_bomb' ||
             sk.id === 'dimension_obliterate' ||
             sk.id === 'arrow_rain' ||
@@ -6595,7 +6634,7 @@ export class GameEngine {
           : cfg.stats.isMelee
             ? 68
             : 50;
-      const canInterceptAir = isTerrakWallActive && hero.level >= 100;
+      const canInterceptAir = isTerrakWallActive && Boolean(hero.terrakWallLv100Active);
       while (hero.engagedEnemyIds.length < effectiveBlockCap) {
         const candidate = this.state.enemies.find(
           (e) =>

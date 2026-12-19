@@ -93,6 +93,9 @@ export interface HeroInstance {
   attackCooldown: number;
   outOfCombatTimer: number;
   skillCooldowns: [number, number, number];
+  lv100SkillCooldowns?: [number, number, number];
+  bladeDanceLv100Active?: boolean;
+  terrakWallLv100Active?: boolean;
   engagedEnemyIds: string[];
   targetEnemyId: string | null;
   retaliateEnemyId?: string | null;
