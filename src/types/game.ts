@@ -141,6 +141,7 @@ export interface VisualEffect {
     | 'emp_pulse'
     | 'boulder_shatter'
     | 'void_portal'
+    | 'dimension_rift'
     | 'zombie_revive';
   position: Vec2;
   endPosition?: Vec2;

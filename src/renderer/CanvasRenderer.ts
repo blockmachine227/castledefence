@@ -1870,42 +1870,42 @@ export class CanvasRenderer {
         const fade = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
         const grow = Math.min(1, elapsed / 0.28);
         const easeGrow = 1 - Math.pow(1 - grow, 3);
-        const pulse = 0.78 + Math.sin(tNow * 5.6) * 0.22;
+        const pulse = 0.8 + Math.sin(tNow * 5.2) * 0.2;
 
-        // 1. 2.5D Abyssal Shadow Pool
+        // 1. 2.5D Cursed Blood-Obsidian Ritual Pool (perspective-tilted ellipse)
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.scale(easeGrow, easeGrow * 0.66);
+        ctx.scale(easeGrow, easeGrow * 0.62);
 
         const poolGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
-        poolGrad.addColorStop(0, `rgba(12, 4, 24, ${0.86 * fade})`);
-        poolGrad.addColorStop(0.5, `rgba(76, 29, 149, ${0.58 * fade})`);
-        poolGrad.addColorStop(0.84, `rgba(147, 51, 234, ${0.34 * fade})`);
-        poolGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+        poolGrad.addColorStop(0, `rgba(18, 4, 14, ${0.88 * fade})`);
+        poolGrad.addColorStop(0.48, `rgba(88, 12, 54, ${0.62 * fade})`);
+        poolGrad.addColorStop(0.82, `rgba(159, 18, 57, ${0.38 * fade})`);
+        poolGrad.addColorStop(1, 'rgba(76, 5, 25, 0)');
         ctx.fillStyle = poolGrad;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Outer Rotating Arcane Ring + 12 Engraved Runes
+        // 2. Outer Engraved Binding Ring + Crimson Rune Band
         ctx.save();
-        ctx.rotate(tNow * 0.75);
-        ctx.strokeStyle = `rgba(192, 132, 252, ${0.88 * fade * pulse})`;
-        ctx.lineWidth = 2.6;
+        ctx.rotate(tNow * 0.42);
+        ctx.strokeStyle = `rgba(225, 29, 72, ${0.88 * fade * pulse})`;
+        ctx.lineWidth = 3.0;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(232, 121, 249, ${0.65 * fade})`;
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([10, 7]);
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.62 * fade})`;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 6]);
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.81, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
         const runes = ['ᛉ', 'ᛟ', 'ᚦ', 'ᛊ', 'ᛞ', 'ᛇ', 'ᛈ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᛗ', 'ᛒ'];
-        ctx.font = `bold ${Math.max(11, Math.round(r * 0.14))}px serif`;
+        ctx.font = `bold ${Math.max(11, Math.round(r * 0.135))}px serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let ri = 0; ri < runes.length; ri++) {
@@ -1915,74 +1915,103 @@ export class CanvasRenderer {
           ctx.save();
           ctx.translate(rx, ry);
           ctx.rotate(ra + Math.PI / 2);
-          ctx.fillStyle = `rgba(245, 208, 254, ${(0.68 + 0.32 * Math.sin(tNow * 6 + ri)) * fade})`;
+          ctx.fillStyle = `rgba(254, 205, 211, ${(0.65 + 0.35 * Math.sin(tNow * 5.5 + ri)) * fade})`;
           ctx.fillText(runes[ri], 0, 0);
           ctx.restore();
         }
         ctx.restore();
 
-        // 3. Counter-Rotating Hexagram (Dual Overlapping Triangles)
+        // 3. Slow Counter-Rotating Cursed Pentagram Binding Seal + Anchor Nodes
         ctx.save();
-        ctx.rotate(-tNow * 1.15);
-        ctx.strokeStyle = `rgba(232, 121, 249, ${0.85 * fade * pulse})`;
+        ctx.rotate(-tNow * 0.55);
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.84 * fade * pulse})`;
         ctx.lineWidth = 2.2;
-        const hexR = r * 0.74;
-        for (let tri = 0; tri < 2; tri++) {
+        const starR = r * 0.72;
+        ctx.beginPath();
+        for (let v = 0; v <= 5; v++) {
+          const va = ((v * 2) % 5) * ((Math.PI * 2) / 5) - Math.PI / 2;
+          const vx = Math.cos(va) * starR;
+          const vy = Math.sin(va) * starR;
+          if (v === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+
+        // Glowing vertex anchor sigils
+        for (let v = 0; v < 5; v++) {
+          const va = (v * Math.PI * 2) / 5 - Math.PI / 2;
+          const vx = Math.cos(va) * starR;
+          const vy = Math.sin(va) * starR;
+          ctx.fillStyle = `rgba(255, 228, 230, ${0.9 * fade * pulse})`;
           ctx.beginPath();
-          for (let v = 0; v < 3; v++) {
-            const va = (v / 3) * Math.PI * 2 + tri * Math.PI;
-            const vx = Math.cos(va) * hexR;
-            const vy = Math.sin(va) * hexR;
-            if (v === 0) ctx.moveTo(vx, vy);
-            else ctx.lineTo(vx, vy);
-          }
-          ctx.closePath();
+          ctx.arc(vx, vy, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(190, 18, 60, ${0.85 * fade})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(vx, vy, 7.2, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // Inner Sigil Core & Orbiting Shadow Wisps
-        ctx.strokeStyle = `rgba(168, 85, 247, ${0.9 * fade})`;
-        ctx.lineWidth = 2.0;
+        // Inner Shackled Ring
+        ctx.strokeStyle = `rgba(159, 18, 57, ${0.92 * fade})`;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
-        for (let w = 0; w < 3; w++) {
-          const wa = tNow * 2.8 + (w * Math.PI * 2) / 3;
-          const wx = Math.cos(wa) * r * 0.44;
-          const wy = Math.sin(wa) * r * 0.44;
-          ctx.fillStyle = `rgba(240, 171, 252, ${0.9 * fade})`;
+        // Grounded rim shadow wisps
+        for (let w = 0; w < 4; w++) {
+          const wa = tNow * 1.4 + (w * Math.PI * 2) / 4;
+          const wx = Math.cos(wa) * r * 0.62;
+          const wy = Math.sin(wa) * r * 0.62;
+          const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, 18);
+          wg.addColorStop(0, `rgba(24, 4, 16, ${0.58 * fade})`);
+          wg.addColorStop(1, 'rgba(24, 4, 16, 0)');
+          ctx.fillStyle = wg;
           ctx.beginPath();
-          ctx.arc(wx, wy, 4.2, 0, Math.PI * 2);
+          ctx.arc(wx, wy, 18, 0, Math.PI * 2);
           ctx.fill();
         }
 
         ctx.restore();
 
-        // 4. Rising Vertical Binding Shadow Chains / Tendrils (2.5D upright)
+        // 4. Inward-Clamping Cursed Shadow Chains (2.5D upright arcs gripping the center)
         for (let c = 0; c < 6; c++) {
-          const ca = (c / 6) * Math.PI * 2 + tNow * 0.35;
-          const baseX = cx + Math.cos(ca) * r * 0.72 * easeGrow;
-          const baseY = cy + Math.sin(ca) * r * 0.72 * 0.66 * easeGrow;
-          const h = (26 + Math.sin(tNow * 6.5 + c * 1.4) * 9) * easeGrow * fade;
-          const sway = Math.cos(tNow * 5.2 + c * 1.7) * 7;
+          const ca = (c / 6) * Math.PI * 2 + Math.sin(tNow * 0.8 + c) * 0.06;
+          const rimX = cx + Math.cos(ca) * r * 0.88 * easeGrow;
+          const rimY = cy + Math.sin(ca) * r * 0.88 * 0.62 * easeGrow;
+          const tipX = cx + Math.cos(ca) * r * 0.24 * easeGrow;
+          const tipY = cy + Math.sin(ca) * r * 0.24 * 0.62 * easeGrow;
+          const archH = (28 + Math.sin(tNow * 5.2 + c * 1.3) * 6) * easeGrow * fade;
+          const midX = (rimX + tipX) * 0.5;
+          const midY = (rimY + tipY) * 0.5 - archH;
 
-          ctx.strokeStyle = `rgba(147, 51, 234, ${0.72 * fade})`;
-          ctx.lineWidth = 3.2;
+          // Dark obsidian chain body
+          ctx.strokeStyle = `rgba(24, 6, 18, ${0.88 * fade})`;
+          ctx.lineWidth = 4.6;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(baseX, baseY);
-          ctx.quadraticCurveTo(baseX + sway * 0.6, baseY - h * 0.55, baseX + sway, baseY - h);
+          ctx.moveTo(rimX, rimY);
+          ctx.quadraticCurveTo(midX, midY, tipX, tipY);
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(240, 171, 252, ${0.85 * fade})`;
-          ctx.lineWidth = 1.3;
-          ctx.stroke();
-
-          ctx.fillStyle = `rgba(245, 208, 254, ${0.9 * fade})`;
+          // Crimson cursed iron edge & dashed link glints
+          ctx.strokeStyle = `rgba(225, 29, 72, ${0.78 * fade})`;
+          ctx.lineWidth = 1.9;
+          ctx.setLineDash([5, 5]);
+          ctx.lineDashOffset = -tNow * 14;
           ctx.beginPath();
-          ctx.arc(baseX + sway, baseY - h, 2.5, 0, Math.PI * 2);
+          ctx.moveTo(rimX, rimY);
+          ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Binding anchor stake at rim
+          ctx.fillStyle = `rgba(251, 113, 133, ${0.9 * fade})`;
+          ctx.beginPath();
+          ctx.arc(rimX, rimY, 3.0, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1992,12 +2021,12 @@ export class CanvasRenderer {
           cx,
           cy,
           r * 0.98,
-          r * 0.98 * 0.66,
+          r * 0.98 * 0.62,
           0,
           -Math.PI / 2,
           -Math.PI / 2 + Math.PI * 2 * ratio,
         );
-        ctx.strokeStyle = `rgba(232, 121, 249, ${0.85 * fade})`;
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.88 * fade})`;
         ctx.lineWidth = 2.6;
         ctx.stroke();
 
@@ -6309,7 +6338,7 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'dark_magic_orb') {
-        // Mahad Dark Magic: Pitch-black orb thrown (~0.38s) -> dark explosion & 2.5s billowing rising black smoke!
+        // Mahad Dark Magic: Pitch-black orb thrown (~0.38s) -> dark explosion & ~3s lush billowing black smoke!
         const start = fx.position;
         const end = fx.endPosition ?? fx.position;
         const flightEnd = Math.min(0.45, 0.38 / Math.max(0.5, fx.duration));
@@ -6319,78 +6348,155 @@ export class CanvasRenderer {
           const ox = start.x + (end.x - start.x) * ft;
           const oy = start.y + (end.y - start.y) * ft - Math.sin(ft * Math.PI) * 42;
 
-          // Subtle dark charcoal smoke wisps trailing the black orb (no purple laser trail!)
-          for (let w = 1; w <= 4; w++) {
-            const pft = Math.max(0, ft - w * 0.055);
-            const wx = start.x + (end.x - start.x) * pft;
-            const wy = start.y + (end.y - start.y) * pft - Math.sin(pft * Math.PI) * 42;
-            ctx.fillStyle = `rgba(24, 24, 27, ${(1 - w * 0.22) * 0.55})`;
+          // Rich layered curling dark smoke trail behind the orb
+          for (let w = 10; w >= 1; w--) {
+            const pft = Math.max(0, ft - w * 0.042);
+            const driftX = Math.sin(ft * 14 + w * 1.1) * (1.2 + w * 0.65);
+            const driftY = -w * 1.8 - Math.cos(ft * 11 + w * 0.9) * 1.4;
+            const wx = start.x + (end.x - start.x) * pft + driftX;
+            const wy = start.y + (end.y - start.y) * pft - Math.sin(pft * Math.PI) * 42 + driftY;
+            const wr = 7 + w * 1.45;
+            const wAlpha = (1 - w / 12) * 0.62;
+            const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, wr);
+            wg.addColorStop(0, `rgba(9, 9, 11, ${wAlpha})`);
+            wg.addColorStop(0.5, `rgba(39, 39, 42, ${wAlpha * 0.72})`);
+            wg.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = wg;
             ctx.beginPath();
-            ctx.arc(wx, wy, 5.5 - w * 0.9, 0, Math.PI * 2);
+            ctx.arc(wx, wy, wr, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Pitch-Black Shadow Orb with sharp dark-ink core & charcoal rim
+          // Pitch-Black Shadow Orb with soft outer aura & crisp dark-ink core
           ctx.save();
           ctx.translate(ox, oy);
-          const orbG = ctx.createRadialGradient(-2, -2, 1.5, 0, 0, 10);
-          orbG.addColorStop(0, '#3f3f46');
-          orbG.addColorStop(0.45, '#18181b');
+          const auraG = ctx.createRadialGradient(0, 0, 4, 0, 0, 18);
+          auraG.addColorStop(0, 'rgba(9, 9, 11, 0.78)');
+          auraG.addColorStop(0.6, 'rgba(39, 39, 42, 0.36)');
+          auraG.addColorStop(1, 'rgba(9, 9, 11, 0)');
+          ctx.fillStyle = auraG;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          const orbG = ctx.createRadialGradient(-2, -2, 1.5, 0, 0, 10.5);
+          orbG.addColorStop(0, '#52525b');
+          orbG.addColorStop(0.42, '#18181b');
           orbG.addColorStop(1, '#09090b');
           ctx.fillStyle = orbG;
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
           ctx.restore();
         } else {
-          // Dark Explosion & 2.5s Rising Plumes of Thick Black Smoke
+          // Dark Explosion & Lush Layered Billowing Black Smoke Column
           const st = (progress - flightEnd) / (1 - flightEnd);
-          const fade = st > 0.7 ? Math.max(0, 1 - (st - 0.7) / 0.3) : 1;
-          const blastR = fx.radius * (0.28 + Math.min(1, st * 4.5) * 0.72);
+          const fade = st > 0.68 ? Math.max(0, 1 - (st - 0.68) / 0.32) : 1;
+          const expand = Math.pow(st, 0.68);
+          const blastR = fx.radius * (0.28 + Math.min(1, st * 4.2) * 0.72);
 
           ctx.save();
           ctx.translate(end.x, end.y);
 
-          // Initial dark void shockwave dome (first ~0.55s)
-          if (st < 0.22) {
-            const bf = 1 - st / 0.22;
+          // Initial dark void shockwave ellipse (perspective-tilted)
+          if (st < 0.24) {
+            const bf = 1 - st / 0.24;
             const blastG = ctx.createRadialGradient(0, 0, 4, 0, 0, blastR);
-            blastG.addColorStop(0, `rgba(9, 9, 11, ${0.85 * bf})`);
-            blastG.addColorStop(0.55, `rgba(24, 24, 27, ${0.65 * bf})`);
+            blastG.addColorStop(0, `rgba(9, 9, 11, ${0.9 * bf})`);
+            blastG.addColorStop(0.55, `rgba(24, 24, 27, ${0.68 * bf})`);
             blastG.addColorStop(1, 'rgba(9, 9, 11, 0)');
             ctx.fillStyle = blastG;
             ctx.beginPath();
-            ctx.ellipse(0, 0, blastR, blastR * 0.72, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, blastR, blastR * 0.62, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.strokeStyle = `rgba(63, 63, 70, ${0.8 * bf})`;
+            ctx.strokeStyle = `rgba(82, 82, 91, ${0.85 * bf})`;
             ctx.lineWidth = 3.0;
             ctx.beginPath();
-            ctx.ellipse(0, 0, blastR, blastR * 0.72, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, blastR, blastR * 0.62, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
 
-          // 16 billowing plumes of black & charcoal smoke curling upward for 2.5s
-          for (let sm = 0; sm < 16; sm++) {
-            const ang = sm * 2.15 + st * 1.45;
-            const spread = fx.radius * (0.1 + ((sm * 0.19) % 0.68)) * (0.45 + Math.pow(st, 0.7) * 0.75);
-            const sx = Math.cos(ang) * spread + Math.sin(st * 9 + sm) * 8;
-            const rise = Math.pow(st, 0.85) * (54 + (sm % 4) * 22);
-            const sy = Math.sin(ang) * spread * 0.45 - rise;
-            const sRad = (12 + (sm % 4) * 5.5) * (0.6 + Math.pow(st, 0.65) * 1.1);
-            const sAlpha = fade * (0.8 - (sm % 3) * 0.12);
+          // Lingering low-lying dark smoke blanket across the ground (perspective-tilted ellipses)
+          const blanketR = fx.radius * (0.62 + expand * 0.42);
+          for (let gb = 0; gb < 3; gb++) {
+            const gAng = gb * 2.1 + st * 0.55;
+            const gx = Math.cos(gAng) * fx.radius * 0.16 * expand;
+            const gy = Math.sin(gAng) * fx.radius * 0.08 * expand;
+            const gr = blanketR * (0.86 - gb * 0.12);
+            const groundG = ctx.createRadialGradient(gx, gy, gr * 0.1, gx, gy, gr);
+            groundG.addColorStop(0, `rgba(9, 9, 11, ${0.56 * fade})`);
+            groundG.addColorStop(0.58, `rgba(24, 24, 27, ${0.38 * fade})`);
+            groundG.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.save();
+            ctx.translate(gx, gy);
+            ctx.scale(1, 0.62);
+            ctx.fillStyle = groundG;
+            ctx.beginPath();
+            ctx.arc(0, 0, gr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
 
-            ctx.fillStyle =
-              sm % 3 === 0
-                ? `rgba(9, 9, 11, ${sAlpha})`
-                : sm % 3 === 1
-                  ? `rgba(24, 24, 27, ${sAlpha})`
-                  : `rgba(39, 39, 42, ${sAlpha * 0.9})`;
+          // 30 multi-layered soft billowing plumes curling upward (dense base -> mid curls -> tall wisps)
+          for (let sm = 0; sm < 30; sm++) {
+            const layer = sm < 10 ? 0 : sm < 22 ? 1 : 2;
+            const ang = sm * 2.39996 + st * (layer === 2 ? 1.65 : 1.05);
+            const maxSpread = layer === 0 ? 0.78 : layer === 1 ? 0.64 : 0.46;
+            const spread =
+              fx.radius * (0.08 + ((sm * 0.173) % maxSpread)) * (0.42 + expand * 0.85);
+            const sway = Math.sin(st * (5.5 + layer * 1.8) + sm * 1.3) * (6 + layer * 4);
+            const sx = Math.cos(ang) * spread + sway;
+            const riseHeight =
+              layer === 0
+                ? 22 + (sm % 4) * 10
+                : layer === 1
+                  ? 54 + (sm % 5) * 14
+                  : 92 + (sm % 4) * 18;
+            const rise = Math.pow(st, 0.78 + layer * 0.08) * riseHeight;
+            const sy = Math.sin(ang) * spread * 0.42 - rise;
+            const baseSize = layer === 0 ? 22 : layer === 1 ? 18 : 14;
+            const sRad = (baseSize + (sm % 4) * 5.2) * (0.68 + Math.pow(st, 0.58) * 1.08);
+            const sAlpha =
+              fade * (layer === 0 ? 0.72 : layer === 1 ? 0.66 : 0.52) * (0.85 + (sm % 3) * 0.07);
+
+            const sg = ctx.createRadialGradient(-sRad * 0.16 + sx, -sRad * 0.18 + sy, sRad * 0.12, sx, sy, sRad);
+            if (layer === 0) {
+              sg.addColorStop(0, `rgba(9, 9, 11, ${sAlpha})`);
+              sg.addColorStop(0.56, `rgba(24, 24, 27, ${sAlpha * 0.78})`);
+              sg.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            } else if (layer === 1) {
+              sg.addColorStop(0, `rgba(18, 18, 22, ${sAlpha})`);
+              sg.addColorStop(0.52, `rgba(39, 39, 42, ${sAlpha * 0.74})`);
+              sg.addColorStop(1, 'rgba(39, 39, 42, 0)');
+            } else {
+              sg.addColorStop(0, `rgba(39, 39, 42, ${sAlpha})`);
+              sg.addColorStop(0.55, `rgba(82, 82, 91, ${sAlpha * 0.56})`);
+              sg.addColorStop(1, 'rgba(63, 63, 70, 0)');
+            }
+            ctx.fillStyle = sg;
             ctx.beginPath();
             ctx.arc(sx, sy, sRad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 12 curling ash & ember specks spiraling inside the smoke column
+          for (let em = 0; em < 12; em++) {
+            const eAng = em * 1.9 + st * 4.2;
+            const eSpread = fx.radius * (0.14 + (em % 4) * 0.14) * (0.4 + expand * 0.75);
+            const ex = Math.cos(eAng) * eSpread;
+            const ey =
+              Math.sin(eAng) * eSpread * 0.35 - Math.pow(st, 0.72) * (46 + (em % 5) * 22);
+            const eAlpha = fade * (0.55 + Math.sin(st * 16 + em) * 0.3);
+            ctx.fillStyle =
+              em % 3 === 0
+                ? `rgba(161, 161, 170, ${eAlpha})`
+                : `rgba(113, 113, 122, ${eAlpha})`;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 1.6 + (em % 2) * 0.9, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -6605,6 +6711,185 @@ export class CanvasRenderer {
         ctx.arc(0, 0, Math.max(3, r * 0.85), 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
+      } else if (fx.kind === 'dimension_rift') {
+        // Mahad Dimension Obliterate: Sky-ripping vertical dimensional tear with starfield void,
+        // spacetime cracks, shattered space shards, and perspective-tilted ground distortion!
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const r = Math.min(260, fx.radius);
+        const tNow = state.elapsedTime;
+        const open =
+          progress < 0.18
+            ? 1 - Math.pow(1 - progress / 0.18, 3)
+            : progress > 0.76
+              ? Math.max(0, 1 - (progress - 0.76) / 0.24)
+              : 1;
+        const fade = progress > 0.8 ? Math.max(0, 1 - (progress - 0.8) / 0.2) : 1;
+        const riftH = Math.max(96, Math.min(185, r * 1.18)) * (0.35 + 0.65 * open);
+        const riftW = (28 + Math.min(34, r * 0.2)) * open;
+        const riftCy = cy - riftH * 0.42;
+
+        // 1. Perspective-tilted ground gravitational warp ellipse (no magic circle / no hexagram)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.56);
+        const warpR = r * (0.52 + 0.48 * Math.min(1, progress * 1.9));
+        const warpG = ctx.createRadialGradient(0, 0, warpR * 0.08, 0, 0, warpR);
+        warpG.addColorStop(0, `rgba(2, 6, 23, ${0.84 * fade})`);
+        warpG.addColorStop(0.45, `rgba(30, 27, 75, ${0.52 * fade})`);
+        warpG.addColorStop(0.78, `rgba(56, 189, 248, ${0.26 * fade})`);
+        warpG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = warpG;
+        ctx.beginPath();
+        ctx.arc(0, 0, warpR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric collapsing warp shockwaves
+        for (let ring = 0; ring < 2; ring++) {
+          const rp = ((progress * 2.2 + ring * 0.5) % 1);
+          const rr = r * (ring === 0 ? 1 - rp * 0.72 : 0.22 + rp * 0.85);
+          ctx.strokeStyle =
+            ring === 0
+              ? `rgba(125, 211, 252, ${(1 - rp) * 0.72 * fade})`
+              : `rgba(129, 140, 248, ${(1 - rp) * 0.58 * fade})`;
+          ctx.lineWidth = ring === 0 ? 2.4 : 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Jagged Vertical-Diagonal Dimensional Tear (Void Abyss + Starfield)
+        ctx.save();
+        ctx.translate(cx, riftCy);
+        ctx.rotate(-0.18 + Math.sin(progress * Math.PI) * 0.08);
+
+        const buildRiftPath = (wScale: number, hScale: number) => {
+          const halfH = riftH * 0.56 * hScale;
+          const pts: Array<[number, number]> = [
+            [0, -halfH],
+            [riftW * 0.42 * wScale, -halfH * 0.68],
+            [riftW * 0.88 * wScale, -halfH * 0.34],
+            [riftW * 0.56 * wScale, -halfH * 0.04],
+            [riftW * 1.02 * wScale, halfH * 0.26],
+            [riftW * 0.48 * wScale, halfH * 0.62],
+            [0, halfH],
+            [-riftW * 0.46 * wScale, halfH * 0.66],
+            [-riftW * 0.96 * wScale, halfH * 0.3],
+            [-riftW * 0.52 * wScale, halfH * 0.02],
+            [-riftW * 0.9 * wScale, -halfH * 0.38],
+            [-riftW * 0.38 * wScale, -halfH * 0.72],
+          ];
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+        };
+
+        // Outer electric-indigo distortion glow
+        buildRiftPath(1.42, 1.08);
+        ctx.fillStyle = `rgba(99, 102, 241, ${0.32 * fade * open})`;
+        ctx.fill();
+
+        // Abyssal void tear interior clipped with twinkling distant stars
+        ctx.save();
+        buildRiftPath(1, 1);
+        ctx.fillStyle = `rgba(2, 6, 23, ${0.96 * fade})`;
+        ctx.fill();
+        ctx.clip();
+
+        for (let st = 0; st < 14; st++) {
+          const sx = Math.sin(st * 12.9898 + tNow * 0.8) * riftW * 0.68;
+          const sy = Math.cos(st * 7.233 - tNow * 1.1) * riftH * 0.42;
+          const blink = 0.45 + 0.55 * Math.sin(tNow * 11 + st * 2.1);
+          ctx.fillStyle =
+            st % 3 === 0
+              ? `rgba(224, 242, 254, ${blink * fade})`
+              : `rgba(125, 211, 252, ${blink * 0.85 * fade})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st % 4 === 0 ? 2.1 : 1.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Cyan & Ice-White glowing tear edges
+        buildRiftPath(1.06, 1.02);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * fade})`;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+
+        buildRiftPath(0.98, 0.99);
+        ctx.strokeStyle = `rgba(240, 249, 255, ${0.95 * fade})`;
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+
+        // 3. Branching Spacetime Lightning Cracks radiating outward
+        const crackCount = 6;
+        for (let k = 0; k < crackCount; k++) {
+          const side = k % 2 === 0 ? 1 : -1;
+          const baseY = -riftH * 0.34 + (k / (crackCount - 1)) * riftH * 0.68;
+          const len = (24 + (k % 3) * 16 + r * 0.14) * open;
+          const jitter = Math.sin(tNow * 24 + k * 3.1) * 8;
+          const x1 = side * riftW * 0.72;
+          const x2 = x1 + side * len * 0.48;
+          const y2 = baseY + jitter - (k % 2 === 0 ? 6 : -6);
+          const x3 = x1 + side * len;
+          const y3 = y2 + (k % 3 - 1) * 14 - jitter * 0.5;
+
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.8 * fade})`;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, baseY);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(240, 249, 255, ${0.9 * fade})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // 4. Collapse Flash Streak when the dimensional tear snaps shut
+        if (progress > 0.74) {
+          const ct = (progress - 0.74) / 0.26;
+          const streakAlpha = Math.sin(ct * Math.PI) * 0.95;
+          ctx.strokeStyle = `rgba(240, 249, 255, ${streakAlpha})`;
+          ctx.lineWidth = 3.5 * (1 - ct * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(0, -riftH * 0.68 * (1 + ct * 0.2));
+          ctx.lineTo(0, riftH * 0.68 * (1 + ct * 0.2));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 5. Shattered Glass / Space Shards spinning outward from the tear
+        for (let sh = 0; sh < 10; sh++) {
+          const sa = sh * 0.6283 + (sh % 2 === 0 ? 0.35 : -0.2);
+          const sDist = (18 + Math.pow(progress, 0.72) * (r * 0.58 + (sh % 3) * 20));
+          const sx = cx + Math.cos(sa) * sDist;
+          const sy = riftCy + Math.sin(sa) * sDist * 0.68;
+          const size = (4.5 + (sh % 3) * 2.8) * fade;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(tNow * (sh % 2 === 0 ? 6.5 : -5.8) + sh);
+          ctx.fillStyle =
+            sh % 3 === 0
+              ? `rgba(224, 242, 254, ${0.9 * fade})`
+              : sh % 3 === 1
+                ? `rgba(56, 189, 248, ${0.84 * fade})`
+                : `rgba(129, 140, 248, ${0.82 * fade})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -size * 1.45);
+          ctx.lineTo(size * 0.72, 0);
+          ctx.lineTo(0, size * 1.15);
+          ctx.lineTo(-size * 0.58, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       } else if (fx.kind === 'blade_dance') {
         // High-speed 3D Spinning Blade Tornado Cyclone!
         const ease = 1 - Math.pow(1 - progress, 2);

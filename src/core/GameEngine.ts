@@ -3303,14 +3303,15 @@ export class GameEngine {
     }
 
     this.spawnVisualEffect({
-      kind: 'void_portal',
+      kind: 'dimension_rift',
       position: targetPos,
-      radius: isLv100 ? 900 : radius,
-      color: '#9333ea',
-      duration: 0.9,
+      radius: isLv100 ? 340 : radius,
+      color: '#38bdf8',
+      duration: 1.35,
     });
-    this.spawnParticles(targetPos, isLv100 ? 40 : 32, '#a855f7', 75, 240, 3.0, 6.2, 0.65, -35);
-    this.spawnParticles(targetPos, 18, '#34d399', 55, 185, 2.4, 5.0, 0.55, -25);
+    this.spawnParticles(targetPos, isLv100 ? 42 : 30, '#38bdf8', 85, 260, 2.8, 5.8, 0.7, -45);
+    this.spawnParticles(targetPos, 22, '#6366f1', 60, 200, 2.4, 5.2, 0.62, -30);
+    this.spawnParticles(targetPos, 14, '#e0f2fe', 70, 220, 2.0, 4.0, 0.45, -55);
     this.spawnFloatingText(
       isLv100
         ? `🌌 Lv.100 전역 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
@@ -3491,10 +3492,11 @@ export class GameEngine {
       endPosition: targetPos,
       radius,
       color: '#18181b',
-      duration: 2.88,
+      duration: 3.35,
     });
-    this.spawnParticles(targetPos, 24, '#18181b', 55, 175, 3.4, 7.2, 0.72, -55);
-    this.spawnParticles(targetPos, 14, '#3f3f46', 40, 130, 2.8, 5.8, 0.62, -40);
+    this.spawnParticles(targetPos, 32, '#09090b', 45, 165, 4.2, 9.0, 0.95, -62);
+    this.spawnParticles(targetPos, 24, '#27272a', 35, 145, 3.6, 7.6, 0.85, -48);
+    this.spawnParticles(targetPos, 14, '#52525b', 28, 120, 2.4, 5.0, 0.72, -38);
     this.spawnFloatingText(`🔮 흑마도! (${hits}명 타격)`, targetPos, '#d4d4d8', {
       fontSize: 16,
       scalePop: true,
