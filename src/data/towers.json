@@ -87,8 +87,8 @@
         "shortLabel": "성기사",
         "roleSummary": "높은 물리 방어력 + 주기적 자가 치유(Heal), 최강 탱킹 특화",
         "cost": 240,
-        "damage": 28.8,
-        "attackInterval": 0.9,
+        "damage": 56,
+        "attackInterval": 0.85,
         "range": 205,
         "rallyRange": 205,
         "damageType": "physical",
@@ -98,8 +98,8 @@
         "unitStats": {
           "count": 3,
           "maxHp": 640,
-          "damage": 28.8,
-          "attackInterval": 0.9,
+          "damage": 56,
+          "attackInterval": 0.85,
           "armor": 0.72,
           "respawnTime": 6.0,
           "moveSpeed": 140,
@@ -121,7 +121,7 @@
         "branch": "B",
         "name": "야만전사 (Barbarians)",
         "shortLabel": "야만전사",
-        "roleSummary": "빠른 공격 속도와 치명타 + 투척 도끼로 공중 적 공격 가능",
+        "roleSummary": "빠른 공속·치명타·근접 범위(반경 58) 스플래시 + 투척 도끼로 공중 적 공격 가능",
         "cost": 240,
         "damage": 40.8,
         "attackInterval": 0.68,
@@ -153,6 +153,13 @@
             "description": "근접 전투 중이 아닐 때 공중/원거리 적에게 도끼를 투척",
             "value": 28,
             "radius": 160
+          },
+          {
+            "id": "whirlwind_cleave",
+            "name": "광란의 휘두르기",
+            "description": "근접 공격 시 대상 주변 반경 58 내 지상 적들에게 피해의 60% 스플래시 피해",
+            "value": 0.6,
+            "radius": 58
           }
         ]
       },

@@ -7381,6 +7381,21 @@ export class GameEngine {
               fromPos: soldier.position,
             },
           );
+          if (soldier.isBarbarian) {
+            const splashRadius = 58;
+            const splashDmg = Math.max(1, Math.round(dmg * 0.6));
+            const splashCenter = { ...engaged.position };
+            for (const other of this.state.enemies) {
+              if (other.id === engaged.id || other.hp <= 0 || other.isFlying) continue;
+              if (dist(splashCenter, other.position) <= splashRadius) {
+                this.applyDamageToEnemy(other, splashDmg, 'physical', soldier.id, {
+                  isCrit: false,
+                  fromPos: soldier.position,
+                });
+              }
+            }
+            this.spawnParticles(splashCenter, 6, '#fca5a5', 30, 95, 2, 3.8, 0.28, 25);
+          }
           if (soldier.heroCloneId) {
             this.grantHeroCloneXp(soldier, HERO_LEVELING_CONFIG.xpPerBasicAttack);
           }
