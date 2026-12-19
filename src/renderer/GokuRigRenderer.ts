@@ -11,43 +11,38 @@ interface BoneSpec {
 }
 
 interface GokuFKPose {
-  torsoDx: number;
-  torsoDy: number;
-  torsoRot: number;
-  headRot: number;
-  legLRot: number;
-  legRRot: number;
-  armLRot: number;
-  armRRot: number;
-  armLDx: number;
-  armRDx: number;
+  torsoDx?: number;
+  torsoDy?: number;
+  torsoRot?: number;
+  headRot?: number;
+  legLeftRot?: number;
+  legRightRot?: number;
+  armLeftRot?: number;
+  armLeftDx?: number;
+  armLeftDy?: number;
+  armLeftS?: number;
+  armRightRot?: number;
+  armRightDx?: number;
+  armRightDy?: number;
+  armRightS?: number;
 }
 
-const TARGET_HEIGHT_PX = 62;
-const SOURCE_CHAR_HEIGHT = 1002; // 1012 - 10
-const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
-const GROUND_Y = 1012;
+const TARGET_HEIGHT_PX = 62.5; // Heroic Terrak-style brawler stature
+const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / 502;
 
 const BONE_SPECS: Record<GokuBoneKey, BoneSpec> = {
-  head:      { src: 'assets/goku_rig/head.png',      px: 113, py: 215, ox: 328, oy: 225 },
-  torso:     { src: 'assets/goku_rig/torso.png',     px: 133, py: 235, ox: 328, oy: 445 },
-  leg_left:  { src: 'assets/goku_rig/leg_left.png',  px: 180, py: 25,  ox: 265, oy: 480 },
-  leg_right: { src: 'assets/goku_rig/leg_right.png', px: 70,  py: 25,  ox: 390, oy: 480 },
-  arm_left:  { src: 'assets/goku_rig/arm_left.png',  px: 140, py: 35,  ox: 195, oy: 260 },
-  arm_right: { src: 'assets/goku_rig/arm_right.png', px: 10,  py: 35,  ox: 450, oy: 260 },
+  head:      { src: 'assets/goku_rig/head.png',      px: 94,  py: 152, ox: 246, oy: 166 },
+  arm_left:  { src: 'assets/goku_rig/arm_left.png',  px: 101, py: 32,  ox: 182, oy: 210 },
+  arm_right: { src: 'assets/goku_rig/arm_right.png', px: 18,  py: 34,  ox: 354, oy: 206 },
+  leg_left:  { src: 'assets/goku_rig/leg_left.png',  px: 122, py: 22,  ox: 222, oy: 326 },
+  leg_right: { src: 'assets/goku_rig/leg_right.png', px: 56,  py: 22,  ox: 306, oy: 326 },
+  torso:     { src: 'assets/goku_rig/torso.png',     px: 93,  py: 110, ox: 264, oy: 256 },
 };
 
-function clamp01(v: number): number {
-  return Math.max(0, Math.min(1, v));
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
 /**
- * Spine2D-style 6-bone Hierarchical Forward-Kinematics skeletal rig renderer built
- * directly from Super Saiyan Blue Goku's artwork (`hero_goku.png`).
+ * Spine2D-style 6-bone articulated skeletal rig renderer built from Goku's
+ * redesigned Terrak-style Super Saiyan Blue Dragon Ball brawler artwork,
+ * featuring real 4-hit punch-kick combos, Kamehameha beam, and Spirit Bomb VFX.
  */
 export class GokuRigRenderer {
   private readonly images = new Map<GokuBoneKey, HTMLImageElement>();
@@ -90,163 +85,152 @@ export class GokuRigRenderer {
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     if (shadowDepth > 0) {
-      ctx.shadowColor = rimColor ?? 'rgba(4, 10, 22, 0.55)';
-      ctx.shadowBlur = shadowDepth;
-      ctx.shadowOffsetX = -shadowDepth * 0.35;
-      ctx.shadowOffsetY = shadowDepth * 0.45;
+      ctx.shadowColor = rimColor ?? 'rgba(6, 16, 30, 0.56)';
+      ctx.shadowBlur = shadowDepth * 1.4;
+      ctx.shadowOffsetX = -shadowDepth * 0.45;
+      ctx.shadowOffsetY = shadowDepth * 0.55;
     }
-    ctx.drawImage(
-      img,
-      -spec.px * RIG_WORLD_SCALE,
-      -spec.py * RIG_WORLD_SCALE,
-      img.naturalWidth * RIG_WORLD_SCALE,
-      img.naturalHeight * RIG_WORLD_SCALE,
-    );
+    ctx.drawImage(img, -spec.px, -spec.py);
     ctx.restore();
   }
 
-  private computeFKPose(
-    pose: HeroPoseKind,
+  private drawKiAura(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
     time: number,
-    walkPhase: number,
-    isMoving: boolean,
-    effectProgress: number,
-  ): GokuFKPose {
-    const p = clamp01(effectProgress);
-    const breath = Math.sin(time * 3.8);
+    alpha: number,
+    colorOuter = 'rgba(14, 165, 233, 0.55)',
+    colorInner = 'rgba(186, 230, 253, 0.8)',
+  ): void {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = alpha;
+    // Soft glowing aura core
+    const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, Math.max(rx, ry));
+    g.addColorStop(0, colorInner);
+    g.addColorStop(0.55, colorOuter);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    const fk: GokuFKPose = {
-      torsoDx: 0,
-      torsoDy: breath * 0.9,
-      torsoRot: 0,
-      headRot: breath * 1.4,
-      legLRot: 0,
-      legRRot: 0,
-      armLRot: 3 + breath * 2.5,
-      armRRot: -3 - breath * 2.5,
-      armLDx: 0,
-      armRDx: 0,
+    // Jagged rising anime ki flames around body
+    const spikes = 7;
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < spikes; i++) {
+      const side = (i / (spikes - 1)) * 2 - 1;
+      const sway = Math.sin(time * 16 + i * 2.1) * 14;
+      const baseX = side * rx * 0.72;
+      const baseY = ry * 0.55;
+      const tipX = baseX * 0.92 + sway;
+      const tipY = -ry * (0.65 + 0.3 * Math.abs(Math.sin(time * 14 + i)));
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(baseX + sway * 1.4, (baseY + tipY) * 0.5, tipX, tipY);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private drawKiGlow(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    colorA: string,
+    colorB: string,
+    alpha: number,
+  ): void {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, colorA);
+    g.addColorStop(0.5, colorB);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  private drawShockRing(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    color: string,
+    alpha: number,
+    width = 6,
+  ): void {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawHierarchy(
+    ctx: CanvasRenderingContext2D,
+    p: GokuFKPose,
+    time = 0,
+    auraIntensity = 0.35,
+  ): { fistLX: number; fistLY: number; fistRX: number; fistRY: number; torsoX: number; torsoY: number } {
+    const torsoDx = p.torsoDx ?? 0;
+    const torsoDy = p.torsoDy ?? 0;
+    const torsoRot = p.torsoRot ?? 0;
+
+    const tWx = torsoDx;
+    const tWy = 256 - 502 + torsoDy;
+    const rad = (torsoRot * Math.PI) / 180;
+    const cosT = Math.cos(rad);
+    const sinT = Math.sin(rad);
+
+    const fk = (ox: number, oy: number, edx = 0, edy = 0): [number, number] => {
+      const rx = ox - 264;
+      const ry = oy - 256;
+      return [
+        tWx + rx * cosT - ry * sinT + edx,
+        tWy + rx * sinT + ry * cosT + edy,
+      ];
     };
 
-    if (isMoving && pose === 'idle') {
-      // Flying forward with one fist extended ahead!
-      const bob = Math.sin(walkPhase * 1.4);
-      fk.torsoDy = -22 + bob * 2.4;
-      fk.torsoRot = 52;
-      fk.headRot = -38;
-      fk.legLRot = 18 + bob * 4;
-      fk.legRRot = 6 - bob * 4;
-      fk.armRRot = -132; // Front fist thrust straight forward in flight direction!
-      fk.armLRot = 24 + bob * 6; // Trailing arm swept back
-      return fk;
-    }
+    const [llX, llY] = fk(222, 326);
+    const [lrX, lrY] = fk(306, 326);
+    const [alX, alY] = fk(182, 210, p.armLeftDx ?? 0, p.armLeftDy ?? 0);
+    const [headX, headY] = fk(246, 166);
+    const [arX, arY] = fk(354, 206, p.armRightDx ?? 0, p.armRightDy ?? 0);
 
-    if (pose === 'attack') {
-      // Basic Attack: extend fist forward
-      if (p < 0.24) {
-        const k = p / 0.24;
-        fk.torsoDx = -3 * k;
-        fk.torsoRot = -14 * k;
-        fk.armLRot = 20 * k;
-        fk.armRRot = 32 * k;
-      } else if (p < 0.68) {
-        const k = (p - 0.24) / 0.44;
-        const e = Math.sin(k * Math.PI * 0.5);
-        fk.torsoDx = lerp(-3, 8, e);
-        fk.torsoDy = -1.5 * e;
-        fk.torsoRot = lerp(-14, 18, e);
-        fk.headRot = -8 * e;
-        fk.armLRot = lerp(20, 32, e);
-        fk.armRRot = lerp(32, -88, e); // Fist extended straight forward!
-        fk.armRDx = 5 * e;
-      } else {
-        const k = (p - 0.68) / 0.32;
-        fk.torsoDx = lerp(8, 0, k);
-        fk.torsoRot = lerp(18, 0, k);
-        fk.armLRot = lerp(32, 3, k);
-        fk.armRRot = lerp(-88, -3, k);
-        fk.armRDx = lerp(5, 0, k);
-      }
-    } else if (pose === 'skill1') {
-      // Rapid Ki Blast: 4-hit rush combo (Punch -> Kick -> Punch -> Kick)
-      const stage = Math.min(3, Math.floor(p * 4));
-      const sp = (p * 4) % 1;
-      const strike = Math.sin(sp * Math.PI);
-      if (stage === 0) {
-        // 1. Right Punch
-        fk.torsoDx = 6 * strike;
-        fk.torsoRot = 16 * strike;
-        fk.armRRot = -92 * strike;
-        fk.armRDx = 5 * strike;
-        fk.armLRot = 24 * strike;
-      } else if (stage === 1) {
-        // 2. Right High Kick
-        fk.torsoDx = 10 * strike;
-        fk.torsoDy = -4 * strike;
-        fk.torsoRot = -18 * strike;
-        fk.legRRot = -95 * strike;
-        fk.legLRot = 12 * strike;
-        fk.armLRot = -30 * strike;
-        fk.armRRot = 25 * strike;
-      } else if (stage === 2) {
-        // 3. Left Cross Punch
-        fk.torsoDx = 13 * strike;
-        fk.torsoRot = 18 * strike;
-        fk.armLRot = -95 * strike;
-        fk.armLDx = 6 * strike;
-        fk.armRRot = 28 * strike;
-      } else {
-        // 4. Left Spinning High Kick
-        fk.torsoDx = 16 * strike;
-        fk.torsoDy = -6 * strike;
-        fk.torsoRot = -22 * strike;
-        fk.legLRot = -102 * strike;
-        fk.legRRot = 14 * strike;
-        fk.armLRot = 30 * strike;
-        fk.armRRot = -35 * strike;
-      }
-    } else if (pose === 'skill2') {
-      // Kamehameha: gather both hands at chest (0..0.38) -> extend both forward (0.38..1.0)
-      if (p < 0.38) {
-        const k = p / 0.38;
-        fk.torsoDx = -3 * k;
-        fk.torsoDy = 1.5 * k;
-        fk.torsoRot = -10 * k;
-        fk.armLRot = lerp(3, -46, k);
-        fk.armRRot = lerp(-3, 46, k);
-        fk.armLDx = 6 * k;
-        fk.armRDx = -6 * k;
-      } else {
-        const k = clamp01((p - 0.38) / 0.22);
-        fk.torsoDx = lerp(-3, 7, k);
-        fk.torsoDy = -1.5 * k;
-        fk.torsoRot = lerp(-10, 18, k);
-        fk.headRot = -8 * k;
-        fk.armLRot = lerp(-46, -86, k);
-        fk.armRRot = lerp(46, -88, k);
-        fk.armLDx = 6 * k;
-        fk.armRDx = 6 * k;
-      }
-    } else if (pose === 'skill3') {
-      // Spirit Bomb: raise both hands overhead to charge (0..0.58) -> slam down for energy burst (0.58..1.0)
-      if (p < 0.58) {
-        const k = Math.sin((p / 0.58) * Math.PI * 0.5);
-        fk.torsoDy = -10 * k;
-        fk.torsoRot = -6 * k;
-        fk.headRot = -12 * k;
-        fk.armLRot = -148 * k;
-        fk.armRRot = 148 * k;
-      } else {
-        const k = clamp01((p - 0.58) / 0.24);
-        fk.torsoDy = lerp(-10, 2, k);
-        fk.torsoRot = lerp(-6, 12, k);
-        fk.headRot = lerp(-12, 4, k);
-        fk.armLRot = lerp(-148, 28, k);
-        fk.armRRot = lerp(148, -28, k);
-      }
-    }
+    const pulse = auraIntensity + Math.sin(time * 6.0) * 0.1;
+    const alS = p.armLeftS ?? 1;
+    const arS = p.armRightS ?? 1;
 
-    return fk;
+    // 2.5D layered depth: back leg -> back arm -> front leg -> gi torso -> SSJ Blue head -> foreground arm
+    this.drawBoneAt(ctx, 'leg_left', llX, llY, p.legLeftRot ?? 0, 1, 1, 3);
+    this.drawBoneAt(ctx, 'arm_left', alX, alY, torsoRot + (p.armLeftRot ?? 0), alS, alS, 6, `rgba(14, 165, 233, ${Math.min(0.85, pulse)})`);
+    this.drawBoneAt(ctx, 'leg_right', lrX, lrY, p.legRightRot ?? 0, 1, 1, 4);
+    this.drawBoneAt(ctx, 'torso', tWx, tWy, torsoRot, 1, 1, 8, `rgba(14, 165, 233, ${Math.min(0.6, pulse)})`);
+    this.drawBoneAt(ctx, 'head', headX, headY, torsoRot + (p.headRot ?? 0), 1.02, 1.02, 9, `rgba(125, 211, 252, ${Math.min(0.9, pulse + 0.15)})`);
+    this.drawBoneAt(ctx, 'arm_right', arX, arY, torsoRot + (p.armRightRot ?? 0), arS, arS, 11, `rgba(56, 189, 248, ${Math.min(0.92, pulse + 0.18)})`);
+
+    const alRad = ((torsoRot + (p.armLeftRot ?? 0)) * Math.PI) / 180;
+    const fistLX = alX + (-68 * alS) * Math.cos(alRad) - (78 * alS) * Math.sin(alRad);
+    const fistLY = alY + (-68 * alS) * Math.sin(alRad) + (78 * alS) * Math.cos(alRad);
+
+    const arRad = ((torsoRot + (p.armRightRot ?? 0)) * Math.PI) / 180;
+    const fistRX = arX + (46 * arS) * Math.cos(arRad) - (102 * arS) * Math.sin(arRad);
+    const fistRY = arY + (46 * arS) * Math.sin(arRad) + (102 * arS) * Math.cos(arRad);
+
+    return { fistLX, fistLY, fistRX, fistRY, torsoX: tWx, torsoY: tWy };
   }
 
   draw(
@@ -255,91 +239,208 @@ export class GokuRigRenderer {
     time: number,
     walkPhase: number,
     isMoving: boolean,
-    effectProgress: number,
-    isMaxSsj = false,
+    effectProgress = 0,
+    isSuperSaiyan = false,
   ): number {
-    const fk = this.computeFKPose(pose, time, walkPhase, isMoving, effectProgress);
-    const rootX = fk.torsoDx;
-    const rootY = (BONE_SPECS.torso.oy - GROUND_Y) * RIG_WORLD_SCALE + 12 + fk.torsoDy;
-
-    const toLocal = (key: GokuBoneKey) => ({
-      dx: (BONE_SPECS[key].ox - BONE_SPECS.torso.ox) * RIG_WORLD_SCALE,
-      dy: (BONE_SPECS[key].oy - BONE_SPECS.torso.oy) * RIG_WORLD_SCALE,
-    });
-
     ctx.save();
+    ctx.translate(0, 14);
+    // Native artwork faces LEFT -> flip horizontally so Goku faces RIGHT (+X)
+    ctx.scale(-RIG_WORLD_SCALE, RIG_WORLD_SCALE);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // Lv.100 Super Saiyan Mode: Radiant Light Energy Wave Aura surrounding Goku!
-    if (isMaxSsj) {
-      const pulse = 0.55 + Math.sin(time * 10) * 0.2;
-      const outerGrad = ctx.createRadialGradient(rootX, rootY - 12, 8, rootX, rootY - 12, 54);
-      outerGrad.addColorStop(0, `rgba(254, 249, 195, ${pulse * 0.85})`);
-      outerGrad.addColorStop(0.45, `rgba(250, 204, 21, ${pulse * 0.65})`);
-      outerGrad.addColorStop(0.8, `rgba(56, 189, 248, ${pulse * 0.4})`);
-      outerGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
-      ctx.fillStyle = outerGrad;
-      ctx.beginPath();
-      ctx.arc(rootX, rootY - 12, 54, 0, Math.PI * 2);
-      ctx.fill();
+    const breath = Math.sin(time * 3.8) * 5;
+    const stride = isMoving ? Math.sin(walkPhase) : 0;
+    const auraOuter = isSuperSaiyan ? 'rgba(250, 204, 21, 0.72)' : 'rgba(14, 165, 233, 0.55)';
+    const auraInner = isSuperSaiyan ? 'rgba(254, 249, 195, 0.92)' : 'rgba(186, 230, 253, 0.8)';
+    const ringMain = isSuperSaiyan ? '#facc15' : '#38bdf8';
 
-      // Rising jagged golden-white light energy flame waves
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + time * 2.4;
-        const rInner = 20 + Math.sin(time * 9 + i) * 3;
-        const rOuter = 40 + Math.cos(time * 11 + i * 1.7) * 7;
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.88)' : 'rgba(186, 230, 253, 0.82)';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
+    if (pose === 'idle') {
+      // Subtle animated Super Saiyan Blue (or Lv.100 Golden SSJ) aura behind Goku
+      this.drawKiAura(ctx, 0, -245, isSuperSaiyan ? 215 : 190, isSuperSaiyan ? 290 : 265, time, (isSuperSaiyan ? 0.56 : 0.36) + Math.sin(time * 7) * 0.08, auraOuter, auraInner);
+      this.drawHierarchy(
+        ctx,
+        {
+          torsoDx: isMoving ? stride * 7 : Math.sin(time * 2.2) * 3,
+          torsoDy: isMoving ? -Math.abs(stride) * 14 : breath * 0.85,
+          torsoRot: isMoving ? stride * 8.5 : Math.sin(time * 2.2) * 2.5,
+          headRot: isMoving ? -stride * 4 : Math.cos(time * 2.4) * 2.2,
+          legLeftRot: isMoving ? -stride * 24 : Math.sin(time * 2.0) * 1.5,
+          legRightRot: isMoving ? stride * 24 : -Math.sin(time * 2.0) * 1.5,
+          armLeftRot: isMoving ? stride * 26 : Math.sin(time * 3.0) * 5,
+          armRightRot: isMoving ? -stride * 26 : -Math.sin(time * 3.0) * 5,
+        },
+        time,
+        0.42,
+      );
+    } else if (pose === 'attack') {
+      // Crisp heavy Dragon Ball punch strike with cyan ki burst on fist!
+      const t = effectProgress;
+      const wind = t < 0.28 ? t / 0.28 : Math.max(0, 1 - (t - 0.28) / 0.4);
+      const snap = t < 0.28 ? 0 : Math.sin(Math.min(1, (t - 0.28) / 0.48) * Math.PI);
+      this.drawKiAura(ctx, 0, -245, 200, 275, time, 0.45 + snap * 0.3);
+      const a = this.drawHierarchy(
+        ctx,
+        {
+          torsoDx: -wind * 14 + snap * 36,
+          torsoDy: snap * 6,
+          torsoRot: -wind * 14 + snap * 24,
+          headRot: snap * 10,
+          legLeftRot: -snap * 18,
+          legRightRot: snap * 16,
+          armLeftRot: -wind * 32 + snap * 76,
+          armLeftDx: -snap * 28,
+          armLeftS: 1 + snap * 0.14,
+          armRightRot: wind * 28 - snap * 36,
+        },
+        time,
+        0.65,
+      );
+      if (snap > 0.15) {
+        this.drawKiGlow(ctx, a.fistLX, a.fistLY, 66 * snap, 'rgba(224,242,254,0.95)', 'rgba(14,165,233,0.65)', snap);
+        this.drawShockRing(ctx, a.fistLX - 18, a.fistLY, 48 * snap, 78 * snap, '#7dd3fc', snap * 0.85, 5);
+      }
+    } else if (pose === 'passive') {
+      // 사이어인의 투지: explosive SSB power-up aura flare & ground shockwave!
+      const wave = Math.sin(effectProgress * Math.PI);
+      this.drawKiAura(ctx, 0, -255, 255 * (0.75 + 0.35 * wave), 320 * (0.75 + 0.35 * wave), time, 0.78 * wave, auraOuter, auraInner);
+      this.drawHierarchy(
+        ctx,
+        {
+          torsoDy: -wave * 18,
+          torsoRot: -wave * 6,
+          headRot: -wave * 10,
+          legLeftRot: -wave * 10,
+          legRightRot: wave * 10,
+          armLeftRot: -wave * 32,
+          armRightRot: wave * 32,
+        },
+        time,
+        0.9,
+      );
+      this.drawShockRing(ctx, 0, -18, 260 * (0.35 + 0.65 * wave), 72 * (0.35 + 0.65 * wave), ringMain, wave * 0.92, 8);
+    } else if (pose === 'skill1') {
+      // 연속기탄: authentic 4-beat Punch → Kick → Punch → Roundhouse Kick combo!
+      const t = effectProgress;
+      const seg = Math.min(3, Math.floor(t * 4));
+      const p = (t * 4) - seg;
+      const hit = Math.sin(p * Math.PI);
+      this.drawKiAura(ctx, 0, -245, 225, 285, time, 0.68);
+      let fkPose: GokuFKPose = {};
+      if (seg === 0) {
+        // Beat 1: Left straight punch
+        fkPose = { torsoDx: hit * 34, torsoRot: hit * 22, armLeftRot: hit * 84, armLeftDx: -hit * 32, armRightRot: -hit * 30, legLeftRot: -hit * 14, legRightRot: hit * 14 };
+      } else if (seg === 1) {
+        // Beat 2: High front kick!
+        fkPose = { torsoDx: hit * 28, torsoDy: -hit * 22, torsoRot: -hit * 18, legLeftRot: hit * 72, legRightRot: -hit * 16, armLeftRot: -hit * 32, armRightRot: hit * 32 };
+      } else if (seg === 2) {
+        // Beat 3: Heavy cross right punch
+        fkPose = { torsoDx: hit * 42, torsoRot: hit * 28, armRightRot: hit * 92, armRightDx: -hit * 36, armRightS: 1 + hit * 0.16, armLeftRot: -hit * 36, legLeftRot: -hit * 18, legRightRot: hit * 18 };
+      } else {
+        // Beat 4: Spinning flying roundhouse kick!
+        fkPose = { torsoDx: hit * 32, torsoDy: -hit * 34, torsoRot: -hit * 26, legRightRot: hit * 86, legLeftRot: -hit * 28, armLeftRot: -hit * 44, armRightRot: hit * 44 };
+      }
+      const a = this.drawHierarchy(ctx, fkPose, time, 0.85);
+      this.drawShockRing(ctx, -hit * 75, -240, 62 * hit, 108 * hit, '#bae6fd', hit * 0.9, 6);
+      if (seg === 0 || seg === 2) {
+        const fx = seg === 0 ? a.fistLX : a.fistRX;
+        const fy = seg === 0 ? a.fistLY : a.fistRY;
+        this.drawKiGlow(ctx, fx, fy, 74 * hit, 'rgba(255,255,255,0.95)', 'rgba(14,165,233,0.65)', hit);
+      }
+    } else if (pose === 'skill2') {
+      // 에네르기파 (Kamehameha): charge at hip -> violent dual-hand golden-cyan beam blast!
+      const t = effectProgress;
+      const isCharging = t < 0.42;
+      const chargeP = isCharging ? t / 0.42 : 1;
+      const fireP = isCharging ? 0 : Math.sin(Math.min(1, (t - 0.42) / 0.58) * Math.PI);
+      this.drawKiAura(ctx, 0, -245, 240, 300, time, isCharging ? 0.55 + chargeP * 0.35 : 0.9);
+      const a = this.drawHierarchy(
+        ctx,
+        isCharging
+          ? {
+              torsoDx: chargeP * 20,
+              torsoDy: chargeP * 14,
+              torsoRot: -chargeP * 20,
+              headRot: chargeP * 12,
+              legLeftRot: -chargeP * 16,
+              legRightRot: chargeP * 12,
+              armLeftRot: -chargeP * 44,
+              armLeftDx: chargeP * 58,
+              armRightRot: -chargeP * 32,
+              armRightDx: chargeP * 18,
+            }
+          : {
+              torsoDx: -fireP * 24,
+              torsoDy: fireP * 6,
+              torsoRot: fireP * 26,
+              headRot: fireP * 10,
+              legLeftRot: -fireP * 22,
+              legRightRot: fireP * 18,
+              armLeftRot: fireP * 86,
+              armLeftDx: -fireP * 36,
+              armRightRot: fireP * 86,
+              armRightDx: -fireP * 66,
+            },
+        time,
+        0.92,
+      );
+      if (isCharging) {
+        const chR = 26 + chargeP * 54 + Math.sin(time * 28) * 6;
+        this.drawKiGlow(ctx, a.fistRX + 20, a.fistRY - 20, chR * 1.4, 'rgba(255,255,255,0.98)', 'rgba(250,204,21,0.75)', 0.95);
+        this.drawShockRing(ctx, a.fistRX + 20, a.fistRY - 20, chR, chR, '#fef08a', 0.85, 5);
+      } else if (fireP > 0.08) {
+        const bx = a.fistLX - 20;
+        const by = a.fistLY - 10;
+        // Golden Kamehameha beam blasting left (which flips to RIGHT +X in world space!)
+        ctx.save();
+        ctx.globalAlpha = fireP * 0.95;
+        const bH = 68 * fireP;
+        const grad = ctx.createLinearGradient(bx, by, bx - 460, by);
+        grad.addColorStop(0, 'rgba(255,255,255,0.98)');
+        grad.addColorStop(0.25, 'rgba(253,224,71,0.92)');
+        grad.addColorStop(0.75, 'rgba(245,158,11,0.78)');
+        grad.addColorStop(1, 'rgba(14,165,233,0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.moveTo(rootX + Math.cos(ang) * rInner, rootY - 12 + Math.sin(ang) * rInner * 1.25);
-        ctx.quadraticCurveTo(
-          rootX + Math.cos(ang + 0.25) * (rInner + 10),
-          rootY - 18 + Math.sin(ang + 0.25) * (rInner + 10) * 1.25,
-          rootX + Math.cos(ang) * rOuter,
-          rootY - 22 + Math.sin(ang) * rOuter * 1.25,
-        );
-        ctx.stroke();
+        ctx.moveTo(bx, by - bH * 0.45);
+        ctx.lineTo(bx - 460, by - bH * 0.72);
+        ctx.lineTo(bx - 460, by + bH * 0.72);
+        ctx.lineTo(bx, by + bH * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        this.drawKiGlow(ctx, bx, by, 84 * fireP, 'rgba(255,255,255,1)', 'rgba(250,204,21,0.75)', fireP);
       }
     } else {
-      // Standard Super Saiyan Blue aura shimmer
-      const auraPulse = 0.26 + Math.sin(time * 7) * 0.08;
-      const grad = ctx.createRadialGradient(rootX, rootY - 12, 4, rootX, rootY - 12, 34);
-      grad.addColorStop(0, `rgba(56, 189, 248, ${auraPulse})`);
-      grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(rootX, rootY - 12, 34, 0, Math.PI * 2);
-      ctx.fill();
+      // skill3: 원기옥 (Spirit Bomb) — levitates raising both hands skyward gathering giant energy sphere!
+      const lift = Math.sin(effectProgress * Math.PI);
+      const grow = Math.min(1, effectProgress * 1.45);
+      this.drawKiAura(ctx, 0, -265 - lift * 38, 250 * (0.75 + 0.35 * lift), 320 * (0.75 + 0.35 * lift), time, 0.85 * lift, 'rgba(56,189,248,0.65)', 'rgba(224,242,254,0.9)');
+      this.drawHierarchy(
+        ctx,
+        {
+          torsoDy: -lift * 38,
+          torsoRot: -lift * 6,
+          headRot: -lift * 16,
+          legLeftRot: -lift * 10 + Math.sin(time * 9) * 3 * lift,
+          legRightRot: lift * 10 - Math.sin(time * 9) * 3 * lift,
+          armLeftRot: 145 * lift,
+          armLeftDy: -lift * 20,
+          armRightRot: -145 * lift,
+          armRightDy: -lift * 20,
+        },
+        time,
+        0.95,
+      );
+      // Giant rising Spirit Bomb orb overhead!
+      const orbR = 38 + 135 * grow;
+      const orbY = -590 - lift * 52;
+      this.drawKiGlow(ctx, 0, orbY, orbR * 1.45, 'rgba(255,255,255,0.98)', 'rgba(14,165,233,0.72)', lift);
+      this.drawShockRing(ctx, 0, orbY, orbR, orbR, '#e0f2fe', lift * 0.9, 6);
+      this.drawShockRing(ctx, 0, -20, 240 * (0.45 + 0.55 * lift), 68 * (0.45 + 0.55 * lift), '#38bdf8', lift * 0.9, 7);
     }
 
-    // Hierarchical Body (Legs -> Torso -> Head -> Arms) with 3D depth separation
-    const kiRim = isMaxSsj ? 'rgba(254, 240, 138, 0.52)' : 'rgba(56, 189, 248, 0.42)';
-    ctx.save();
-    ctx.translate(rootX, rootY);
-    ctx.rotate((fk.torsoRot * Math.PI) / 180);
-
-    const lL = toLocal('leg_left');
-    this.drawBoneAt(ctx, 'leg_left', lL.dx, lL.dy, fk.legLRot, 0.98, 1, 2);
-
-    const lR = toLocal('leg_right');
-    this.drawBoneAt(ctx, 'leg_right', lR.dx, lR.dy, fk.legRRot, 1, 1, 2.5);
-
-    this.drawBoneAt(ctx, 'torso', 0, 0, 0, 1, 1, 4.5, 'rgba(4, 10, 22, 0.58)');
-
-    const hd = toLocal('head');
-    this.drawBoneAt(ctx, 'head', hd.dx, hd.dy, fk.headRot, 1.02, 1.02, 5, kiRim);
-
-    const aL = toLocal('arm_left');
-    this.drawBoneAt(ctx, 'arm_left', aL.dx + fk.armLDx, aL.dy, fk.armLRot, 0.98, 1, 4);
-
-    const aR = toLocal('arm_right');
-    this.drawBoneAt(ctx, 'arm_right', aR.dx + fk.armRDx, aR.dy, fk.armRRot, 1.02, 1.02, 5.5, kiRim);
-
     ctx.restore();
-    ctx.restore();
-
-    return TARGET_HEIGHT_PX - 12 - fk.torsoDy;
+    return 78;
   }
 }
