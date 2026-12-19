@@ -2986,30 +2986,6 @@ body {
   cursor: not-allowed;
 }
 
-.shop-sell-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.shop-sell-section-title {
-  font-size: 12px;
-  font-weight: 800;
-  color: #fde68a;
-  margin-bottom: 5px;
-}
-
-.shop-sell-empty {
-  padding: 28px 16px;
-  text-align: center;
-  border-radius: 10px;
-  border: 1px dashed #334155;
-  background: rgba(15, 23, 42, 0.55);
-  color: #94a3b8;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .notice-banner.warn {
   background: rgba(239, 68, 68, 0.16);
   border-color: #f87171;
