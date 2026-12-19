@@ -115,9 +115,6 @@ export class TowerArtRenderer {
         drawH = (160 * tierScale) / 1.62;
         if (tower.specializationId === 'sorcerer') {
           drawH *= 1.1;
-        } else if (tower.specializationId === 'magic_school' && sprite.naturalHeight > 0) {
-          drawH *= 1.65;
-          drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
         }
       }
       renderedSpriteH = drawH * towerScale;
