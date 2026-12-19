@@ -250,29 +250,97 @@ export class GokuRigRenderer {
     ctx.imageSmoothingQuality = 'high';
 
     const breath = Math.sin(time * 3.8) * 5;
-    const stride = isMoving ? Math.sin(walkPhase) : 0;
+    void walkPhase;
     const auraOuter = isSuperSaiyan ? 'rgba(250, 204, 21, 0.72)' : 'rgba(14, 165, 233, 0.55)';
     const auraInner = isSuperSaiyan ? 'rgba(254, 249, 195, 0.92)' : 'rgba(186, 230, 253, 0.8)';
     const ringMain = isSuperSaiyan ? '#facc15' : '#38bdf8';
 
     if (pose === 'idle') {
-      // Subtle animated Super Saiyan Blue (or Lv.100 Golden SSJ) aura behind Goku
-      this.drawKiAura(ctx, 0, -245, isSuperSaiyan ? 215 : 190, isSuperSaiyan ? 290 : 265, time, (isSuperSaiyan ? 0.56 : 0.36) + Math.sin(time * 7) * 0.08, auraOuter, auraInner);
-      this.drawHierarchy(
-        ctx,
-        {
-          torsoDx: isMoving ? stride * 7 : Math.sin(time * 2.2) * 3,
-          torsoDy: isMoving ? -Math.abs(stride) * 14 : breath * 0.85,
-          torsoRot: isMoving ? stride * 8.5 : Math.sin(time * 2.2) * 2.5,
-          headRot: isMoving ? -stride * 4 : Math.cos(time * 2.4) * 2.2,
-          legLeftRot: isMoving ? -stride * 24 : Math.sin(time * 2.0) * 1.5,
-          legRightRot: isMoving ? stride * 24 : -Math.sin(time * 2.0) * 1.5,
-          armLeftRot: isMoving ? stride * 26 : Math.sin(time * 3.0) * 5,
-          armRightRot: isMoving ? -stride * 26 : -Math.sin(time * 3.0) * 5,
-        },
-        time,
-        0.42,
-      );
+      if (isMoving) {
+        // Dragon Ball Bukujutsu (무공술) high-speed flight motion!
+        const hoverBob = Math.sin(time * 9.2) * 9;
+        const flare = 0.62 + Math.sin(time * 14) * 0.1;
+
+        // Horizontal speed-line trails streaming backward (+X in flipped local space)
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = isSuperSaiyan ? '#fef08a' : '#7dd3fc';
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          const ly = -350 + i * 82 + Math.sin(time * 12 + i * 1.9) * 14;
+          const phase = (time * 3.2 + i * 0.27) % 1;
+          const lx = 40 + phase * 190;
+          const len = 65 + (i % 2) * 45;
+          ctx.lineWidth = i % 2 === 0 ? 4.5 : 3;
+          ctx.globalAlpha = (1 - phase) * 0.68;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + len, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Trailing angled flight ki aura
+        ctx.save();
+        ctx.translate(22, -268 + hoverBob);
+        ctx.rotate(-0.34);
+        this.drawKiAura(
+          ctx,
+          0,
+          0,
+          isSuperSaiyan ? 225 : 200,
+          isSuperSaiyan ? 305 : 280,
+          time,
+          flare,
+          auraOuter,
+          auraInner,
+        );
+        ctx.restore();
+
+        this.drawHierarchy(
+          ctx,
+          {
+            torsoDx: -10,
+            torsoDy: -52 + hoverBob,
+            torsoRot: -22 + Math.sin(time * 8.4) * 2.2,
+            headRot: 14 + Math.cos(time * 7.6) * 2,
+            legLeftRot: -30 + Math.sin(time * 10.5) * 4,
+            legRightRot: -16 - Math.sin(time * 10.5) * 4,
+            armLeftRot: 28 + Math.sin(time * 9.0) * 3,
+            armRightRot: -34 - Math.sin(time * 9.0) * 3,
+          },
+          time,
+          0.68,
+        );
+      } else {
+        // Subtle animated Super Saiyan Blue (or Lv.100 Golden SSJ) aura behind Goku
+        this.drawKiAura(
+          ctx,
+          0,
+          -245,
+          isSuperSaiyan ? 215 : 190,
+          isSuperSaiyan ? 290 : 265,
+          time,
+          (isSuperSaiyan ? 0.56 : 0.36) + Math.sin(time * 7) * 0.08,
+          auraOuter,
+          auraInner,
+        );
+        this.drawHierarchy(
+          ctx,
+          {
+            torsoDx: Math.sin(time * 2.2) * 3,
+            torsoDy: breath * 0.85,
+            torsoRot: Math.sin(time * 2.2) * 2.5,
+            headRot: Math.cos(time * 2.4) * 2.2,
+            legLeftRot: Math.sin(time * 2.0) * 1.5,
+            legRightRot: -Math.sin(time * 2.0) * 1.5,
+            armLeftRot: Math.sin(time * 3.0) * 5,
+            armRightRot: -Math.sin(time * 3.0) * 5,
+          },
+          time,
+          0.42,
+        );
+      }
     } else if (pose === 'attack') {
       // Crisp heavy Dragon Ball punch strike with cyan ki burst on fist!
       const t = effectProgress;
