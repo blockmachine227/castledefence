@@ -22,7 +22,7 @@
       "blockCapacity": 2,
       "isMelee": true,
       "maxMp": 140,
-      "mpRegenPerSec": 5.5
+      "mpRegenPerSec": 6.5
     },
     "passive": {
       "id": "aegis_aura",
@@ -308,7 +308,7 @@
       "blockCapacity": 1,
       "isMelee": true,
       "maxMp": 145,
-      "mpRegenPerSec": 6
+      "mpRegenPerSec": 6.5
     },
     "passive": {
       "id": "parry_counter",
@@ -393,7 +393,7 @@
       "blockCapacity": 1,
       "isMelee": true,
       "maxMp": 165,
-      "mpRegenPerSec": 6.2
+      "mpRegenPerSec": 6.5
     },
     "passive": {
       "id": "inferno_aura",
@@ -676,7 +676,7 @@
       "blockCapacity": 2,
       "isMelee": true,
       "maxMp": 160,
-      "mpRegenPerSec": 6
+      "mpRegenPerSec": 6.5
     },
     "passive": {
       "id": "crystal_carapace",
