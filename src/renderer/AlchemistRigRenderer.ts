@@ -378,10 +378,9 @@ export class AlchemistRigRenderer {
         time,
         0.88,
       );
-      this.drawAlchemyCircle(ctx, 0, -20, 245 * (0.48 + 0.52 * novaAlpha), 70 * (0.48 + 0.52 * novaAlpha), -time * 5.2, '#4ade80', novaAlpha * 0.95);
-      this.drawAlchemyCircle(ctx, 0, -210, 175 * (0.5 + 0.5 * novaAlpha), 48 * (0.5 + 0.5 * novaAlpha), time * 6.0, '#facc15', novaAlpha * 0.78);
-      this.drawOrbGlow(ctx, orbX, orbY, 92, 'rgba(254,249,195,0.95)', 'rgba(34,197,94,0.6)', novaAlpha);
-      this.drawOrbGlow(ctx, flkX, flkY, 74, 'rgba(134,239,172,0.9)', 'rgba(250,204,21,0.5)', novaAlpha);
+      this.drawOrbGlow(ctx, orbX, orbY, 96, 'rgba(254,249,195,0.95)', 'rgba(34,197,94,0.6)', novaAlpha);
+      this.drawOrbGlow(ctx, flkX, flkY, 78, 'rgba(134,239,172,0.9)', 'rgba(250,204,21,0.5)', novaAlpha);
+      this.drawOrbGlow(ctx, 0, -24, 150 * (0.5 + 0.5 * novaAlpha), 'rgba(254,240,138,0.42)', 'rgba(34,197,94,0.22)', novaAlpha * 0.85);
     }
 
     ctx.restore();

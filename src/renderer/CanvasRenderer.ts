@@ -2646,7 +2646,12 @@ export class CanvasRenderer {
       enemy.configId === 'yeti_hunter' ||
       enemy.configId === 'frost_emperor';
 
-    if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
+    if (enemy.isFrog) {
+      const metrics = this.enemyArt.drawEnemy(ctx, enemy, eAnim, time);
+      drawX = metrics.drawX;
+      topY = metrics.topY;
+      bottomY = metrics.bottomY;
+    } else if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
       const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
@@ -6136,73 +6141,160 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'transmutation_blast') {
-        // Bron Transmutation Nova: Rotating golden-emerald alchemical transmutation circle & blast dome!
+        // Bron Transmutation Nova: Detailed billowing emerald-gold alchemy explosion (no flat range circle!)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const r = fx.radius;
-        const fade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
-        const grow = Math.min(1, progress / 0.24);
+        const fade = progress > 0.62 ? Math.max(0, 1 - (progress - 0.62) / 0.38) : 1;
+        const bloom = Math.min(1, progress / 0.22);
 
         ctx.save();
         ctx.translate(cx, cy);
-        const blastG = ctx.createRadialGradient(0, 0, 10, 0, 0, r * grow);
-        blastG.addColorStop(0, `rgba(254, 240, 138, ${0.72 * fade})`);
-        blastG.addColorStop(0.45, `rgba(74, 222, 128, ${0.48 * fade})`);
-        blastG.addColorStop(0.85, `rgba(234, 179, 8, ${0.22 * fade})`);
-        blastG.addColorStop(1, 'rgba(34, 197, 94, 0)');
-        ctx.fillStyle = blastG;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * grow, 0, Math.PI * 2);
-        ctx.fill();
 
-        // Rotating Alchemical Hexagram Circle
-        ctx.save();
-        ctx.scale(1, 0.68);
-        ctx.rotate(progress * 2.8);
-        const cr = r * 0.88 * grow;
-        ctx.strokeStyle = `rgba(250, 204, 21, ${0.9 * fade})`;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, cr, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(74, 222, 128, ${0.85 * fade})`;
-        ctx.lineWidth = 2.0;
-        for (let tri = 0; tri < 2; tri++) {
+        // 1. Soft central alchemical flash burst (fades quickly into smoke & vapors)
+        if (progress < 0.38) {
+          const ff = 1 - progress / 0.38;
+          const flashG = ctx.createRadialGradient(0, -10, 4, 0, -10, r * (0.4 + 0.55 * bloom));
+          flashG.addColorStop(0, `rgba(255, 255, 232, ${0.95 * ff})`);
+          flashG.addColorStop(0.35, `rgba(254, 240, 138, ${0.72 * ff})`);
+          flashG.addColorStop(0.7, `rgba(74, 222, 128, ${0.38 * ff})`);
+          flashG.addColorStop(1, 'rgba(34, 197, 94, 0)');
+          ctx.fillStyle = flashG;
           ctx.beginPath();
-          for (let v = 0; v < 3; v++) {
-            const va = (v / 3) * Math.PI * 2 + tri * Math.PI;
-            const vx = Math.cos(va) * cr * 0.92;
-            const vy = Math.sin(va) * cr * 0.92;
-            if (v === 0) ctx.moveTo(vx, vy);
-            else ctx.lineTo(vx, vy);
-          }
-          ctx.closePath();
-          ctx.stroke();
+          ctx.arc(0, -10, r * (0.4 + 0.55 * bloom), 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.restore();
+
+        // 2. Multi-layered billowing emerald & golden vapor plumes rising outward and upward
+        const plumeCount = 12;
+        for (let i = 0; i < plumeCount; i++) {
+          const ang = (i / plumeCount) * Math.PI * 2 + Math.sin(i * 3.1) * 0.25;
+          const drift = (0.18 + (i % 3) * 0.16) * r * (0.35 + progress * 0.9);
+          const px = Math.cos(ang) * drift;
+          const py = Math.sin(ang) * drift * 0.52 - progress * (34 + (i % 4) * 14);
+          const pr = (18 + (i % 3) * 9) * (0.65 + progress * 0.85) * (1 - progress * 0.28);
+          const isGold = i % 4 === 0;
+          const pg = ctx.createRadialGradient(px - pr * 0.25, py - pr * 0.28, pr * 0.1, px, py, pr);
+          if (isGold) {
+            pg.addColorStop(0, `rgba(254, 249, 195, ${0.76 * fade})`);
+            pg.addColorStop(0.55, `rgba(234, 179, 8, ${0.42 * fade})`);
+            pg.addColorStop(1, 'rgba(161, 98, 7, 0)');
+          } else if (i % 2 === 0) {
+            pg.addColorStop(0, `rgba(187, 247, 208, ${0.72 * fade})`);
+            pg.addColorStop(0.55, `rgba(34, 197, 94, ${0.45 * fade})`);
+            pg.addColorStop(1, 'rgba(20, 83, 45, 0)');
+          } else {
+            pg.addColorStop(0, `rgba(134, 239, 172, ${0.62 * fade})`);
+            pg.addColorStop(0.55, `rgba(21, 128, 61, ${0.38 * fade})`);
+            pg.addColorStop(1, 'rgba(5, 46, 22, 0)');
+          }
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Bubbling emerald potion droplets / splashes popping across the ground
+        for (let b = 0; b < 8; b++) {
+          const ba = b * 0.82 + 0.35;
+          const bd = (0.22 + (b % 3) * 0.22) * r * bloom;
+          const bx = Math.cos(ba) * bd;
+          const by = Math.sin(ba) * bd * 0.54;
+          const life = (progress * 1.45 + b * 0.17) % 1;
+          const br = (4 + (b % 3) * 2.5) * Math.sin(life * Math.PI);
+          if (br > 0.5) {
+            ctx.fillStyle = `rgba(187, 247, 208, ${0.85 * fade})`;
+            ctx.strokeStyle = `rgba(22, 163, 74, ${0.8 * fade})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(bx, by - life * 12, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 4. Ascending golden alchemy star sparkles (✦)
+        for (let s = 0; s < 10; s++) {
+          const sa = (s / 10) * Math.PI * 2 + progress * 1.9;
+          const sd = r * (0.15 + ((s * 37) % 60) / 100) * (0.4 + progress * 0.7);
+          const sx = Math.cos(sa) * sd;
+          const sy = Math.sin(sa) * sd * 0.45 - progress * (52 + (s % 4) * 18);
+          const sr = (5.5 + (s % 3) * 2.2) * (1 - progress * 0.45);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(progress * 5 + s);
+          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${0.95 * fade})` : `rgba(134, 239, 172, ${0.92 * fade})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -sr);
+          ctx.lineTo(sr * 0.3, -sr * 0.3);
+          ctx.lineTo(sr, 0);
+          ctx.lineTo(sr * 0.3, sr * 0.3);
+          ctx.lineTo(0, sr);
+          ctx.lineTo(-sr * 0.3, sr * 0.3);
+          ctx.lineTo(-sr, 0);
+          ctx.lineTo(-sr * 0.3, -sr * 0.3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
         ctx.restore();
       } else if (fx.kind === 'frog_transform') {
-        // Individual enemy frog polymorph flash: golden-emerald spiral & poof smoke cloud!
+        // Individual enemy frog polymorph poof: swirling emerald-gold smoke puffs & star sparkles (no hard circle!)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const fade = 1 - progress;
         ctx.save();
-        ctx.translate(cx, cy - 8);
-        // Puffing emerald-gold alchemy clouds
-        for (let c = 0; c < 6; c++) {
-          const ca = (c / 6) * Math.PI * 2 + progress * 4.5;
-          const cd = 6 + progress * 22;
-          ctx.fillStyle = c % 2 === 0 ? `rgba(187, 247, 208, ${0.82 * fade})` : `rgba(254, 240, 138, ${0.82 * fade})`;
+        ctx.translate(cx, cy - 10);
+
+        // Soft pop flash
+        if (progress < 0.35) {
+          const ff = 1 - progress / 0.35;
+          const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
+          fg.addColorStop(0, `rgba(254, 249, 195, ${0.9 * ff})`);
+          fg.addColorStop(0.55, `rgba(74, 222, 128, ${0.55 * ff})`);
+          fg.addColorStop(1, 'rgba(34, 197, 94, 0)');
+          ctx.fillStyle = fg;
           ctx.beginPath();
-          ctx.arc(Math.cos(ca) * cd, Math.sin(ca) * cd * 0.7 - progress * 10, 6.5 * (1 - progress * 0.5), 0, Math.PI * 2);
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Bright transmutation ring
-        ctx.strokeStyle = `rgba(250, 204, 21, ${0.95 * fade})`;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, 10 + progress * 24, 0, Math.PI * 2);
-        ctx.stroke();
+
+        // Puffing emerald-gold alchemy clouds
+        for (let c = 0; c < 7; c++) {
+          const ca = (c / 7) * Math.PI * 2 + progress * 3.8;
+          const cd = 5 + progress * 24;
+          const px = Math.cos(ca) * cd;
+          const py = Math.sin(ca) * cd * 0.65 - progress * 14;
+          const pr = (8 + (c % 2) * 3) * (1 - progress * 0.45);
+          ctx.fillStyle = c % 2 === 0 ? `rgba(187, 247, 208, ${0.84 * fade})` : `rgba(254, 240, 138, ${0.8 * fade})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ascending transmutation star motes
+        for (let s = 0; s < 4; s++) {
+          const sa = (s / 4) * Math.PI * 2 + progress * 5.2;
+          const sx = Math.cos(sa) * (10 + progress * 18);
+          const sy = Math.sin(sa) * 8 - progress * (18 + s * 6);
+          const sr = 4.2 * fade;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${fade})` : `rgba(74, 222, 128, ${fade})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -sr);
+          ctx.lineTo(sr * 0.32, -sr * 0.32);
+          ctx.lineTo(sr, 0);
+          ctx.lineTo(sr * 0.32, sr * 0.32);
+          ctx.lineTo(0, sr);
+          ctx.lineTo(-sr * 0.32, sr * 0.32);
+          ctx.lineTo(-sr, 0);
+          ctx.lineTo(-sr * 0.32, -sr * 0.32);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
         ctx.restore();
       } else if (fx.kind === 'dark_magic_orb') {
         // Mahad Dark Magic: Pitch-black orb thrown (~0.38s) -> dark explosion & 2.5s billowing rising black smoke!

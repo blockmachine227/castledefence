@@ -3576,13 +3576,13 @@ export class GameEngine {
     const zoneDps = Math.round((skill.values?.zoneDps ?? 40) * skillDmgMult);
     const slowRatio = skill.values?.slowRatio ?? 0.5;
     const tickInterval = 0.5;
-    const maxFrogs = isLv100 ? Infinity : 3;
+    const maxFrogs = isLv100 ? Infinity : 5;
     let frogs = 0;
 
     for (const enemy of this.state.enemies) {
       if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
       if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-        // Polymorph non-boss enemies into 50 HP frogs (all enemies in radius 300 at Lv.100, up to 3 before Lv.100)
+        // Polymorph non-boss enemies into 50 HP, 0-attack hopping frogs (all in radius 300 at Lv.100, up to 5 before Lv.100)
         if (enemy.archetype !== 'boss' && !enemy.isFrog && frogs < maxFrogs) {
           enemy.isFrog = true;
           enemy.isFlying = false;
@@ -3590,15 +3590,24 @@ export class GameEngine {
           enemy.hp = 50;
           enemy.armor = 0;
           enemy.magicResist = 0;
-          enemy.damage = Math.min(enemy.damage, 4);
-          enemy.moveSpeed = Math.min(enemy.moveSpeed, 42);
+          enemy.damage = 0;
+          enemy.moveSpeed = Math.min(enemy.moveSpeed, 48);
+          // Release any existing melee lock so the frog hops freely along the path (counts on exit!)
+          enemy.blockedById = null;
+          enemy.blockedByKind = null;
+          if (hero.engagedEnemyIds.includes(enemy.id)) {
+            hero.engagedEnemyIds = hero.engagedEnemyIds.filter((id) => id !== enemy.id);
+          }
+          for (const s of this.state.soldiers) {
+            if (s.engagedEnemyId === enemy.id) s.engagedEnemyId = null;
+          }
           frogs++;
           this.spawnVisualEffect({
             kind: 'frog_transform',
             position: { ...enemy.position },
-            radius: 36,
+            radius: 38,
             color: '#4ade80',
-            duration: 0.72,
+            duration: 0.78,
           });
           this.spawnFloatingText('🐸 개구리 변신! (HP 50)', enemy.position, '#bbf7d0', {
             fontSize: 14,
@@ -3628,7 +3637,7 @@ export class GameEngine {
       position: targetPos,
       radius,
       color: '#facc15',
-      duration: 0.88,
+      duration: 1.35,
     });
     this.spawnParticles(targetPos, 32, '#22c55e', 70, 230, 3.0, 6.2, 0.62, -40);
     this.spawnParticles(targetPos, 20, '#facc15', 55, 175, 2.4, 5.0, 0.52, -30);
@@ -7800,22 +7809,24 @@ export class GameEngine {
         for (const e of this.state.enemies) {
           if (e.hp <= 0 || e.isFlying) continue;
           if (dist(targetPos, e.position) <= radius + e.radius) {
-            if (e.archetype !== 'boss' && !e.isFrog && frogs < 3) {
+            if (e.archetype !== 'boss' && !e.isFrog && frogs < 5) {
               e.isFrog = true;
               e.maxHp = 50;
               e.hp = 50;
               e.armor = 0;
               e.magicResist = 0;
-              e.damage = Math.min(e.damage, 4);
-              e.moveSpeed = Math.min(e.moveSpeed, 42);
+              e.damage = 0;
+              e.moveSpeed = Math.min(e.moveSpeed, 48);
+              e.blockedById = null;
+              e.blockedByKind = null;
               frogs++;
-              this.spawnVisualEffect({ kind: 'frog_transform', position: { ...e.position }, radius: 32, color: '#4ade80', duration: 0.6 });
+              this.spawnVisualEffect({ kind: 'frog_transform', position: { ...e.position }, radius: 36, color: '#4ade80', duration: 0.72 });
             } else {
               this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
             }
           }
         }
-        this.spawnVisualEffect({ kind: 'ring', position: targetPos, radius, color: '#86efac', duration: 0.5 });
+        this.spawnVisualEffect({ kind: 'transmutation_blast', position: targetPos, radius, color: '#facc15', duration: 1.35 });
         this.emitSound('magic');
         executed = true;
       }
@@ -8701,7 +8712,10 @@ export class GameEngine {
       }
 
       if (enemy.blockedById !== null) {
-        if (enemy.blockedByKind === 'hero') {
+        if (enemy.isFrog) {
+          enemy.blockedById = null;
+          enemy.blockedByKind = null;
+        } else if (enemy.blockedByKind === 'hero') {
           if (!hero || !hero.isAlive || !hero.engagedEnemyIds.includes(enemy.id)) {
             enemy.blockedById = null;
             enemy.blockedByKind = null;

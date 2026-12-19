@@ -2098,19 +2098,17 @@ export class HeroArtRenderer {
           ctx.stroke();
         }
       } else if (pose === 'skill3') {
-        // Transmutation Nova: golden-emerald alchemical circle & frog-transmute sparks!
+        // Transmutation Nova: soft golden-emerald burst & rising sparks (no range circle!)
         ctx.save();
         ctx.translate(0, 6);
-        ctx.strokeStyle = `rgba(250, 204, 21, ${intensity})`;
-        ctx.lineWidth = 3.6;
+        const g = ctx.createRadialGradient(0, -10, 4, 0, -10, 36 + t * 24);
+        g.addColorStop(0, `rgba(254, 249, 195, ${0.55 * intensity})`);
+        g.addColorStop(0.55, `rgba(74, 222, 128, ${0.32 * intensity})`);
+        g.addColorStop(1, 'rgba(34, 197, 94, 0)');
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.ellipse(0, 2, 24 + t * 38, 10 + t * 15, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(74, 222, 128, ${intensity * 0.9})`;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 16 + t * 28, 7 + t * 11, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(0, -10, 36 + t * 24, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     } else if (heroId === 'horus') {
