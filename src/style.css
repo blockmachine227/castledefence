@@ -242,7 +242,7 @@ body {
   border: 3px solid #6b532f;
   border-radius: 10px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(234, 179, 8, 0.25);
-  cursor: crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='10' fill='none' stroke='%230f172a' stroke-width='5'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9' stroke='%230f172a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='18' r='10' fill='none' stroke='%23fde047' stroke-width='2.4'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9' stroke='%23fde047' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='18' r='3' fill='%23ef4444' stroke='%23ffffff' stroke-width='1.4'/%3E%3C/svg%3E") 18 18, crosshair;
   display: block;
 }
 
