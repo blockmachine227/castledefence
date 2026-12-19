@@ -637,12 +637,12 @@
       "name": "탐욕의 반지",
       "shortLabel": "탐욕의 반지",
       "icon": "💍",
-      "description": "영웅 주변 반경 220 내에서 적이 처치될 때마다 추가 골드 +10G 획득.",
+      "description": "영웅 주변 반경 220 내에서 적이 처치될 때마다 추가 골드 +10% 획득.",
       "shopCost": 360,
       "color": "#facc15",
       "family": "utility",
       "bonuses": {
-        "auraGoldBonus": 10,
+        "auraGoldBonus": 0.1,
         "auraGoldRadius": 220
       },
       "rank": 1
@@ -691,12 +691,12 @@
       "name": "크로노스의 영원시계",
       "shortLabel": "크로노스 시계",
       "icon": "⏳",
-      "description": "[특급] 주변 처치 +18G(반경 250), EXP +100%, 스킬 쿨타임 20% 감소, 평타 시 마나 +5·쿨감 0.45초(패널티 없음), 사망 시 시간 역행 동시 발동.",
+      "description": "[특급] 주변 처치 골드 +18%(반경 250), EXP +100%, 스킬 쿨타임 20% 감소, 평타 시 마나 +5·쿨감 0.45초(패널티 없음), 사망 시 시간 역행 동시 발동.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "utility",
       "bonuses": {
-        "auraGoldBonus": 18,
+        "auraGoldBonus": 0.18,
         "auraGoldRadius": 250,
         "xpGainPct": 1,
         "skillCooldownReductionPct": 0.2

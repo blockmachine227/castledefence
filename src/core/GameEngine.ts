@@ -436,7 +436,7 @@ export class GameEngine {
       skillDmgPct += (b.skillDamagePct ?? 0) * mult;
       xpGainPct += (b.xpGainPct ?? 0) * mult;
       if (b.auraGoldBonus) {
-        auraGoldBonus += Math.round(b.auraGoldBonus * mult);
+        auraGoldBonus += b.auraGoldBonus * mult;
         auraGoldRadius = Math.max(auraGoldRadius, b.auraGoldRadius ?? 200);
       }
     }
@@ -9575,7 +9575,7 @@ export class GameEngine {
         computed.auraGoldBonus > 0 &&
         distToHero <= computed.auraGoldRadius
       ) {
-        greedBonus = Math.round(computed.auraGoldBonus * hornGoldMult);
+        greedBonus = Math.round(goldGain * computed.auraGoldBonus);
         goldGain += greedBonus;
       }
 
