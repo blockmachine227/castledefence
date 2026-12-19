@@ -27,7 +27,7 @@
     "passive": {
       "id": "aegis_aura",
       "name": "수호의 맹세",
-      "description": "주변 아군 병영 병사들의 물리 방어력 +25%(레벨 5 업마다 +1% 추가).",
+      "description": "주변 반경 150 내 아군 병영 병사 물리 방어력 및 모든 타워·병사 공격력 +25%(레벨 5 업마다 +1% 추가).",
       "values": {
         "radius": 150,
         "armorBonus": 0.25,

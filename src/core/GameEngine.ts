@@ -569,12 +569,23 @@ export class GameEngine {
     return baseRange;
   }
 
+  private getBaldurAuraBonus(pos: Vec2): number {
+    const hero = this.state.hero;
+    if (!hero || !hero.isAlive || hero.configId !== 'baldur') return 0;
+    if (dist(hero.position, pos) > 150) return 0;
+    return 0.25 + Math.floor((hero.level - 1) / 5) * 0.01;
+  }
+
   getEffectiveTowerDamage(tower: TowerInstance): number {
     const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
     const oc = TOWER_CONFIGS[tower.type].overclock;
     let mult = (1 + tower.overclockLevel * oc.damageBonusPerLevel) * this.state.modifiers.towerDamageMult;
     if (tower.type === 'mage') {
       mult *= this.state.modifiers.mageDamageMult;
+    }
+    const baldurAura = this.getBaldurAuraBonus(tower.position);
+    if (baldurAura > 0) {
+      mult *= 1 + baldurAura;
     }
     return Math.round(stats.damage * mult);
   }
@@ -7363,8 +7374,9 @@ export class GameEngine {
       }
       const hasDivineMight = (soldier.divineMightTimer ?? 0) > 0;
       const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 3.0 : 1.0);
+      const baldurDmgBonus = !soldier.isBarricade ? this.getBaldurAuraBonus(soldier.position) : 0;
       const soldierDmgMult =
-        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 10 : 1);
+        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 10 : 1) * (1 + baldurDmgBonus);
       soldier.attackCooldown = Math.max(0, soldier.attackCooldown - dt * soldierSpeedMult);
 
       if (engaged) {
@@ -9404,13 +9416,8 @@ export class GameEngine {
     if (!soldier.isAlive || (soldier.invulnerableTimer ?? 0) > 0) return;
     let armor = soldier.armor;
     if (!soldier.isBarricade) {
-      if (
-        this.state.hero &&
-        this.state.hero.isAlive &&
-        this.state.hero.configId === 'baldur' &&
-        dist(this.state.hero.position, soldier.position) <= 150
-      ) {
-        const baldurAuraArmor = 0.25 + Math.floor((this.state.hero.level - 1) / 5) * 0.01;
+      const baldurAuraArmor = this.getBaldurAuraBonus(soldier.position);
+      if (baldurAuraArmor > 0) {
         armor = Math.min(0.9, armor + baldurAuraArmor);
       }
       for (const other of this.state.soldiers) {
