@@ -643,6 +643,7 @@ export class GameEngine {
   }
 
   applyPlayerProfile(profile: PlayerProfile): void {
+    const prevPlayerId = this.state.playerId;
     const safeUnlocked = Math.min(MAP_LIST.length, Math.max(1, Math.floor(profile.unlockedStage) || 1));
     this.state.playerId = profile.id;
     this.state.playerHighScore = Math.max(0, Math.floor(profile.highScore) || 0);
@@ -657,12 +658,15 @@ export class GameEngine {
       // ignore storage errors
     }
     if (this.state.gameMode === 'stage') {
-      const stageMap = MAP_LIST[safeUnlocked - 1];
+      const currentStage = this.getStageNumber(this.state.selectedMapId);
+      const keepSelected = prevPlayerId === profile.id && currentStage >= 1 && currentStage <= safeUnlocked;
+      const targetStage = keepSelected ? currentStage : safeUnlocked;
+      const stageMap = MAP_LIST[targetStage - 1];
       if (stageMap) {
         this.state.selectedMapId = stageMap.id;
         this.state.map = stageMap;
-        this.state.stageIndex = safeUnlocked;
-        this.state.stageDifficultyMult = Number((1 + (safeUnlocked - 1) * 0.05).toFixed(2));
+        this.state.stageIndex = targetStage;
+        this.state.stageDifficultyMult = Number((1 + (targetStage - 1) * 0.05).toFixed(2));
         this.pathSystem = new PathSystem(stageMap);
       }
     }
