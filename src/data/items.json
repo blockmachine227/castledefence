@@ -300,30 +300,31 @@
       "rank": 1
     },
     {
-      "id": "runic_mantle",
-      "name": "룬 수호 망토",
-      "shortLabel": "룬 망토",
-      "icon": "🧥",
-      "description": "영웅 물리 방어력 +22%, 마법 저항력 +30%.",
-      "shopCost": 400,
-      "color": "#60a5fa",
-      "family": "defense",
-      "bonuses": {
-        "armorBonus": 0.22,
-        "magicResistBonus": 0.3
-      },
-      "rank": 2
-    },
-    {
       "id": "iron_resolve_plate",
       "name": "불굴의 철벽 갑주",
       "shortLabel": "철벽 갑주",
       "icon": "🛡️",
-      "description": "체력이 45% 이하일 때 받는 모든 피해 25% 감소 및 비전투 체력 회복 2배.",
+      "description": "영웅 물리 방어력 +30%.",
+      "shopCost": 400,
+      "color": "#60a5fa",
+      "family": "defense",
+      "bonuses": {
+        "armorBonus": 0.3
+      },
+      "rank": 2
+    },
+    {
+      "id": "runic_mantle",
+      "name": "룬 수호 망토",
+      "shortLabel": "룬 망토",
+      "icon": "🧥",
+      "description": "영웅 마법 저항력 +35%.",
       "shopCost": 440,
       "color": "#60a5fa",
       "family": "defense",
-      "bonuses": {},
+      "bonuses": {
+        "magicResistBonus": 0.35
+      },
       "rank": 3
     },
     {
@@ -331,11 +332,13 @@
       "name": "일식의 흉갑",
       "shortLabel": "일식의 흉갑",
       "icon": "🌓",
-      "description": "체력 50% 이상 시 공격력 +35%, 체력 50% 미만 시 방어력 +50% 및 초당 체력 재생 +30.",
+      "description": "영웅 초당 체력 재생 +40.",
       "shopCost": 480,
       "color": "#60a5fa",
       "family": "defense",
-      "bonuses": {},
+      "bonuses": {
+        "hpRegenPerSec": 40
+      },
       "rank": 4
     },
     {
@@ -343,14 +346,15 @@
       "name": "불멸의 아이기스 갑주",
       "shortLabel": "아이기스 갑주",
       "icon": "🛡️",
-      "description": "[특급] 최대 체력 +85%, 물리 방어력 +32%, 마법 저항력 +40%, 철벽(저체력 피감·회복 2배)·일식 태세 동시 발동.",
+      "description": "[특급] 최대 체력 +85%, 물리 방어력 +40%, 마법 저항력 +45%, 초당 체력 재생 +60.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "defense",
       "bonuses": {
         "maxHpPct": 0.85,
-        "armorBonus": 0.32,
-        "magicResistBonus": 0.4
+        "armorBonus": 0.4,
+        "magicResistBonus": 0.45,
+        "hpRegenPerSec": 60
       },
       "isMythic": true
     },

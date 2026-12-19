@@ -362,7 +362,6 @@ export class GameEngine {
 
   private static readonly MYTHIC_GRANTS_EFFECTS: Partial<Record<EquipmentId, EquipmentId[]>> = {
     fusion_warlord_blade: ['shadow_step_charm'],
-    fusion_aegis_fortress: ['iron_resolve_plate', 'eclipse_cuirass'],
     fusion_crimson_heart: ['parasitic_carapace', 'soul_reaper_relic'],
     fusion_primordial_core: ['inferno_cloak', 'thunder_armor', 'earthshaker_gauntlet', 'vital_bloom_heart'],
     fusion_tempest_halo: ['wanderer_compass', 'eagle_eye_sight', 'refraction_prism'],
@@ -448,18 +447,6 @@ export class GameEngine {
       const stackBonus = hero.tyrantStacks * 0.08 * mult;
       damagePct += stackBonus;
       moveSpeedPct += stackBonus;
-    }
-
-    // 🌓 Eclipse Cuirass: >=50% HP => +35% damage; <50% HP => +50% armor & +30/s regen
-    if (this.hasEquipped('eclipse_cuirass')) {
-      const mult = this.getEquipmentLevelMultiplier('eclipse_cuirass');
-      const hpRatio = hero.maxHp > 0 ? hero.hp / hero.maxHp : 1;
-      if (hpRatio >= 0.5) {
-        damagePct += 0.35 * mult;
-      } else {
-        armorBonus += 0.5 * mult;
-        equipRegen += 30 * mult;
-      }
     }
 
     // 🧬 Adaptive Carapace: +45% resistance to the most recently received damage type
@@ -6447,27 +6434,6 @@ export class GameEngine {
       }
     }
 
-    // 🌓 Eclipse Cuirass: visual stance shift notification when crossing 50% HP threshold
-    if (this.hasEquipped('eclipse_cuirass')) {
-      const isDark = hero.maxHp > 0 && hero.hp / hero.maxHp < 0.5;
-      if (isDark !== hero.eclipseDarkForm) {
-        hero.eclipseDarkForm = isDark;
-        this.spawnVisualEffect({
-          kind: 'ring',
-          position: { ...hero.position },
-          radius: 56,
-          color: isDark ? '#818cf8' : '#fbbf24',
-          duration: 0.45,
-        });
-        this.spawnFloatingText(
-          isDark ? '🌑 일식: 방어 태세 (+50% 방어 · +30/s)' : '☀️ 일식: 공격 태세 (+35% 공격)',
-          { x: hero.position.x, y: hero.position.y - 24 },
-          isDark ? '#c7d2fe' : '#fde68a',
-          { fontSize: 13, scalePop: true },
-        );
-      }
-    }
-
     // 🔥 Inferno Cloak (Equipment): continuously burns all nearby ground enemies in radius 120 every 0.5s!
     if (this.hasEquipped('inferno_cloak') && this.state.wave.battleStarted && hero.bladeDanceTimer <= 0) {
       hero.bladeDanceTickTimer -= dt;
@@ -7235,12 +7201,7 @@ export class GameEngine {
           0,
           computed.hpRegenPerSec - computed.passiveCombatRegenPerSec,
         );
-        const lowHpMult =
-          this.hasEquipped('iron_resolve_plate') &&
-          hero.hp / Math.max(1, hero.maxHp) <= 0.45
-            ? 2 * this.getEquipmentLevelMultiplier('iron_resolve_plate')
-            : 1;
-        hero.hp = Math.min(hero.maxHp, hero.hp + baseRegenPerSec * lowHpMult * dt);
+        hero.hp = Math.min(hero.maxHp, hero.hp + baseRegenPerSec * dt);
       }
     }
   }
@@ -9315,14 +9276,6 @@ export class GameEngine {
     // Baldur's Unyielding Shout: 50% damage reduction
     if (hero.damageReductionTimer > 0) {
       dmg = Math.max(1, Math.round(dmg * 0.5));
-    }
-    // 🛡️ Iron Resolve Plate (Equipment): 25% damage reduction when HP <= 45%
-    if (
-      this.hasEquipped('iron_resolve_plate') &&
-      hero.hp / Math.max(1, hero.maxHp) <= 0.45
-    ) {
-      const dr = Math.min(0.45, 0.25 * this.getEquipmentLevelMultiplier('iron_resolve_plate'));
-      dmg = Math.max(1, Math.round(dmg * (1 - dr)));
     }
     // Berserker Elixir: +15% damage taken
     if (hero.berserkerTimer > 0) {
