@@ -1612,6 +1612,45 @@ export class GameEngine {
     return true;
   }
 
+  getConsumableSellDiamonds(itemId: ConsumableId): number {
+    const cfg = CONSUMABLE_MAP[itemId];
+    if (!cfg) return 0;
+    return Math.max(10, Math.round(cfg.shopCost * 0.5));
+  }
+
+  sellConsumable(itemId: ConsumableId): boolean {
+    const cfg = CONSUMABLE_MAP[itemId];
+    if (!cfg) return false;
+
+    const inv = this.state.inventory;
+    if ((inv.stashConsumables[itemId] ?? 0) > 0) {
+      inv.stashConsumables[itemId] -= 1;
+    } else {
+      const slot = inv.quickSlots.find((s) => s.itemId === itemId && s.charges > 0);
+      if (!slot) return false;
+      slot.charges -= 1;
+      if (slot.charges <= 0) {
+        slot.itemId = null;
+        slot.charges = 0;
+        slot.cooldownRemaining = 0;
+      }
+    }
+
+    const diamonds = this.getConsumableSellDiamonds(itemId);
+    if (diamonds > 0) {
+      this.grantDiamonds(diamonds);
+    }
+    this.state.lastShopNotice = `💎 ${cfg.icon} [${cfg.name}] 1개 판매 완료! (💎 +${diamonds})`;
+    const fxPos = this.state.hero?.position ?? { x: MAP_CONFIG.width / 2, y: 130 };
+    this.spawnFloatingText(`💎 ${cfg.icon} ${cfg.name} 판매 (+${diamonds}💎)`, fxPos, '#38bdf8', {
+      fontSize: 14,
+      scalePop: true,
+    });
+    this.emitSound('coin');
+    this.emit();
+    return true;
+  }
+
   getEquipmentSellDiamonds(itemId: EquipmentId): number {
     const cfg = EQUIPMENT_MAP[itemId];
     if (!cfg) return 0;
@@ -1631,6 +1670,7 @@ export class GameEngine {
     }
     const fxPos = this.state.hero?.position ?? { x: MAP_CONFIG.width / 2, y: 130 };
     if (cfg) {
+      this.state.lastShopNotice = `💎 ${cfg.icon} [${cfg.name}] 판매 완료! (💎 +${diamonds})`;
       this.spawnFloatingText(`💎 ${cfg.icon} ${cfg.name} 판매 (+${diamonds}💎)`, fxPos, '#38bdf8', {
         fontSize: 14,
         scalePop: true,
@@ -1654,6 +1694,7 @@ export class GameEngine {
     }
     const fxPos = this.state.hero?.position ?? { x: MAP_CONFIG.width / 2, y: 130 };
     if (cfg) {
+      this.state.lastShopNotice = `💎 ${cfg.icon} [${cfg.name}] 판매 완료! (💎 +${diamonds})`;
       this.spawnFloatingText(`💎 ${cfg.icon} ${cfg.name} 판매 (+${diamonds}💎)`, fxPos, '#38bdf8', {
         fontSize: 14,
         scalePop: true,
@@ -1662,6 +1703,18 @@ export class GameEngine {
     this.emitSound('coin');
     this.emit();
     return true;
+  }
+
+  sellEquipmentById(itemId: EquipmentId): boolean {
+    const stashIdx = this.state.inventory.stashEquipment.indexOf(itemId);
+    if (stashIdx !== -1) {
+      return this.sellEquipmentFromStash(stashIdx);
+    }
+    const slotIdx = this.state.inventory.equipmentSlots.indexOf(itemId);
+    if (slotIdx !== -1) {
+      return this.sellEquippedEquipment(slotIdx as EquipmentSlotIndex);
+    }
+    return false;
   }
 
   grantEquipmentItem(

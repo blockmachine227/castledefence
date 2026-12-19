@@ -82,7 +82,7 @@ export class UIController {
   private idPromptAutoStart = true;
   private idDraft = getCurrentPlayerId() ?? '';
   private idPromptError: string | null = null;
-  private shopTab: 'consumables' | 'equipment' = 'consumables';
+  private shopTab: 'consumables' | 'equipment' | 'sell' = 'consumables';
   private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
 
@@ -335,7 +335,7 @@ export class UIController {
         this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop');
       } else if (action === 'shop-tab') {
         const tab = target.dataset.tab;
-        if (tab === 'consumables' || tab === 'equipment') {
+        if (tab === 'consumables' || tab === 'equipment' || tab === 'sell') {
           this.shopTab = tab;
           this.sync(this.engine.getState(), true);
         }
@@ -360,6 +360,10 @@ export class UIController {
         this.engine.sellEquipmentFromStash(Number(target.dataset.stashIndex));
       } else if (action === 'sell-equipped-equip') {
         this.engine.sellEquippedEquipment(Number(target.dataset.slot) as EquipmentSlotIndex);
+      } else if (action === 'sell-consumable') {
+        this.engine.sellConsumable(target.dataset.itemId as ConsumableId);
+      } else if (action === 'sell-equip-id') {
+        this.engine.sellEquipmentById(target.dataset.itemId as EquipmentId);
       } else if (action === 'buy-consumable') {
         this.engine.buyConsumable(target.dataset.itemId as ConsumableId);
       } else if (action === 'buy-equip-box') {
@@ -1680,6 +1684,16 @@ export class UIController {
       </div>
     `;
 
+    const ownedEquipCount =
+      state.inventory.equipmentSlots.filter(Boolean).length + state.inventory.stashEquipment.length;
+    const ownedConsumableQty =
+      state.inventory.quickSlots.reduce(
+        (sum, s) => sum + (s.itemId && s.charges > 0 ? s.charges : 0),
+        0,
+      ) +
+      Object.values(state.inventory.stashConsumables).reduce((sum, v) => sum + (v > 0 ? v : 0), 0);
+    const totalOwnedCount = ownedEquipCount + ownedConsumableQty;
+
     const tabsHtml = `
       <div class="shop-tabs">
         <button class="shop-tab-btn ${this.shopTab === 'consumables' ? 'active' : ''}" data-action="shop-tab" data-tab="consumables">
@@ -1687,6 +1701,9 @@ export class UIController {
         </button>
         <button class="shop-tab-btn ${this.shopTab === 'equipment' ? 'active' : ''}" data-action="shop-tab" data-tab="equipment">
           👑 영웅 장비 & 유물 상자 (${BASE_EQUIPMENT_LIST.length}종)
+        </button>
+        <button class="shop-tab-btn ${this.shopTab === 'sell' ? 'active' : ''}" data-action="shop-tab" data-tab="sell">
+          💰 보유 아이템 판매 (${totalOwnedCount}개)
         </button>
       </div>
     `;
@@ -1699,6 +1716,8 @@ export class UIController {
         const equippedQty = state.inventory.quickSlots
           .filter((s) => s.itemId === cfg.id && s.charges > 0)
           .reduce((sum, s) => sum + s.charges, 0);
+        const totalOwned = equippedQty + ownedStash;
+        const sellPrice = this.engine.getConsumableSellDiamonds(cfg.id);
         const ownedLabel =
           equippedQty > 0 && ownedStash > 0
             ? `장착${equippedQty}·보관${ownedStash}`
@@ -1713,15 +1732,21 @@ export class UIController {
             <div class="shop-item-info">
               <div class="stash-row-head">
                 <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
-                <span class="badge ${equippedQty + ownedStash > 0 ? 'rare' : ''}">${ownedLabel}</span>
+                <span class="badge ${totalOwned > 0 ? 'rare' : ''}">${ownedLabel}</span>
               </div>
               <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s</div>
               <div class="desc-text shop-item-desc">${cfg.description}</div>
             </div>
-            <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'} title="💎 ${cfg.shopCost} 구매">
-              <span>💎 ${cfg.shopCost}</span>
-              <span class="buy-sub">구매</span>
-            </button>
+            <div class="shop-card-actions">
+              <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'} title="💎 ${cfg.shopCost} 구매">
+                <span>💎 ${cfg.shopCost}</span>
+                <span class="buy-sub">구매</span>
+              </button>
+              <button class="btn primary diamond-sell-btn" data-action="sell-consumable" data-item-id="${cfg.id}" ${totalOwned > 0 ? '' : 'disabled'} title="💎 +${sellPrice} 판매">
+                <span>+${sellPrice}💎</span>
+                <span class="buy-sub">판매</span>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1729,7 +1754,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-grid">${consumablesHtml}</div>
       `;
-    } else {
+    } else if (this.shopTab === 'equipment') {
       const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
       const canAffordBox = state.diamonds >= boxCost;
       const filterChips = [
@@ -1760,6 +1785,12 @@ export class UIController {
           const inSlot = state.inventory.equipmentSlots.includes(eq.id);
           const stashCount = state.inventory.stashEquipment.filter((id) => id === eq.id).length;
           const canAfford = state.diamonds >= eq.shopCost;
+          const canSell = inSlot || stashCount > 0;
+          const sellPrice = this.engine.getEquipmentSellDiamonds(eq.id);
+          const sellTitle =
+            inSlot && stashCount > 0
+              ? `💎 +${sellPrice} 판매 (보관함 중복품 우선 판매)`
+              : `💎 +${sellPrice} 판매`;
           const statusBadge =
             inSlot && stashCount > 0
               ? `<span class="badge tier4">장착·보관${stashCount}</span>`
@@ -1779,10 +1810,16 @@ export class UIController {
                 <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
                 <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
-              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} 구매">
-                <span>💎 ${eq.shopCost}</span>
-                <span class="buy-sub">구매</span>
-              </button>
+              <div class="shop-card-actions">
+                <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} 구매">
+                  <span>💎 ${eq.shopCost}</span>
+                  <span class="buy-sub">구매</span>
+                </button>
+                <button class="btn primary diamond-sell-btn" data-action="sell-equip-id" data-item-id="${eq.id}" ${canSell ? '' : 'disabled'} title="${sellTitle}">
+                  <span>+${sellPrice}💎</span>
+                  <span class="buy-sub">판매</span>
+                </button>
+              </div>
             </div>
           `;
         })
@@ -1791,7 +1828,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-gacha-card">
           <div>
-            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 보관함에서 💎 판매 가능)</div>
+            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 상점/보관함에서 💎 판매 가능)</div>
           </div>
           <button class="btn primary diamond-buy-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'}>
             <span>💎 ${boxCost}</span>
@@ -1807,12 +1844,116 @@ export class UIController {
           <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합</button>
         </div>
       `;
+    } else {
+      const equippedCardsHtml = state.inventory.equipmentSlots
+        .map((eqId, idx) => {
+          if (!eqId) return '';
+          const eq = EQUIPMENT_MAP[eqId];
+          const sellPrice = this.engine.getEquipmentSellDiamonds(eqId);
+          return `
+            <div class="shop-item-card">
+              <div class="shop-item-info">
+                <div class="stash-row-head">
+                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  <span>
+                    <span class="badge tier4">슬롯 ${idx + 1}</span>
+                    ${eq.isMythic ? ' <span class="badge epic">✨ 특급</span>' : ''}
+                  </span>
+                </div>
+                <div class="desc-text shop-item-desc">${eq.description}</div>
+              </div>
+              <button class="btn primary diamond-sell-btn" data-action="sell-equipped-equip" data-slot="${idx}" title="💎 +${sellPrice} 판매">
+                <span>💎 +${sellPrice}</span>
+                <span class="buy-sub">판매</span>
+              </button>
+            </div>
+          `;
+        })
+        .filter(Boolean)
+        .join('');
+
+      const stashEquipCardsHtml = state.inventory.stashEquipment
+        .map((eqId, stashIndex) => {
+          const eq = EQUIPMENT_MAP[eqId];
+          const sellPrice = this.engine.getEquipmentSellDiamonds(eqId);
+          return `
+            <div class="shop-item-card">
+              <div class="shop-item-info">
+                <div class="stash-row-head">
+                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  ${eq.isMythic ? '<span class="badge epic">✨ 특급</span>' : '<span class="badge">보관</span>'}
+                </div>
+                <div class="desc-text shop-item-desc">${eq.description}</div>
+              </div>
+              <button class="btn primary diamond-sell-btn" data-action="sell-stash-equip" data-stash-index="${stashIndex}" title="💎 +${sellPrice} 판매">
+                <span>💎 +${sellPrice}</span>
+                <span class="buy-sub">판매</span>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      const ownedConsumableCardsHtml = CONSUMABLE_LIST.map((cfg) => {
+        const ownedStash = state.inventory.stashConsumables[cfg.id] ?? 0;
+        const equippedQty = state.inventory.quickSlots
+          .filter((s) => s.itemId === cfg.id && s.charges > 0)
+          .reduce((sum, s) => sum + s.charges, 0);
+        if (equippedQty + ownedStash <= 0) return '';
+        const sellPrice = this.engine.getConsumableSellDiamonds(cfg.id);
+        const ownedLabel =
+          equippedQty > 0 && ownedStash > 0
+            ? `장착${equippedQty}·보관${ownedStash}`
+            : equippedQty > 0
+              ? `장착 ${equippedQty}`
+              : `보관 ${ownedStash}`;
+        return `
+          <div class="shop-item-card">
+            <div class="shop-item-info">
+              <div class="stash-row-head">
+                <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
+                <span class="badge rare">${ownedLabel}</span>
+              </div>
+              <div class="desc-text shop-item-desc">${cfg.description}</div>
+            </div>
+            <button class="btn primary diamond-sell-btn" data-action="sell-consumable" data-item-id="${cfg.id}" title="💎 +${sellPrice} 판매 (1개)">
+              <span>💎 +${sellPrice}</span>
+              <span class="buy-sub">1개 판매</span>
+            </button>
+          </div>
+        `;
+      })
+        .filter(Boolean)
+        .join('');
+
+      bodyHtml =
+        totalOwnedCount === 0
+          ? `<div class="shop-sell-empty">판매할 보유 아이템이 없습니다. 상점 구매, 보스 전리품 또는 웨이브 보상으로 아이템을 획득하세요.</div>`
+          : `
+            <div class="shop-sell-sections">
+              ${
+                equippedCardsHtml
+                  ? `<div><div class="shop-sell-section-title">⚔️ 장착 중인 영웅 장비</div><div class="shop-grid">${equippedCardsHtml}</div></div>`
+                  : ''
+              }
+              ${
+                stashEquipCardsHtml
+                  ? `<div><div class="shop-sell-section-title">🎒 보관 중인 영웅 장비 (${state.inventory.stashEquipment.length}개)</div><div class="shop-grid">${stashEquipCardsHtml}</div></div>`
+                  : ''
+              }
+              ${
+                ownedConsumableCardsHtml
+                  ? `<div><div class="shop-sell-section-title">⚡ 보유 소모품 (${ownedConsumableQty}개)</div><div class="shop-grid">${ownedConsumableCardsHtml}</div></div>`
+                  : ''
+              }
+            </div>
+          `;
     }
 
     this.overlayModalEl.innerHTML = `
       <div class="overlay-modal shop-modal">
         <div class="modal-top-bar">
-          <h2>💎 다이아몬드 아이템 상점</h2>
+          <h2>💎 다이아몬드 아이템 상점 (구매 · 판매)</h2>
           <div class="hud-group">
             ${walletPillHtml}
             <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함</button>
