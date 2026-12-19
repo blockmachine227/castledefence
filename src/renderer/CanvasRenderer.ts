@@ -917,7 +917,7 @@ export class CanvasRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(resolved.point.x, resolved.point.y, 16, 0, Math.PI * 2);
+    ctx.ellipse(resolved.point.x, resolved.point.y, 16, 16 * 0.62, 0, 0, Math.PI * 2);
     ctx.fillStyle = resolved.valid
       ? 'rgba(34, 197, 94, 0.35)'
       : 'rgba(239, 68, 68, 0.35)';
@@ -954,7 +954,7 @@ export class CanvasRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+    ctx.ellipse(pos.x, pos.y, radius, radius * 0.62, 0, 0, Math.PI * 2);
     ctx.fillStyle =
       slot.itemId === 'frost_bomb'
         ? 'rgba(56, 189, 248, 0.28)'
@@ -981,9 +981,9 @@ export class CanvasRenderer {
     ctx.strokeStyle = 'rgba(0,0,0,0.85)';
     ctx.lineWidth = 3;
     const txt = `${cfg.icon} ${cfg.name} 사용`;
-    ctx.strokeText(txt, pos.x, pos.y - radius - 8);
+    ctx.strokeText(txt, pos.x, pos.y - radius * 0.62 - 8);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(txt, pos.x, pos.y - radius - 8);
+    ctx.fillText(txt, pos.x, pos.y - radius * 0.62 - 8);
     ctx.restore();
   }
 
@@ -1005,7 +1005,7 @@ export class CanvasRenderer {
 
     ctx.save();
     ctx.beginPath();
-    ctx.arc(hero.position.x, hero.position.y, skill.range, 0, Math.PI * 2);
+    ctx.ellipse(hero.position.x, hero.position.y, skill.range, skill.range * 0.62, 0, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 5]);
@@ -1047,7 +1047,7 @@ export class CanvasRenderer {
       ctx.lineCap = 'round';
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(clampedTarget.x, clampedTarget.y, 16, 0, Math.PI * 2);
+      ctx.ellipse(clampedTarget.x, clampedTarget.y, 16, 16 * 0.62, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#fca5a5';
       ctx.lineWidth = 2.5;
       ctx.stroke();
@@ -1071,7 +1071,7 @@ export class CanvasRenderer {
     } else {
       const r = skill.radius ?? 90;
       ctx.beginPath();
-      ctx.arc(clampedTarget.x, clampedTarget.y, r, 0, Math.PI * 2);
+      ctx.ellipse(clampedTarget.x, clampedTarget.y, r, r * 0.62, 0, 0, Math.PI * 2);
       ctx.fillStyle =
         skill.id === 'meteor_strike'
           ? 'rgba(239, 68, 68, 0.28)'
@@ -2016,14 +2016,18 @@ export class CanvasRenderer {
           zone.endRadius !== undefined &&
           zone.endRadius > zone.startRadius;
 
-        const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.62);
+        const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, r);
         grad.addColorStop(0, `rgba(216, 180, 254, ${0.44 * pulse})`);
         grad.addColorStop(0.55, `rgba(147, 51, 234, ${0.3 * pulse})`);
         grad.addColorStop(1, 'rgba(88, 28, 135, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         if (isExpanding) {
           // Animated outer crystal spread wave ring
@@ -2031,7 +2035,7 @@ export class CanvasRenderer {
           ctx.lineWidth = 2.4;
           ctx.setLineDash([8, 5]);
           ctx.beginPath();
-          ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2);
+          ctx.ellipse(cx, cy, r * 0.94, r * 0.94 * 0.62, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
 
@@ -2041,7 +2045,7 @@ export class CanvasRenderer {
             const a = (i / shardCount) * Math.PI * 2 + 0.4;
             const distR = i === 0 ? 0 : r * (0.38 + (i % 3) * 0.21);
             const sx = cx + Math.cos(a) * distR;
-            const sy = cy + Math.sin(a) * distR * 0.74;
+            const sy = cy + Math.sin(a) * distR * 0.62;
             const sh = (i === 0 ? 22 : 13 + (i % 3) * 3.5) * (0.85 + ratio * 0.25);
 
             ctx.fillStyle = i % 2 === 0 ? '#a855f7' : '#c084fc';
@@ -2069,7 +2073,7 @@ export class CanvasRenderer {
 
         // Remaining duration ring
         ctx.beginPath();
-        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.ellipse(cx, cy, r, r * 0.62, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
         ctx.strokeStyle = '#e879f9';
         ctx.lineWidth = 3.0;
         ctx.stroke();
@@ -2080,29 +2084,26 @@ export class CanvasRenderer {
 
       if (zone.kind === 'magma_zone') {
         const pulse = 0.72 + Math.sin(state.elapsedTime * 6.5) * 0.28;
-        const grad = ctx.createRadialGradient(
-          zone.position.x,
-          zone.position.y,
-          10,
-          zone.position.x,
-          zone.position.y,
-          zone.radius,
-        );
+        ctx.save();
+        ctx.translate(zone.position.x, zone.position.y);
+        ctx.scale(1, 0.62);
+        const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, zone.radius);
         grad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * pulse})`);
         grad.addColorStop(0.45, `rgba(249, 115, 22, ${0.36 * pulse})`);
         grad.addColorStop(0.85, 'rgba(185, 28, 28, 0.28)');
         grad.addColorStop(1, 'rgba(127, 29, 29, 0.08)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(zone.position.x, zone.position.y, zone.radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, zone.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         // Bubbling molten magma spots & rising fiery sparks
         for (let i = 0; i < 9; i++) {
           const a = (i * Math.PI * 2) / 9 + state.elapsedTime * 0.45;
           const rPos = ((i * 37) % Math.max(12, Math.floor(zone.radius * 0.75))) + 10;
           const bx = zone.position.x + Math.cos(a) * rPos;
-          const by = zone.position.y + Math.sin(a) * rPos;
+          const by = zone.position.y + Math.sin(a) * rPos * 0.62;
           const bScale = 0.5 + 0.5 * Math.sin(state.elapsedTime * 5 + i * 1.4);
           ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 146, 60, 0.72)';
           ctx.beginPath();
@@ -2114,15 +2115,17 @@ export class CanvasRenderer {
         ctx.lineWidth = 2.4;
         ctx.setLineDash([7, 4]);
         ctx.beginPath();
-        ctx.arc(zone.position.x, zone.position.y, zone.radius, 0, Math.PI * 2);
+        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.62, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
         ctx.beginPath();
-        ctx.arc(
+        ctx.ellipse(
           zone.position.x,
           zone.position.y,
           zone.radius + 4,
+          (zone.radius + 4) * 0.62,
+          0,
           -Math.PI / 2,
           -Math.PI / 2 + Math.PI * 2 * ratio,
         );
@@ -2167,20 +2170,24 @@ export class CanvasRenderer {
       ctx.globalAlpha = zAlpha;
 
       // 1. Subtle emerald wind-zone shadow & swirling targeting ring
-      const rainGrad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, 0.62);
+      const rainGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
       rainGrad.addColorStop(0, 'rgba(34, 197, 94, 0.24)');
       rainGrad.addColorStop(0.7, 'rgba(21, 128, 61, 0.14)');
       rainGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
       ctx.fillStyle = rainGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
       ctx.strokeStyle = 'rgba(74, 222, 128, 0.58)';
       ctx.lineWidth = 1.8;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.arc(cx, cy, r, tNow * 0.6, tNow * 0.6 + Math.PI * 2);
+      ctx.ellipse(cx, cy, r, r * 0.62, 0, tNow * 0.6, tNow * 0.6 + Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -2190,7 +2197,7 @@ export class CanvasRenderer {
       const dropHeight = 255;
 
       for (let i = 0; i < arrowCount; i++) {
-        // Deterministic pseudo-random scatter across circular zone
+        // Deterministic pseudo-random scatter across elliptical zone
         const seed1 = Math.sin(i * 12.9898) * 43758.5453;
         const seed2 = Math.sin(i * 78.233) * 43758.5453;
         const u = seed1 - Math.floor(seed1);
@@ -2198,7 +2205,7 @@ export class CanvasRenderer {
         const ang = u * Math.PI * 2;
         const distR = Math.sqrt(v) * r * 0.9;
         const landX = cx + Math.cos(ang) * distR;
-        const landY = cy + Math.sin(ang) * distR;
+        const landY = cy + Math.sin(ang) * distR * 0.62;
 
         // Each arrow cycles every ~0.85s: 0.00..0.42 falling from sky, 0.42..0.85 stuck in ground & fading
         const speed = 1.18 + (i % 4) * 0.14;
@@ -2331,24 +2338,21 @@ export class CanvasRenderer {
       const pulse = 0.65 + Math.sin(state.elapsedTime * 5 + tower.position.x * 0.02) * 0.35;
 
       ctx.save();
-      const grad = ctx.createRadialGradient(
-        tower.position.x,
-        tower.position.y,
-        14,
-        tower.position.x,
-        tower.position.y,
-        fieldR,
-      );
+      ctx.save();
+      ctx.translate(tower.position.x, tower.position.y);
+      ctx.scale(1, 0.62);
+      const grad = ctx.createRadialGradient(0, 0, 14, 0, 0, fieldR);
       grad.addColorStop(0, `rgba(56, 189, 248, ${0.14 * pulse})`);
       grad.addColorStop(0.7, `rgba(14, 165, 233, ${0.12 * pulse})`);
       grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(tower.position.x, tower.position.y, fieldR, 0, Math.PI * 2);
+      ctx.arc(0, 0, fieldR, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
       ctx.beginPath();
-      ctx.arc(tower.position.x, tower.position.y, fieldR, 0, Math.PI * 2);
+      ctx.ellipse(tower.position.x, tower.position.y, fieldR, fieldR * 0.62, 0, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(125, 211, 252, ${0.55 * pulse})`;
       ctx.lineWidth = 2;
       ctx.setLineDash([8, 6]);
@@ -4510,20 +4514,24 @@ export class CanvasRenderer {
           const curR = 38 + Math.sin(bp * Math.PI * 0.5) * (fx.radius - 20);
           const alpha = Math.max(0, 1 - bp);
 
-          const bg = ctx.createRadialGradient(x, y - 24, 6, x, y - 24, curR);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, 0.56);
+          const bg = ctx.createRadialGradient(0, 0, 6, 0, 0, curR);
           bg.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
           bg.addColorStop(0.35, `rgba(125, 211, 252, ${alpha * 0.9})`);
           bg.addColorStop(0.7, `rgba(250, 204, 21, ${alpha * 0.55})`);
           bg.addColorStop(1, 'rgba(14, 165, 233, 0)');
           ctx.fillStyle = bg;
           ctx.beginPath();
-          ctx.arc(x, y - 24, curR, 0, Math.PI * 2);
+          ctx.arc(0, 0, curR, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
           ctx.strokeStyle = `rgba(254, 240, 138, ${alpha * 0.95})`;
           ctx.lineWidth = 5 * (1 - bp * 0.6);
           ctx.beginPath();
-          ctx.ellipse(x, y, curR, curR * 0.52, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, y, curR, curR * 0.56, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
@@ -4592,8 +4600,11 @@ export class CanvasRenderer {
           const postAlpha = Math.max(0, 1 - postT);
           const r = fx.radius * (0.45 + 0.65 * Math.pow(postT, 0.55));
 
-          // Scorching magma fireball gradient
-          const blastGrad = ctx.createRadialGradient(x, y, 4, x, y, r);
+          // Scorching magma fireball elliptical ground gradient
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, 0.62);
+          const blastGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
           blastGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * postAlpha})`);
           blastGrad.addColorStop(0.32, `rgba(253, 224, 71, ${0.78 * postAlpha})`);
           blastGrad.addColorStop(0.68, `rgba(249, 115, 22, ${0.55 * postAlpha})`);
@@ -4601,23 +4612,24 @@ export class CanvasRenderer {
           ctx.globalAlpha = 1;
           ctx.fillStyle = blastGrad;
           ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
-          // Outer blazing shockwave ring
+          // Outer blazing elliptical shockwave ring
           ctx.globalAlpha = postAlpha;
           ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2);
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = 5.5 * postAlpha;
           ctx.stroke();
 
-          // Radiating fiery flare spikes
+          // Radiating fiery flare spikes (projected onto ground plane)
           for (let s = 0; s < 8; s++) {
             const ang = (s * Math.PI) / 4 + postT * 0.4;
             ctx.beginPath();
-            ctx.moveTo(x + Math.cos(ang) * r * 0.35, y + Math.sin(ang) * r * 0.35);
-            ctx.lineTo(x + Math.cos(ang) * r * 1.08, y + Math.sin(ang) * r * 1.08);
+            ctx.moveTo(x + Math.cos(ang) * r * 0.35, y + Math.sin(ang) * r * 0.35 * 0.62);
+            ctx.lineTo(x + Math.cos(ang) * r * 1.08, y + Math.sin(ang) * r * 1.08 * 0.62);
             ctx.strokeStyle = '#fb923c';
             ctx.lineWidth = 3 * postAlpha;
             ctx.stroke();
