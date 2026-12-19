@@ -10,7 +10,6 @@ import type {
   EnemyInstance,
   GameState,
   HeroInstance,
-  TowerInstance,
   Vec2,
 } from '../types';
 import type { AnimationController } from './AnimationController';
@@ -354,19 +353,11 @@ export class CanvasRenderer {
       const isSelected =
         state.selection.kind === 'tower' && state.selection.towerId === tower.id;
       const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
-      const key = this.getTowerSpriteKey(tower);
       const tAnim = this.anim.getTowerAnim(tower.id);
 
       queue.push({
         sortY: tower.position.y + 10,
         draw: (c) => {
-          if (this.assets.getSource(key) === 'local') {
-            const img = this.assets.getSprite(key);
-            if (img) {
-              c.drawImage(img, tower.position.x - 28, tower.position.y - 34, 56, 56);
-              return;
-            }
-          }
           this.towerArt.drawTower(
             c,
             tower,
@@ -6830,13 +6821,6 @@ export class CanvasRenderer {
     ctx.lineTo(x, y + r);
     ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
-  }
-
-  private getTowerSpriteKey(tower: TowerInstance): SpriteKey {
-    if (tower.tier === 4 && tower.specializationId) {
-      return `tower_${tower.specializationId}` as SpriteKey;
-    }
-    return `tower_${tower.type}` as SpriteKey;
   }
 
   private getEnemySpriteKey(
