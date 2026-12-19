@@ -101,21 +101,12 @@ export class TowerArtRenderer {
     const towerScale = 1.62 * 0.7 * 1.1; // +10% tower size
     ctx.scale(towerScale, towerScale);
     if (sprite) {
-      const isTallSniper = tower.specializationId === 'musketeers';
-      let drawW: number;
-      let drawH: number;
-      if (isTallSniper) {
-        // 1950s dual-slit concrete bunker (width reduced by 10%)
-        drawW = (160 * 0.9) / 1.62;
-        drawH = 160 / 1.62;
-      } else {
-        // Tier 4 max: 130x160 (scaled by 0.7 via towerScale); each lower tier is 10% smaller
-        const tierScale = Math.pow(0.9, Math.max(0, 4 - tower.tier));
-        drawW = (130 * tierScale) / 1.62;
-        drawH = (160 * tierScale) / 1.62;
-        if (tower.specializationId === 'sorcerer') {
-          drawH *= 1.1;
-        }
+      // Tier 4 max: 130x160 (scaled by 0.7 via towerScale); each lower tier is 10% smaller
+      const tierScale = Math.pow(0.9, Math.max(0, 4 - tower.tier));
+      const drawW = (130 * tierScale) / 1.62;
+      let drawH = (160 * tierScale) / 1.62;
+      if (tower.specializationId === 'sorcerer') {
+        drawH *= 1.1;
       }
       renderedSpriteH = drawH * towerScale;
 
