@@ -540,10 +540,11 @@ export class GameEngine {
 
     const baseMaxMp = base.maxMp ?? 160;
     const baseMpRegen = base.mpRegenPerSec ?? 6.0;
+    const levelMpRegenBonus = Math.floor(hero.level / 10) * 0.4;
     const maxMp = Math.round(baseMaxMp * (1 + maxMpPct) + maxMpBonus);
     const manaBoostMult = (hero.manaBoostTimer ?? 0) > 0 ? 2.0 : 1.0;
     const mpRegenPerSec = Number(
-      ((baseMpRegen + mpRegenBonus) * manaBoostMult).toFixed(2),
+      ((baseMpRegen + levelMpRegenBonus + mpRegenBonus) * manaBoostMult).toFixed(2),
     );
     const manaCostMult = Math.max(0.3, 1 - manaCostReductionPct);
 
