@@ -247,9 +247,8 @@ export class IgnisBossRigRenderer {
     ctx.imageSmoothingQuality = 'high';
     this.filterMode = enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal';
 
-    // Native artwork holds the censer on viewer's LEFT (-X); mirror horizontally once so
-    // the censer faces & swings FORWARD (+X) when moving right (facingLeft = false).
-    ctx.scale(anim.facingLeft ? 1 : -1, 1);
+    // Native artwork faces RIGHT (+X); mirror horizontally only when facingLeft.
+    ctx.scale(anim.facingLeft ? -1 : 1, 1);
 
     // Volcanic Heat Haze Backdrop Aura behind boss body
     if (!isFrozen) {
