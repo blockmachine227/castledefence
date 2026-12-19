@@ -9583,13 +9583,13 @@ export class GameEngine {
     if (enemy.archetype === 'boss') {
       this.triggerHitStop(0.08);
       this.triggerScreenShake(14, 0.5, 0.035, enemy.position);
-      // Boss Kill Loot Roll: 1 / (total equipment cards + 1) chance for Diamonds, otherwise Equipment
+      // Boss Kill Loot Roll: 1 / (total equipment cards + 1) chance for Diamonds (200~500), otherwise Equipment
       const rollIdx = Math.floor(Math.random() * (BASE_EQUIPMENT_LIST.length + 1));
       if (rollIdx < BASE_EQUIPMENT_LIST.length) {
         const rolledEquip = BASE_EQUIPMENT_LIST[rollIdx];
         this.grantEquipmentItem(rolledEquip.id, enemy.position, '보스 처치 전리품');
       } else {
-        const bossDiamonds = 50 + Math.floor(Math.random() * 151);
+        const bossDiamonds = 200 + Math.floor(Math.random() * 301);
         this.grantDiamonds(bossDiamonds);
         this.spawnFloatingText(
           `💎 보스 전리품! +${bossDiamonds} 다이아몬드`,

@@ -1673,7 +1673,7 @@ export class UIController {
             <span class="shop-eco-policy">· 💎 다이아 전용 (골드는 타워 전용)</span>
           </div>
           <div class="shop-eco-chips">
-            <span class="shop-eco-chip">👹 보스 희귀 50~200💎</span>
+            <span class="shop-eco-chip">👹 보스 희귀 200~500💎</span>
             <span class="shop-eco-chip">🏰 200W ~200💎</span>
           </div>
         </div>
