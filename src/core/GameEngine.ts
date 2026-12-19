@@ -5509,7 +5509,7 @@ export class GameEngine {
     // 🌺 Vital Bloom Heart (Equipment): heal 8% max HP + 20% MR shred in radius 120 on any skill cast!
     if (this.hasEquipped('vital_bloom_heart')) {
       const vbMult = this.getEquipmentLevelMultiplier('vital_bloom_heart');
-      const healAmt = Math.round(hero.maxHp * Math.min(0.2, 0.08 * vbMult));
+      const healAmt = Math.round(hero.maxHp * Math.min(0.2, 0.09 * vbMult));
       if (healAmt > 0) {
         hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
       }
@@ -6404,7 +6404,7 @@ export class GameEngine {
         hero.bladeDanceTickTimer = 0.5;
         const cloakMult = this.getEquipmentLevelMultiplier('inferno_cloak');
         const auraRadius = 120;
-        const auraDps = 5 * cloakMult;
+        const auraDps = 12 * cloakMult;
         const tickDmg = Math.max(1, Math.round(auraDps * 0.5 * computed.skillDamageMult));
         let burnedAny = false;
         for (const enemy of this.state.enemies) {
@@ -6710,11 +6710,11 @@ export class GameEngine {
           // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s and restore +4 MP on melee basic hit
           if (this.hasEquipped('mana_siphon_crystal')) {
             const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
-            const cdDrop = 0.4 * sMult;
+            const cdDrop = 0.45 * sMult;
             for (let si = 0; si < 3; si++) {
               hero.skillCooldowns[si] = Math.max(0, hero.skillCooldowns[si] - cdDrop);
             }
-            hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(4 * sMult));
+            hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(5 * sMult));
           }
 
           // 🧲 Repulsion Gauntlet: melee attacks push target backward; hitting another enemy or wall deals collision damage + 0.5s stun!
@@ -6904,12 +6904,12 @@ export class GameEngine {
             }
           }
 
-          // 🗡️ Shadow Step Charm (Equipment): every 3rd basic attack triggers 0.65x true-damage bonus strike!
+          // 🗡️ Shadow Step Charm (Equipment): every 3rd basic attack triggers 0.75x true-damage bonus strike!
           if (this.hasEquipped('shadow_step_charm')) {
             this.equipDoubleStrikeCounter++;
             if (this.equipDoubleStrikeCounter >= 3) {
               this.equipDoubleStrikeCounter = 0;
-              const strikeDmg = Math.max(1, Math.round(rawDmg * 0.65 * this.getEquipmentLevelMultiplier('shadow_step_charm')));
+              const strikeDmg = Math.max(1, Math.round(rawDmg * 0.75 * this.getEquipmentLevelMultiplier('shadow_step_charm')));
               if (target.hp > 0) {
                 this.applyDamageToEnemy(target, strikeDmg, 'true', 'hero', {
                   fromPos: hero.position,
@@ -6929,14 +6929,14 @@ export class GameEngine {
             }
           }
 
-          // 💀 Soul Reaper Relic (Equipment): every 3rd basic attack heals +35 HP & unleashes 115-radius soul wave!
+          // 💀 Soul Reaper Relic (Equipment): every 3rd basic attack heals +45 HP & unleashes 115-radius soul wave!
           if (this.hasEquipped('soul_reaper_relic')) {
             this.equipSoulReaperCounter++;
             if (this.equipSoulReaperCounter >= 3) {
               this.equipSoulReaperCounter = 0;
               const srMult = this.getEquipmentLevelMultiplier('soul_reaper_relic');
-              const harvestHeal = Math.round(35 * srMult);
-              const harvestDmg = Math.max(1, Math.round(rawDmg * 0.75 * srMult));
+              const harvestHeal = Math.round(45 * srMult);
+              const harvestDmg = Math.max(1, Math.round(rawDmg * 0.85 * srMult));
               hero.hp = Math.min(hero.maxHp, hero.hp + harvestHeal);
               for (const other of this.state.enemies) {
                 if (other.hp <= 0 || other.id === target.id) continue;
@@ -6963,7 +6963,7 @@ export class GameEngine {
             if (this.equipEarthshakerCounter >= 3) {
               this.equipEarthshakerCounter = 0;
               const egMult = this.getEquipmentLevelMultiplier('earthshaker_gauntlet');
-              const slamDmg = Math.max(1, Math.round(rawDmg * 1.3 * egMult));
+              const slamDmg = Math.max(1, Math.round(rawDmg * 1.35 * egMult));
               for (const other of this.state.enemies) {
                 if (other.hp <= 0 || other.isFlying) continue;
                 if (dist(hero.position, other.position) <= 100 + other.radius) {
@@ -9124,10 +9124,10 @@ export class GameEngine {
       });
     }
 
-    // ⚡ Thunder Armor (Equipment): when hit, discharges 25% of hero attack damage as magic shock + 25% slow (2s)!
+    // ⚡ Thunder Armor (Equipment): when hit, discharges 28% of hero attack damage as magic shock + 25% slow (2s)!
     if (this.hasEquipped('thunder_armor') && attacker.hp > 0) {
       const taMult = this.getEquipmentLevelMultiplier('thunder_armor');
-      const shockDmg = Math.max(1, Math.round(computed.damage * 0.25 * taMult));
+      const shockDmg = Math.max(1, Math.round(computed.damage * 0.28 * taMult));
       this.applyDamageToEnemy(attacker, shockDmg, 'magic', 'hero', {
         fromPos: hero.position,
         labelPrefix: '⚡뇌전',
@@ -9593,7 +9593,7 @@ export class GameEngine {
         const pMult = this.hasEquipped('parasitic_carapace')
           ? this.getEquipmentLevelMultiplier('parasitic_carapace')
           : 1;
-        const healAmt = Math.max(1, Math.round(this.state.hero.maxHp * 0.03 * pMult));
+        const healAmt = Math.max(1, Math.round(this.state.hero.maxHp * 0.04 * pMult));
         this.state.hero.hp = Math.min(this.state.hero.maxHp, this.state.hero.hp + healAmt);
         this.spawnFloatingText(`🦠+${healAmt}`, this.state.hero.position, '#a3e635', {
           fontSize: 12,
@@ -10089,7 +10089,7 @@ export class GameEngine {
         this.applyStatusEffect(target, 'slow', p.slowOnHitDuration, p.slowOnHitRatio);
       }
 
-      // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s on ranged basic hit
+      // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.45s and restore +5 MP on ranged basic hit
       if (
         p.isHeroBasicAttack &&
         p.sourceId === 'hero' &&
@@ -10097,7 +10097,7 @@ export class GameEngine {
         this.hasEquipped('mana_siphon_crystal')
       ) {
         const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
-        const cdDrop = 0.4 * sMult;
+        const cdDrop = 0.45 * sMult;
         for (let si = 0; si < 3; si++) {
           this.state.hero.skillCooldowns[si] = Math.max(
             0,
@@ -10106,7 +10106,7 @@ export class GameEngine {
         }
         this.state.hero.mp = Math.min(
           this.state.hero.maxMp,
-          this.state.hero.mp + Math.round(4 * sMult),
+          this.state.hero.mp + Math.round(5 * sMult),
         );
       }
 
@@ -10162,7 +10162,7 @@ export class GameEngine {
           this.equipDoubleStrikeCounter++;
           if (this.equipDoubleStrikeCounter >= 3) {
             this.equipDoubleStrikeCounter = 0;
-            const strikeDmg = Math.max(1, Math.round(p.damage * 0.65 * this.getEquipmentLevelMultiplier('shadow_step_charm')));
+            const strikeDmg = Math.max(1, Math.round(p.damage * 0.75 * this.getEquipmentLevelMultiplier('shadow_step_charm')));
             if (target.hp > 0) {
               this.applyDamageToEnemy(target, strikeDmg, 'true', 'hero', {
                 fromPos: h.position,
@@ -10178,8 +10178,8 @@ export class GameEngine {
           if (this.equipSoulReaperCounter >= 3) {
             this.equipSoulReaperCounter = 0;
             const srMult = this.getEquipmentLevelMultiplier('soul_reaper_relic');
-            const harvestHeal = Math.round(35 * srMult);
-            const harvestDmg = Math.max(1, Math.round(p.damage * 0.75 * srMult));
+            const harvestHeal = Math.round(45 * srMult);
+            const harvestDmg = Math.max(1, Math.round(p.damage * 0.85 * srMult));
             h.hp = Math.min(h.maxHp, h.hp + harvestHeal);
             for (const other of this.state.enemies) {
               if (other.hp <= 0 || other.id === target.id) continue;
@@ -10204,7 +10204,7 @@ export class GameEngine {
           if (this.equipEarthshakerCounter >= 3) {
             this.equipEarthshakerCounter = 0;
             const egMult = this.getEquipmentLevelMultiplier('earthshaker_gauntlet');
-            const slamDmg = Math.max(1, Math.round(p.damage * 1.3 * egMult));
+            const slamDmg = Math.max(1, Math.round(p.damage * 1.35 * egMult));
             for (const other of this.state.enemies) {
               if (other.hp <= 0 || other.isFlying) continue;
               if (dist(target.position, other.position) <= 100 + other.radius) {
