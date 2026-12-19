@@ -965,6 +965,26 @@ export class GameEngine {
     return true;
   }
 
+  equipEquipmentById(itemId: EquipmentId): boolean {
+    const stashIndex = this.state.inventory.stashEquipment.indexOf(itemId);
+    if (stashIndex < 0) return false;
+    const emptySlot = this.state.inventory.equipmentSlots.findIndex((s) => s === null);
+    if (emptySlot < 0) {
+      if (this.state.hero) {
+        this.spawnFloatingText('장비 슬롯이 가득 찼습니다 (4/4)', this.state.hero.position, '#fbbf24');
+      }
+      this.emit();
+      return false;
+    }
+    return this.equipEquipmentToSlot(stashIndex, emptySlot as EquipmentSlotIndex);
+  }
+
+  unequipEquipmentById(itemId: EquipmentId): boolean {
+    const slotIndex = this.state.inventory.equipmentSlots.indexOf(itemId);
+    if (slotIndex < 0) return false;
+    return this.unequipEquipmentSlot(slotIndex as EquipmentSlotIndex);
+  }
+
   unequipEquipmentSlot(slotIndex: EquipmentSlotIndex): boolean {
     const current = this.state.inventory.equipmentSlots[slotIndex];
     if (!current) return false;

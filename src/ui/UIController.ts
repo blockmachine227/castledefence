@@ -385,6 +385,10 @@ export class UIController {
         this.engine.sellConsumable(target.dataset.itemId as ConsumableId);
       } else if (action === 'sell-equip-id') {
         this.engine.sellEquipmentById(target.dataset.itemId as EquipmentId);
+      } else if (action === 'equip-equip-id') {
+        this.engine.equipEquipmentById(target.dataset.itemId as EquipmentId);
+      } else if (action === 'unequip-equip-id') {
+        this.engine.unequipEquipmentById(target.dataset.itemId as EquipmentId);
       } else if (action === 'buy-consumable') {
         this.engine.buyConsumable(target.dataset.itemId as ConsumableId);
       } else if (action === 'buy-equip-box') {
@@ -1792,8 +1796,20 @@ export class UIController {
     } else if (this.shopTab === 'equipment') {
       const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
       const canAffordBox = state.diamonds >= boxCost;
+      const hasEmptySlot = state.inventory.equipmentSlots.some((s) => s === null);
+
+      const fusedFamilies = new Set<EquipmentFamilyId>();
+      for (const mythic of FUSION_EQUIPMENT_LIST) {
+        if (
+          state.inventory.equipmentSlots.includes(mythic.id) ||
+          state.inventory.stashEquipment.includes(mythic.id)
+        ) {
+          fusedFamilies.add(mythic.family);
+        }
+      }
+
       const filterChips = [
-        `<button class="shop-filter-chip ${this.shopFamilyFilter === 'all' ? 'active' : ''}" data-action="shop-family" data-family="all">전체 (${BASE_EQUIPMENT_LIST.length})</button>`,
+        `<button class="shop-filter-chip ${this.shopFamilyFilter === 'all' ? 'active' : ''}" data-action="shop-family" data-family="all">전체 (${BASE_EQUIPMENT_LIST.length})${fusedFamilies.size > 0 ? ` · ✨${fusedFamilies.size}` : ''}</button>`,
         ...EQUIPMENT_FAMILY_META.map((meta) => {
           const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === meta.id);
           const ownedCount = members.filter(
@@ -1801,7 +1817,17 @@ export class UIController {
               state.inventory.equipmentSlots.includes(m.id) ||
               state.inventory.stashEquipment.includes(m.id),
           ).length;
-          return `<button class="shop-filter-chip ${this.shopFamilyFilter === meta.id ? 'active' : ''}" data-action="shop-family" data-family="${meta.id}">${meta.icon} ${meta.name} (${ownedCount}/${members.length})</button>`;
+          const isFused = fusedFamilies.has(meta.id);
+          const isReady = !isFused && ownedCount >= members.length;
+          const chipCls = [
+            'shop-filter-chip',
+            this.shopFamilyFilter === meta.id ? 'active' : '',
+            isFused ? 'fused' : isReady ? 'ready' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const badge = isFused ? ' · ✨융합완료' : isReady ? ' · ⚡가능' : '';
+          return `<button class="${chipCls}" data-action="shop-family" data-family="${meta.id}">${meta.icon} ${meta.name} (${ownedCount}/${members.length})${badge}</button>`;
         }),
       ].join('');
 
@@ -1814,9 +1840,59 @@ export class UIController {
         EQUIPMENT_FAMILY_META.map((m) => [m.id, m]),
       ) as Record<EquipmentFamilyId, (typeof EQUIPMENT_FAMILY_META)[number]>;
 
+      const visibleFusedMythics = FUSION_EQUIPMENT_LIST.filter((eq) => {
+        if (this.shopFamilyFilter !== 'all' && eq.family !== this.shopFamilyFilter) return false;
+        return fusedFamilies.has(eq.family);
+      });
+
+      const fusedSectionHtml =
+        visibleFusedMythics.length > 0
+          ? `
+            <div class="shop-fused-section">
+              <div class="shop-fused-header">✨ 융합 완성 특급 장비 (${visibleFusedMythics.length})</div>
+              <div class="shop-grid shop-grid-equip">
+                ${visibleFusedMythics
+                  .map((eq) => {
+                    const meta = familyMetaMap[eq.family];
+                    const inSlot = state.inventory.equipmentSlots.includes(eq.id);
+                    const stashCount = state.inventory.stashEquipment.filter((id) => id === eq.id).length;
+                    const sellPrice = this.engine.getEquipmentSellDiamonds(eq.id);
+                    const statusBadge = inSlot
+                      ? `<span class="badge tier4">장착중</span>`
+                      : `<span class="badge epic">보관 ${stashCount}</span>`;
+                    const equipBtnHtml = inSlot
+                      ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-equip-id" data-item-id="${eq.id}" title="장착 해제">해제</button>`
+                      : `<button class="btn sm shop-equip-btn" data-action="equip-equip-id" data-item-id="${eq.id}" ${hasEmptySlot ? '' : 'disabled'} title="${hasEmptySlot ? '빈 슬롯에 장착' : '슬롯 가득 참 (4/4)'}">장착</button>`;
+                    return `
+                      <div class="shop-item-card compact-equip fused-card">
+                        <div class="shop-item-info">
+                          <div class="stash-row-head">
+                            <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                            ${statusBadge}
+                          </div>
+                          <div class="shop-item-meta">${meta.icon} ${meta.name} · ✨ 융합완료</div>
+                          <div class="desc-text shop-item-desc">${eq.description}</div>
+                        </div>
+                        <div class="shop-card-actions">
+                          ${equipBtnHtml}
+                          <button class="btn primary diamond-sell-btn" data-action="sell-equip-id" data-item-id="${eq.id}" title="💎 +${sellPrice} 판매">
+                            <span>+${sellPrice}💎</span>
+                            <span class="buy-sub">판매</span>
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
       const equipmentCardsHtml = visibleEquipment
         .map((eq) => {
           const meta = familyMetaMap[eq.family];
+          const isFamilyFused = fusedFamilies.has(eq.family);
           const inSlot = state.inventory.equipmentSlots.includes(eq.id);
           const stashCount = state.inventory.stashEquipment.filter((id) => id === eq.id).length;
           const canAfford = state.diamonds >= eq.shopCost;
@@ -1834,6 +1910,9 @@ export class UIController {
                 : stashCount > 0
                   ? `<span class="badge epic">보관 ${stashCount}</span>`
                   : '';
+          const equipBtnHtml = inSlot
+            ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-equip-id" data-item-id="${eq.id}" title="장착 해제">해제</button>`
+            : `<button class="btn sm shop-equip-btn" data-action="equip-equip-id" data-item-id="${eq.id}" ${stashCount > 0 && hasEmptySlot ? '' : 'disabled'} title="${stashCount <= 0 ? '보유 필요' : hasEmptySlot ? '빈 슬롯에 장착' : '슬롯 가득 참 (4/4)'}">장착</button>`;
 
           return `
             <div class="shop-item-card compact-equip">
@@ -1842,10 +1921,11 @@ export class UIController {
                   <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
                   ${statusBadge}
                 </div>
-                <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
+                <div class="shop-item-meta">${meta.icon} ${meta.name}${isFamilyFused ? ' · <span style="color:#fde047">✨ 융합완료</span>' : ''}</div>
                 <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
               <div class="shop-card-actions">
+                ${equipBtnHtml}
                 <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} 구매">
                   <span>💎 ${eq.shopCost}</span>
                   <span class="buy-sub">구매</span>
@@ -1871,6 +1951,7 @@ export class UIController {
           </button>
         </div>
         <div class="shop-family-filters">${filterChips}</div>
+        ${fusedSectionHtml}
         <div class="shop-grid shop-grid-equip">${equipmentCardsHtml}</div>
         <div class="shop-fusion-hint">
           <div class="desc-text" style="color:#fde68a">
