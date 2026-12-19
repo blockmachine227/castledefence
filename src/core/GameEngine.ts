@@ -3623,15 +3623,6 @@ export class GameEngine {
           enemy.magicResist = 0;
           enemy.damage = 0;
           enemy.moveSpeed = Math.min(enemy.moveSpeed, 48);
-          // Release any existing melee lock so the frog hops freely along the path (counts on exit!)
-          enemy.blockedById = null;
-          enemy.blockedByKind = null;
-          if (hero.engagedEnemyIds.includes(enemy.id)) {
-            hero.engagedEnemyIds = hero.engagedEnemyIds.filter((id) => id !== enemy.id);
-          }
-          for (const s of this.state.soldiers) {
-            if (s.engagedEnemyId === enemy.id) s.engagedEnemyId = null;
-          }
           frogs++;
           this.spawnVisualEffect({
             kind: 'frog_transform',
@@ -7366,7 +7357,7 @@ export class GameEngine {
         let fallbackDist = Infinity;
 
         for (const enemy of this.state.enemies) {
-          if (enemy.hp <= 0 || enemy.isFlying || enemy.isFrog) continue;
+          if (enemy.hp <= 0 || enemy.isFlying) continue;
           const dRally = dist(rallyCenter, enemy.position);
           if (dRally > engageRadius) continue;
           if (enemy.blockedById === null) {
@@ -7860,8 +7851,6 @@ export class GameEngine {
               e.magicResist = 0;
               e.damage = 0;
               e.moveSpeed = Math.min(e.moveSpeed, 48);
-              e.blockedById = null;
-              e.blockedByKind = null;
               frogs++;
               this.spawnVisualEffect({ kind: 'frog_transform', position: { ...e.position }, radius: 36, color: '#4ade80', duration: 0.72 });
             } else {
@@ -8759,14 +8748,11 @@ export class GameEngine {
       }
 
       if (enemy.blockedById !== null) {
-        if (enemy.isFrog) {
-          enemy.blockedById = null;
-          enemy.blockedByKind = null;
-        } else if (enemy.blockedByKind === 'hero') {
+        if (enemy.blockedByKind === 'hero') {
           if (!hero || !hero.isAlive || !hero.engagedEnemyIds.includes(enemy.id)) {
             enemy.blockedById = null;
             enemy.blockedByKind = null;
-          } else if (enemy.attackCooldown <= 0) {
+          } else if (!enemy.isFrog && enemy.attackCooldown <= 0) {
             const isBoss = enemy.archetype === 'boss';
             enemy.attackCooldown = enemy.attackInterval;
             enemy.attackSwingTimer = isBoss ? 0.48 : 0.25;
@@ -8791,7 +8777,7 @@ export class GameEngine {
           if (!soldier) {
             enemy.blockedById = null;
             enemy.blockedByKind = null;
-          } else if (enemy.attackCooldown <= 0) {
+          } else if (!enemy.isFrog && enemy.attackCooldown <= 0) {
             const isBoss = enemy.archetype === 'boss';
             enemy.attackCooldown = enemy.attackInterval;
             enemy.attackSwingTimer = isBoss ? 0.48 : 0.25;
