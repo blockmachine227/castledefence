@@ -8139,11 +8139,16 @@ export class GameEngine {
         }
       }
 
-      // Arcane Wizard T4-A special: Arcane Teleport (count = 2 + floor(overclockLevel / 10))
+      // Arcane Wizard T4-A special: Arcane Teleport (count = 2 + floor(overclockLevel / 10), excludes bosses)
       if (tower.specializationId === 'arcane_wizard' && tower.specialCooldown <= 0 && target) {
         const maxTeleport = 2 + Math.floor(ocLv / 10);
         const teleportTargets = this.state.enemies
-          .filter((e) => e.hp > 0 && dist(tower.position, e.position) <= effectiveRange + e.radius)
+          .filter(
+            (e) =>
+              e.hp > 0 &&
+              e.archetype !== 'boss' &&
+              dist(tower.position, e.position) <= effectiveRange + e.radius,
+          )
           .sort((a, b) => b.distanceTraveled - a.distanceTraveled)
           .slice(0, maxTeleport);
 
@@ -8151,8 +8156,7 @@ export class GameEngine {
           tower.specialCooldown = 14.0;
           for (const tpEnemy of teleportTargets) {
             const oldPos = { ...tpEnemy.position };
-            const basePushBack = 330;
-            const pushBack = tpEnemy.archetype === 'boss' ? Math.round(basePushBack * 0.3) : basePushBack;
+            const pushBack = 330;
             tpEnemy.distanceTraveled = Math.max(0, tpEnemy.distanceTraveled - pushBack);
             tpEnemy.position = this.pathSystem.samplePosition(
               tpEnemy.pathId,
