@@ -101,6 +101,16 @@ export class GameEngine {
   private gokuAuraTickTimer = 0;
   private vulcanAuraTickTimer = 0;
   private vulcanStoredHeatDamage = 0;
+  private pendingZombieRevives: Array<{
+    waveNumber: number;
+    pathId: PathBranchId;
+    distanceTraveled: number;
+    position: Vec2;
+    hpScale: number;
+    damageScale: number;
+    goldScale: number;
+    remaining: number;
+  }> = [];
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -749,6 +759,7 @@ export class GameEngine {
   startGame(heroId?: HeroId, mapId?: string): void {
     const chosenId = heroId ?? this.state.selectedHeroId;
     const chosenMapId = mapId ?? this.state.selectedMapId;
+    this.pendingZombieRevives = [];
     this.state = this.createInitialState(chosenId, chosenMapId);
     this.state.hero = this.createHeroInstance(chosenId);
     this.recalculateHeroStats();
@@ -758,6 +769,7 @@ export class GameEngine {
   }
 
   returnToHeroSelect(): void {
+    this.pendingZombieRevives = [];
     this.state = this.createInitialState(this.state.selectedHeroId, this.state.selectedMapId);
     this.emit();
   }
@@ -5906,6 +5918,7 @@ export class GameEngine {
     this.updateTowers(dt);
     this.updateZones(dt);
     this.updateEnemies(dt);
+    this.updatePendingZombieRevives(dt);
     this.updateProjectiles(dt);
     this.updateEffects(dt);
     this.updateParticles(dt);
@@ -5922,7 +5935,9 @@ export class GameEngine {
 
     while (wave.highestCompletedWave < wave.currentWave) {
       const checkWave = wave.highestCompletedWave + 1;
-      const stillSpawning = wave.pendingSpawns.some((s) => s.waveNumber <= checkWave);
+      const stillSpawning =
+        wave.pendingSpawns.some((s) => s.waveNumber <= checkWave) ||
+        this.pendingZombieRevives.some((r) => r.waveNumber <= checkWave);
       const stillAlive = this.state.enemies.some((e) => e.waveNumber <= checkWave && e.hp > 0);
       if (stillSpawning || stillAlive) break;
 
@@ -5965,7 +5980,10 @@ export class GameEngine {
       this.emit();
     }
 
-    wave.inProgress = wave.pendingSpawns.length > 0 || this.state.enemies.length > 0;
+    wave.inProgress =
+      wave.pendingSpawns.length > 0 ||
+      this.state.enemies.length > 0 ||
+      this.pendingZombieRevives.length > 0;
 
     if (wave.highestCompletedWave >= maxWaves && !wave.inProgress && this.state.phase === 'playing') {
       this.state.score += this.state.lives * 500;
@@ -6082,6 +6100,37 @@ export class GameEngine {
     this.refreshWaveScheduleSummary();
   }
 
+  private updatePendingZombieRevives(dt: number): void {
+    if (this.pendingZombieRevives.length === 0) return;
+
+    const remainingRevives: typeof this.pendingZombieRevives = [];
+    for (const revive of this.pendingZombieRevives) {
+      revive.remaining -= dt;
+      if (revive.remaining <= 0) {
+        this.spawnEnemy(
+          revive.waveNumber,
+          'skeleton_warrior',
+          revive.pathId,
+          revive.hpScale,
+          revive.damageScale,
+          revive.goldScale,
+          revive.distanceTraveled,
+        );
+        this.spawnParticles(revive.position, 14, '#34d399', 35, 120, 2.2, 4.5, 0.45, -40);
+        this.spawnFloatingText(
+          '💀 해골 병사 부활!',
+          { x: revive.position.x, y: revive.position.y - 22 },
+          '#6ee7b7',
+          { fontSize: 13, scalePop: true },
+        );
+        this.emitSound('magic');
+      } else {
+        remainingRevives.push(revive);
+      }
+    }
+    this.pendingZombieRevives = remainingRevives;
+  }
+
   private spawnEnemy(
     waveNumber: number,
     configId: string,
@@ -6089,12 +6138,14 @@ export class GameEngine {
     hpScale: number,
     damageScale: number,
     goldScale: number,
+    initialDistanceTraveled = 0,
   ): void {
     const cfg = ENEMY_MAP[configId];
     if (!cfg) return;
 
     const totalLen = this.pathSystem.getTotalLength(pathId);
-    const startPos = this.pathSystem.samplePosition(pathId, 0);
+    const startDist = clamp(initialDistanceTraveled, 0, totalLen);
+    const startPos = this.pathSystem.samplePosition(pathId, startDist);
     const diffMult = this.state.stageDifficultyMult ?? 1;
     const scaledHp = Math.round(cfg.maxHp * hpScale * diffMult);
 
@@ -6104,7 +6155,7 @@ export class GameEngine {
       waveNumber,
       archetype: cfg.archetype,
       pathId,
-      distanceTraveled: 0,
+      distanceTraveled: startDist,
       totalPathLength: totalLen,
       position: { ...startPos },
       hp: scaledHp,
@@ -9609,6 +9660,30 @@ export class GameEngine {
         duration: 0.28,
       });
       this.emitSound('explosion');
+    }
+
+    if (enemy.configId === 'zombie_runner' || enemy.configId === 'zombie_brute') {
+      const diffMult = this.state.stageDifficultyMult ?? 1;
+      const hpScale = enemyCfg ? enemy.maxHp / Math.max(1, enemyCfg.maxHp * diffMult) : 1;
+      const damageScale = enemyCfg ? enemy.damage / Math.max(1, enemyCfg.damage * diffMult) : 1;
+      const goldScale = enemyCfg ? enemy.goldReward / Math.max(1, enemyCfg.goldReward) : 1;
+      this.pendingZombieRevives.push({
+        waveNumber: enemy.waveNumber,
+        pathId: enemy.pathId,
+        distanceTraveled: enemy.distanceTraveled,
+        position: { ...enemy.position },
+        hpScale,
+        damageScale,
+        goldScale,
+        remaining: 3.0,
+      });
+      this.spawnVisualEffect({
+        kind: 'zombie_revive',
+        position: { ...enemy.position },
+        radius: Math.max(16, enemy.radius + 4),
+        color: '#34d399',
+        duration: 3.0,
+      });
     }
 
     const label = greedBonus > 0 ? `+${goldGain}G (탐욕)` : `+${goldGain}G`;

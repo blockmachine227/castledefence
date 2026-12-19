@@ -5312,6 +5312,47 @@ export class CanvasRenderer {
         ctx.strokeStyle = '#f5d0fe';
         ctx.lineWidth = 3;
         ctx.stroke();
+      } else if (fx.kind === 'zombie_revive') {
+        const pulse = 0.88 + 0.12 * Math.sin(fx.elapsed * 9);
+        const r = fx.radius * pulse;
+        ctx.save();
+        ctx.translate(fx.position.x, fx.position.y);
+
+        // Dark necromantic grave aura
+        ctx.beginPath();
+        ctx.ellipse(0, 4, r * 1.05, r * 0.62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(16, 185, 129, ${0.14 + 0.14 * progress})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(52, 211, 153, ${0.45 + 0.4 * progress})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 3-second countdown progress arc
+        ctx.beginPath();
+        ctx.ellipse(
+          0,
+          4,
+          r * 1.2,
+          r * 0.72,
+          0,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * progress,
+        );
+        ctx.strokeStyle = '#a7f3d0';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Rising soul wisps & bone-green glow
+        for (let i = 0; i < 4; i++) {
+          const angle = fx.elapsed * 3.2 + (i * Math.PI) / 2;
+          const wx = Math.cos(angle) * r * 0.65;
+          const wy = 4 + Math.sin(angle) * r * 0.35 - progress * 14;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 2.2 + progress * 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(110, 231, 183, 0.85)' : 'rgba(192, 132, 252, 0.8)';
+          ctx.fill();
+        }
+        ctx.restore();
       } else if (fx.kind === 'quake_slam') {
         // Giant Iron Overlord red-and-gold double Earthquake Shockwave!
         const ease = 1 - Math.pow(1 - progress, 2.5);

@@ -140,7 +140,8 @@ export interface VisualEffect {
     | 'nuke_explosion'
     | 'emp_pulse'
     | 'boulder_shatter'
-    | 'void_portal';
+    | 'void_portal'
+    | 'zombie_revive';
   position: Vec2;
   endPosition?: Vec2;
   sourcePos?: Vec2;
