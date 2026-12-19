@@ -4019,65 +4019,334 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'nuke_explosion') {
-        // Nuclear Mushroom Cloud + Expanding Thermal Shockwave (Range 1000)
+        // Detailed Cinematic Nuclear Detonation: Crater, Base Surge, Mach Rings, Wilson Collars, Swirling Stem & Volumetric Cap
         const { x, y } = fx.position;
-        const alpha = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
-        const expand = Math.sin(Math.min(1, progress / 0.45) * Math.PI * 0.5);
-        const waveR = 40 + expand * (fx.radius - 40);
+        const alpha = progress < 0.68 ? 1 : Math.max(0, 1 - (progress - 0.68) / 0.32);
+        const riseEase = 1 - Math.pow(1 - Math.min(1, progress / 0.55), 3);
+        const waveEase = Math.sin(Math.min(1, progress / 0.52) * Math.PI * 0.5);
+        const waveR = 32 + waveEase * (fx.radius - 32);
+        const t = fx.elapsed;
 
         ctx.save();
-        // 1. Initial blinding flash
-        if (progress < 0.22) {
-          const fp = 1 - progress / 0.22;
-          ctx.fillStyle = `rgba(255, 255, 255, ${fp * 0.75})`;
+
+        // 1. Scorched Ground Crater & Molten Glow
+        const craterR = 26 + riseEase * 44;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.85;
+        const craterG = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, craterR * 1.25);
+        craterG.addColorStop(0, `rgba(254, 240, 138, ${Math.max(0.15, 0.9 - progress * 0.65)})`);
+        craterG.addColorStop(0.32, `rgba(234, 88, 12, ${Math.max(0.12, 0.72 - progress * 0.45)})`);
+        craterG.addColorStop(0.68, 'rgba(28, 25, 23, 0.78)');
+        craterG.addColorStop(1, 'rgba(28, 25, 23, 0)');
+        ctx.fillStyle = craterG;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 4, craterR * 1.25, craterR * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Radiating ground fissures
+        ctx.strokeStyle = `rgba(251, 146, 60, ${Math.max(0, 0.65 - progress * 0.55)})`;
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 8; i++) {
+          const fa = (i / 8) * Math.PI * 2 + 0.25;
+          const fx1 = x + Math.cos(fa) * craterR * 0.28;
+          const fy1 = y + 4 + Math.sin(fa) * craterR * 0.14;
+          const fx2 = x + Math.cos(fa + 0.08) * craterR * 0.68;
+          const fy2 = y + 4 + Math.sin(fa + 0.08) * craterR * 0.34;
+          const fx3 = x + Math.cos(fa - 0.06) * craterR * 1.05;
+          const fy3 = y + 4 + Math.sin(fa - 0.06) * craterR * 0.5;
           ctx.beginPath();
-          ctx.arc(x, y - 20, 90 + progress * 420, 0, Math.PI * 2);
+          ctx.moveTo(fx1, fy1);
+          ctx.lineTo(fx2, fy2);
+          ctx.lineTo(fx3, fy3);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Multi-Ring Supersonic Shockwave & Thermal Front
+        ctx.save();
+        // Outer vapor/pressure wall
+        const outerA = alpha * Math.max(0, 0.85 - progress * 0.55);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${outerA})`;
+        ctx.lineWidth = Math.max(1.5, 9 * (1 - progress * 0.72));
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR, waveR * 0.54, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Translucent shockwave dome rim fill
+        const domeG = ctx.createRadialGradient(x, y, waveR * 0.65, x, y, waveR);
+        domeG.addColorStop(0, 'rgba(254, 240, 138, 0)');
+        domeG.addColorStop(0.84, `rgba(251, 146, 60, ${outerA * 0.18})`);
+        domeG.addColorStop(1, `rgba(255, 255, 255, ${outerA * 0.35})`);
+        ctx.fillStyle = domeG;
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR, waveR * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Secondary fiery thermal wave
+        ctx.strokeStyle = `rgba(249, 115, 22, ${alpha * 0.82})`;
+        ctx.lineWidth = Math.max(1, 5.5 * (1 - progress * 0.55));
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR * 0.78, waveR * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Faint radioactive lime fallout wave
+        ctx.setLineDash([12, 8]);
+        ctx.strokeStyle = `rgba(163, 230, 53, ${alpha * 0.48 * Math.min(1, progress * 2.5)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(x, y, waveR * 0.58, waveR * 0.31, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 3. Expanding Base Surge Dust Skirt
+        const skirtR = 28 + riseEase * 76;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.88;
+        for (let i = 0; i < 12; i++) {
+          const sa = (i / 12) * Math.PI * 2 + (i % 2) * 0.18;
+          const sx = x + Math.cos(sa) * skirtR * 0.82;
+          const sy = y + 4 + Math.sin(sa) * skirtR * 0.36;
+          const pr = (16 + riseEase * 22) * (0.8 + (i % 3) * 0.14);
+          const pg = ctx.createRadialGradient(sx, sy - pr * 0.25, 2, sx, sy, pr);
+          pg.addColorStop(0, progress < 0.35 ? 'rgba(254, 215, 170, 0.85)' : 'rgba(168, 162, 158, 0.72)');
+          pg.addColorStop(0.55, 'rgba(87, 83, 78, 0.65)');
+          pg.addColorStop(1, 'rgba(41, 37, 36, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
-        // 2. Massive Ground Shockwave Rings
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 7 * (1 - progress * 0.5);
+        // 4. Flying Incandescent Debris Arcs
+        if (progress < 0.78) {
+          ctx.save();
+          const dp = progress / 0.78;
+          ctx.globalAlpha = (1 - dp) * 0.9;
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2 + 0.4;
+            const speed = 110 + (i % 4) * 42;
+            const dx = Math.cos(ang) * speed * dp * 1.15;
+            const dy = Math.sin(ang) * speed * dp * 0.48 - (145 * dp - 165 * dp * dp);
+            const px = x + dx;
+            const py = y + dy;
+            ctx.strokeStyle = i % 3 === 0 ? '#fef08a' : '#fb923c';
+            ctx.lineWidth = 2.4 * (1 - dp * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(px - dx * 0.12, py - dy * 0.08 + 4);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 5. Towering Swirling Stem Column
+        const stemH = 28 + riseEase * 142;
+        const capR = 30 + riseEase * 84;
+        const stemWBase = 26 + riseEase * 14;
+        const stemWTop = 18 + riseEase * 16;
+
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.95;
+
+        // Outer dark smoke sheath
+        const outerStemG = ctx.createLinearGradient(x - stemWBase, y, x + stemWBase, y - stemH);
+        outerStemG.addColorStop(0, '#44403c');
+        outerStemG.addColorStop(0.45, '#57534e');
+        outerStemG.addColorStop(0.85, '#7c2d12');
+        outerStemG.addColorStop(1, '#292524');
+        ctx.fillStyle = outerStemG;
         ctx.beginPath();
-        ctx.ellipse(x, y, waveR, waveR * 0.56, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#f97316';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(x, y, waveR * 0.76, waveR * 0.42, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 3. Towering Mushroom Cloud Stem & Cap
-        const stemH = 26 + expand * 115;
-        const capR = 26 + expand * 68;
-        ctx.globalAlpha = alpha * 0.92;
-
-        // Fiery stem
-        const stemG = ctx.createLinearGradient(x, y, x, y - stemH);
-        stemG.addColorStop(0, '#ea580c');
-        stemG.addColorStop(0.5, '#facc15');
-        stemG.addColorStop(1, '#dc2626');
-        ctx.fillStyle = stemG;
-        ctx.beginPath();
-        ctx.moveTo(x - 24, y + 6);
-        ctx.quadraticCurveTo(x - 10, y - stemH * 0.5, x - 16, y - stemH);
-        ctx.lineTo(x + 16, y - stemH);
-        ctx.quadraticCurveTo(x + 10, y - stemH * 0.5, x + 24, y + 6);
+        ctx.moveTo(x - stemWBase * 1.25, y + 6);
+        ctx.bezierCurveTo(
+          x - stemWBase * 0.55,
+          y - stemH * 0.34,
+          x - stemWTop * 0.95,
+          y - stemH * 0.72,
+          x - stemWTop * 1.15,
+          y - stemH + 14,
+        );
+        ctx.lineTo(x + stemWTop * 1.15, y - stemH + 14);
+        ctx.bezierCurveTo(
+          x + stemWTop * 0.95,
+          y - stemH * 0.72,
+          x + stemWBase * 0.55,
+          y - stemH * 0.34,
+          x + stemWBase * 1.25,
+          y + 6,
+        );
         ctx.closePath();
         ctx.fill();
 
-        // Mushroom Cap
-        const capG = ctx.createRadialGradient(x, y - stemH - 8, 6, x, y - stemH, capR);
-        capG.addColorStop(0, '#fef9c3');
-        capG.addColorStop(0.4, '#f97316');
-        capG.addColorStop(0.8, '#991b1b');
-        capG.addColorStop(1, 'rgba(69, 10, 10, 0)');
-        ctx.fillStyle = capG;
+        // Inner fiery thermal column
+        const coreStemG = ctx.createLinearGradient(x, y + 2, x, y - stemH);
+        coreStemG.addColorStop(0, '#fef08a');
+        coreStemG.addColorStop(0.28, '#f97316');
+        coreStemG.addColorStop(0.68, '#dc2626');
+        coreStemG.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = coreStemG;
         ctx.beginPath();
-        ctx.ellipse(x, y - stemH, capR * 1.28, capR * 0.72, 0, 0, Math.PI * 2);
+        ctx.moveTo(x - stemWBase * 0.65, y + 4);
+        ctx.quadraticCurveTo(
+          x - stemWBase * 0.25 + Math.sin(t * 7) * 3,
+          y - stemH * 0.5,
+          x - stemWTop * 0.68,
+          y - stemH + 10,
+        );
+        ctx.lineTo(x + stemWTop * 0.68, y - stemH + 10);
+        ctx.quadraticCurveTo(
+          x + stemWBase * 0.25 - Math.sin(t * 7) * 3,
+          y - stemH * 0.5,
+          x + stemWBase * 0.65,
+          y + 4,
+        );
+        ctx.closePath();
         ctx.fill();
+
+        // Turbulent smoke puffs climbing the stem
+        for (let i = 0; i < 6; i++) {
+          const frac = ((i / 6) + progress * 0.65) % 1;
+          const py = y - frac * (stemH - 18);
+          const sway = Math.sin(i * 2.1 + t * 4) * (stemWTop * 0.6);
+          const pr = 11 + Math.sin(frac * Math.PI) * 14;
+          const pg = ctx.createRadialGradient(x + sway, py - 2, 2, x + sway, py, pr);
+          pg.addColorStop(0, 'rgba(253, 186, 116, 0.55)');
+          pg.addColorStop(0.6, 'rgba(68, 64, 60, 0.52)');
+          pg.addColorStop(1, 'rgba(28, 25, 23, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(x + sway, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 6. Wilson Condensation Collar Rings around the Stem
+        if (progress > 0.14 && progress < 0.88) {
+          ctx.save();
+          const cp = (progress - 0.14) / 0.74;
+          const ringA = Math.sin(cp * Math.PI) * 0.78 * alpha;
+          const collarY1 = y - stemH * 0.48;
+          const collarR1 = 36 + cp * 58;
+          ctx.strokeStyle = `rgba(241, 245, 249, ${ringA})`;
+          ctx.lineWidth = Math.max(2, 11 * (1 - cp * 0.65));
+          ctx.beginPath();
+          ctx.ellipse(x, collarY1, collarR1, collarR1 * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const collarY2 = y - stemH * 0.72;
+          const collarR2 = 28 + cp * 46;
+          ctx.strokeStyle = `rgba(254, 243, 199, ${ringA * 0.8})`;
+          ctx.lineWidth = Math.max(1.5, 7 * (1 - cp * 0.6));
+          ctx.beginPath();
+          ctx.ellipse(x, collarY2, collarR2, collarR2 * 0.26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. Volumetric Multi-Lobed Rolling Mushroom Cap
+        const capY = y - stemH - 6;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.96;
+
+        // 7a. Under-cap glowing fission shadow bed
+        const underG = ctx.createRadialGradient(x, capY + capR * 0.22, 6, x, capY + capR * 0.08, capR * 1.25);
+        underG.addColorStop(0, '#fef9c3');
+        underG.addColorStop(0.35, '#fb923c');
+        underG.addColorStop(0.7, '#991b1b');
+        underG.addColorStop(1, 'rgba(69, 10, 10, 0)');
+        ctx.fillStyle = underG;
+        ctx.beginPath();
+        ctx.ellipse(x, capY + 6, capR * 1.32, capR * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 7b. Dark billowing outer soot lobes
+        const outerLobes = [
+          { ox: -0.92, oy: 0.06, r: 0.44 },
+          { ox: 0.92, oy: 0.06, r: 0.44 },
+          { ox: -0.68, oy: -0.22, r: 0.5 },
+          { ox: 0.68, oy: -0.22, r: 0.5 },
+          { ox: -0.3, oy: -0.44, r: 0.54 },
+          { ox: 0.3, oy: -0.44, r: 0.54 },
+          { ox: 0, oy: -0.52, r: 0.58 },
+        ];
+        for (const l of outerLobes) {
+          const lx = x + l.ox * capR;
+          const ly = capY + l.oy * capR;
+          const lr = l.r * capR;
+          const lg = ctx.createRadialGradient(lx, ly + lr * 0.32, lr * 0.1, lx, ly, lr);
+          lg.addColorStop(0, '#f97316');
+          lg.addColorStop(0.42, '#9a3412');
+          lg.addColorStop(0.76, '#44403c');
+          lg.addColorStop(1, 'rgba(28, 25, 23, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 7c. Glowing molten orange/gold rolling inner lobes (simulates internal roiling)
+        const innerLobes = [
+          { ox: -0.55, oy: 0.12, r: 0.38 },
+          { ox: 0.55, oy: 0.12, r: 0.38 },
+          { ox: -0.26, oy: -0.1, r: 0.42 },
+          { ox: 0.26, oy: -0.1, r: 0.42 },
+          { ox: 0, oy: -0.22, r: 0.48 },
+        ];
+        for (const l of innerLobes) {
+          const pulse = 1 + Math.sin(t * 9 + l.ox * 5) * 0.05;
+          const lx = x + l.ox * capR;
+          const ly = capY + l.oy * capR;
+          const lr = l.r * capR * pulse;
+          const lg = ctx.createRadialGradient(lx, ly + lr * 0.2, 2, lx, ly, lr);
+          lg.addColorStop(0, '#fef9c3');
+          lg.addColorStop(0.38, '#facc15');
+          lg.addColorStop(0.72, 'rgba(234, 88, 12, 0.8)');
+          lg.addColorStop(1, 'rgba(153, 27, 27, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 7d. Upper crisp cloud-cap rim light
+        ctx.strokeStyle = `rgba(254, 243, 199, ${0.42 * (1 - progress * 0.5)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(x, capY - capR * 0.18, capR * 0.72, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        // 7e. Subtle radioactive fallout shimmer motes around cap
+        if (progress > 0.28) {
+          const mp = (progress - 0.28) / 0.72;
+          for (let i = 0; i < 10; i++) {
+            const ma = (i / 10) * Math.PI * 2 + mp * 0.6;
+            const mr = capR * (0.9 + mp * 0.7);
+            const mx = x + Math.cos(ma) * mr;
+            const my = capY + Math.sin(ma) * mr * 0.48;
+            ctx.fillStyle = `rgba(190, 242, 100, ${(1 - mp) * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.2 + (i % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 8. Initial Blinding Double-Flash Thermal Ignition
+        if (progress < 0.24) {
+          const fp = 1 - progress / 0.24;
+          const flashR = 95 + progress * 560;
+          const fg = ctx.createRadialGradient(x, y - 24, 10, x, y - 24, flashR);
+          fg.addColorStop(0, `rgba(255, 255, 255, ${fp * 0.96})`);
+          fg.addColorStop(0.35, `rgba(254, 249, 195, ${fp * 0.72})`);
+          fg.addColorStop(0.7, `rgba(251, 146, 60, ${fp * 0.35})`);
+          fg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(x, y - 24, flashR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.restore();
       } else if (fx.kind === 'emp_pulse') {
         // Tesla Lv.50+ Global EMP Electromagnetic Pulse (Range 1000)
