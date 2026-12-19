@@ -5292,8 +5292,17 @@ export class CanvasRenderer {
 
         ctx.restore();
       } else if (fx.kind === 'vines') {
-        // Vectorized writhing dual-strand thorny vine snare
-        drawWrithingVineSnare(ctx, fx.position.x, fx.position.y, fx.radius, progress, fx.elapsed);
+        // Detailed vines growing from Ranger tower & ensnaring target zone
+        drawWrithingVineSnare(
+          ctx,
+          fx.position.x,
+          fx.position.y,
+          fx.radius,
+          progress,
+          fx.elapsed,
+          fx.sourcePos?.x,
+          fx.sourcePos?.y,
+        );
       } else if (fx.kind === 'teleport') {
         const r = fx.radius * (0.3 + 0.7 * progress);
         ctx.beginPath();

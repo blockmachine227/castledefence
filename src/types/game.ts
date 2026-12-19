@@ -143,6 +143,7 @@ export interface VisualEffect {
     | 'void_portal';
   position: Vec2;
   endPosition?: Vec2;
+  sourcePos?: Vec2;
   points?: Vec2[];
   radius: number;
   color: string;

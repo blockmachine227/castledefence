@@ -7955,6 +7955,7 @@ export class GameEngine {
           this.spawnVisualEffect({
             kind: 'vines',
             position: { ...vineTarget.position },
+            sourcePos: { x: tower.position.x, y: tower.position.y - 6 },
             radius: vineRadius,
             color: '#10b981',
             duration: vineDuration,
@@ -10241,6 +10242,7 @@ export class GameEngine {
     kind: GameState['effects'][number]['kind'];
     position: Vec2;
     endPosition?: Vec2;
+    sourcePos?: Vec2;
     points?: Vec2[];
     radius: number;
     color: string;
