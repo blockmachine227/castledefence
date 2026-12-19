@@ -69,11 +69,11 @@
       "id": "card_tower_dmg",
       "title": "전초기지 화력 증강",
       "icon": "⚔️",
-      "description": "모든 타워의 공격력이 영구적으로 +12% 증가합니다.",
+      "description": "모든 타워의 공격력이 영구적으로 +5% 증가합니다.",
       "category": "stat_boost",
       "rarity": "common",
       "effectKey": "towerDamageMult",
-      "effectValue": 0.12
+      "effectValue": 0.05
     },
     {
       "id": "card_tower_spd",
