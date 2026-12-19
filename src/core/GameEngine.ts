@@ -3058,8 +3058,21 @@ export class GameEngine {
       const wipeCount = aliveEnemies.length > 0 ? Math.max(1, Math.ceil(aliveEnemies.length * 0.5)) : 0;
       const wipeIds = new Set(aliveEnemies.slice(0, wipeCount).map((e) => e.id));
 
+      let beamCount = 0;
+      const orbOrigin = { x: hero.position.x, y: hero.position.y - 84 };
       for (const enemy of aliveEnemies) {
         if (wipeIds.has(enemy.id)) {
+          if (beamCount < 14) {
+            this.spawnVisualEffect({
+              kind: 'line_beam',
+              position: { ...orbOrigin },
+              endPosition: { ...enemy.position },
+              radius: 6,
+              color: '#fde047',
+              duration: 0.45,
+            });
+            beamCount++;
+          }
           this.applyDamageToEnemy(
             enemy,
             Math.max(dmg, Math.ceil(enemy.hp) + 99999),
@@ -3069,6 +3082,7 @@ export class GameEngine {
               fromPos: hero.position,
               isCrit: true,
               labelPrefix: '💥소멸',
+              bypassBansheeImmunity: true,
             },
           );
           this.spawnParticles(enemy.position, 14, '#fef08a', 60, 190, 2.5, 5.2, 0.5, -20);
@@ -3078,6 +3092,7 @@ export class GameEngine {
             fromPos: hero.position,
             isCrit: true,
             labelPrefix: '🌐원기옥',
+            bypassBansheeImmunity: true,
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -3092,6 +3107,7 @@ export class GameEngine {
             fromPos: hero.position,
             isCrit: true,
             labelPrefix: '🌐원기옥',
+            bypassBansheeImmunity: true,
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -6480,36 +6496,47 @@ export class GameEngine {
 
     // Optional Per-Skill Auto-Cast (toggled via right-click, no timer restriction)
     if (this.state.wave.battleStarted && !(hero.configId === 'terrak' && hero.terrakWallTimer > 0)) {
-      const order: HeroSkillSlot[] = [
-        hero.autoSkillNextSlot,
-        (((hero.autoSkillNextSlot) % 3) + 1) as HeroSkillSlot,
-        (((hero.autoSkillNextSlot + 1) % 3) + 1) as HeroSkillSlot,
-      ];
+      const order: HeroSkillSlot[] = [3, 2, 1];
       for (const slot of order) {
         if (!hero.autoCastSlots[slot - 1]) continue;
         if (!isHeroSkillUnlocked(hero.level, slot)) continue;
         if (hero.skillCooldowns[slot - 1] > 0) continue;
         const sk = cfg.skills[slot - 1];
         const autoManaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
-        if (hero.mp < autoManaCost) continue;
         const domain =
           sk.id === 'unyielding_shout' ||
           (hero.configId === 'vulcan' && sk.id !== 'supernova_burst')
             ? 'ground'
             : 'both';
-        const autoRange =
-          sk.id === 'arcane_boulder' ||
-          sk.id === 'mjolnir_throw' ||
-          sk.id === 'bifrost_tempest' ||
-          sk.id === 'reaper_charge'
-            ? sk.range
-            : Math.min(sk.range, cfg.stats.attackRange);
+        const isGlobalLv100Skill =
+          hero.level >= 100 &&
+          (sk.id === 'spirit_bomb' ||
+            sk.id === 'dimension_obliterate' ||
+            sk.id === 'arrow_rain' ||
+            sk.id === 'razor_leaf_storm' ||
+            sk.id === 'sacred_bastion');
+        const autoRange = isGlobalLv100Skill
+          ? Infinity
+          : sk.id === 'spirit_bomb'
+            ? Math.max(sk.radius ?? 200, sk.range)
+            : sk.id === 'arcane_boulder' ||
+                sk.id === 'mjolnir_throw' ||
+                sk.id === 'bifrost_tempest' ||
+                sk.id === 'reaper_charge' ||
+                sk.id === 'rapid_ki_blast' ||
+                sk.id === 'kamehameha'
+              ? sk.range
+              : Math.min(sk.range, cfg.stats.attackRange);
         const autoTarget =
           findBestTarget(hero.position, autoRange, domain, this.state.enemies) ??
           (hero.engagedEnemyIds.length > 0
             ? this.state.enemies.find((e) => e.id === hero.engagedEnemyIds[0] && e.hp > 0) ?? null
             : null);
         if (!autoTarget) continue;
+        if (hero.mp < autoManaCost) {
+          if (computed.maxMp >= autoManaCost) break;
+          continue;
+        }
         if (this.executeHeroSkill(slot, { ...autoTarget.position }, true)) {
           hero.autoSkillNextSlot = ((slot % 3) + 1) as HeroSkillSlot;
           break;
@@ -9482,11 +9509,17 @@ export class GameEngine {
     rawDamage: number,
     damageType: 'physical' | 'magic' | 'true',
     _sourceId: string,
-    opts?: { isCrit?: boolean; armorPen?: number; labelPrefix?: string; fromPos?: Vec2 },
+    opts?: {
+      isCrit?: boolean;
+      armorPen?: number;
+      labelPrefix?: string;
+      fromPos?: Vec2;
+      bypassBansheeImmunity?: boolean;
+    },
   ): void {
     if (enemy.hp <= 0) return;
 
-    if (enemy.configId === 'banshee' && damageType !== 'magic') {
+    if (enemy.configId === 'banshee' && damageType !== 'magic' && !opts?.bypassBansheeImmunity) {
       if (enemy.hitFlashTimer <= 0) {
         enemy.hitFlashTimer = 0.25;
         this.spawnFloatingText('👻 물리 면역', { x: enemy.position.x, y: enemy.position.y - 14 }, '#94a3b8', {
