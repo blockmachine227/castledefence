@@ -652,12 +652,13 @@
       "name": "현자의 비전서",
       "shortLabel": "현자 비전서",
       "icon": "📖",
-      "description": "영웅 경험치(EXP) 획득량 +65%.",
+      "description": "영웅 경험치(EXP) 획득량 +65%, 스킬 쿨타임 12% 감소.",
       "shopCost": 400,
       "color": "#facc15",
       "family": "utility",
       "bonuses": {
-        "xpGainPct": 0.65
+        "xpGainPct": 0.65,
+        "skillCooldownReductionPct": 0.12
       },
       "rank": 2
     },
@@ -690,14 +691,15 @@
       "name": "크로노스의 영원시계",
       "shortLabel": "크로노스 시계",
       "icon": "⏳",
-      "description": "[특급] 주변 처치 +18G(반경 250), EXP +100%, 평타 시 마나 +5·쿨감 0.45초(패널티 없음), 사망 시 시간 역행 동시 발동.",
+      "description": "[특급] 주변 처치 +18G(반경 250), EXP +100%, 스킬 쿨타임 20% 감소, 평타 시 마나 +5·쿨감 0.45초(패널티 없음), 사망 시 시간 역행 동시 발동.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "utility",
       "bonuses": {
         "auraGoldBonus": 18,
         "auraGoldRadius": 250,
-        "xpGainPct": 1
+        "xpGainPct": 1,
+        "skillCooldownReductionPct": 0.2
       },
       "isMythic": true
     },
