@@ -360,21 +360,12 @@ export class GameEngine {
     fusion_sovereign_relic: ['repulsion_gauntlet', 'adaptive_carapace', 'tyrant_crown', 'void_mirror_plate'],
   };
 
-  getEquipmentLevel(itemId: EquipmentId): number {
-    let best = this.state.inventory.equipmentLevels[itemId] ?? 0;
-    for (const [mythicId, granted] of Object.entries(GameEngine.MYTHIC_GRANTS_EFFECTS)) {
-      if (
-        granted?.includes(itemId) &&
-        this.state.inventory.equipmentSlots.includes(mythicId as EquipmentId)
-      ) {
-        best = Math.max(best, (this.state.inventory.equipmentLevels[mythicId as EquipmentId] ?? 1) + 1);
-      }
-    }
-    return Math.max(1, best);
+  getEquipmentLevel(_itemId: EquipmentId): number {
+    return 1;
   }
 
-  getEquipmentLevelMultiplier(itemId: EquipmentId): number {
-    return 1 + (this.getEquipmentLevel(itemId) - 1) * 0.35;
+  getEquipmentLevelMultiplier(_itemId: EquipmentId): number {
+    return 1;
   }
 
   private hasEquipped(itemId: EquipmentId): boolean {
@@ -1609,45 +1600,73 @@ export class GameEngine {
     return true;
   }
 
+  getEquipmentSellDiamonds(itemId: EquipmentId): number {
+    const cfg = EQUIPMENT_MAP[itemId];
+    if (!cfg) return 0;
+    if (cfg.isMythic) return 800;
+    return Math.max(50, Math.round(cfg.shopCost * 0.5));
+  }
+
+  sellEquipmentFromStash(stashIndex: number): boolean {
+    const stash = this.state.inventory.stashEquipment;
+    if (stashIndex < 0 || stashIndex >= stash.length) return false;
+    const itemId = stash[stashIndex];
+    const cfg = EQUIPMENT_MAP[itemId];
+    const diamonds = this.getEquipmentSellDiamonds(itemId);
+    stash.splice(stashIndex, 1);
+    if (diamonds > 0) {
+      this.grantDiamonds(diamonds);
+    }
+    const fxPos = this.state.hero?.position ?? { x: MAP_CONFIG.width / 2, y: 130 };
+    if (cfg) {
+      this.spawnFloatingText(`💎 ${cfg.icon} ${cfg.name} 판매 (+${diamonds}💎)`, fxPos, '#38bdf8', {
+        fontSize: 14,
+        scalePop: true,
+      });
+    }
+    this.emitSound('coin');
+    this.emit();
+    return true;
+  }
+
+  sellEquippedEquipment(slotIndex: EquipmentSlotIndex): boolean {
+    const inv = this.state.inventory;
+    const itemId = inv.equipmentSlots[slotIndex];
+    if (!itemId) return false;
+    const cfg = EQUIPMENT_MAP[itemId];
+    const diamonds = this.getEquipmentSellDiamonds(itemId);
+    inv.equipmentSlots[slotIndex] = null;
+    this.recalculateHeroStats();
+    if (diamonds > 0) {
+      this.grantDiamonds(diamonds);
+    }
+    const fxPos = this.state.hero?.position ?? { x: MAP_CONFIG.width / 2, y: 130 };
+    if (cfg) {
+      this.spawnFloatingText(`💎 ${cfg.icon} ${cfg.name} 판매 (+${diamonds}💎)`, fxPos, '#38bdf8', {
+        fontSize: 14,
+        scalePop: true,
+      });
+    }
+    this.emitSound('coin');
+    this.emit();
+    return true;
+  }
+
   grantEquipmentItem(
     itemId: EquipmentId,
     originPos?: Vec2,
     sourceLabel = '보스 전리품',
-  ): { isLevelUp: boolean; newLevel: number } {
+  ): { destination: 'equipped' | 'stash' } {
     const cfg = EQUIPMENT_MAP[itemId];
     const inv = this.state.inventory;
-    const isEquipped = inv.equipmentSlots.includes(itemId);
-    const isInStash = inv.stashEquipment.includes(itemId);
-    const alreadyOwned = isEquipped || isInStash || (inv.equipmentLevels[itemId] ?? 0) >= 1;
     const fxPos = originPos ?? { x: MAP_CONFIG.width / 2, y: 130 };
 
-    if (alreadyOwned) {
-      const nextLv = (inv.equipmentLevels[itemId] ?? 1) + 1;
-      inv.equipmentLevels[itemId] = nextLv;
-      this.recalculateHeroStats();
-      this.spawnVisualEffect({
-        kind: 'horn_wave',
-        position: { ...fxPos },
-        radius: 85,
-        color: '#facc15',
-        duration: 0.7,
-      });
-      this.spawnParticles(fxPos, 20, '#fde047', 65, 200, 3, 6, 0.6, 70);
-      this.spawnFloatingText(
-        `⬆️ ${cfg.icon} ${cfg.name} Lv.${nextLv} 레벨업!`,
-        { x: fxPos.x, y: fxPos.y - 34 },
-        '#fde047',
-        { fontSize: 16, scalePop: true, vy: -32 },
-      );
-      this.emitSound('evolve');
-      return { isLevelUp: true, newLevel: nextLv };
-    }
-
-    inv.equipmentLevels[itemId] = 1;
     const emptySlotIdx = inv.equipmentSlots.findIndex((s) => s === null);
-    if (emptySlotIdx !== -1) {
+    let destination: 'equipped' | 'stash' = 'stash';
+    if (emptySlotIdx !== -1 && !inv.equipmentSlots.includes(itemId)) {
       inv.equipmentSlots[emptySlotIdx] = itemId;
       this.recalculateHeroStats();
+      destination = 'equipped';
     } else {
       inv.stashEquipment.push(itemId);
     }
@@ -1661,13 +1680,13 @@ export class GameEngine {
     });
     this.spawnParticles(fxPos, 18, cfg.color, 55, 180, 3, 5.5, 0.55, 80);
     this.spawnFloatingText(
-      `🎁 ${sourceLabel}: ${cfg.icon} ${cfg.name} (Lv.1) 획득!`,
+      `🎁 ${sourceLabel}: ${cfg.icon} ${cfg.name} 획득!`,
       { x: fxPos.x, y: fxPos.y - 34 },
       cfg.color,
       { fontSize: 15, scalePop: true, vy: -30 },
     );
     this.emitSound('reward');
-    return { isLevelUp: false, newLevel: 1 };
+    return { destination };
   }
 
   canFuseFamily(family: EquipmentFamilyId): boolean {
@@ -1701,22 +1720,14 @@ export class GameEngine {
       }
     }
 
-    const alreadyOwned =
-      inv.equipmentSlots.includes(mythic.id) || inv.stashEquipment.includes(mythic.id);
-    if (alreadyOwned) {
-      const nextLv = (inv.equipmentLevels[mythic.id] ?? 1) + 1;
-      inv.equipmentLevels[mythic.id] = nextLv;
+    if (vacatedSlotIdx !== -1 && !inv.equipmentSlots.includes(mythic.id)) {
+      inv.equipmentSlots[vacatedSlotIdx] = mythic.id;
     } else {
-      inv.equipmentLevels[mythic.id] = 1;
-      if (vacatedSlotIdx !== -1) {
-        inv.equipmentSlots[vacatedSlotIdx] = mythic.id;
+      const emptySlotIdx = inv.equipmentSlots.findIndex((s) => s === null);
+      if (emptySlotIdx !== -1 && !inv.equipmentSlots.includes(mythic.id)) {
+        inv.equipmentSlots[emptySlotIdx] = mythic.id;
       } else {
-        const emptySlotIdx = inv.equipmentSlots.findIndex((s) => s === null);
-        if (emptySlotIdx !== -1) {
-          inv.equipmentSlots[emptySlotIdx] = mythic.id;
-        } else {
-          inv.stashEquipment.push(mythic.id);
-        }
+        inv.stashEquipment.push(mythic.id);
       }
     }
 
@@ -1805,9 +1816,10 @@ export class GameEngine {
 
     const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
     const res = this.grantEquipmentItem(rolled.id, undefined, '다이아 유물 상자');
-    this.state.lastShopNotice = res.isLevelUp
-      ? `⬆️ ${rolled.icon} [${rolled.name}] Lv.${res.newLevel} 레벨업! (💎 -${cost})`
-      : `🎁 ${rolled.icon} [${rolled.name}] Lv.1 획득! (💎 -${cost})`;
+    this.state.lastShopNotice =
+      res.destination === 'equipped'
+        ? `🎁 ${rolled.icon} [${rolled.name}] 획득 & 자동 장착! (💎 -${cost})`
+        : `🎁 ${rolled.icon} [${rolled.name}] 보관함 획득! (💎 -${cost})`;
     this.emitSound('reward');
     this.emit();
     return true;
@@ -1823,9 +1835,10 @@ export class GameEngine {
     }
 
     const res = this.grantEquipmentItem(cfg.id, undefined, '다이아 상점');
-    this.state.lastShopNotice = res.isLevelUp
-      ? `⬆️ ${cfg.icon} [${cfg.name}] Lv.${res.newLevel} 레벨업! (💎 -${cfg.shopCost})`
-      : `👑 ${cfg.icon} [${cfg.name}] Lv.1 획득! (💎 -${cfg.shopCost})`;
+    this.state.lastShopNotice =
+      res.destination === 'equipped'
+        ? `👑 ${cfg.icon} [${cfg.name}] 구매 & 자동 장착! (💎 -${cfg.shopCost})`
+        : `👑 ${cfg.icon} [${cfg.name}] 구매 & 보관함 추가! (💎 -${cfg.shopCost})`;
     this.emitSound('coin');
     this.emit();
     return true;

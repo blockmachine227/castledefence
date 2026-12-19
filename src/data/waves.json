@@ -139,7 +139,7 @@
       "id": "card_random_equip",
       "title": "고대 영웅 유물 상자",
       "icon": "🎁",
-      "description": "무작위 영웅 장비 1종을 즉시 획득합니다. (이미 보유한 장비 획득 시 자동 레벨업!)",
+      "description": "무작위 영웅 장비 1종을 즉시 획득합니다.",
       "category": "random_equipment",
       "rarity": "epic"
     }

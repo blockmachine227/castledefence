@@ -356,6 +356,10 @@ export class UIController {
         );
       } else if (action === 'unequip-gear') {
         this.engine.unequipEquipmentSlot(Number(target.dataset.slot) as EquipmentSlotIndex);
+      } else if (action === 'sell-stash-equip') {
+        this.engine.sellEquipmentFromStash(Number(target.dataset.stashIndex));
+      } else if (action === 'sell-equipped-equip') {
+        this.engine.sellEquippedEquipment(Number(target.dataset.slot) as EquipmentSlotIndex);
       } else if (action === 'buy-consumable') {
         this.engine.buyConsumable(target.dataset.itemId as ConsumableId);
       } else if (action === 'buy-equip-box') {
@@ -795,11 +799,9 @@ export class UIController {
           `;
         }
         const eq = EQUIPMENT_MAP[eqId];
-        const lv = this.engine.getEquipmentLevel(eqId);
-        const multPct = Math.round(this.engine.getEquipmentLevelMultiplier(eqId) * 100);
         return `
-          <button class="hud-equip-slot filled ${lv > 1 ? 'upgraded' : ''}" style="border-color:${eq.color}" data-action="open-inventory" title="${eq.name} (Lv.${lv} · 효과 ${multPct}%): ${eq.description}">
-            <span class="equip-lv-tag ${lv > 1 ? 'high' : ''}">Lv.${lv}</span>
+          <button class="hud-equip-slot filled" style="border-color:${eq.color}" data-action="open-inventory" title="${eq.name}: ${eq.description}">
+            <span class="equip-slot-idx">${idx + 1}</span>
             <span class="slot-icon">${eq.icon}</span>
             <span class="slot-name">${eq.shortLabel}</span>
             <span class="slot-desc">${summarizeDesc(eq.description)}</span>
@@ -1498,18 +1500,20 @@ export class UIController {
           `;
         }
         const eq = EQUIPMENT_MAP[eqId];
-        const lv = this.engine.getEquipmentLevel(eqId);
-        const multText = `×${this.engine.getEquipmentLevelMultiplier(eqId).toFixed(2)}`;
+        const sellDiamonds = this.engine.getEquipmentSellDiamonds(eqId);
         return `
           <div class="equipped-slot-card" style="border-color:${eq.color}">
             <div class="hud-group" style="gap:4px">
               <span class="badge">장비 ${idx + 1}</span>
-              <span class="badge ${lv > 1 ? 'tier4' : ''}">Lv.${lv} (${multText})</span>
+              ${eq.isMythic ? '<span class="badge tier4">✨ 특급</span>' : ''}
             </div>
             <div style="font-size:22px">${eq.icon}</div>
             <strong style="font-size:12px">${eq.name}</strong>
             <div class="desc-text" style="font-size:10.5px">${eq.description}</div>
-            <button class="btn sm danger" data-action="unequip-gear" data-slot="${idx}">해제</button>
+            <div class="stash-actions" style="justify-content:center">
+              <button class="btn sm danger" data-action="unequip-gear" data-slot="${idx}">해제</button>
+              <button class="btn sm primary diamond-buy-btn" data-action="sell-equipped-equip" data-slot="${idx}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
+            </div>
           </div>
         `;
       })
@@ -1546,13 +1550,12 @@ export class UIController {
         ? state.inventory.stashEquipment
             .map((eqId, stashIndex) => {
               const eq = EQUIPMENT_MAP[eqId];
-              const lv = this.engine.getEquipmentLevel(eqId);
-              const multText = `×${this.engine.getEquipmentLevelMultiplier(eqId).toFixed(2)}`;
+              const sellDiamonds = this.engine.getEquipmentSellDiamonds(eqId);
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
                     <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
-                    <span class="badge ${lv > 1 ? 'tier4' : 'epic'}">Lv.${lv} (${multText})</span>
+                    ${eq.isMythic ? '<span class="badge tier4">✨ 특급</span>' : ''}
                   </div>
                   <div class="desc-text">${eq.description}</div>
                   <div class="stash-actions">
@@ -1560,12 +1563,13 @@ export class UIController {
                     <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="1">슬롯 2</button>
                     <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="2">슬롯 3</button>
                     <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="3">슬롯 4</button>
+                    <button class="btn sm primary diamond-buy-btn" data-action="sell-stash-equip" data-stash-index="${stashIndex}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
                   </div>
                 </div>
               `;
             })
             .join('')
-        : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 10n 웨이브 보스를 처치해 신규 장비를 획득하거나 보유 장비를 레벨업하세요!</div>`;
+        : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 보스 처치, 5웨이브 보상 또는 상점에서 장비를 획득하세요!</div>`;
 
     const statSummary = computed
       ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
@@ -1754,15 +1758,16 @@ export class UIController {
         .map((eq) => {
           const meta = familyMetaMap[eq.family];
           const inSlot = state.inventory.equipmentSlots.includes(eq.id);
-          const inStash = state.inventory.stashEquipment.includes(eq.id);
-          const owned = inSlot || inStash;
-          const lv = state.inventory.equipmentLevels[eq.id] ?? 0;
+          const stashCount = state.inventory.stashEquipment.filter((id) => id === eq.id).length;
           const canAfford = state.diamonds >= eq.shopCost;
-          const statusBadge = inSlot
-            ? `<span class="badge tier4">Lv.${lv}</span>`
-            : inStash
-              ? `<span class="badge epic">보관${lv}</span>`
-              : '';
+          const statusBadge =
+            inSlot && stashCount > 0
+              ? `<span class="badge tier4">장착·보관${stashCount}</span>`
+              : inSlot
+                ? `<span class="badge tier4">장착중</span>`
+                : stashCount > 0
+                  ? `<span class="badge epic">보관 ${stashCount}</span>`
+                  : '';
 
           return `
             <div class="shop-item-card compact-equip">
@@ -1774,9 +1779,9 @@ export class UIController {
                 <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
                 <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
-              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="${owned ? `💎 ${eq.shopCost} 레벨업 (Lv.${lv + 1})` : `💎 ${eq.shopCost} 구매`}">
+              <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} 구매">
                 <span>💎 ${eq.shopCost}</span>
-                <span class="buy-sub">${owned ? `Lv.${lv + 1}` : '구매'}</span>
+                <span class="buy-sub">구매</span>
               </button>
             </div>
           `;
@@ -1786,7 +1791,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-gacha-card">
           <div>
-            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 중복 시 +35% 레벨업)</div>
+            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 보관함에서 💎 판매 가능)</div>
           </div>
           <button class="btn primary diamond-buy-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'}>
             <span>💎 ${boxCost}</span>
