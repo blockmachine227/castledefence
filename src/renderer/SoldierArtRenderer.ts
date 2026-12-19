@@ -16,12 +16,13 @@ export interface SoldierRenderBounds {
  * - Reinforcements (Lv.1/Lv.2 Royal Vanguard Spearman & Lv.3 Emerald Ranger Marksman)
  * - Barracks T1-T3 Kingdom Footmen & Sorcerer Runic Basalt Rock Golems
  */
-type UnitSpriteKey = 'paladin' | 'barbarian' | 'golem';
+type UnitSpriteKey = 'paladin' | 'barbarian' | 'golem' | 'magic_student';
 
 const UNIT_SPRITE_PATHS: Record<UnitSpriteKey, string> = {
   paladin: 'assets/units/paladin.png',
   barbarian: 'assets/units/barbarian.png',
   golem: 'assets/units/golem.png',
+  magic_student: 'assets/units/magic_student.png',
 };
 
 export class SoldierArtRenderer {
@@ -123,6 +124,17 @@ export class SoldierArtRenderer {
         topOffset = 32;
         bottomOffset = 15;
       }
+    } else if (soldier.isMagicStudent) {
+      const sprite = this.getUnitSprite('magic_student');
+      if (sprite) {
+        this.drawUnitSprite(ctx, sprite, 52, anim, soldier, time);
+        topOffset = 34;
+        bottomOffset = 15;
+      } else {
+        this.drawMilitiaFootman(ctx, anim, time);
+        topOffset = 29;
+        bottomOffset = 14;
+      }
     } else if (soldier.isArcherUnit) {
       this.drawArcherReinforcement(ctx, soldier, anim, time);
       topOffset = 30;
@@ -180,6 +192,14 @@ export class SoldierArtRenderer {
       const grad = ctx.createRadialGradient(0, 11, 2, 0, 11, 17);
       grad.addColorStop(0, `rgba(239, 68, 68, ${0.28 * pulse})`);
       grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 11, 17, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (soldier.isMagicStudent) {
+      const grad = ctx.createRadialGradient(0, 11, 2, 0, 11, 17);
+      grad.addColorStop(0, `rgba(139, 92, 246, ${0.36 * pulse})`);
+      grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(0, 11, 17, 8, 0, 0, Math.PI * 2);

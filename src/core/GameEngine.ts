@@ -2421,6 +2421,7 @@ export class GameEngine {
     const baseOffsets = this.pathSystem.getSoldierFormationOffsets();
     const isPaladin = tower.specializationId === 'paladins';
     const isBarbarian = tower.specializationId === 'barbarians';
+    const isMagicSchool = tower.specializationId === 'magic_school';
     // Barracks Overclock: +1 additional soldier every 10 Overclock levels!
     const desiredCount = unit.count + Math.floor(tower.overclockLevel / 10);
 
@@ -2463,6 +2464,7 @@ export class GameEngine {
           healCooldown: 0,
           isPaladin,
           isBarbarian,
+          isMagicStudent: isMagicSchool,
         };
         tower.soldierIds.push(soldier.id);
         this.state.soldiers.push(soldier);
@@ -2479,16 +2481,17 @@ export class GameEngine {
       if (
         idx === 0 &&
         tower.overclockLevel >= 50 &&
-        (isPaladin || isBarbarian) &&
+        (isPaladin || isBarbarian || isMagicSchool) &&
         !soldier.heroCloneId
       ) {
-        const cloneId: HeroId = isPaladin ? 'baldur' : 'sylvia';
-        const cloneName = isPaladin ? '발더 2세' : '실비아 2세';
+        const cloneId: HeroId = isPaladin ? 'baldur' : isBarbarian ? 'sylvia' : 'ignis';
+        const cloneName = isPaladin ? '발더 2세' : isBarbarian ? '실비아 2세' : '이그니스 2세';
         soldier.heroCloneId = cloneId;
         soldier.heroCloneName = cloneName;
         soldier.heroCloneLevel = 1;
         soldier.heroCloneXp = 0;
         soldier.heroCloneXpToNext = getHeroXpToNext(1);
+        soldier.heroCloneMagicDamage = isMagicSchool;
         this.applyHeroCloneStats(soldier);
         soldier.hp = soldier.maxHp;
         this.spawnFloatingText(`👑 ${cloneName} 각성!`, soldier.position, '#fde047', {
@@ -2524,6 +2527,7 @@ export class GameEngine {
       soldier.critMultiplier = unit.critMultiplier ?? 1.5;
       soldier.isPaladin = isPaladin;
       soldier.isBarbarian = isBarbarian;
+      soldier.isMagicStudent = isMagicSchool;
     }
 
     // Spawn bonus soldiers when Barracks reaches OC 10, 20, 30...
@@ -2556,6 +2560,7 @@ export class GameEngine {
         healCooldown: 0,
         isPaladin,
         isBarbarian,
+        isMagicStudent: isMagicSchool,
       };
       tower.soldierIds.push(soldier.id);
       this.state.soldiers.push(soldier);
@@ -7411,7 +7416,7 @@ export class GameEngine {
           this.applyDamageToEnemy(
             engaged,
             dmg,
-            soldier.heroCloneMagicDamage ? 'magic' : 'physical',
+            soldier.heroCloneMagicDamage || soldier.isMagicStudent ? 'magic' : 'physical',
             soldier.id,
             {
               isCrit,
@@ -7426,7 +7431,13 @@ export class GameEngine {
             attackerId: soldier.id,
             attackerPos: { ...soldier.position },
             targetPos: { ...engaged.position },
-            color: soldier.isPaladin ? '#fef08a' : soldier.isBarbarian ? '#fca5a5' : '#bfdbfe',
+            color: soldier.isPaladin
+              ? '#fef08a'
+              : soldier.isBarbarian
+                ? '#fca5a5'
+                : soldier.isMagicStudent
+                  ? '#c4b5fd'
+                  : '#bfdbfe',
             isHero: false,
           });
           this.emitSound(isCrit ? 'crit' : 'slash');
@@ -7437,16 +7448,20 @@ export class GameEngine {
         }
 
         if (soldier.rangedAttackRange > 0 && soldier.attackCooldown <= 0) {
+          const isMagicUnit = Boolean(soldier.heroCloneMagicDamage || soldier.isMagicStudent);
           const rangedTarget = findBestTarget(
             soldier.position,
             soldier.rangedAttackRange,
             soldier.canHitAir ? 'both' : 'ground',
             this.state.enemies,
+            isMagicUnit ? 'magic' : 'physical',
           );
           if (rangedTarget) {
             soldier.attackCooldown = soldier.isArcherUnit
               ? soldier.attackInterval
-              : soldier.attackInterval * 1.15;
+              : soldier.isMagicStudent
+                ? soldier.attackInterval
+                : soldier.attackInterval * 1.15;
             const isCrit =
               soldier.isArcherUnit &&
               soldier.critChance > 0 &&
@@ -7456,18 +7471,20 @@ export class GameEngine {
                 soldierDmgMult,
             );
             this.spawnProjectile({
-              kind: soldier.heroCloneMagicDamage ? 'bolt' : soldier.isArcherUnit ? 'arrow' : 'axe',
+              kind: isMagicUnit ? 'bolt' : soldier.isArcherUnit ? 'arrow' : 'axe',
               origin: { ...soldier.position },
               targetPos: { ...rangedTarget.position },
               targetEnemyId: rangedTarget.id,
-              speed: soldier.isArcherUnit ? 620 : 480,
+              speed: soldier.isArcherUnit ? 620 : soldier.isMagicStudent ? 520 : 480,
               damage: dmg,
-              damageType: soldier.heroCloneMagicDamage ? 'magic' : 'physical',
+              damageType: isMagicUnit ? 'magic' : 'physical',
               splashRadius: 0,
               color: soldier.heroCloneId
                 ? HERO_MAP[soldier.heroCloneId].accentColor
-                : soldier.isArcherUnit
-                  ? '#86efac'
+                : soldier.isMagicStudent
+                  ? '#c4b5fd'
+                  : soldier.isArcherUnit
+                    ? '#86efac'
                   : '#fca5a5',
               arcHeight: soldier.heroCloneMagicDamage ? 6 : soldier.isArcherUnit ? 20 : 16,
               sourceId: soldier.id,

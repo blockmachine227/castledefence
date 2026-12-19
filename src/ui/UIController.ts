@@ -1039,6 +1039,7 @@ export class UIController {
         const specIcons: Record<TowerSpecializationId, string> = {
           paladins: '✝️',
           barbarians: '🪓',
+          magic_school: '🎓',
           rangers: '🌿',
           musketeers: '🎯',
           arcane_wizard: '💎',
@@ -1049,7 +1050,16 @@ export class UIController {
         family.specializations.forEach((spec, idx) => {
           const actualCost = this.engine.getEffectiveEvolutionCost(spec.cost);
           const canAfford = state.gold >= actualCost;
-          const posClass = idx === 0 ? 'pos-tl' : 'pos-tr';
+          const posClass =
+            family.specializations.length >= 3
+              ? idx === 0
+                ? 'pos-tl'
+                : idx === 1
+                  ? 'pos-tr'
+                  : 'pos-left'
+              : idx === 0
+                ? 'pos-tl'
+                : 'pos-tr';
           buttons.push(`
             <button class="radial-btn evo-btn ${posClass}" data-action="evolve" data-tower-id="${tower.id}" data-spec-id="${spec.id}" data-hover-key="evolve:${spec.id}" ${canAfford ? '' : 'disabled'}>
               <span class="radial-icon">${specIcons[spec.id]}</span>

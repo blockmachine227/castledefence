@@ -529,6 +529,10 @@ body {
   left: 92%;
   top: 50%;
 }
+.radial-btn.pos-left {
+  left: 8%;
+  top: 50%;
+}
 
 .radial-btn.evo-btn {
   width: 56px;

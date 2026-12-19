@@ -2,6 +2,7 @@ export type SpriteKey =
   | 'tower_barracks'
   | 'tower_paladins'
   | 'tower_barbarians'
+  | 'tower_magic_school'
   | 'tower_archer'
   | 'tower_rangers'
   | 'tower_musketeers'
@@ -98,6 +99,10 @@ export const SPRITE_MANIFEST: Record<SpriteKey, SpriteManifestEntry> = {
   tower_barbarians: {
     localPath: 'assets/tower_barbarians.png',
     onlineFallbackUrl: iconify('barbarian', '#fecaca'),
+  },
+  tower_magic_school: {
+    localPath: 'assets/towers/tower_magic_school.png',
+    onlineFallbackUrl: iconify('magic-swirl', '#c4b5fd'),
   },
   tower_archer: {
     localPath: 'assets/tower_archer.png',

@@ -10,6 +10,7 @@ const TOWER_SPRITE_PATHS: Record<string, string> = {
   artillery: 'assets/towers/tower_artillery.png',
   paladins: 'assets/towers/tower_paladins.png',
   barbarians: 'assets/towers/tower_barbarians.png',
+  magic_school: 'assets/towers/tower_magic_school.png',
   rangers: 'assets/towers/tower_rangers.png',
   musketeers: 'assets/towers/tower_musketeers.png',
   arcane_wizard: 'assets/towers/tower_arcane.png',
@@ -121,11 +122,12 @@ export class TowerArtRenderer {
       ctx.save();
       ctx.translate(0, 28);
 
-      // Subtle ambient magic/holy glow behind arcane/sorcerer/tesla/paladins spires
+      // Subtle ambient magic/holy glow behind arcane/sorcerer/tesla/paladins/magic_school spires
       if (
         tower.type === 'mage' ||
         tower.specializationId === 'tesla' ||
-        tower.specializationId === 'paladins'
+        tower.specializationId === 'paladins' ||
+        tower.specializationId === 'magic_school'
       ) {
         const pulse = 0.65 + Math.sin(time * 4.5) * 0.35;
         const glowColor =

@@ -557,11 +557,13 @@ export class CanvasRenderer {
                 ? '#facc15'
                 : soldier.isBarbarian
                   ? '#f87171'
-                  : soldier.isArcherUnit
-                    ? '#4ade80'
-                    : soldier.isTemporary
-                      ? '#c084fc'
-                      : '#60a5fa';
+                  : soldier.isMagicStudent
+                    ? '#a78bfa'
+                    : soldier.isArcherUnit
+                      ? '#4ade80'
+                      : soldier.isTemporary
+                        ? '#c084fc'
+                        : '#60a5fa';
           this.drawHealthBar(
             drawX,
             topY - 6,
@@ -2409,7 +2411,9 @@ export class CanvasRenderer {
             ? '#facc15'
             : tower.specializationId === 'barbarians'
               ? '#ef4444'
-              : '#3b82f6';
+              : tower.specializationId === 'magic_school'
+                ? '#8b5cf6'
+                : '#3b82f6';
       ctx.strokeStyle = '#1c1917';
       ctx.lineWidth = 1.6;
       ctx.beginPath();

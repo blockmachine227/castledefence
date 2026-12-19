@@ -7,6 +7,7 @@ export type TowerTier = 1 | 2 | 3 | 4;
 export type TowerSpecializationId =
   | 'paladins'
   | 'barbarians'
+  | 'magic_school'
   | 'rangers'
   | 'musketeers'
   | 'arcane_wizard'
@@ -64,7 +65,7 @@ export interface TowerTierStats {
 export interface TowerSpecializationConfig extends TowerTierStats {
   tier: 4;
   id: TowerSpecializationId;
-  branch: 'A' | 'B';
+  branch: 'A' | 'B' | 'C';
   roleSummary: string;
   abilities: TowerAbilityConfig[];
 }
@@ -82,7 +83,7 @@ export interface TowerFamilyConfig {
   shortLabel: string;
   roleDescription: string;
   tiers: [TowerTierStats, TowerTierStats, TowerTierStats];
-  specializations: [TowerSpecializationConfig, TowerSpecializationConfig];
+  specializations: TowerSpecializationConfig[];
   overclock: TowerOverclockConfig;
 }
 
@@ -111,6 +112,7 @@ export interface SoldierInstance {
   healCooldown: number;
   isPaladin: boolean;
   isBarbarian: boolean;
+  isMagicStudent?: boolean;
   isArcherUnit?: boolean;
   isGolem?: boolean;
   isBarricade?: boolean;

@@ -155,6 +155,45 @@
             "radius": 160
           }
         ]
+      },
+      {
+        "tier": 4,
+        "id": "magic_school",
+        "branch": "C",
+        "name": "마법학교 (Magic School)",
+        "shortLabel": "마법학교",
+        "roleSummary": "견습 마법사 3명 배치 · 지상/공중 적에게 방어 무시 마법탄 발사 (밴시 공격 가능)",
+        "cost": 240,
+        "damage": 32,
+        "attackInterval": 0.85,
+        "range": 220,
+        "rallyRange": 215,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "color": "#7c3aed",
+        "accentColor": "#c4b5fd",
+        "unitStats": {
+          "count": 3,
+          "maxHp": 380,
+          "damage": 32,
+          "attackInterval": 0.85,
+          "armor": 0.2,
+          "respawnTime": 6.0,
+          "moveSpeed": 138,
+          "engageRadius": 85,
+          "canHitAir": true,
+          "rangedAttackRange": 210,
+          "rangedDamage": 32
+        },
+        "abilities": [
+          {
+            "id": "arcane_bolt",
+            "name": "비전 마법탄",
+            "description": "근접/원거리 모두 방어력을 무시하는 마법 피해를 입히며, 공중 적과 밴시도 공격 가능",
+            "value": 32,
+            "radius": 210
+          }
+        ]
       }
     ],
     "overclock": {
