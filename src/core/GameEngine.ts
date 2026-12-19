@@ -2602,12 +2602,9 @@ export class GameEngine {
     const curLv = soldier.heroCloneLevel ?? 1;
     if (curLv >= HERO_LEVELING_CONFIG.maxLevel) return;
 
-    const computed = this.getHeroComputedStats();
     const waveNum = Math.max(1, this.state.wave?.currentWave ?? 1);
     const waveXpMult = 1 + (waveNum - 1) * HERO_LEVELING_CONFIG.xpWaveBonusPerWave;
-    soldier.heroCloneXp =
-      (soldier.heroCloneXp ?? 0) +
-      Math.max(1, Math.round(amount * (computed?.xpGainMult ?? 1) * waveXpMult));
+    soldier.heroCloneXp = (soldier.heroCloneXp ?? 0) + Math.max(1, Math.round(amount * waveXpMult));
     soldier.heroCloneXpToNext = soldier.heroCloneXpToNext ?? getHeroXpToNext(curLv);
 
     let lv = curLv;
