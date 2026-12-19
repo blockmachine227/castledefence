@@ -190,14 +190,15 @@ export class GokuRigRenderer {
     const torsoRot = p.torsoRot ?? 0;
 
     const tWx = torsoDx;
-    const tWy = 256 - 502 + torsoDy;
+    // Slightly elevate torso to accommodate subtly longer legs while keeping feet grounded
+    const tWy = 256 - 502 - 20 + torsoDy;
     const rad = (torsoRot * Math.PI) / 180;
     const cosT = Math.cos(rad);
     const sinT = Math.sin(rad);
 
     const fk = (ox: number, oy: number, edx = 0, edy = 0): [number, number] => {
-      const rx = ox - 264;
-      const ry = oy - 256;
+      const rx = (ox - 264) * 0.95;
+      const ry = (oy - 256) * 1.03;
       return [
         tWx + rx * cosT - ry * sinT + edx,
         tWy + rx * sinT + ry * cosT + edy,
@@ -215,12 +216,13 @@ export class GokuRigRenderer {
     const arS = p.armRightS ?? 1;
 
     // 2.5D layered depth: back leg -> back arm -> front leg -> gi torso -> SSJ Blue head -> foreground arm
-    this.drawBoneAt(ctx, 'leg_left', llX, llY, p.legLeftRot ?? 0, 1, 1, 3);
-    this.drawBoneAt(ctx, 'arm_left', alX, alY, torsoRot + (p.armLeftRot ?? 0), alS, alS, 6, `rgba(14, 165, 233, ${Math.min(0.85, pulse)})`);
-    this.drawBoneAt(ctx, 'leg_right', lrX, lrY, p.legRightRot ?? 0, 1, 1, 4);
-    this.drawBoneAt(ctx, 'torso', tWx, tWy, torsoRot, 1, 1, 8, `rgba(14, 165, 233, ${Math.min(0.6, pulse)})`);
-    this.drawBoneAt(ctx, 'head', headX, headY, torsoRot + (p.headRot ?? 0), 1.02, 1.02, 9, `rgba(125, 211, 252, ${Math.min(0.9, pulse + 0.15)})`);
-    this.drawBoneAt(ctx, 'arm_right', arX, arY, torsoRot + (p.armRightRot ?? 0), arS, arS, 11, `rgba(56, 189, 248, ${Math.min(0.92, pulse + 0.18)})`);
+    // Subtle heroic proportions: slightly longer/slimmer legs, leaner torso, modestly smaller head
+    this.drawBoneAt(ctx, 'leg_left', llX, llY, p.legLeftRot ?? 0, 0.95, 1.11, 3);
+    this.drawBoneAt(ctx, 'arm_left', alX, alY, torsoRot + (p.armLeftRot ?? 0), alS * 0.95, alS * 1.04, 6, `rgba(14, 165, 233, ${Math.min(0.85, pulse)})`);
+    this.drawBoneAt(ctx, 'leg_right', lrX, lrY, p.legRightRot ?? 0, 0.95, 1.11, 4);
+    this.drawBoneAt(ctx, 'torso', tWx, tWy, torsoRot, 0.94, 1.04, 8, `rgba(14, 165, 233, ${Math.min(0.6, pulse)})`);
+    this.drawBoneAt(ctx, 'head', headX, headY, torsoRot + (p.headRot ?? 0), 0.92, 0.92, 9, `rgba(125, 211, 252, ${Math.min(0.9, pulse + 0.15)})`);
+    this.drawBoneAt(ctx, 'arm_right', arX, arY, torsoRot + (p.armRightRot ?? 0), arS * 0.95, arS * 1.04, 11, `rgba(56, 189, 248, ${Math.min(0.92, pulse + 0.18)})`);
 
     const alRad = ((torsoRot + (p.armLeftRot ?? 0)) * Math.PI) / 180;
     const fistLX = alX + (-68 * alS) * Math.cos(alRad) - (78 * alS) * Math.sin(alRad);
