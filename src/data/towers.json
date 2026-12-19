@@ -103,7 +103,7 @@
           "armor": 0.72,
           "respawnTime": 6.0,
           "moveSpeed": 140,
-          "engageRadius": 90
+          "engageRadius": 115
         },
         "abilities": [
           {

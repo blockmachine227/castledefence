@@ -7362,21 +7362,32 @@ export class GameEngine {
           (soldier.isArcherUnit ? 42 : soldier.isPaladin ? 115 : 90);
         let closest: EnemyInstance | null = null;
         let closestDist = Infinity;
+        let fallbackAssist: EnemyInstance | null = null;
+        let fallbackDist = Infinity;
 
         for (const enemy of this.state.enemies) {
-          if (enemy.hp <= 0 || enemy.isFlying || enemy.blockedById !== null) continue;
+          if (enemy.hp <= 0 || enemy.isFlying || enemy.isFrog) continue;
           const dRally = dist(rallyCenter, enemy.position);
-          if (dRally <= engageRadius && dRally < closestDist) {
-            closestDist = dRally;
-            closest = enemy;
+          if (dRally > engageRadius) continue;
+          if (enemy.blockedById === null) {
+            if (dRally < closestDist) {
+              closestDist = dRally;
+              closest = enemy;
+            }
+          } else if (!soldier.isArcherUnit && dRally < fallbackDist) {
+            fallbackDist = dRally;
+            fallbackAssist = enemy;
           }
         }
 
-        if (closest) {
-          closest.blockedById = soldier.id;
-          closest.blockedByKind = 'soldier';
-          soldier.engagedEnemyId = closest.id;
-          engaged = closest;
+        const picked = closest ?? fallbackAssist;
+        if (picked) {
+          if (picked.blockedById === null && dist(soldier.position, picked.position) <= 32) {
+            picked.blockedById = soldier.id;
+            picked.blockedByKind = 'soldier';
+          }
+          soldier.engagedEnemyId = picked.id;
+          engaged = picked;
         }
       }
 
