@@ -95,6 +95,17 @@ export class UIController {
   private readonly horusRig = new HorusRigRenderer();
   private readonly gokuRig = new GokuRigRenderer();
   private heroPreviewRafId: number | null = null;
+  private rewardAutoSelectEnabled = (() => {
+    try {
+      return localStorage.getItem('cd_reward_auto_select') === 'true';
+    } catch {
+      return false;
+    }
+  })();
+  private rewardAutoSelectTimer: number | null = null;
+  private rewardAutoSelectInterval: number | null = null;
+  private rewardAutoSelectDeadline = 0;
+  private lastRewardModalKey = '';
 
   constructor(root: HTMLElement, engine: GameEngine, sound: SoundManager) {
     this.root = root;
@@ -387,11 +398,28 @@ export class UIController {
       }
     });
 
-    // 5-Wave Roguelite Reward modal clicks
+    // 5-Wave Roguelite Reward modal clicks & auto-select checkbox
     this.rewardModalEl.addEventListener('click', (e) => {
       const card = (e.target as HTMLElement).closest<HTMLElement>('[data-reward-card-id]');
       if (!card) return;
+      this.clearRewardAutoSelectTimer();
       this.engine.selectRewardCard(card.dataset.rewardCardId!);
+    });
+
+    this.rewardModalEl.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target?.id !== 'reward-auto-select-checkbox') return;
+      this.rewardAutoSelectEnabled = target.checked;
+      try {
+        localStorage.setItem('cd_reward_auto_select', String(this.rewardAutoSelectEnabled));
+      } catch {
+        // Ignore storage errors
+      }
+      if (this.rewardAutoSelectEnabled) {
+        this.startRewardAutoSelectTimer();
+      } else {
+        this.clearRewardAutoSelectTimer();
+      }
     });
 
     // Game Over modal clicks & score submission
@@ -1873,12 +1901,71 @@ export class UIController {
 
   // ==================== 5-WAVE ROGUELITE REWARD MODAL ====================
 
+  private clearRewardAutoSelectTimer(): void {
+    if (this.rewardAutoSelectTimer !== null) {
+      window.clearTimeout(this.rewardAutoSelectTimer);
+      this.rewardAutoSelectTimer = null;
+    }
+    if (this.rewardAutoSelectInterval !== null) {
+      window.clearInterval(this.rewardAutoSelectInterval);
+      this.rewardAutoSelectInterval = null;
+    }
+    this.rewardAutoSelectDeadline = 0;
+    const countdownEl = this.rewardModalEl.querySelector<HTMLElement>(
+      '#reward-auto-select-countdown',
+    );
+    if (countdownEl) countdownEl.textContent = '';
+  }
+
+  private updateRewardAutoSelectCountdown(): void {
+    const countdownEl = this.rewardModalEl.querySelector<HTMLElement>(
+      '#reward-auto-select-countdown',
+    );
+    if (!countdownEl) return;
+    if (this.rewardAutoSelectDeadline <= 0) {
+      countdownEl.textContent = '';
+      return;
+    }
+    const secLeft = Math.max(1, Math.ceil((this.rewardAutoSelectDeadline - Date.now()) / 1000));
+    countdownEl.textContent = `(${secLeft}초)`;
+  }
+
+  private startRewardAutoSelectTimer(): void {
+    this.clearRewardAutoSelectTimer();
+    const state = this.engine.getState();
+    if (state.phase !== 'reward_select' || state.pendingRewardCards.length === 0) return;
+
+    this.rewardAutoSelectDeadline = Date.now() + 5000;
+    this.updateRewardAutoSelectCountdown();
+
+    this.rewardAutoSelectInterval = window.setInterval(() => {
+      this.updateRewardAutoSelectCountdown();
+    }, 200);
+
+    this.rewardAutoSelectTimer = window.setTimeout(() => {
+      this.clearRewardAutoSelectTimer();
+      const latest = this.engine.getState();
+      if (latest.phase !== 'reward_select' || latest.pendingRewardCards.length === 0) return;
+      const cards = latest.pendingRewardCards;
+      const chosen = cards[Math.floor(Math.random() * cards.length)];
+      this.engine.selectRewardCard(chosen.id);
+    }, 5000);
+  }
+
   private renderRewardModal(state: GameState): void {
     if (state.phase !== 'reward_select' || state.pendingRewardCards.length === 0) {
+      this.lastRewardModalKey = '';
+      this.clearRewardAutoSelectTimer();
       this.rewardModalEl.classList.add('hidden');
       return;
     }
     this.rewardModalEl.classList.remove('hidden');
+
+    const modalKey = `${state.wave.currentWave}:${state.pendingRewardCards.map((c) => c.id).join(',')}`;
+    if (modalKey === this.lastRewardModalKey) {
+      return;
+    }
+    this.lastRewardModalKey = modalKey;
 
     const cardsHtml = state.pendingRewardCards
       .map((card) => {
@@ -1908,9 +1995,22 @@ export class UIController {
           <h1>🏆 WAVE ${state.wave.currentWave} 돌파 보상 선택</h1>
           <p>게임이 일시정지되었습니다. 아래 3개의 무작위 보상 중 1개를 선택하면 즉시 적용됩니다.</p>
         </div>
+        <div class="reward-auto-select-row">
+          <label class="reward-auto-select-label">
+            <input type="checkbox" id="reward-auto-select-checkbox" ${this.rewardAutoSelectEnabled ? 'checked' : ''} />
+            <span>5초 후 자동 선택</span>
+            <span id="reward-auto-select-countdown" class="reward-auto-countdown"></span>
+          </label>
+        </div>
         <div class="reward-cards-grid">${cardsHtml}</div>
       </div>
     `;
+
+    if (this.rewardAutoSelectEnabled) {
+      this.startRewardAutoSelectTimer();
+    } else {
+      this.clearRewardAutoSelectTimer();
+    }
   }
 
   private stopHeroPreview(): void {
