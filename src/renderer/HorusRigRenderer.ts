@@ -89,6 +89,8 @@ export class HorusRigRenderer {
     rotDeg = 0,
     sx = 1,
     sy = 1,
+    shadowDepth = 0,
+    rimColor?: string,
   ): void {
     const img = this.images.get(key);
     if (!img) return;
@@ -98,6 +100,12 @@ export class HorusRigRenderer {
     ctx.translate(wx, wy);
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    if (shadowDepth > 0) {
+      ctx.shadowColor = rimColor ?? 'rgba(18, 12, 4, 0.55)';
+      ctx.shadowBlur = shadowDepth;
+      ctx.shadowOffsetX = -shadowDepth * 0.35;
+      ctx.shadowOffsetY = shadowDepth * 0.45;
+    }
     ctx.drawImage(
       img,
       -spec.px * RIG_WORLD_SCALE,
@@ -239,32 +247,33 @@ export class HorusRigRenderer {
     ctx.imageSmoothingQuality = 'high';
 
     // 1. Legs rooted at pelvis
-    this.drawBoneAt(ctx, 'legs', rootX, rootY, fk.legsRot, 1, fk.legsSy);
+    this.drawBoneAt(ctx, 'legs', rootX, rootY, fk.legsRot, 1, fk.legsSy, 1.5);
 
-    // 2. Hierarchical upper body (Wings -> Torso -> Head -> Arms)
+    // 2. Hierarchical upper body (Wings -> Torso -> Head -> Arms) with 3D depth separation
+    const sunPulse = 0.36 + Math.sin(time * 4.5) * 0.14;
     ctx.save();
     ctx.translate(rootX, rootY);
     ctx.rotate((fk.torsoRot * Math.PI) / 180);
 
     const wL = toLocal('wing_left');
-    this.drawBoneAt(ctx, 'wing_left', wL.dx, wL.dy, fk.wingLRot, fk.wingSpread, 1);
+    this.drawBoneAt(ctx, 'wing_left', wL.dx, wL.dy, fk.wingLRot, fk.wingSpread, 1, 2.5);
 
     const wR = toLocal('wing_right');
-    this.drawBoneAt(ctx, 'wing_right', wR.dx, wR.dy, fk.wingRRot, fk.wingSpread, 1);
+    this.drawBoneAt(ctx, 'wing_right', wR.dx, wR.dy, fk.wingRRot, fk.wingSpread, 1, 2.5);
 
     // Torso
-    this.drawBoneAt(ctx, 'torso', 0, 0, 0, 1, 1);
+    this.drawBoneAt(ctx, 'torso', 0, 0, 0, 1, 1, 4, 'rgba(20, 12, 2, 0.55)');
 
     // Head (with falcon sun-disk crown)
     const hd = toLocal('head');
-    this.drawBoneAt(ctx, 'head', hd.dx, hd.dy, fk.headRot, 1, 1);
+    this.drawBoneAt(ctx, 'head', hd.dx, hd.dy, fk.headRot, 1.02, 1.02, 5, `rgba(250, 204, 21, ${sunPulse})`);
 
     // Arms
     const aL = toLocal('arm_left');
-    this.drawBoneAt(ctx, 'arm_left', aL.dx, aL.dy + fk.armLDy, fk.armLRot, 1, 1);
+    this.drawBoneAt(ctx, 'arm_left', aL.dx, aL.dy + fk.armLDy, fk.armLRot, 1, 1, 4.5);
 
     const aR = toLocal('arm_right');
-    this.drawBoneAt(ctx, 'arm_right', aR.dx, aR.dy + fk.armRDy, fk.armRRot, 1, 1);
+    this.drawBoneAt(ctx, 'arm_right', aR.dx, aR.dy + fk.armRDy, fk.armRRot, 1, 1, 5.5, `rgba(253, 224, 71, ${sunPulse})`);
 
     ctx.restore();
     ctx.restore();

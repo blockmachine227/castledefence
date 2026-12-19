@@ -78,6 +78,8 @@ export class GokuRigRenderer {
     rotDeg = 0,
     sx = 1,
     sy = 1,
+    shadowDepth = 0,
+    rimColor?: string,
   ): void {
     const img = this.images.get(key);
     if (!img) return;
@@ -87,6 +89,12 @@ export class GokuRigRenderer {
     ctx.translate(wx, wy);
     if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    if (shadowDepth > 0) {
+      ctx.shadowColor = rimColor ?? 'rgba(4, 10, 22, 0.55)';
+      ctx.shadowBlur = shadowDepth;
+      ctx.shadowOffsetX = -shadowDepth * 0.35;
+      ctx.shadowOffsetY = shadowDepth * 0.45;
+    }
     ctx.drawImage(
       img,
       -spec.px * RIG_WORLD_SCALE,
@@ -306,27 +314,28 @@ export class GokuRigRenderer {
       ctx.fill();
     }
 
-    // Hierarchical Body (Torso -> Legs -> Head -> Arms)
+    // Hierarchical Body (Legs -> Torso -> Head -> Arms) with 3D depth separation
+    const kiRim = isMaxSsj ? 'rgba(254, 240, 138, 0.52)' : 'rgba(56, 189, 248, 0.42)';
     ctx.save();
     ctx.translate(rootX, rootY);
     ctx.rotate((fk.torsoRot * Math.PI) / 180);
 
     const lL = toLocal('leg_left');
-    this.drawBoneAt(ctx, 'leg_left', lL.dx, lL.dy, fk.legLRot, 1, 1);
+    this.drawBoneAt(ctx, 'leg_left', lL.dx, lL.dy, fk.legLRot, 0.98, 1, 2);
 
     const lR = toLocal('leg_right');
-    this.drawBoneAt(ctx, 'leg_right', lR.dx, lR.dy, fk.legRRot, 1, 1);
+    this.drawBoneAt(ctx, 'leg_right', lR.dx, lR.dy, fk.legRRot, 1, 1, 2.5);
 
-    this.drawBoneAt(ctx, 'torso', 0, 0, 0, 1, 1);
+    this.drawBoneAt(ctx, 'torso', 0, 0, 0, 1, 1, 4.5, 'rgba(4, 10, 22, 0.58)');
 
     const hd = toLocal('head');
-    this.drawBoneAt(ctx, 'head', hd.dx, hd.dy, fk.headRot, 1, 1);
+    this.drawBoneAt(ctx, 'head', hd.dx, hd.dy, fk.headRot, 1.02, 1.02, 5, kiRim);
 
     const aL = toLocal('arm_left');
-    this.drawBoneAt(ctx, 'arm_left', aL.dx + fk.armLDx, aL.dy, fk.armLRot, 1, 1);
+    this.drawBoneAt(ctx, 'arm_left', aL.dx + fk.armLDx, aL.dy, fk.armLRot, 0.98, 1, 4);
 
     const aR = toLocal('arm_right');
-    this.drawBoneAt(ctx, 'arm_right', aR.dx + fk.armRDx, aR.dy, fk.armRRot, 1, 1);
+    this.drawBoneAt(ctx, 'arm_right', aR.dx + fk.armRDx, aR.dy, fk.armRRot, 1.02, 1.02, 5.5, kiRim);
 
     ctx.restore();
     ctx.restore();
