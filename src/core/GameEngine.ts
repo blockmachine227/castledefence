@@ -8716,7 +8716,7 @@ export class GameEngine {
 
       if (zone.kind === 'hellgate_zone') {
         for (const enemy of this.state.enemies) {
-          if (enemy.hp <= 0 || enemy.hellgateTimer !== undefined) continue;
+          if (enemy.hp <= 0 || enemy.archetype === 'boss' || enemy.hellgateTimer !== undefined) continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             if (enemy.blockedById !== null) {
               if (enemy.blockedByKind === 'hero' && this.state.hero) {
