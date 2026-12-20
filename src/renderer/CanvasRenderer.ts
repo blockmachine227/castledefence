@@ -4257,85 +4257,133 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'nuke_explosion') {
-        // Detailed Cinematic Nuclear Detonation: Crater, Base Surge, Mach Rings, Wilson Collars, Swirling Stem & Volumetric Cap
+        // Detailed Cinematic 3-Tier Nuclear Detonation:
+        // Tier 1 (0..120): 1,000,000 Direct Hit | Tier 2 (120..260): 200,000 Blast Storm | Tier 3 (260..400): 100,000 Shockwave
         const { x, y } = fx.position;
         const alpha = progress < 0.68 ? 1 : Math.max(0, 1 - (progress - 0.68) / 0.32);
         const riseEase = 1 - Math.pow(1 - Math.min(1, progress / 0.55), 3);
-        const waveEase = Math.sin(Math.min(1, progress / 0.52) * Math.PI * 0.5);
-        const waveR = 32 + waveEase * (fx.radius - 32);
+        const tilt = 0.54;
+        const tier1Max = Math.min(120, fx.radius * 0.3);
+        const tier2Max = Math.min(260, fx.radius * 0.65);
+        const tier3Max = fx.radius; // 400
+        const r1 = tier1Max * Math.min(1, 0.32 + Math.sin(Math.min(1, progress / 0.24) * Math.PI * 0.5) * 0.68);
+        const r2 = tier2Max * Math.min(1, 0.18 + Math.sin(Math.min(1, progress / 0.38) * Math.PI * 0.5) * 0.82);
+        const r3 = 32 + Math.sin(Math.min(1, progress / 0.52) * Math.PI * 0.5) * (tier3Max - 32);
         const t = fx.elapsed;
 
         ctx.save();
 
-        // 1. Scorched Ground Crater & Molten Glow
-        const craterR = 26 + riseEase * 44;
+        // 1. 3-Tier 2.5D Elliptical Blast Zones & Molten Ground Crater (0..120 / 120..260 / 260..400)
         ctx.save();
-        ctx.globalAlpha = alpha * 0.85;
-        const craterG = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, craterR * 1.25);
-        craterG.addColorStop(0, `rgba(254, 240, 138, ${Math.max(0.15, 0.9 - progress * 0.65)})`);
-        craterG.addColorStop(0.32, `rgba(234, 88, 12, ${Math.max(0.12, 0.72 - progress * 0.45)})`);
-        craterG.addColorStop(0.68, 'rgba(28, 25, 23, 0.78)');
+        ctx.translate(x, y);
+        ctx.scale(1, tilt);
+
+        // Tier 3 (260..400): Supersonic Pressure Vapor Dome
+        const outerA = alpha * Math.max(0, 0.88 - progress * 0.52);
+        const domeG = ctx.createRadialGradient(0, 0, Math.max(10, r2 * 0.92), 0, 0, r3);
+        domeG.addColorStop(0, 'rgba(251, 146, 60, 0)');
+        domeG.addColorStop(0.55, `rgba(163, 230, 53, ${(outerA * 0.12).toFixed(3)})`);
+        domeG.addColorStop(0.86, `rgba(251, 146, 60, ${(outerA * 0.2).toFixed(3)})`);
+        domeG.addColorStop(1, `rgba(255, 255, 255, ${(outerA * 0.36).toFixed(3)})`);
+        ctx.fillStyle = domeG;
+        ctx.beginPath();
+        ctx.arc(0, 0, r3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tier 3 Mach Front Rim (r = 400)
+        ctx.strokeStyle = `rgba(255, 255, 255, ${outerA.toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.8, 8.5 * (1 - progress * 0.68));
+        ctx.beginPath();
+        ctx.arc(0, 0, r3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Tier 3 Radioactive Fallout Boundary (r = 400)
+        ctx.setLineDash([14, 9]);
+        ctx.strokeStyle = `rgba(163, 230, 53, ${(alpha * 0.52 * Math.min(1, progress * 2.4)).toFixed(3)})`;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r3 * 0.97, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Tier 2 (120..260): Blazing Thermal Blast Storm Zone
+        const midA = alpha * Math.max(0, 0.92 - progress * 0.45);
+        const midG = ctx.createRadialGradient(0, 0, Math.max(8, r1 * 0.75), 0, 0, r2);
+        midG.addColorStop(0, `rgba(239, 68, 68, ${(midA * 0.34).toFixed(3)})`);
+        midG.addColorStop(0.65, `rgba(249, 115, 22, ${(midA * 0.28).toFixed(3)})`);
+        midG.addColorStop(0.92, `rgba(251, 146, 60, ${(midA * 0.42).toFixed(3)})`);
+        midG.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = midG;
+        ctx.beginPath();
+        ctx.arc(0, 0, r2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tier 2 Thermal Shockwave Rim (r = 260)
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(midA * 0.92).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.5, 6.2 * (1 - progress * 0.52));
+        ctx.beginPath();
+        ctx.arc(0, 0, r2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(254, 215, 170, ${(midA * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Tier 1 (0..120): White-Hot Direct-Hit Ground Crater & Molten Core
+        const coreA = alpha * 0.94;
+        const craterG = ctx.createRadialGradient(0, 0, 2, 0, 0, r1);
+        craterG.addColorStop(0, `rgba(255, 255, 255, ${(coreA * Math.max(0.2, 1 - progress * 0.65)).toFixed(3)})`);
+        craterG.addColorStop(0.28, `rgba(254, 240, 138, ${(coreA * Math.max(0.2, 0.95 - progress * 0.55)).toFixed(3)})`);
+        craterG.addColorStop(0.58, `rgba(234, 88, 12, ${(coreA * Math.max(0.18, 0.78 - progress * 0.42)).toFixed(3)})`);
+        craterG.addColorStop(0.84, `rgba(28, 25, 23, ${(coreA * 0.82).toFixed(3)})`);
         craterG.addColorStop(1, 'rgba(28, 25, 23, 0)');
         ctx.fillStyle = craterG;
         ctx.beginPath();
-        ctx.ellipse(x, y + 4, craterR * 1.25, craterR * 0.62, 0, 0, Math.PI * 2);
+        ctx.arc(0, 0, r1, 0, Math.PI * 2);
         ctx.fill();
 
-        // Radiating ground fissures
-        ctx.strokeStyle = `rgba(251, 146, 60, ${Math.max(0, 0.65 - progress * 0.55)})`;
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i < 8; i++) {
-          const fa = (i / 8) * Math.PI * 2 + 0.25;
-          const fx1 = x + Math.cos(fa) * craterR * 0.28;
-          const fy1 = y + 4 + Math.sin(fa) * craterR * 0.14;
-          const fx2 = x + Math.cos(fa + 0.08) * craterR * 0.68;
-          const fy2 = y + 4 + Math.sin(fa + 0.08) * craterR * 0.34;
-          const fx3 = x + Math.cos(fa - 0.06) * craterR * 1.05;
-          const fy3 = y + 4 + Math.sin(fa - 0.06) * craterR * 0.5;
+        // Tier 1 Direct-Hit Mach Boundary Ring (r = 120)
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(alpha * Math.max(0.22, 0.95 - progress * 0.48)).toFixed(3)})`;
+        ctx.lineWidth = Math.max(2.0, 5.2 * (1 - progress * 0.45));
+        ctx.beginPath();
+        ctx.arc(0, 0, r1 * 0.96, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 12 Radiating Molten Ground Fissures Inside Core Tier (0..120)
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(alpha * Math.max(0, 0.78 - progress * 0.5)).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        for (let i = 0; i < 12; i++) {
+          const fa = (i / 12) * Math.PI * 2 + 0.2;
           ctx.beginPath();
-          ctx.moveTo(fx1, fy1);
-          ctx.lineTo(fx2, fy2);
-          ctx.lineTo(fx3, fy3);
+          ctx.moveTo(Math.cos(fa) * r1 * 0.22, Math.sin(fa) * r1 * 0.22);
+          ctx.lineTo(Math.cos(fa + 0.08) * r1 * 0.58, Math.sin(fa + 0.08) * r1 * 0.58);
+          ctx.lineTo(Math.cos(fa - 0.05) * r1 * 0.94, Math.sin(fa - 0.05) * r1 * 0.94);
           ctx.stroke();
         }
         ctx.restore();
 
-        // 2. Multi-Ring Supersonic Shockwave & Thermal Front
-        ctx.save();
-        // Outer vapor/pressure wall
-        const outerA = alpha * Math.max(0, 0.85 - progress * 0.55);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${outerA})`;
-        ctx.lineWidth = Math.max(1.5, 9 * (1 - progress * 0.72));
-        ctx.beginPath();
-        ctx.ellipse(x, y, waveR, waveR * 0.54, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Translucent shockwave dome rim fill
-        const domeG = ctx.createRadialGradient(x, y, waveR * 0.65, x, y, waveR);
-        domeG.addColorStop(0, 'rgba(254, 240, 138, 0)');
-        domeG.addColorStop(0.84, `rgba(251, 146, 60, ${outerA * 0.18})`);
-        domeG.addColorStop(1, `rgba(255, 255, 255, ${outerA * 0.35})`);
-        ctx.fillStyle = domeG;
-        ctx.beginPath();
-        ctx.ellipse(x, y, waveR, waveR * 0.54, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Secondary fiery thermal wave
-        ctx.strokeStyle = `rgba(249, 115, 22, ${alpha * 0.82})`;
-        ctx.lineWidth = Math.max(1, 5.5 * (1 - progress * 0.55));
-        ctx.beginPath();
-        ctx.ellipse(x, y, waveR * 0.78, waveR * 0.42, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Faint radioactive lime fallout wave
-        ctx.setLineDash([12, 8]);
-        ctx.strokeStyle = `rgba(163, 230, 53, ${alpha * 0.48 * Math.min(1, progress * 2.5)})`;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(x, y, waveR * 0.58, waveR * 0.31, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+        // 2. Subtle Precision Tier Callout Badges along Blast Rim (first 75% of animation)
+        if (progress < 0.75) {
+          const tagAlpha = alpha * Math.sin(Math.min(1, progress / 0.75) * Math.PI);
+          ctx.save();
+          ctx.globalAlpha = tagAlpha * 0.92;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(10, 12, 16, 0.9)';
+          const tierTags: Array<[number, string, string]> = [
+            [r1, '☢️직격 100만', '#fef08a'],
+            [r2, '폭풍 20만', '#fdba74'],
+            [r3, '충격 10만', '#d9f99d'],
+          ];
+          for (const [tr, label, col] of tierTags) {
+            const ty = y + tr * tilt + 2;
+            ctx.strokeText(label, x, ty);
+            ctx.fillStyle = col;
+            ctx.fillText(label, x, ty);
+          }
+          ctx.restore();
+        }
 
         // 3. Expanding Base Surge Dust Skirt
         const skirtR = 28 + riseEase * 76;
