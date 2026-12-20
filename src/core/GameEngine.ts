@@ -20,6 +20,7 @@ import {
   isHeroSkillUnlocked,
 } from '../config';
 import type {
+  AttackStyle,
   ConsumableId,
   EnemyInstance,
   EquipmentFamilyId,
@@ -44,7 +45,13 @@ import type {
   Vec2,
 } from '../types';
 import type { SoundEvent } from '../audio/SoundManager';
-import { canTargetEnemy, computeDamage, findBestTarget, findChainTargets } from './CombatSystem';
+import {
+  canTargetEnemy,
+  computeDamage,
+  findBestTarget,
+  findChainTargets,
+  getAffinityMultiplier,
+} from './CombatSystem';
 import { PathSystem } from './PathSystem';
 import {
   DEFAULT_STARTING_DIAMONDS,
@@ -819,7 +826,10 @@ export class GameEngine {
   }
 
   openOverlay(overlay: OverlayModal): void {
-    if (this.state.phase === 'hero_select' || this.state.phase === 'game_over' || this.state.phase === 'reward_select') {
+    if (this.state.phase === 'game_over' || this.state.phase === 'reward_select') {
+      return;
+    }
+    if (this.state.phase === 'hero_select' && overlay !== 'affinity' && overlay !== 'none') {
       return;
     }
     this.state.activeOverlay = this.state.activeOverlay === overlay ? 'none' : overlay;
@@ -1283,7 +1293,7 @@ export class GameEngine {
         if (enemy.hp <= 0) continue;
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
           const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable');
+          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable', { attackStyle: 'elemental' });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
           }
@@ -1334,7 +1344,7 @@ export class GameEngine {
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
           const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
           const burnDps = enemy.maxHp * (enemy.archetype === 'boss' ? bossBurnPct : burnPct);
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable');
+          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable', { attackStyle: 'elemental' });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'burn', burnDur, burnDps);
           }
@@ -3612,6 +3622,7 @@ export class GameEngine {
           fromPos: hero.position,
           isCrit: true,
           labelPrefix: '독성플라스크',
+          attackStyle: 'chemical',
         });
         if (enemy.hp > 0) {
           this.applyStatusEffect(enemy, 'poison', dur, poisonDps);
@@ -3736,6 +3747,7 @@ export class GameEngine {
       tickInterval,
       damagePerTick: Math.round(zoneDps * tickInterval),
       damageType: 'magic',
+      attackStyle: 'chemical',
       slowRatio,
       sourceId: 'hero',
     });
@@ -3971,6 +3983,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick,
         damageType: 'physical',
+        attackStyle: 'pierce',
         slowRatio,
         sourceId: 'hero',
         poisonPctPerSec: isLv100 ? 0.05 : undefined,
@@ -4196,6 +4209,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(tickDps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio: 0.9,
         sourceId: 'hero',
       });
@@ -4238,6 +4252,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(dps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio,
         sourceId: 'hero',
       });
@@ -4299,6 +4314,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(devourDps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio: 0.72,
         sourceId: 'hero',
         bloomSnapTime: pullDuration,
@@ -4533,6 +4549,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(dps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio,
         sourceId: 'hero',
       });
@@ -4714,6 +4731,7 @@ export class GameEngine {
           speed: 860,
           damage: dmg,
           damageType: 'physical',
+          attackStyle: 'pierce',
           splashRadius: 0,
           color: '#4ade80',
           arcHeight: 16 + Math.abs(spread) * 6,
@@ -4860,6 +4878,7 @@ export class GameEngine {
           this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
             fromPos: hero.position,
             isCrit: true,
+            attackStyle: 'elemental',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'burn', dur, burnDps);
@@ -4908,7 +4927,10 @@ export class GameEngine {
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0 || enemy.isFlying) continue;
         if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, burstDmg, 'magic', 'hero', { fromPos: targetPos });
+          this.applyDamageToEnemy(enemy, burstDmg, 'magic', 'hero', {
+            fromPos: targetPos,
+            attackStyle: 'elemental',
+          });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'burn', dur, burnDps);
           }
@@ -4927,6 +4949,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(zoneDps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'elemental',
         slowRatio,
         sourceId: 'hero',
       });
@@ -4964,6 +4987,7 @@ export class GameEngine {
           this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
             fromPos: hero.position,
             isCrit: true,
+            attackStyle: 'elemental',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5020,6 +5044,7 @@ export class GameEngine {
             isCrit: true,
             labelPrefix: '묠니르',
             fromPos: hero.position,
+            attackStyle: 'elemental',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5061,6 +5086,7 @@ export class GameEngine {
           this.applyDamageToEnemy(enemy, dmg, 'magic', 'hero', {
             fromPos: hero.position,
             isCrit: true,
+            attackStyle: 'elemental',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5138,6 +5164,7 @@ export class GameEngine {
               fromPos: targetPos,
               isCrit: true,
               labelPrefix: '낙뢰',
+              attackStyle: 'elemental',
             });
             if (enemy.hp > 0) {
               this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5521,6 +5548,7 @@ export class GameEngine {
             fromPos: hero.position,
             isCrit: true,
             labelPrefix: '💥대지진',
+            attackStyle: 'melee',
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -5589,6 +5617,7 @@ export class GameEngine {
         speed: 360,
         damage: dmg,
         damageType: 'magic',
+        attackStyle: 'magic',
         splashRadius: radius,
         color: '#c084fc',
         arcHeight: 74,
@@ -5638,6 +5667,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(dps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio,
         sourceId: 'hero',
       });
@@ -6099,6 +6129,7 @@ export class GameEngine {
             this.applyDamageToEnemy(enemy, burnDmg, 'magic', 'hero', {
               fromPos: hero.position,
               labelPrefix: '🔥열기7%',
+              attackStyle: 'elemental',
             });
             this.spawnParticles(enemy.position, 5, '#fb923c', 25, 80, 1.8, 3.6, 0.35, -35);
             burned = true;
@@ -6373,6 +6404,7 @@ export class GameEngine {
       attackCooldown: 0.4,
       armor: cfg.armor,
       magicResist: cfg.magicResist,
+      armorType: cfg.armorType ?? 'light',
       isFlying: cfg.isFlying,
       goldReward: Math.round(cfg.goldReward * goldScale),
       livesCost: cfg.livesCost,
@@ -6489,6 +6521,7 @@ export class GameEngine {
             speed: 520 + Math.random() * 140,
             damage: boulderDmg,
             damageType: 'magic',
+            attackStyle: 'magic',
             splashRadius: boulderSkill?.radius ?? 85,
             color: '#a855f7',
             arcHeight: 110 + Math.random() * 65,
@@ -6601,7 +6634,7 @@ export class GameEngine {
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0 || enemy.isFlying) continue;
           if (dist(hero.position, enemy.position) <= auraRadius + enemy.radius) {
-            this.applyDamageToEnemy(enemy, tickDmg, 'magic', 'hero');
+            this.applyDamageToEnemy(enemy, tickDmg, 'magic', 'hero', { attackStyle: 'elemental' });
             burnedAny = true;
           }
         }
@@ -6907,6 +6940,7 @@ export class GameEngine {
               this.applyDamageToEnemy(target, impactDmg, 'physical', 'hero', {
                 fromPos: hero.position,
                 labelPrefix: '🧲충돌',
+                attackStyle: 'melee',
               });
               if (target.hp > 0) {
                 this.applyStatusEffect(target, 'stun', 0.5, 1);
@@ -6915,6 +6949,7 @@ export class GameEngine {
                 this.applyDamageToEnemy(collidedEnemy, impactDmg, 'physical', 'hero', {
                   fromPos: target.position,
                   labelPrefix: '🧲충돌',
+                  attackStyle: 'melee',
                 });
                 if (collidedEnemy.hp > 0) {
                   this.applyStatusEffect(collidedEnemy, 'stun', 0.5, 1);
@@ -6943,6 +6978,7 @@ export class GameEngine {
               if (dist(target.position, other.position) <= splashR + other.radius) {
                 this.applyDamageToEnemy(other, splashDmg, 'magic', 'hero', {
                   fromPos: target.position,
+                  attackStyle: 'elemental',
                 });
                 if (other.hp > 0) {
                   this.applyStatusEffect(other, 'burn', burnDur, burnDps);
@@ -6978,6 +7014,7 @@ export class GameEngine {
                 this.applyDamageToEnemy(chained, chainDmg, 'magic', 'hero', {
                   fromPos: prevPos,
                   labelPrefix: '뇌격',
+                  attackStyle: 'elemental',
                 });
                 if (chained.hp > 0) {
                   this.applyStatusEffect(chained, 'stun', miniStun, 1);
@@ -7034,6 +7071,7 @@ export class GameEngine {
                 this.applyDamageToEnemy(other, shockDmg, 'physical', 'hero', {
                   fromPos: target.position,
                   labelPrefix: '💎충격파',
+                  attackStyle: 'melee',
                 });
               }
             }
@@ -7107,6 +7145,7 @@ export class GameEngine {
                   this.applyDamageToEnemy(other, harvestDmg, 'magic', 'hero', {
                     fromPos: hero.position,
                     labelPrefix: '영혼수확',
+                    attackStyle: 'magic',
                   });
                 }
               }
@@ -7134,6 +7173,7 @@ export class GameEngine {
                     this.applyDamageToEnemy(other, slamDmg, 'physical', 'hero', {
                       fromPos: hero.position,
                       labelPrefix: '대지강타',
+                      attackStyle: 'melee',
                     });
                   }
                   if (other.hp > 0) {
@@ -7257,6 +7297,7 @@ export class GameEngine {
                   speed: (cfg.stats.projectileSpeed ?? 580) * 1.15,
                   damage: bonusDmg,
                   damageType: 'magic',
+                  attackStyle: 'magic',
                   splashRadius: 0,
                   color: '#34d399',
                   arcHeight: 8,
@@ -7289,6 +7330,7 @@ export class GameEngine {
             speed: cfg.stats.projectileSpeed ?? 600,
             damage: shotDmg,
             damageType: attackDmgType,
+            attackStyle: cfg.stats.attackStyle,
             splashRadius: 0,
             color: sylviaPrecisionShot
               ? '#bef264'
@@ -7506,6 +7548,11 @@ export class GameEngine {
             {
               isCrit,
               fromPos: soldier.position,
+              attackStyle: soldier.heroCloneId
+                ? HERO_MAP[soldier.heroCloneId].stats.attackStyle
+                : soldier.heroCloneMagicDamage || soldier.isMagicStudent
+                  ? 'magic'
+                  : 'melee',
             },
           );
           if (soldier.isBarbarian) {
@@ -7518,6 +7565,7 @@ export class GameEngine {
                 this.applyDamageToEnemy(other, splashDmg, 'physical', soldier.id, {
                   isCrit: false,
                   fromPos: soldier.position,
+                  attackStyle: 'melee',
                 });
               }
             }
@@ -7578,6 +7626,13 @@ export class GameEngine {
               speed: soldier.isArcherUnit ? 620 : soldier.isMagicStudent ? 520 : 480,
               damage: dmg,
               damageType: isMagicUnit ? 'magic' : 'physical',
+              attackStyle: soldier.heroCloneId
+                ? HERO_MAP[soldier.heroCloneId].stats.attackStyle
+                : isMagicUnit
+                  ? 'magic'
+                  : soldier.isArcherUnit
+                    ? 'pierce'
+                    : 'melee',
               splashRadius: 0,
               color: soldier.heroCloneId
                 ? HERO_MAP[soldier.heroCloneId].accentColor
@@ -7725,6 +7780,7 @@ export class GameEngine {
           tickInterval: 0.5,
           damagePerTick: Math.round((sk.damage ?? 72) * skillDmgMult * 0.5),
           damageType: 'physical',
+          attackStyle: 'pierce',
           slowRatio: 0.35,
           sourceId: soldier.id,
         });
@@ -7740,6 +7796,7 @@ export class GameEngine {
           speed: 950,
           damage: dmg,
           damageType: 'physical',
+          attackStyle: 'pierce',
           splashRadius: 0,
           color: '#86efac',
           arcHeight: 4,
@@ -7762,6 +7819,7 @@ export class GameEngine {
             speed: 780,
             damage: dmg,
             damageType: 'physical',
+            attackStyle: 'pierce',
             splashRadius: 0,
             color: '#4ade80',
             arcHeight: 24,
@@ -7790,6 +7848,7 @@ export class GameEngine {
           tickInterval: 0.5,
           damagePerTick: Math.round(45 * skillDmgMult * 0.5),
           damageType: 'magic',
+          attackStyle: 'magic',
           slowRatio: 0.4,
           sourceId: soldier.id,
         });
@@ -7812,6 +7871,7 @@ export class GameEngine {
           tickInterval: 0.5,
           damagePerTick: Math.round((sk.damage ?? 85) * skillDmgMult * 0.5),
           damageType: 'magic',
+          attackStyle: 'magic',
           slowRatio: 0.5,
           sourceId: soldier.id,
         });
@@ -7862,6 +7922,7 @@ export class GameEngine {
           tickInterval: 0.5,
           damagePerTick: Math.round((sk.damage ?? 40) * skillDmgMult * 0.5),
           damageType: 'magic',
+          attackStyle: 'magic',
           slowRatio: 0.6,
           sourceId: soldier.id,
         });
@@ -7886,7 +7947,10 @@ export class GameEngine {
         for (const e of this.state.enemies) {
           if (e.hp <= 0) continue;
           if (dist(targetPos, e.position) <= radius + e.radius) {
-            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+            this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, {
+              fromPos: soldier.position,
+              attackStyle: 'chemical',
+            });
             if (e.hp > 0) this.applyStatusEffect(e, 'armor_shred', 4.0, 0.35);
           }
         }
@@ -7901,6 +7965,7 @@ export class GameEngine {
           tickInterval: 0.5,
           damagePerTick: Math.round(35 * skillDmgMult * 0.5),
           damageType: 'magic',
+          attackStyle: 'chemical',
           slowRatio: 0.3,
           sourceId: soldier.id,
         });
@@ -7934,7 +7999,10 @@ export class GameEngine {
               frogs++;
               this.spawnVisualEffect({ kind: 'frog_transform', position: { ...e.position }, radius: 36, color: '#4ade80', duration: 0.72 });
             } else {
-              this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, { fromPos: soldier.position });
+              this.applyDamageToEnemy(e, dmg, 'magic', soldier.id, {
+                fromPos: soldier.position,
+                attackStyle: 'chemical',
+              });
             }
           }
         }
@@ -8028,6 +8096,7 @@ export class GameEngine {
               fromPos: tower.position,
               isCrit: true,
               labelPrefix: '⚡EMP',
+              attackStyle: 'elemental',
             });
             if (enemy.hp > 0) {
               this.applyStatusEffect(enemy, 'stun', 3.0, 1);
@@ -8144,6 +8213,7 @@ export class GameEngine {
               speed: 520,
               damage: missileDmg,
               damageType: stats.damageType,
+              attackStyle: stats.attackStyle,
               splashRadius: missileSplash,
               color: '#fb923c',
               arcHeight: 32 + m * 12,
@@ -8196,6 +8266,7 @@ export class GameEngine {
             tickInterval: 0.5,
             damagePerTick: tickDamage,
             damageType: 'physical',
+            attackStyle: 'pierce',
             slowRatio: 0.5,
             sourceId: tower.id,
           });
@@ -8293,7 +8364,9 @@ export class GameEngine {
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
           if (dist(tower.position, enemy.position) <= fieldRadius + enemy.radius) {
-            this.applyDamageToEnemy(enemy, fieldDmg, 'magic', tower.id);
+            this.applyDamageToEnemy(enemy, fieldDmg, 'magic', tower.id, {
+              attackStyle: 'elemental',
+            });
             zapped++;
           }
         }
@@ -8333,6 +8406,7 @@ export class GameEngine {
             Math.round(effectiveDamage * falloff),
             'magic',
             tower.id,
+            { attackStyle: 'elemental' },
           );
         }
         this.spawnVisualEffect({
@@ -8380,6 +8454,7 @@ export class GameEngine {
           speed: 1150,
           damage: shotDmg,
           damageType: 'physical',
+          attackStyle: stats.attackStyle,
           splashRadius: 0,
           color: isHeadshot ? '#fde047' : '#f59e0b',
           arcHeight: 0,
@@ -8431,6 +8506,7 @@ export class GameEngine {
             speed: stats.projectileSpeed ?? 900,
             damage: effectiveDamage,
             damageType: stats.damageType,
+            attackStyle: stats.attackStyle,
             splashRadius: 0,
             color: stats.accentColor,
             arcHeight: 4,
@@ -8472,6 +8548,7 @@ export class GameEngine {
         speed: stats.projectileSpeed ?? 450,
         damage: effectiveDamage,
         damageType: stats.damageType,
+        attackStyle: stats.attackStyle,
         splashRadius: effectiveSplash,
         color: stats.accentColor,
         arcHeight: projKind === 'shell' ? 58 : projKind === 'arrow' ? 18 : 6,
@@ -8566,6 +8643,7 @@ export class GameEngine {
             if (zone.tickTimer <= 0) {
               this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId, {
                 fromPos: zone.position,
+                attackStyle: zone.attackStyle,
               });
               this.spawnParticles(enemy.position, 4, '#4ade80', 30, 95, 1.8, 3.4, 0.3, -25);
             }
@@ -8604,6 +8682,7 @@ export class GameEngine {
                   fromPos: zone.position,
                   isCrit: true,
                   labelPrefix: '포식',
+                  attackStyle: zone.attackStyle,
                 });
                 if (enemy.hp > 0) {
                   this.applyStatusEffect(enemy, 'stun', 1.2, 1);
@@ -8647,6 +8726,7 @@ export class GameEngine {
               if (dist(zone.position, enemy.position) <= trapRadius + enemy.radius) {
                 this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId, {
                   fromPos: zone.position,
+                  attackStyle: zone.attackStyle,
                 });
                 if (enemy.hp > 0) {
                   this.applyStatusEffect(enemy, 'root', zone.tickInterval + 0.2, 1);
@@ -8671,7 +8751,9 @@ export class GameEngine {
           if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
           if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone') && enemy.isFrog && this.state.hero?.configId === 'alchemist') continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
-            this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId);
+            this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId, {
+              attackStyle: zone.attackStyle,
+            });
             if (enemy.hp > 0 && zone.slowRatio > 0) {
               this.applyStatusEffect(enemy, 'slow', zone.tickInterval + 0.4, zone.slowRatio);
             }
@@ -9077,6 +9159,7 @@ export class GameEngine {
           attackCooldown: 0.4,
           armor: mCfg.armor,
           magicResist: mCfg.magicResist,
+          armorType: mCfg.armorType ?? 'light',
           isFlying: mCfg.isFlying,
           goldReward: Math.round(mCfg.goldReward * 0.5),
           livesCost: 1,
@@ -9210,6 +9293,7 @@ export class GameEngine {
             attackCooldown: 0.3,
             armor: summonCfg.armor,
             magicResist: summonCfg.magicResist,
+            armorType: summonCfg.armorType ?? 'light',
             isFlying: false,
             goldReward: Math.round(summonCfg.goldReward * 0.4),
             livesCost: 1,
@@ -9284,6 +9368,7 @@ export class GameEngine {
         attackCooldown: 0.4,
         armor: mCfg.armor,
         magicResist: mCfg.magicResist,
+        armorType: mCfg.armorType ?? 'light',
         isFlying: mCfg.isFlying,
         goldReward: Math.round(mCfg.goldReward * 0.5),
         livesCost: 1,
@@ -9346,6 +9431,7 @@ export class GameEngine {
       this.applyDamageToEnemy(attacker, shockDmg, 'magic', 'hero', {
         fromPos: hero.position,
         labelPrefix: '⚡뇌전',
+        attackStyle: 'elemental',
       });
       if (attacker.hp > 0) {
         this.applyStatusEffect(attacker, 'slow', 2.0, 0.25);
@@ -9385,6 +9471,7 @@ export class GameEngine {
       this.applyDamageToEnemy(attacker, thornsDmg, 'magic', 'hero', {
         fromPos: hero.position,
         labelPrefix: '💎가시',
+        attackStyle: 'magic',
       });
       if (attacker.hp > 0) {
         this.applyStatusEffect(attacker, 'slow', thornsSlowDur, thornsSlow);
@@ -9399,6 +9486,7 @@ export class GameEngine {
       this.applyDamageToEnemy(attacker, reflectDmg, 'magic', 'hero', {
         fromPos: hero.position,
         labelPrefix: '🪞반사',
+        attackStyle: 'magic',
       });
       this.spawnParticles(attacker.position, 6, '#e879f9', 45, 130, 2.0, 4.0, 0.3, -20);
     }
@@ -9623,6 +9711,34 @@ export class GameEngine {
     }
   }
 
+  private inferAttackStyle(
+    damageType: 'physical' | 'magic' | 'true',
+    sourceId: string,
+  ): AttackStyle {
+    if (sourceId === 'hero' && this.state.hero) {
+      return (
+        HERO_MAP[this.state.hero.configId]?.stats.attackStyle ??
+        (damageType === 'magic' ? 'magic' : 'melee')
+      );
+    }
+    if (sourceId && sourceId !== 'consumable' && sourceId !== 'hero') {
+      const tower = this.state.towers.find((t) => t.id === sourceId);
+      if (tower) {
+        return getTowerStats(tower.type, tower.tier, tower.specializationId).attackStyle;
+      }
+      const soldier = this.state.soldiers.find((s) => s.id === sourceId);
+      if (soldier) {
+        if (soldier.heroCloneId && HERO_MAP[soldier.heroCloneId]) {
+          return HERO_MAP[soldier.heroCloneId].stats.attackStyle;
+        }
+        if (soldier.isMagicStudent || soldier.heroCloneMagicDamage) return 'magic';
+        if (soldier.isArcherUnit) return 'pierce';
+        return 'melee';
+      }
+    }
+    return damageType === 'magic' ? 'magic' : 'melee';
+  }
+
   private applyDamageToEnemy(
     enemy: EnemyInstance,
     rawDamage: number,
@@ -9634,14 +9750,25 @@ export class GameEngine {
       labelPrefix?: string;
       fromPos?: Vec2;
       bypassBansheeImmunity?: boolean;
+      attackStyle?: AttackStyle;
     },
   ): void {
     if (enemy.hp <= 0) return;
 
-    if (enemy.configId === 'banshee' && damageType !== 'magic' && !opts?.bypassBansheeImmunity) {
+    const resolvedStyle =
+      damageType === 'true'
+        ? undefined
+        : (opts?.attackStyle ?? this.inferAttackStyle(damageType, _sourceId));
+    const affinityMult = getAffinityMultiplier(resolvedStyle, enemy.armorType, damageType);
+
+    if (
+      !opts?.bypassBansheeImmunity &&
+      ((enemy.configId === 'banshee' && damageType === 'true') ||
+        (damageType !== 'true' && affinityMult <= 0))
+    ) {
       if (enemy.hitFlashTimer <= 0) {
         enemy.hitFlashTimer = 0.25;
-        this.spawnFloatingText('👻 물리 면역', { x: enemy.position.x, y: enemy.position.y - 14 }, '#94a3b8', {
+        this.spawnFloatingText('👻 면역', { x: enemy.position.x, y: enemy.position.y - 14 }, '#94a3b8', {
           fontSize: 11,
           vy: -18,
         });
@@ -9674,7 +9801,19 @@ export class GameEngine {
       effectiveArmor,
       effectiveMr,
       armorPen,
+      opts?.bypassBansheeImmunity ? undefined : resolvedStyle,
+      enemy.armorType,
     );
+    if (finalDmg <= 0) {
+      if (enemy.hitFlashTimer <= 0) {
+        enemy.hitFlashTimer = 0.25;
+        this.spawnFloatingText('👻 면역', { x: enemy.position.x, y: enemy.position.y - 14 }, '#94a3b8', {
+          fontSize: 11,
+          vy: -18,
+        });
+      }
+      return;
+    }
     enemy.hp -= finalDmg;
     enemy.hitFlashTimer = 0.08;
 
@@ -9683,12 +9822,20 @@ export class GameEngine {
       this.applyStatusEffect(enemy, 'spore', 8.0, 1);
     }
 
+    const hitColor =
+      affinityMult >= 1.2
+        ? '#fde047'
+        : affinityMult <= 0.8
+          ? '#94a3b8'
+          : damageType === 'magic'
+            ? '#d8b4fe'
+            : '#fef3c7';
     this.emitJuice({
       type: 'enemy_hit',
       enemyId: enemy.id,
       enemyPos: { ...enemy.position },
       fromPos: opts?.fromPos ?? { x: enemy.position.x - 12, y: enemy.position.y },
-      color: damageType === 'magic' ? '#d8b4fe' : '#fef3c7',
+      color: hitColor,
       isCrit,
     });
 
@@ -10025,6 +10172,7 @@ export class GameEngine {
             armorPen: p.armorPenetration ?? 0.25,
             labelPrefix: p.isHeadshot ? '헤드샷' : alreadyHit.length > 1 ? '관통' : undefined,
             fromPos: prevPos,
+            attackStyle: p.attackStyle,
           });
         }
 
@@ -10060,6 +10208,7 @@ export class GameEngine {
             armorPen: p.armorPenetration,
             labelPrefix: hitIdx > 0 ? '관통' : undefined,
             fromPos: prevPos,
+            attackStyle: p.attackStyle,
           });
           if (p.slowOnHitRatio && p.slowOnHitDuration && hitEnemy.hp > 0) {
             this.applyStatusEffect(hitEnemy, 'slow', p.slowOnHitDuration, p.slowOnHitRatio);
@@ -10097,6 +10246,7 @@ export class GameEngine {
             fromPos: p.targetPos,
             isCrit: true,
             labelPrefix: '🪨마력바위',
+            attackStyle: p.attackStyle,
           });
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
@@ -10117,6 +10267,7 @@ export class GameEngine {
         tickInterval,
         damagePerTick: Math.round(zoneDps * tickInterval),
         damageType: 'magic',
+        attackStyle: 'magic',
         slowRatio,
         sourceId: p.sourceId,
       });
@@ -10261,7 +10412,11 @@ export class GameEngine {
             Math.round(p.damage * falloff),
             p.damageType,
             p.sourceId,
-            { armorPen: p.armorPenetration ?? 0, fromPos: p.targetPos },
+            {
+              armorPen: p.armorPenetration ?? 0,
+              fromPos: p.targetPos,
+              attackStyle: p.attackStyle,
+            },
           );
           if (p.applyCurse && enemy.hp > 0) {
             this.applyStatusEffect(
@@ -10318,6 +10473,7 @@ export class GameEngine {
         armorPen: p.armorPenetration ?? 0,
         labelPrefix: p.isCrit ? '헤드샷' : undefined,
         fromPos: p.origin,
+        attackStyle: p.attackStyle,
       });
       if (target.hp > 0 && p.slowOnHitRatio && p.slowOnHitDuration) {
         this.applyStatusEffect(target, 'slow', p.slowOnHitDuration, p.slowOnHitRatio);
@@ -10363,6 +10519,7 @@ export class GameEngine {
               this.applyDamageToEnemy(other, splashDmg, 'magic', 'hero', {
                 fromPos: target.position,
                 labelPrefix: '산성',
+                attackStyle: 'chemical',
               });
             }
           }
@@ -10384,6 +10541,7 @@ export class GameEngine {
               this.applyDamageToEnemy(other, splashDmg, 'magic', 'hero', {
                 fromPos: target.position,
                 labelPrefix: '☀️태양',
+                attackStyle: 'magic',
               });
               if (other.hp > 0) {
                 this.applyStatusEffect(other, 'slow', slowDur, slowRatio);
@@ -10421,6 +10579,7 @@ export class GameEngine {
                 this.applyDamageToEnemy(other, harvestDmg, 'magic', 'hero', {
                   fromPos: h.position,
                   labelPrefix: '영혼수확',
+                  attackStyle: 'magic',
                 });
               }
             }
@@ -10446,6 +10605,7 @@ export class GameEngine {
                   this.applyDamageToEnemy(other, slamDmg, 'physical', 'hero', {
                     fromPos: target.position,
                     labelPrefix: '대지강타',
+                    attackStyle: 'melee',
                   });
                 }
                 if (other.hp > 0) {
@@ -10497,6 +10657,7 @@ export class GameEngine {
             speed: Math.max(580, p.speed * 1.1),
             damage: nextDmg,
             damageType: p.damageType,
+            attackStyle: p.attackStyle,
             splashRadius: 0,
             color: '#67e8f9',
             arcHeight: 4,

@@ -184,6 +184,10 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     e.preventDefault();
     engine.openOverlay('shop');
+  } else if (e.code === 'KeyE' || e.key.toLowerCase() === 'e' || e.key === 'ㄷ') {
+    if (e.repeat) return;
+    e.preventDefault();
+    engine.openOverlay('affinity');
   } else if (e.code === 'KeyM' || e.key.toLowerCase() === 'm' || e.key === 'ㅡ') {
     if (e.repeat) return;
     sound.toggleMute();

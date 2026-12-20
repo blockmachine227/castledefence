@@ -1,4 +1,4 @@
-import type { DamageType, GamePhase, GameSpeed, Vec2 } from './common';
+import type { AttackStyle, DamageType, GamePhase, GameSpeed, Vec2 } from './common';
 import type { EnemyInstance } from './enemy';
 import type { HeroId, HeroInstance } from './hero';
 import type { InventoryState } from './item';
@@ -16,6 +16,7 @@ export interface Projectile {
   speed: number;
   damage: number;
   damageType: DamageType;
+  attackStyle?: AttackStyle;
   splashRadius: number;
   color: string;
   arcHeight: number;
@@ -87,6 +88,7 @@ export interface GroundZone {
   poisonPctPerSec?: number;
   poisonDuration?: number;
   damageType: DamageType;
+  attackStyle?: AttackStyle;
   slowRatio: number;
   sourceId: string;
   wallStart?: Vec2;
@@ -199,7 +201,7 @@ export interface GlobalModifiers {
   appliedCards: Array<{ id: string; title: string; count: number }>;
 }
 
-export type OverlayModal = 'none' | 'inventory' | 'shop';
+export type OverlayModal = 'none' | 'inventory' | 'shop' | 'affinity';
 export type GameMode = 'stage' | 'endless';
 
 export interface GameState {

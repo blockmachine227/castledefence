@@ -84,7 +84,8 @@
       "values": {
         "hpPct": 0.35,
         "bossHpPct": 0.12
-      }
+      },
+      "attackStyle": "elemental"
     },
     {
       "id": "meteor_flask",
@@ -104,7 +105,8 @@
         "bossHpPct": 0.1,
         "burnPctPerSec": 0.05,
         "bossBurnPctPerSec": 0.02
-      }
+      },
+      "attackStyle": "elemental"
     },
     {
       "id": "time_hourglass",
@@ -156,7 +158,8 @@
         "bossPoisonPctPerSec": 0.02,
         "armorShred": 0.35,
         "mrShred": 0.35
-      }
+      },
+      "attackStyle": "chemical"
     },
     {
       "id": "gravity_singularity",
@@ -457,7 +460,8 @@
       "color": "#f43f5e",
       "family": "vitality",
       "bonuses": {},
-      "rank": 2
+      "rank": 2,
+      "attackStyle": "magic"
     },
     {
       "id": "parasitic_carapace",
@@ -509,7 +513,8 @@
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
-      "rank": 1
+      "rank": 1,
+      "attackStyle": "elemental"
     },
     {
       "id": "thunder_armor",
@@ -521,7 +526,8 @@
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
-      "rank": 2
+      "rank": 2,
+      "attackStyle": "elemental"
     },
     {
       "id": "earthshaker_gauntlet",
@@ -533,7 +539,8 @@
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
-      "rank": 3
+      "rank": 3,
+      "attackStyle": "melee"
     },
     {
       "id": "vital_bloom_heart",
@@ -562,7 +569,8 @@
         "maxHpPct": 0.25,
         "magicResistBonus": 0.2
       },
-      "isMythic": true
+      "isMythic": true,
+      "attackStyle": "elemental"
     },
     {
       "id": "winged_boots",
@@ -717,7 +725,8 @@
       "color": "#c084fc",
       "family": "dominion",
       "bonuses": {},
-      "rank": 1
+      "rank": 1,
+      "attackStyle": "melee"
     },
     {
       "id": "adaptive_carapace",

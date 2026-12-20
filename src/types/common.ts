@@ -5,6 +5,22 @@ export interface Vec2 {
 
 export type DamageType = 'physical' | 'magic' | 'true';
 
+export type AttackStyle =
+  | 'melee'
+  | 'pierce'
+  | 'explosive'
+  | 'magic'
+  | 'elemental'
+  | 'chemical';
+
+export type ArmorType =
+  | 'light'
+  | 'heavy'
+  | 'stone'
+  | 'ice'
+  | 'arcane'
+  | 'spirit';
+
 export type TargetDomain = 'ground' | 'air' | 'both';
 
 export type StatusEffectType =

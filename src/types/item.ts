@@ -1,3 +1,5 @@
+import type { AttackStyle } from './common';
+
 export type ConsumableId =
   | 'healing_potion'
   | 'mana_potion'
@@ -78,6 +80,7 @@ export interface ConsumableConfig {
   maxStack: number;
   cooldown: number;
   targetMode: ConsumableTargetMode;
+  attackStyle?: AttackStyle;
   radius?: number;
   duration?: number;
   color: string;
@@ -118,6 +121,7 @@ export interface EquipmentConfig {
   family: EquipmentFamilyId;
   rank?: 1 | 2 | 3 | 4;
   isMythic?: boolean;
+  attackStyle?: AttackStyle;
   bonuses: EquipmentStatBonuses;
 }
 

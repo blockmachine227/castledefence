@@ -1,4 +1,4 @@
-import type { ActiveStatusEffect, DamageType, TargetDomain, Vec2 } from './common';
+import type { ActiveStatusEffect, AttackStyle, DamageType, TargetDomain, Vec2 } from './common';
 
 export type HeroId = 'baldur' | 'sylvia' | 'ignis' | 'kai' | 'vulcan' | 'thor' | 'mordred' | 'terrak' | 'warlock' | 'alchemist' | 'horus' | 'goku';
 
@@ -39,6 +39,7 @@ export interface HeroActiveSkillConfig {
   radius?: number;
   damage?: number;
   damageType?: DamageType;
+  attackStyle?: AttackStyle;
   duration?: number;
   manaCost?: number;
   values?: Record<string, number>;
@@ -50,6 +51,7 @@ export interface HeroBaseStats {
   mpRegenPerSec?: number;
   damage: number;
   damageType: DamageType;
+  attackStyle: AttackStyle;
   attackInterval: number;
   attackRange: number;
   targetDomain: TargetDomain;

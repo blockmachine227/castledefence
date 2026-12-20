@@ -1,4 +1,4 @@
-import type { DamageType, TargetDomain, Vec2 } from './common';
+import type { AttackStyle, DamageType, TargetDomain, Vec2 } from './common';
 
 export type TowerBaseType = 'barracks' | 'archer' | 'mage' | 'artillery';
 
@@ -52,6 +52,7 @@ export interface TowerTierStats {
   attackInterval: number; // seconds between attacks (0 for pure barracks)
   range: number;
   damageType: DamageType;
+  attackStyle: AttackStyle;
   targetDomain: TargetDomain;
   splashRadius?: number;
   chainTargets?: number;

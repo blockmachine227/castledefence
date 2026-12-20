@@ -21,6 +21,15 @@ import {
   getTowerStats,
   isHeroSkillUnlocked,
 } from '../config';
+import {
+  AFFINITY_TABLE,
+  ARMOR_TYPE_META,
+  ARMOR_TYPE_ORDER,
+  ATTACK_STYLE_META,
+  ATTACK_STYLE_ORDER,
+  getArmorTypeMatchups,
+  getAttackStyleMatchups,
+} from '../core/CombatSystem';
 import type { GameEngine } from '../core/GameEngine';
 import {
   type HallOfFameEntry,
@@ -40,6 +49,8 @@ import {
   readLocalPlayers,
 } from '../core/PlayerProfileService';
 import type {
+  ArmorType,
+  AttackStyle,
   ConsumableId,
   EquipmentFamilyId,
   EquipmentId,
@@ -126,6 +137,78 @@ export class UIController {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
     if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
     return n.toLocaleString();
+  }
+
+  private renderAttackStyleChip(style: AttackStyle, compact = false): string {
+    const meta = ATTACK_STYLE_META[style];
+    const { strong, weak } = getAttackStyleMatchups(style);
+    const strongTip = strong
+      .map((s) => `${ARMOR_TYPE_META[s.armor].label} ${Math.round(s.mult * 100)}%`)
+      .join(', ');
+    const weakTip = weak
+      .map((w) => `${ARMOR_TYPE_META[w.armor].label} ${w.mult === 0 ? '면역' : `${Math.round(w.mult * 100)}%`}`)
+      .join(', ');
+    const tip = `[${meta.label}] ${meta.desc} | 강점: ${strongTip || '-'} | 약점: ${weakTip || '-'}`;
+    return `<span class="type-chip${compact ? ' compact' : ''}" style="border-color:${meta.color}99;color:${meta.color}" title="${this.escapeHtml(tip)}">${meta.icon} ${meta.label}</span>`;
+  }
+
+  private renderArmorTypeChip(armor: ArmorType): string {
+    const meta = ARMOR_TYPE_META[armor];
+    const { weakTo, resists } = getArmorTypeMatchups(armor);
+    const weakTip = weakTo
+      .map((w) => `${ATTACK_STYLE_META[w.style].label} ${Math.round(w.mult * 100)}%`)
+      .join(', ');
+    const resistTip = resists
+      .map((r) => `${ATTACK_STYLE_META[r.style].label} ${r.mult === 0 ? '면역' : `${Math.round(r.mult * 100)}%`}`)
+      .join(', ');
+    const tip = `[${meta.label}] ${meta.desc} | 취약: ${weakTip || '-'} | 저항: ${resistTip || '-'}`;
+    return `<span class="type-chip" style="border-color:${meta.color}99;color:${meta.color}" title="${this.escapeHtml(tip)}">${meta.icon} ${meta.label}</span>`;
+  }
+
+  private renderAttackMatchupStrip(style: AttackStyle): string {
+    const { strong, weak } = getAttackStyleMatchups(style);
+    const strongHtml = strong
+      .map((s) => {
+        const am = ARMOR_TYPE_META[s.armor];
+        return `<span class="affinity-tag-item strong">${am.icon}${am.label} ${Math.round(s.mult * 100)}%</span>`;
+      })
+      .join(' ');
+    const weakHtml = weak
+      .map((w) => {
+        const am = ARMOR_TYPE_META[w.armor];
+        const label = w.mult === 0 ? '면역' : `${Math.round(w.mult * 100)}%`;
+        return `<span class="affinity-tag-item ${w.mult === 0 ? 'immune' : 'weak'}">${am.icon}${am.label} ${label}</span>`;
+      })
+      .join(' ');
+    return `
+      <div class="affinity-strip">
+        ${strongHtml ? `<div class="affinity-strip-row"><span class="affinity-strip-label strong">강점</span>${strongHtml}</div>` : ''}
+        ${weakHtml ? `<div class="affinity-strip-row"><span class="affinity-strip-label weak">약점</span>${weakHtml}</div>` : ''}
+      </div>
+    `;
+  }
+
+  private renderArmorMatchupStrip(armor: ArmorType): string {
+    const { weakTo, resists } = getArmorTypeMatchups(armor);
+    const weakHtml = weakTo
+      .map((w) => {
+        const sm = ATTACK_STYLE_META[w.style];
+        return `<span class="affinity-tag-item weak">${sm.icon}${sm.label} ${Math.round(w.mult * 100)}%</span>`;
+      })
+      .join(' ');
+    const resistHtml = resists
+      .map((r) => {
+        const sm = ATTACK_STYLE_META[r.style];
+        const label = r.mult === 0 ? '면역' : `${Math.round(r.mult * 100)}%`;
+        return `<span class="affinity-tag-item ${r.mult === 0 ? 'immune' : 'strong'}">${sm.icon}${sm.label} ${label}</span>`;
+      })
+      .join(' ');
+    return `
+      <div class="affinity-strip">
+        ${weakHtml ? `<div class="affinity-strip-row"><span class="affinity-strip-label weak">취약</span>${weakHtml}</div>` : ''}
+        ${resistHtml ? `<div class="affinity-strip-row"><span class="affinity-strip-label strong">저항</span>${resistHtml}</div>` : ''}
+      </div>
+    `;
   }
 
   private buildShell(): void {
@@ -259,6 +342,8 @@ export class UIController {
         this.engine.activateHeroSkill(Number(target.dataset.skillSlot) as HeroSkillSlot);
       } else if (action === 'clear-selection') {
         this.engine.clearSelection();
+      } else if (action === 'open-affinity') {
+        this.engine.openOverlay('affinity');
       }
     });
 
@@ -271,6 +356,10 @@ export class UIController {
           this.idPromptError = null;
           this.sync(this.engine.getState(), true);
         }
+        return;
+      }
+      if ((e.target as HTMLElement).closest('[data-action="open-affinity"]')) {
+        this.engine.openOverlay('affinity');
         return;
       }
       const openIdBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="open-id-prompt"]');
@@ -354,7 +443,7 @@ export class UIController {
       if (action === 'close-overlay') {
         this.engine.openOverlay('none');
       } else if (action === 'switch-overlay') {
-        this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop');
+        this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop' | 'affinity');
       } else if (action === 'shop-tab') {
         const tab = target.dataset.tab;
         if (tab === 'consumables' || tab === 'equipment') {
@@ -796,6 +885,7 @@ export class UIController {
               <div class="hero-mini-name">
                 <span>${heroCfg.title} ${heroCfg.name.split(' ')[0]}</span>
                 <span class="hero-role-pill">${heroCfg.roleLabel}</span>
+                ${this.renderAttackStyleChip(heroCfg.stats.attackStyle, true)}
               </div>
               <div class="hp-bar-track">
                 <div class="hp-bar-fill" style="width:${hero.isAlive ? Math.round((hero.hp / hero.maxHp) * 100) : 0}%"></div>
@@ -1178,6 +1268,7 @@ export class UIController {
         <div class="panel-card tower-empty-card">
           <div class="panel-header">
             <span class="panel-title">📋 대상 정보</span>
+            <button type="button" class="affinity-inline-btn" data-action="open-affinity" title="공격·아머 상성표 보기 (단축키 E)">⚔️ 상성표</button>
           </div>
           <div class="desc-text">맵에서 타워 또는 적 유닛을 클릭하면 상세 정보가 표시됩니다.</div>
         </div>
@@ -1220,6 +1311,7 @@ export class UIController {
       both: '지상·공중',
       air: '공중',
     };
+    const styleMeta = ATTACK_STYLE_META[stats.attackStyle];
 
     const oc = family.overclock;
     const ocDamageMult = 1 + tower.overclockLevel * oc.damageBonusPerLevel;
@@ -1281,10 +1373,10 @@ export class UIController {
         <div class="selected-tower-subbox">
           <div class="selected-tower-subhead">★ 4단계 전직 가능</div>
           ${family.specializations
-            .map(
-              (sp) =>
-                `<div class="desc-text"><span style="color:${sp.accentColor};font-weight:800">[${sp.branch}] ${sp.shortLabel} (${this.engine.getEffectiveEvolutionCost(sp.cost)}G)</span>: ${sp.roleSummary}</div>`,
-            )
+            .map((sp) => {
+              const spMeta = ATTACK_STYLE_META[sp.attackStyle];
+              return `<div class="desc-text"><span style="color:${sp.accentColor};font-weight:800">[${sp.branch}] ${sp.shortLabel} (${spMeta.icon}${spMeta.label} · ${this.engine.getEffectiveEvolutionCost(sp.cost)}G)</span>: ${sp.roleSummary}</div>`;
+            })
             .join('')}
         </div>
       `;
@@ -1294,15 +1386,19 @@ export class UIController {
       <div class="panel-card selected-tower-card">
         <div class="panel-header">
           <span class="panel-title" style="color:${stats.accentColor}">${iconMap[tower.type]} ${stats.name}</span>
-          <span class="badge ${tower.tier === 4 ? 'tier4' : ''}">${tierBadge}</span>
+          <div class="hud-group" style="gap:4px">
+            <button type="button" class="affinity-inline-btn" data-action="open-affinity" title="공격·아머 상성표 보기 (단축키 E)">⚔️ 상성표</button>
+            <span class="badge ${tower.tier === 4 ? 'tier4' : ''}">${tierBadge}</span>
+          </div>
         </div>
         <div class="desc-text" style="color:#f8fafc">${roleDesc}</div>
         <div class="selected-tower-stats-grid">
           <div class="selected-stat-pill"><span>공격력</span><strong>${effectiveDamage}</strong></div>
           <div class="selected-stat-pill"><span>공속</span><strong>${stats.attackInterval > 0 ? `${stats.attackInterval.toFixed(2)}s` : '근접'}</strong></div>
           <div class="selected-stat-pill"><span>사거리</span><strong>${effectiveRange}</strong></div>
-          <div class="selected-stat-pill"><span>유형</span><strong>${dmgTypeMap[stats.damageType] ?? stats.damageType} · ${domainMap[stats.targetDomain] ?? stats.targetDomain}</strong></div>
+          <div class="selected-stat-pill"><span>유형</span><strong>${styleMeta.icon}${styleMeta.label}(${dmgTypeMap[stats.damageType] ?? stats.damageType}) · ${domainMap[stats.targetDomain] ?? stats.targetDomain}</strong></div>
         </div>
+        ${this.renderAttackMatchupStrip(stats.attackStyle)}
         ${unitSectionHtml}
         ${abilitiesHtml}
         ${nextStepHtml}
@@ -1334,6 +1430,7 @@ export class UIController {
       poison: '중독',
       burn: '화상',
       curse: '저주',
+      armor_shred: '방어↓',
       mr_shred: '마저↓',
     };
     const statusHtml =
@@ -1357,13 +1454,17 @@ export class UIController {
       <div class="panel-card selected-tower-card">
         <div class="panel-header">
           <span class="panel-title" style="color:${cfg?.accentColor ?? '#fca5a5'}">${icon} ${cfg?.name ?? enemy.configId}</span>
-          <span class="badge ${enemy.archetype === 'boss' ? 'tier4' : ''}">${domainTag} · W${enemy.waveNumber}</span>
+          <div class="hud-group" style="gap:4px">
+            <button type="button" class="affinity-inline-btn" data-action="open-affinity" title="공격·아머 상성표 보기 (단축키 E)">⚔️ 상성표</button>
+            <span class="badge ${enemy.archetype === 'boss' ? 'tier4' : ''}">${domainTag} · W${enemy.waveNumber}</span>
+          </div>
         </div>
         <div class="enemy-hp-wrap">
           <div class="enemy-hp-track">
             <div class="enemy-hp-fill" style="width:${hpPct}%"></div>
           </div>
           <span class="enemy-hp-text">${Math.ceil(enemy.hp)} / ${enemy.maxHp}</span>
+          ${this.renderArmorTypeChip(enemy.armorType)}
         </div>
         <div class="selected-tower-stats-grid">
           <div class="selected-stat-pill"><span>공격력</span><strong>${enemy.damage} (${dmgType})</strong></div>
@@ -1371,8 +1472,9 @@ export class UIController {
           <div class="selected-stat-pill"><span>물리방어</span><strong>${Math.round(enemy.armor * 100)}%</strong></div>
           <div class="selected-stat-pill"><span>마법저항</span><strong>${Math.round(enemy.magicResist * 100)}%</strong></div>
         </div>
+        ${this.renderArmorMatchupStrip(enemy.armorType)}
         ${statusHtml}
-        ${enemy.configId === 'banshee' ? '<div class="desc-text" style="color:#67e8f9;font-weight:700">👻 특수 특성: 마법 공격에만 피해를 입습니다</div>' : ''}
+        ${enemy.configId === 'banshee' ? '<div class="desc-text" style="color:#67e8f9;font-weight:700">👻 영혼 아머: 타격·관통·폭발 면역 (마법 130% · 원소 100% · 화학 80% 피해 적용)</div>' : ''}
         <div class="selected-tower-footer">
           <span style="color:#fde047">처치 보상 +${enemy.goldReward}G</span>
           <span style="color:#fca5a5">라이프 피해 -${enemy.livesCost}</span>
@@ -1393,11 +1495,12 @@ export class UIController {
         <div class="panel-card">
           <div class="info-highlight-box">
             <div class="build-option-top">
-              <span style="color:${t1.accentColor}">🔨 ${fam.name}</span>
+              <span style="color:${t1.accentColor}">🔨 ${fam.name} ${this.renderAttackStyleChip(t1.attackStyle, true)}</span>
               <span class="cost-tag">${this.engine.getEffectiveEvolutionCost(t1.cost)}G</span>
             </div>
             <div class="desc-text" style="color:#f8fafc">${fam.roleDescription}</div>
             <div class="desc-text">공격력 ${t1.damage} · 사거리 ${t1.rallyRange ?? t1.range} · ${t1.targetDomain === 'both' ? '지상+공중' : '지상 전용'}</div>
+            ${this.renderAttackMatchupStrip(t1.attackStyle)}
           </div>
         </div>
       `;
@@ -1412,7 +1515,7 @@ export class UIController {
         <div class="panel-card">
           <div class="info-highlight-box">
             <div class="build-option-top">
-              <span style="color:#fde047">⬆️ ${next.name} (Tier ${nextTier})</span>
+              <span style="color:#fde047">⬆️ ${next.name} (Tier ${nextTier}) ${this.renderAttackStyleChip(next.attackStyle, true)}</span>
               <span class="cost-tag">${this.engine.getEffectiveEvolutionCost(next.cost)}G</span>
             </div>
             <div class="desc-text" style="color:#f8fafc">공격력 ${next.damage} · 사거리 ${next.rallyRange ?? next.range}${next.unitStats ? ` · 병사 HP ${next.unitStats.maxHp} / 방어 ${Math.round(next.unitStats.armor * 100)}%` : ''}</div>
@@ -1433,10 +1536,11 @@ export class UIController {
           <div class="panel-card">
             <div class="info-highlight-box">
               <div class="build-option-top">
-                <span style="color:${spec.accentColor}">★ [${spec.branch}안] ${spec.name}</span>
+                <span style="color:${spec.accentColor}">★ [${spec.branch}안] ${spec.name} ${this.renderAttackStyleChip(spec.attackStyle, true)}</span>
                 <span class="cost-tag">${actualCost}G</span>
               </div>
               <div class="desc-text" style="color:#f8fafc">${spec.roleSummary}</div>
+              ${this.renderAttackMatchupStrip(spec.attackStyle)}
               ${abHtml}
             </div>
           </div>
@@ -1516,9 +1620,110 @@ export class UIController {
 
     if (state.activeOverlay === 'inventory') {
       this.renderInventoryContent(state);
-    } else {
+    } else if (state.activeOverlay === 'shop') {
       this.renderShopContent(state);
+    } else {
+      this.renderAffinityContent(state);
     }
+  }
+
+  private renderAffinityContent(state: GameState): void {
+    const inLobby = state.phase === 'hero_select';
+    const headerCols = ARMOR_TYPE_ORDER.map((armor) => {
+      const am = ARMOR_TYPE_META[armor];
+      return `<th style="color:${am.color}" title="${this.escapeHtml(am.desc)}">${am.icon} ${am.label}</th>`;
+    }).join('');
+
+    const matrixRows = ATTACK_STYLE_ORDER.map((style) => {
+      const sm = ATTACK_STYLE_META[style];
+      const cells = ARMOR_TYPE_ORDER.map((armor) => {
+        const mult = AFFINITY_TABLE[style][armor];
+        const cls =
+          mult === 0
+            ? 'aff-immune'
+            : mult >= 1.25
+              ? 'aff-high'
+              : mult >= 1.15
+                ? 'aff-good'
+                : mult <= 0.85
+                  ? 'aff-weak'
+                  : 'aff-neutral';
+        const text = mult === 0 ? '면역 (0%)' : `${Math.round(mult * 100)}%`;
+        return `<td class="${cls}">${text}</td>`;
+      }).join('');
+      return `
+        <tr>
+          <th style="color:${sm.color}" title="${this.escapeHtml(sm.desc)}">${sm.icon} ${sm.label}</th>
+          ${cells}
+        </tr>
+      `;
+    }).join('');
+
+    const attackLegend = ATTACK_STYLE_ORDER.map((style) => {
+      const sm = ATTACK_STYLE_META[style];
+      return `
+        <div class="affinity-legend-card" style="border-color:${sm.color}55">
+          <div class="affinity-legend-head" style="color:${sm.color}">${sm.icon} ${sm.label}</div>
+          <div class="affinity-legend-desc">${sm.desc}</div>
+          <div class="affinity-legend-ex">${sm.examples}</div>
+        </div>
+      `;
+    }).join('');
+
+    const armorLegend = ARMOR_TYPE_ORDER.map((armor) => {
+      const am = ARMOR_TYPE_META[armor];
+      return `
+        <div class="affinity-legend-card" style="border-color:${am.color}55">
+          <div class="affinity-legend-head" style="color:${am.color}">${am.icon} ${am.label}</div>
+          <div class="affinity-legend-desc">${am.desc}</div>
+          <div class="affinity-legend-ex">${am.examples}</div>
+        </div>
+      `;
+    }).join('');
+
+    const navBtns = inLobby
+      ? `<button class="btn" data-action="close-overlay">닫기 (ESC)</button>`
+      : `
+        <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함</button>
+        <button class="btn shop-btn" data-action="switch-overlay" data-overlay="shop">🛒 상점</button>
+        <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
+      `;
+
+    this.overlayModalEl.innerHTML = `
+      <div class="overlay-modal affinity-modal">
+        <div class="modal-top-bar">
+          <h2>⚔️ 공격 형태 × 아머 형태 상성표</h2>
+          <div class="hud-group">
+            ${navBtns}
+          </div>
+        </div>
+        <div class="affinity-rules-box">
+          <strong>적용 규칙:</strong> 상성 배율은 <strong>아군(타워·영웅·병영·아이템) → 적군</strong> 공격에만 적용됩니다. (적 → 아군 공격은 기존 물방/마저만 적용)<br />
+          기존 <strong>물리 방어력 / 마법 저항력</strong> 경감 이후 상성 배율이 곱연산되며, <strong>고정 피해(true)</strong>는 방어와 상성을 모두 무시해 <strong>100%</strong> 들어갑니다.
+        </div>
+        <div class="affinity-table-wrap">
+          <table class="affinity-table">
+            <thead>
+              <tr>
+                <th>공격 \\ 아머</th>
+                ${headerCols}
+              </tr>
+            </thead>
+            <tbody>
+              ${matrixRows}
+            </tbody>
+          </table>
+        </div>
+        <div class="affinity-legend-section">
+          <div class="affinity-legend-title">공격 형태 분류 (6종)</div>
+          <div class="affinity-legend-grid">${attackLegend}</div>
+        </div>
+        <div class="affinity-legend-section">
+          <div class="affinity-legend-title">아머 형태 분류 (6종)</div>
+          <div class="affinity-legend-grid">${armorLegend}</div>
+        </div>
+      </div>
+    `;
   }
 
   private renderInventoryContent(state: GameState): void {
@@ -1542,6 +1747,7 @@ export class UIController {
             <span class="badge">소모품 [${qKey}]</span>
             <div style="font-size:22px">${cfg.icon}</div>
             <strong style="font-size:12px">${cfg.name} x${slot.charges}</strong>
+            ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}
             <button class="btn sm danger" data-action="unequip-quickslot" data-slot="${idx}">보관함 이동</button>
           </div>
         `;
@@ -1565,6 +1771,7 @@ export class UIController {
             <div class="hud-group" style="gap:4px">
               <span class="badge">장비 ${idx + 1}</span>
               ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
+              ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}
             </div>
             <div style="font-size:22px">${eq.icon}</div>
             <strong style="font-size:12px">${eq.name}</strong>
@@ -1589,7 +1796,7 @@ export class UIController {
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
-                    <span style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
+                    <span style="color:${cfg.color}">${cfg.icon} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
                     <span class="badge">보유 x${qty}</span>
                   </div>
                   <div class="desc-text">${cfg.description}</div>
@@ -1613,7 +1820,7 @@ export class UIController {
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
-                    <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                    <span style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                     ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
                   </div>
                   <div class="desc-text">${eq.description}</div>
@@ -1627,8 +1834,11 @@ export class UIController {
             .join('')
         : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 보스 처치, 5웨이브 보상 또는 상점에서 장비를 획득하세요!</div>`;
 
+    const heroStyleMeta = state.hero
+      ? ATTACK_STYLE_META[HERO_MAP[state.hero.configId].stats.attackStyle]
+      : null;
     const statSummary = computed
-      ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>사거리 ${computed.attackRange}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
+      ? `<div class="desc-text">현재 영웅 실시간 스탯: ${heroStyleMeta ? `<strong style="color:${heroStyleMeta.color}">공격유형 ${heroStyleMeta.icon}${heroStyleMeta.label}</strong> · ` : ''}<strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>사거리 ${computed.attackRange}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
       : '';
 
     const fusionRowsHtml = EQUIPMENT_FAMILY_META.map((meta) => {
@@ -1675,6 +1885,7 @@ export class UIController {
         <div class="modal-top-bar">
           <h2>🎒 아이템 보관함 & 장비 장착</h2>
           <div class="hud-group">
+            <button class="btn" data-action="switch-overlay" data-overlay="affinity">⚔️ 상성표</button>
             <button class="btn shop-btn" data-action="switch-overlay" data-overlay="shop">🛒 상점으로 이동 (💎 ${this.formatCompactDiamonds(state.diamonds)})</button>
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
@@ -1750,7 +1961,7 @@ export class UIController {
           <div class="shop-item-card">
             <div class="shop-item-info">
               <div class="stash-row-head">
-                <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name}</span>
+                <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
                 <span class="badge ${totalOwned > 0 ? 'rare' : ''}">${ownedLabel}</span>
               </div>
               <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s</div>
@@ -1845,7 +2056,7 @@ export class UIController {
                       <div class="shop-item-card compact-equip fused-card">
                         <div class="shop-item-info">
                           <div class="stash-row-head">
-                            <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                            <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                             ${statusBadge}
                           </div>
                           <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
@@ -1896,7 +2107,7 @@ export class UIController {
             <div class="shop-item-card compact-equip${isFamilyFused ? ' fused-family-card' : ''}">
               <div class="shop-item-info">
                 <div class="stash-row-head">
-                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                   ${statusBadge}
                 </div>
                 <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
@@ -1937,6 +2148,7 @@ export class UIController {
           <h2>💎 다이아몬드 아이템 상점 (구매 · 판매)</h2>
           <div class="hud-group">
             ${walletPillHtml}
+            <button class="btn" data-action="switch-overlay" data-overlay="affinity">⚔️ 상성표</button>
             <button class="btn" data-action="switch-overlay" data-overlay="inventory">🎒 보관함</button>
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
@@ -2197,6 +2409,7 @@ export class UIController {
       const portrait = lobbyPortraitMap[hero.id];
       const s = hero.stats;
       const shortName = hero.name.split(' ')[0];
+      const sm = ATTACK_STYLE_META[s.attackStyle];
       return `
         <div class="hero-roster-card ${selected ? 'selected' : ''}" data-hero-id="${hero.id}">
           <div class="hero-roster-portrait" style="background:${portrait ? portrait.bg : hero.color};border-color:${selected ? '#facc15' : portrait ? portrait.border : 'rgba(255,255,255,0.4)'}">
@@ -2205,6 +2418,7 @@ export class UIController {
           <div class="hero-roster-title">${hero.title}</div>
           <div class="hero-roster-name">${shortName}</div>
           <div class="hero-roster-mini">HP ${s.maxHp} · 공 ${s.damage}</div>
+          <div class="hero-roster-style" style="color:${sm.color}">${sm.icon} ${sm.label}</div>
         </div>
       `;
     }).join('');
@@ -2212,6 +2426,7 @@ export class UIController {
     const chosen = HERO_MAP[state.selectedHeroId];
     const chosenPortrait = lobbyPortraitMap[chosen.id];
     const cs = chosen.stats;
+    const csStyleMeta = ATTACK_STYLE_META[cs.attackStyle];
     const dmgTypeLabel = cs.damageType === 'magic' ? '마법' : '물리';
     const dps = (cs.damage / cs.attackInterval).toFixed(1);
     const aps = (1 / cs.attackInterval).toFixed(2);
@@ -2234,6 +2449,7 @@ export class UIController {
               <div class="hero-identity-header">
                 <div class="hero-identity-top">
                   <span class="hero-role-pill" style="background:${chosen.color}28;border-color:${chosen.color};color:${chosen.accentColor}">${chosen.roleLabel}</span>
+                  ${this.renderAttackStyleChip(cs.attackStyle)}
                   <span class="hero-detail-title">${chosen.title}</span>
                 </div>
                 <div class="hero-detail-name">${chosen.name}</div>
@@ -2241,11 +2457,12 @@ export class UIController {
               <div class="stats-grid compact">
                 <div class="stat-box"><span>체력 / 재생</span><strong>${cs.maxHp} (+${cs.hpRegenPerSec}/s)</strong></div>
                 <div class="stat-box"><span>마나 / 재생</span><strong>${cs.maxMp ?? 160} (+${(cs.mpRegenPerSec ?? 6).toFixed(1)}/s)</strong></div>
-                <div class="stat-box"><span>공격 (${dmgTypeLabel})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
+                <div class="stat-box"><span>공격 (${dmgTypeLabel}·${csStyleMeta.label})</span><strong>${cs.damage} (DPS ${dps})</strong></div>
                 <div class="stat-box"><span>공격 속도</span><strong>${cs.attackInterval.toFixed(2)}s (${aps}/s)</strong></div>
                 <div class="stat-box"><span>물방 / 마저</span><strong>${Math.round(cs.armor * 100)}% / ${Math.round(cs.magicResist * 100)}%</strong></div>
                 <div class="stat-box"><span>사거리 / 저지</span><strong>${cs.isMelee ? `근접(${cs.attackRange})` : cs.attackRange} · ${targetLabel} · ${cs.blockCapacity}명</strong></div>
               </div>
+              ${this.renderAttackMatchupStrip(cs.attackStyle)}
             </div>
           </div>
         </div>
@@ -2260,11 +2477,17 @@ export class UIController {
           ${chosen.skills
             .map((sk, idx) => {
               const unlockLv = getHeroSkillUnlockLevel((idx + 1) as HeroSkillSlot);
+              const skStyleTag =
+                sk.damageType === 'true'
+                  ? '고정 · '
+                  : sk.attackStyle
+                    ? `${ATTACK_STYLE_META[sk.attackStyle].icon}${ATTACK_STYLE_META[sk.attackStyle].label} · `
+                    : '';
               return `
               <div class="skill-item">
                 <div class="build-option-top">
                   <strong>[${skillHotkeys[idx]}] ${sk.name}</strong>
-                  <span class="badge">Lv.${unlockLv} 해금 · 💧${sk.manaCost ?? 40} · CD ${sk.cooldown}s</span>
+                  <span class="badge">${skStyleTag}Lv.${unlockLv} 해금 · 💧${sk.manaCost ?? 40} · CD ${sk.cooldown}s</span>
                 </div>
                 <div class="desc-text">${sk.description}</div>
               </div>
@@ -2458,6 +2681,7 @@ export class UIController {
           <h1>🏰 Castle Defence</h1>
           <div class="hero-select-topbar-right">
             <p>${modeSubtitle}</p>
+            <button type="button" class="btn sm affinity-guide-btn" data-action="open-affinity">⚔️ 상성표</button>
             <button type="button" class="btn sm id-switch-btn" data-action="open-id-prompt">${idSwitchLabel}</button>
           </div>
         </div>

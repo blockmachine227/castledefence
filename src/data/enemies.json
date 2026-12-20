@@ -9,14 +9,16 @@
     "damage": 8,
     "attackInterval": 1.1,
     "damageType": "physical",
-    "armor": 0.0,
-    "magicResist": 0.0,
+    "armor": 0,
+    "magicResist": 0,
     "isFlying": false,
     "goldReward": 20,
     "livesCost": 1,
     "radius": 13,
     "color": "#65a30d",
-    "accentColor": "#ecfccb"
+    "accentColor": "#ecfccb",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "orc_knight",
@@ -29,13 +31,15 @@
     "attackInterval": 1.35,
     "damageType": "physical",
     "armor": 0.62,
-    "magicResist": 0.0,
+    "magicResist": 0,
     "isFlying": false,
     "goldReward": 38,
     "livesCost": 1,
     "radius": 16,
     "color": "#475569",
-    "accentColor": "#cbd5e1"
+    "accentColor": "#cbd5e1",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "wolf_knight",
@@ -54,7 +58,9 @@
     "livesCost": 2,
     "radius": 17,
     "color": "#334155",
-    "accentColor": "#f87171"
+    "accentColor": "#f87171",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "dark_acolyte",
@@ -67,14 +73,16 @@
     "attackInterval": 1.2,
     "attackRange": 145,
     "damageType": "magic",
-    "armor": 0.0,
+    "armor": 0,
     "magicResist": 0.65,
     "isFlying": false,
     "goldReward": 34,
     "livesCost": 1,
     "radius": 14,
     "color": "#7c3aed",
-    "accentColor": "#ddd6fe"
+    "accentColor": "#ddd6fe",
+    "armorType": "arcane",
+    "attackStyle": "magic"
   },
   {
     "id": "harpy",
@@ -84,16 +92,18 @@
     "maxHp": 86,
     "moveSpeed": 66,
     "damage": 11,
-    "attackInterval": 1.0,
+    "attackInterval": 1,
     "damageType": "physical",
-    "armor": 0.0,
+    "armor": 0,
     "magicResist": 0.15,
     "isFlying": true,
     "goldReward": 31,
     "livesCost": 1,
     "radius": 14,
     "color": "#b91c1c",
-    "accentColor": "#fca5a5"
+    "accentColor": "#fca5a5",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "bomb_goblin",
@@ -105,14 +115,16 @@
     "damage": 100,
     "attackInterval": 0.85,
     "damageType": "physical",
-    "armor": 0.0,
-    "magicResist": 0.0,
+    "armor": 0,
+    "magicResist": 0,
     "isFlying": false,
     "goldReward": 27,
     "livesCost": 1,
     "radius": 12,
     "color": "#dc2626",
-    "accentColor": "#fde047"
+    "accentColor": "#fde047",
+    "armorType": "light",
+    "attackStyle": "explosive"
   },
   {
     "id": "shadow_crossbowman",
@@ -126,13 +138,15 @@
     "attackRange": 160,
     "damageType": "physical",
     "armor": 0.1,
-    "magicResist": 0.0,
+    "magicResist": 0,
     "isFlying": false,
     "goldReward": 31,
     "livesCost": 1,
     "radius": 13,
     "color": "#64748b",
-    "accentColor": "#e2e8f0"
+    "accentColor": "#e2e8f0",
+    "armorType": "light",
+    "attackStyle": "pierce"
   },
   {
     "id": "iron_overlord",
@@ -151,7 +165,9 @@
     "livesCost": 5,
     "radius": 26,
     "color": "#059669",
-    "accentColor": "#22d3ee"
+    "accentColor": "#22d3ee",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "abyssal_archmage",
@@ -170,7 +186,9 @@
     "livesCost": 6,
     "radius": 26,
     "color": "#581c87",
-    "accentColor": "#e879f9"
+    "accentColor": "#e879f9",
+    "armorType": "arcane",
+    "attackStyle": "magic"
   },
   {
     "id": "pirate_lord",
@@ -189,7 +207,9 @@
     "livesCost": 8,
     "radius": 28,
     "color": "#06b6d4",
-    "accentColor": "#67e8f9"
+    "accentColor": "#67e8f9",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "medusa",
@@ -209,7 +229,9 @@
     "livesCost": 7,
     "radius": 27,
     "color": "#10b981",
-    "accentColor": "#6ee7b7"
+    "accentColor": "#6ee7b7",
+    "armorType": "light",
+    "attackStyle": "pierce"
   },
   {
     "id": "magma_slime",
@@ -219,7 +241,7 @@
     "maxHp": 44,
     "moveSpeed": 56,
     "damage": 7,
-    "attackInterval": 1.0,
+    "attackInterval": 1,
     "damageType": "magic",
     "armor": 0.05,
     "magicResist": 0.2,
@@ -228,7 +250,9 @@
     "livesCost": 1,
     "radius": 13,
     "color": "#ea580c",
-    "accentColor": "#fde047"
+    "accentColor": "#fde047",
+    "armorType": "light",
+    "attackStyle": "elemental"
   },
   {
     "id": "obsidian_golem",
@@ -247,7 +271,9 @@
     "livesCost": 1,
     "radius": 17,
     "color": "#292524",
-    "accentColor": "#f97316"
+    "accentColor": "#f97316",
+    "armorType": "stone",
+    "attackStyle": "melee"
   },
   {
     "id": "flame_acolyte",
@@ -267,7 +293,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#dc2626",
-    "accentColor": "#fdba74"
+    "accentColor": "#fdba74",
+    "armorType": "arcane",
+    "attackStyle": "elemental"
   },
   {
     "id": "ash_drake",
@@ -286,7 +314,9 @@
     "livesCost": 1,
     "radius": 15,
     "color": "#991b1b",
-    "accentColor": "#fb923c"
+    "accentColor": "#fb923c",
+    "armorType": "light",
+    "attackStyle": "elemental"
   },
   {
     "id": "pyro_bomber",
@@ -305,7 +335,9 @@
     "livesCost": 1,
     "radius": 12,
     "color": "#b91c1c",
-    "accentColor": "#facc15"
+    "accentColor": "#facc15",
+    "armorType": "light",
+    "attackStyle": "explosive"
   },
   {
     "id": "ignis_colossus",
@@ -324,7 +356,9 @@
     "livesCost": 6,
     "radius": 28,
     "color": "#9a3412",
-    "accentColor": "#fde047"
+    "accentColor": "#fde047",
+    "armorType": "stone",
+    "attackStyle": "elemental"
   },
   {
     "id": "caldera_colossus",
@@ -343,7 +377,9 @@
     "livesCost": 6,
     "radius": 30,
     "color": "#7c2d12",
-    "accentColor": "#f97316"
+    "accentColor": "#f97316",
+    "armorType": "stone",
+    "attackStyle": "melee"
   },
   {
     "id": "ice_elemental",
@@ -353,7 +389,7 @@
     "maxHp": 42,
     "moveSpeed": 54,
     "damage": 7,
-    "attackInterval": 1.0,
+    "attackInterval": 1,
     "damageType": "magic",
     "armor": 0.12,
     "magicResist": 0.15,
@@ -362,7 +398,9 @@
     "livesCost": 1,
     "radius": 13,
     "color": "#0284c7",
-    "accentColor": "#bae6fd"
+    "accentColor": "#bae6fd",
+    "armorType": "ice",
+    "attackStyle": "elemental"
   },
   {
     "id": "yeti_guardian",
@@ -381,7 +419,9 @@
     "livesCost": 1,
     "radius": 18,
     "color": "#e0f2fe",
-    "accentColor": "#38bdf8"
+    "accentColor": "#38bdf8",
+    "armorType": "ice",
+    "attackStyle": "melee"
   },
   {
     "id": "ice_monolith",
@@ -401,7 +441,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#0369a1",
-    "accentColor": "#e0f2fe"
+    "accentColor": "#e0f2fe",
+    "armorType": "ice",
+    "attackStyle": "elemental"
   },
   {
     "id": "ice_wyvern",
@@ -411,7 +453,7 @@
     "maxHp": 58,
     "moveSpeed": 70,
     "damage": 11,
-    "attackInterval": 1.0,
+    "attackInterval": 1,
     "attackRange": 170,
     "damageType": "magic",
     "armor": 0.08,
@@ -421,7 +463,9 @@
     "livesCost": 1,
     "radius": 15,
     "color": "#38bdf8",
-    "accentColor": "#f0f9ff"
+    "accentColor": "#f0f9ff",
+    "armorType": "ice",
+    "attackStyle": "elemental"
   },
   {
     "id": "yeti_hunter",
@@ -440,7 +484,9 @@
     "livesCost": 1,
     "radius": 15,
     "color": "#bae6fd",
-    "accentColor": "#0284c7"
+    "accentColor": "#0284c7",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "frost_emperor",
@@ -459,7 +505,9 @@
     "livesCost": 6,
     "radius": 29,
     "color": "#e0f2fe",
-    "accentColor": "#0ea5e9"
+    "accentColor": "#0ea5e9",
+    "armorType": "ice",
+    "attackStyle": "melee"
   },
   {
     "id": "frost_titan",
@@ -478,7 +526,9 @@
     "livesCost": 6,
     "radius": 30,
     "color": "#bae6fd",
-    "accentColor": "#0284c7"
+    "accentColor": "#0284c7",
+    "armorType": "ice",
+    "attackStyle": "melee"
   },
   {
     "id": "skeleton_warrior",
@@ -497,7 +547,9 @@
     "livesCost": 1,
     "radius": 13,
     "color": "#e2e8f0",
-    "accentColor": "#94a3b8"
+    "accentColor": "#94a3b8",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "zombie_brute",
@@ -516,7 +568,9 @@
     "livesCost": 6,
     "radius": 28,
     "color": "#685668",
-    "accentColor": "#a3e635"
+    "accentColor": "#a3e635",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "skeleton_mage",
@@ -536,7 +590,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#6b21a8",
-    "accentColor": "#4ade80"
+    "accentColor": "#4ade80",
+    "armorType": "arcane",
+    "attackStyle": "chemical"
   },
   {
     "id": "gargoyle_fiend",
@@ -555,7 +611,9 @@
     "livesCost": 1,
     "radius": 16,
     "color": "#7c786d",
-    "accentColor": "#fbbf24"
+    "accentColor": "#fbbf24",
+    "armorType": "stone",
+    "attackStyle": "melee"
   },
   {
     "id": "zombie_runner",
@@ -574,7 +632,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#3f6212",
-    "accentColor": "#84cc16"
+    "accentColor": "#84cc16",
+    "armorType": "light",
+    "attackStyle": "melee"
   },
   {
     "id": "banshee",
@@ -594,7 +654,9 @@
     "livesCost": 1,
     "radius": 15,
     "color": "#94a3b8",
-    "accentColor": "#22d3ee"
+    "accentColor": "#22d3ee",
+    "armorType": "spirit",
+    "attackStyle": "magic"
   },
   {
     "id": "necrolord",
@@ -613,7 +675,9 @@
     "livesCost": 6,
     "radius": 28,
     "color": "#1e2028",
-    "accentColor": "#22d3ee"
+    "accentColor": "#22d3ee",
+    "armorType": "arcane",
+    "attackStyle": "magic"
   },
   {
     "id": "mecha_scout",
@@ -632,7 +696,9 @@
     "livesCost": 1,
     "radius": 13,
     "color": "#475569",
-    "accentColor": "#38bdf8"
+    "accentColor": "#38bdf8",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "mecha_tank",
@@ -651,7 +717,9 @@
     "livesCost": 1,
     "radius": 17,
     "color": "#334155",
-    "accentColor": "#f59e0b"
+    "accentColor": "#f59e0b",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "mecha_sniper",
@@ -671,7 +739,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#1e293b",
-    "accentColor": "#22d3ee"
+    "accentColor": "#22d3ee",
+    "armorType": "arcane",
+    "attackStyle": "magic"
   },
   {
     "id": "mecha_drone",
@@ -681,7 +751,7 @@
     "maxHp": 60,
     "moveSpeed": 70,
     "damage": 12,
-    "attackInterval": 1.0,
+    "attackInterval": 1,
     "damageType": "physical",
     "armor": 0.15,
     "magicResist": 0.2,
@@ -690,7 +760,9 @@
     "livesCost": 1,
     "radius": 15,
     "color": "#64748b",
-    "accentColor": "#38bdf8"
+    "accentColor": "#38bdf8",
+    "armorType": "heavy",
+    "attackStyle": "pierce"
   },
   {
     "id": "mecha_striker",
@@ -709,7 +781,9 @@
     "livesCost": 1,
     "radius": 14,
     "color": "#0f172a",
-    "accentColor": "#facc15"
+    "accentColor": "#facc15",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   },
   {
     "id": "mecha_overlord",
@@ -728,6 +802,8 @@
     "livesCost": 6,
     "radius": 29,
     "color": "#1e293b",
-    "accentColor": "#38bdf8"
+    "accentColor": "#38bdf8",
+    "armorType": "heavy",
+    "attackStyle": "melee"
   }
 ]

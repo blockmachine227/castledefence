@@ -1,4 +1,4 @@
-import type { ActiveStatusEffect, DamageType, Vec2 } from './common';
+import type { ActiveStatusEffect, ArmorType, AttackStyle, DamageType, Vec2 } from './common';
 import type { PathBranchId } from './map';
 
 export type EnemyArchetype =
@@ -21,8 +21,10 @@ export interface EnemyConfig {
   attackInterval: number;
   attackRange?: number;
   damageType: DamageType;
+  attackStyle?: AttackStyle;
   armor: number; // physical reduction 0..0.95
   magicResist: number; // magic reduction 0..0.95
+  armorType: ArmorType;
   isFlying: boolean;
   goldReward: number;
   livesCost: number;
@@ -48,6 +50,7 @@ export interface EnemyInstance {
   attackCooldown: number;
   armor: number;
   magicResist: number;
+  armorType: ArmorType;
   isFlying: boolean;
   goldReward: number;
   livesCost: number;
