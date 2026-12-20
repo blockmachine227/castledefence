@@ -1195,21 +1195,6 @@ export class CanvasRenderer {
           ctx.beginPath();
           ctx.arc(zone.position.x, zone.position.y - drawH * 0.34, 56, Math.PI * 1.1, Math.PI * 1.9);
           ctx.stroke();
-
-          // Elliptical remaining duration arc
-          ctx.strokeStyle = '#e879f9';
-          ctx.lineWidth = 3.0;
-          ctx.beginPath();
-          ctx.ellipse(
-            zone.position.x,
-            zone.position.y,
-            zone.radius + 3,
-            (zone.radius + 3) * 0.62,
-            0,
-            -Math.PI / 2,
-            -Math.PI / 2 + Math.PI * 2 * ratio,
-          );
-          ctx.stroke();
         } else {
           // Imposing crystal stone bastion pillars blocking the road (fallback while image loads)
           const pillarOffsets = [-34, -17, 0, 17, 34];
@@ -2066,21 +2051,6 @@ export class CanvasRenderer {
           ctx.fill();
         }
 
-        // 5. Remaining duration arc
-        ctx.beginPath();
-        ctx.ellipse(
-          cx,
-          cy,
-          r * 0.98,
-          r * 0.98 * 0.62,
-          0,
-          -Math.PI / 2,
-          -Math.PI / 2 + Math.PI * 2 * ratio,
-        );
-        ctx.strokeStyle = `rgba(251, 113, 133, ${0.88 * fade})`;
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-
         ctx.restore();
         continue;
       }
@@ -2150,13 +2120,6 @@ export class CanvasRenderer {
             ctx.fill();
           }
         }
-
-        // Remaining duration ring
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r, r * 0.62, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-        ctx.strokeStyle = '#e879f9';
-        ctx.lineWidth = 3.0;
-        ctx.stroke();
 
         ctx.restore();
         continue;
@@ -2389,21 +2352,6 @@ export class CanvasRenderer {
           ctx.arc(wx, wy, prad, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // Subtle elliptical remaining duration arc in emerald-gold
-        ctx.beginPath();
-        ctx.ellipse(
-          cx,
-          cy,
-          r + 2,
-          (r + 2) * 0.62,
-          0,
-          -Math.PI / 2,
-          -Math.PI / 2 + Math.PI * 2 * ratio,
-        );
-        ctx.strokeStyle = 'rgba(163, 230, 53, 0.72)';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
 
         ctx.restore();
         continue;
