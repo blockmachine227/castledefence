@@ -7069,6 +7069,9 @@ export class CanvasRenderer {
       ctx.fillText(waitingForStart ? 'START' : `${secs}s`, 0, 13);
       ctx.restore();
 
+      // For boss wave warnings, only show the countdown medallion (no enemy unit intro tooltip)
+      if (!waitingForStart && preview?.hasBoss) continue;
+
       // Floating Enemy Composition Preview Tooltip beside medallion
       ctx.save();
       const boxX = bx + 28;
