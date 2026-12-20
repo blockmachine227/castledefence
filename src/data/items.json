@@ -364,7 +364,7 @@
       "shortLabel": "마력 성배",
       "icon": "🏺",
       "description": "영웅 최대 마나 +180.",
-      "shopCost": 360,
+      "shopCost": 410,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -378,7 +378,7 @@
       "shortLabel": "마나 반지",
       "icon": "💍",
       "description": "영웅 마나 재생 +12/s.",
-      "shopCost": 400,
+      "shopCost": 450,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -392,7 +392,7 @@
       "shortLabel": "천공 마나석",
       "icon": "💠",
       "description": "영웅 스킬 피해량 +35%.",
-      "shopCost": 440,
+      "shopCost": 490,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -406,7 +406,7 @@
       "shortLabel": "대마법사 오브",
       "icon": "🔮",
       "description": "영웅 스킬 쿨타임 25% 감소, 스킬 마나 소모량 25% 감소.",
-      "shopCost": 480,
+      "shopCost": 530,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
