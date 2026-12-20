@@ -987,9 +987,9 @@ export class GameEngine {
     return true;
   }
 
-  equipEquipmentById(itemId: EquipmentId): boolean {
-    const stashIndex = this.state.inventory.stashEquipment.indexOf(itemId);
-    if (stashIndex < 0) return false;
+  equipEquipmentFromStash(stashIndex: number): boolean {
+    const stash = this.state.inventory.stashEquipment;
+    if (stashIndex < 0 || stashIndex >= stash.length) return false;
     const emptySlot = this.state.inventory.equipmentSlots.findIndex((s) => s === null);
     if (emptySlot < 0) {
       if (this.state.hero) {
@@ -999,6 +999,12 @@ export class GameEngine {
       return false;
     }
     return this.equipEquipmentToSlot(stashIndex, emptySlot as EquipmentSlotIndex);
+  }
+
+  equipEquipmentById(itemId: EquipmentId): boolean {
+    const stashIndex = this.state.inventory.stashEquipment.indexOf(itemId);
+    if (stashIndex < 0) return false;
+    return this.equipEquipmentFromStash(stashIndex);
   }
 
   unequipEquipmentById(itemId: EquipmentId): boolean {

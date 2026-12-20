@@ -372,10 +372,7 @@ export class UIController {
       } else if (action === 'unequip-quickslot') {
         this.engine.unequipQuickSlot(Number(target.dataset.slot) as 0 | 1 | 2);
       } else if (action === 'equip-gear') {
-        this.engine.equipEquipmentToSlot(
-          Number(target.dataset.stashIndex),
-          Number(target.dataset.slot) as EquipmentSlotIndex,
-        );
+        this.engine.equipEquipmentFromStash(Number(target.dataset.stashIndex));
       } else if (action === 'unequip-gear') {
         this.engine.unequipEquipmentSlot(Number(target.dataset.slot) as EquipmentSlotIndex);
       } else if (action === 'sell-stash-equip') {
@@ -1621,10 +1618,7 @@ export class UIController {
                   </div>
                   <div class="desc-text">${eq.description}</div>
                   <div class="stash-actions">
-                    <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="0">슬롯 1</button>
-                    <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="1">슬롯 2</button>
-                    <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="2">슬롯 3</button>
-                    <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}" data-slot="3">슬롯 4</button>
+                    <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}">장착</button>
                     <button class="btn sm primary diamond-buy-btn" data-action="sell-stash-equip" data-stash-index="${stashIndex}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
                   </div>
                 </div>
