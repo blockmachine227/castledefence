@@ -998,11 +998,11 @@
       "magicResist": 0.35,
       "respawnTime": 13,
       "hpRegenPerSec": 16,
-      "blockCapacity": 0,
+      "blockCapacity": 1,
       "isMelee": false,
       "projectileSpeed": 680,
-      "maxMp": 190,
-      "mpRegenPerSec": 7.5,
+      "maxMp": 170,
+      "mpRegenPerSec": 7,
       "attackStyle": "magic"
     },
     "passive": {
