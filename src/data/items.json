@@ -698,14 +698,18 @@
     },
     {
       "id": "mana_siphon_crystal",
-      "name": "마력 흡수 수정",
-      "shortLabel": "마력 흡수 수정",
-      "icon": "🔮",
-      "description": "일반 공격 적중 시 마나 +5 회복 및 모든 스킬 쿨타임 0.45초 감소 (대신 기본 공격 피해량 25% 감소).",
+      "name": "시간의 회중시계",
+      "shortLabel": "시간 회중시계",
+      "icon": "⏱️",
+      "description": "영웅 이동 속도 +20%, 스킬 쿨타임 10% 감소, 모든 타워의 공격 속도 +12% 상승.",
       "shopCost": 440,
       "color": "#facc15",
       "family": "utility",
-      "bonuses": {},
+      "bonuses": {
+        "moveSpeedPct": 0.2,
+        "skillCooldownReductionPct": 0.1,
+        "towerAttackSpeedPct": 0.12
+      },
       "rank": 3
     },
     {
@@ -727,7 +731,7 @@
       "name": "크로노스의 영원시계",
       "shortLabel": "크로노스 시계",
       "icon": "⏳",
-      "description": "[융합] 주변 처치 골드 +18%(반경 250), EXP +100%, 스킬 쿨타임 20% 감소, 모든 타워 공격력 +15%, 평타 시 마나 +5·쿨감 0.45초(패널티 없음).",
+      "description": "[융합] 주변 처치 골드 +18%(반경 250), EXP +100%, 영웅 이동 속도 +25%, 스킬 쿨타임 22% 감소, 모든 타워 공격력 +15%·공격 속도 +15%.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "utility",
@@ -735,8 +739,10 @@
         "auraGoldBonus": 0.18,
         "auraGoldRadius": 250,
         "xpGainPct": 1,
-        "skillCooldownReductionPct": 0.2,
-        "towerDamagePct": 0.15
+        "moveSpeedPct": 0.25,
+        "skillCooldownReductionPct": 0.22,
+        "towerDamagePct": 0.15,
+        "towerAttackSpeedPct": 0.15
       },
       "isMythic": true
     },

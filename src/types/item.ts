@@ -91,6 +91,7 @@ export interface ConsumableConfig {
 export interface EquipmentStatBonuses {
   damagePct?: number;
   towerDamagePct?: number;
+  towerAttackSpeedPct?: number;
   attackSpeedPct?: number;
   attackRangePct?: number;
   maxHpPct?: number;

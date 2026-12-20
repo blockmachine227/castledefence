@@ -393,7 +393,6 @@ export class GameEngine {
     fusion_crimson_heart: ['parasitic_carapace', 'soul_reaper_relic', 'rewind_ring'],
     fusion_primordial_core: ['inferno_cloak', 'thunder_armor', 'earthshaker_gauntlet', 'vital_bloom_heart'],
     fusion_tempest_halo: ['wanderer_compass', 'eagle_eye_sight', 'refraction_prism'],
-    fusion_chronos_crown: ['mana_siphon_crystal'],
     fusion_sovereign_relic: ['repulsion_gauntlet', 'adaptive_carapace', 'tyrant_crown', 'void_mirror_plate'],
   };
 
@@ -593,7 +592,7 @@ export class GameEngine {
       critChance: clamp(critChanceBonus, 0, 0.8),
       hpRegenPerSec: Math.round(totalBaseRegen + equipRegen) * terrakWallRegenMult,
       passiveCombatRegenPerSec: fixedEquipRegen * terrakWallRegenMult,
-      skillCooldownMult: Math.max(0.25, (1 - skillCdr) * (1 - levelCdr)),
+      skillCooldownMult: Math.max(0.35, (1 - skillCdr) * (1 - levelCdr)),
       skillDamageMult: totalSkillDmgMult,
       skillRadiusMult,
       skillDurationMult,
@@ -626,6 +625,17 @@ export class GameEngine {
       const b = EQUIPMENT_MAP[eqId]?.bonuses;
       if (!b?.towerDamagePct) continue;
       bonus += b.towerDamagePct * this.getEquipmentLevelMultiplier(eqId);
+    }
+    return 1 + bonus;
+  }
+
+  private getEquippedTowerAttackSpeedMult(): number {
+    let bonus = 0;
+    for (const eqId of this.state.inventory.equipmentSlots) {
+      if (!eqId) continue;
+      const b = EQUIPMENT_MAP[eqId]?.bonuses;
+      if (!b?.towerAttackSpeedPct) continue;
+      bonus += b.towerAttackSpeedPct * this.getEquipmentLevelMultiplier(eqId);
     }
     return 1 + bonus;
   }
@@ -6963,9 +6973,6 @@ export class GameEngine {
             ? 1 + (cfg.passive.values.damageBonus ?? 0.45)
             : 1.0;
         const isHeroCrit = computed.critChance > 0 && Math.random() < computed.critChance;
-        // 🔮 Mana Siphon Crystal: -25% basic attack damage in exchange for -0.4s skill CD per hit
-        const hasChronos = this.state.inventory.equipmentSlots.includes('fusion_chronos_crown');
-        const manaSiphonPenalty = !hasChronos && this.hasEquipped('mana_siphon_crystal') ? 0.75 : 1.0;
 
         const rawDmg = Math.max(
           1,
@@ -6973,7 +6980,6 @@ export class GameEngine {
             computed.damage *
               ignisBoost *
               scalePassiveDmgBoost *
-              manaSiphonPenalty *
               (isHeroCrit ? 2.0 : 1.0),
           ),
         );
@@ -7017,16 +7023,6 @@ export class GameEngine {
               this.spawnParticles(target.position, 14, '#7dd3fc', 55, 165, 2.2, 4.6, 0.36, -20);
               this.emitSound('magic');
             }
-          }
-
-          // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.4s and restore +4 MP on melee basic hit
-          if (this.hasEquipped('mana_siphon_crystal')) {
-            const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
-            const cdDrop = 0.45 * sMult;
-            for (let si = 0; si < 3; si++) {
-              hero.skillCooldowns[si] = Math.max(0, hero.skillCooldowns[si] - cdDrop);
-            }
-            hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(5 * sMult));
           }
 
           // 🧲 Repulsion Gauntlet: melee attacks push target backward; hitting another enemy or wall deals collision damage + 0.5s stun!
@@ -8152,7 +8148,10 @@ export class GameEngine {
       this.state.modifiers.goldenHornTimer > 0
         ? 1 + (CONSUMABLE_MAP.golden_horn?.values.attackSpeedBonus ?? 0.5)
         : 1.0;
-    const speedMult = this.state.modifiers.towerAttackSpeedMult * hornSpeedBonus;
+    const speedMult =
+      this.state.modifiers.towerAttackSpeedMult *
+      hornSpeedBonus *
+      this.getEquippedTowerAttackSpeedMult();
 
     for (const tower of this.state.towers) {
       if (tower.stunTimer > 0) {
@@ -10614,27 +10613,6 @@ export class GameEngine {
       });
       if (target.hp > 0 && p.slowOnHitRatio && p.slowOnHitDuration) {
         this.applyStatusEffect(target, 'slow', p.slowOnHitDuration, p.slowOnHitRatio);
-      }
-
-      // 🔮 Mana Siphon Crystal: reduce all hero skill cooldowns by 0.45s and restore +5 MP on ranged basic hit
-      if (
-        p.isHeroBasicAttack &&
-        p.sourceId === 'hero' &&
-        this.state.hero &&
-        this.hasEquipped('mana_siphon_crystal')
-      ) {
-        const sMult = this.getEquipmentLevelMultiplier('mana_siphon_crystal');
-        const cdDrop = 0.45 * sMult;
-        for (let si = 0; si < 3; si++) {
-          this.state.hero.skillCooldowns[si] = Math.max(
-            0,
-            this.state.hero.skillCooldowns[si] - cdDrop,
-          );
-        }
-        this.state.hero.mp = Math.min(
-          this.state.hero.maxMp,
-          this.state.hero.mp + Math.round(5 * sMult),
-        );
       }
 
       if (p.isHeroBasicAttack && p.sourceId === 'hero' && this.state.hero) {
