@@ -4054,20 +4054,14 @@ export class GameEngine {
         let affected = 0;
         this.spawnVisualEffect({
           kind: 'leaf_storm',
-          position: { x: hero.position.x - 180, y: hero.position.y },
-          endPosition: { x: hero.position.x + 220, y: hero.position.y - 35 },
+          position: { x: hero.position.x, y: hero.position.y - 26 },
+          endPosition: { ...hero.position },
           radius: stormRadius,
-          color: '#22c55e',
-          duration: 1.35,
+          color: '#a855f7',
+          duration: 1.45,
         });
-        this.spawnVisualEffect({
-          kind: 'ring',
-          position: { ...hero.position },
-          radius: stormRadius,
-          color: '#4ade80',
-          duration: 0.75,
-        });
-        this.spawnParticles(hero.position, 44, '#4ade80', 95, 290, 2.8, 6.0, 0.75, -45);
+        this.spawnParticles(hero.position, 28, '#34d399', 95, 270, 2.4, 5.2, 0.72, -45);
+        this.spawnParticles(hero.position, 18, '#c084fc', 85, 240, 2.2, 4.8, 0.68, -40);
         for (const enemy of [...this.state.enemies]) {
           if (enemy.hp <= 0) continue;
           if (dist(hero.position, enemy.position) <= stormRadius + enemy.radius) {
@@ -4096,14 +4090,14 @@ export class GameEngine {
                 enemy.distanceTraveled,
               );
             }
-            this.spawnParticles(enemy.position, 12, '#86efac', 75, 210, 2.2, 4.6, 0.5, -20);
+            this.spawnParticles(enemy.position, 10, '#5eead4', 70, 195, 2.0, 4.2, 0.46, -20);
             affected++;
           }
         }
         this.spawnFloatingText(
           `🍃 Lv.100 잎날 태풍! 적 ${affected}명 (보스 포함) 체력 70% 감소 · 400 넉백!`,
           hero.position,
-          '#4ade80',
+          '#c084fc',
           { fontSize: 17, scalePop: true },
         );
         this.triggerScreenShake(11, 0.35, 0.02, hero.position);
@@ -4141,19 +4135,19 @@ export class GameEngine {
           position: { x: hero.position.x, y: hero.position.y - 26 },
           endPosition: { ...targetPos },
           radius,
-          color: '#22c55e',
+          color: '#a855f7',
           duration: 1.15,
         });
-        this.spawnParticles(targetPos, 18, '#4ade80', 60, 175, 2.2, 4.4, 0.58, -35);
-      this.spawnParticles(targetPos, 10, '#bef264', 45, 140, 1.8, 3.6, 0.48, -50);
-      this.spawnFloatingText(`🍃 잎날 폭풍! (${hits}명 베어넘김)`, targetPos, '#86efac', {
-        fontSize: 16,
-        scalePop: true,
-      });
-      if (hits > 0) this.triggerHitStop(0.045);
-      this.triggerScreenShake(7, 0.22, 0.015, targetPos);
-      this.emitSound('slash');
-      executed = true;
+        this.spawnParticles(targetPos, 14, '#34d399', 55, 165, 2.0, 4.0, 0.54, -35);
+        this.spawnParticles(targetPos, 10, '#c084fc', 45, 140, 1.8, 3.6, 0.48, -45);
+        this.spawnFloatingText(`🍃 잎날 폭풍! (${hits}명 베어넘김)`, targetPos, '#a7f3d0', {
+          fontSize: 16,
+          scalePop: true,
+        });
+        if (hits > 0) this.triggerHitStop(0.045);
+        this.triggerScreenShake(7, 0.22, 0.015, targetPos);
+        this.emitSound('slash');
+        executed = true;
       }
     } else if (skill.id === 'bramble_wall') {
       if (!worldPos) return false;
@@ -4214,16 +4208,10 @@ export class GameEngine {
         sourceId: 'hero',
       });
 
-      this.spawnVisualEffect({
-        kind: 'vines',
-        position: targetPos,
-        radius: halfLen,
-        color: '#16a34a',
-        duration: 0.55,
-      });
-      this.spawnParticles(targetPos, 24, '#4ade80', 55, 165, 2.6, 5.2, 0.52, -45);
-      this.spawnParticles(targetPos, 14, '#78350f', 40, 130, 2.2, 4.4, 0.45, -35);
-      this.spawnFloatingText(`🌿 가시나무 장벽! (${hits}명 속박)`, targetPos, '#86efac', {
+      this.spawnParticles(targetPos, 18, '#34d399', 50, 150, 2.2, 4.6, 0.48, -40);
+      this.spawnParticles(targetPos, 12, '#a855f7', 40, 130, 2.0, 4.2, 0.45, -35);
+      this.spawnParticles(targetPos, 10, '#57534e', 35, 115, 2.0, 4.0, 0.42, -30);
+      this.spawnFloatingText(`🌿 가시나무 장벽! (${hits}명 속박)`, targetPos, '#a7f3d0', {
         fontSize: 16,
         scalePop: true,
       });
@@ -4324,16 +4312,9 @@ export class GameEngine {
         executeThreshold,
       });
 
-      this.spawnVisualEffect({
-        kind: 'summon_burst',
-        position: targetPos,
-        radius,
-        color: '#22c55e',
-        duration: 0.7,
-      });
-      this.spawnParticles(targetPos, 26, '#4ade80', 60, 180, 2.8, 5.8, 0.6, -45);
-      this.spawnParticles(targetPos, 16, '#e879f9', 50, 150, 2.4, 5.0, 0.55, -35);
-      this.spawnFloatingText('🌺 식인 꽃 개화! (유인 중...)', targetPos, '#f0abfc', {
+      this.spawnParticles(targetPos, 20, '#34d399', 55, 165, 2.4, 5.0, 0.56, -40);
+      this.spawnParticles(targetPos, 18, '#a855f7', 50, 150, 2.2, 4.6, 0.55, -35);
+      this.spawnFloatingText('🌺 식인 꽃 개화! (유인 중...)', targetPos, '#e9d5ff', {
         fontSize: 17,
         scalePop: true,
       });

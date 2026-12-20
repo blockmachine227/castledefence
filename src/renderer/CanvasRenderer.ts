@@ -1264,7 +1264,7 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
-        // Intricate 2.5D Living Ancient Briar Barricade (Staggered Eruption, Braided Trunks, Curved Thorns & Shaded Leaves!)
+        // 2.5D Arcane Ironwood Briar Barricade (Ignis Slate-Violet Magic + Naturalistic Dark-Forest Thorns)
         const sx = zone.wallStart.x;
         const sy = zone.wallStart.y;
         const ex = zone.wallEnd.x;
@@ -1276,7 +1276,7 @@ export class CanvasRenderer {
         const halfT = zone.wallHalfThickness ?? 18;
         const elapsed = Math.max(0, zone.duration - zone.remaining);
         const tNow = state.elapsedTime;
-        const wither = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const wither = zone.remaining < 0.55 ? Math.max(0, zone.remaining / 0.55) : 1;
 
         const easeOutBack = (v: number): number => {
           const c = Math.max(0, Math.min(1, v));
@@ -1289,27 +1289,31 @@ export class CanvasRenderer {
         ctx.rotate(ang);
         ctx.globalAlpha = Math.min(1, wither * 1.15);
 
-        const wallGrow = Math.min(1, elapsed / 0.35);
+        const wallGrow = Math.min(1, elapsed / 0.34);
 
-        // 1. Cracked Earth Root-Fissure Trench & Glowing Emerald Nature Mana Seam
-        ctx.fillStyle = 'rgba(14, 18, 10, 0.56)';
+        // 1. Terrain-blended Earth Trench & Ignis Arcane Violet-Cyan Mana Seam
+        ctx.fillStyle = 'rgba(12, 14, 18, 0.52)';
         ctx.beginPath();
-        ctx.ellipse(0, 2, len * 0.54 * wallGrow, halfT * 1.05, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 3, len * 0.53 * wallGrow, halfT * 0.92, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const fissurePulse = 0.5 + Math.sin(tNow * 5.2) * 0.25;
-        ctx.strokeStyle = `rgba(74, 222, 128, ${fissurePulse * 0.55})`;
-        ctx.lineWidth = 3.2;
+        const seamPulse = (0.45 + Math.sin(tNow * 4.5) * 0.2) * ratio;
+        ctx.strokeStyle = `rgba(168, 85, 247, ${seamPulse * 0.6})`;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-len * 0.48 * wallGrow, 0);
+        ctx.moveTo(-len * 0.47 * wallGrow, 0);
         for (let s = 1; s <= 10; s++) {
-          const fx = -len * 0.48 * wallGrow + (s / 10) * len * 0.96 * wallGrow;
-          const fy = Math.sin(s * 2.3) * 4.5;
+          const fx = -len * 0.47 * wallGrow + (s / 10) * len * 0.94 * wallGrow;
+          const fy = Math.sin(s * 2.3 + tNow * 1.5) * 3.5;
           ctx.lineTo(fx, fy);
         }
         ctx.stroke();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${seamPulse * 0.48})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
 
-        // 2. Three Intertwined Braided Briar Boughs (Sinusoidal 3D Woven Woody Vines)
+        // 2. Three Braided Ancient Ironwood & Slate-Bark Briar Trunks
         const drawBraidedVine = (
           phase: number,
           amp: number,
@@ -1324,7 +1328,7 @@ export class CanvasRenderer {
             for (let i = 0; i <= segs; i++) {
               const frac = i / segs;
               const x = (-0.49 + frac * 0.98) * len * wallGrow;
-              const breathe = Math.sin(tNow * 3.8 + frac * 7 + phase) * 1.6;
+              const breathe = Math.sin(tNow * 3.4 + frac * 7 + phase) * 1.4;
               const y = Math.sin(frac * Math.PI * 3.5 + phase) * amp + breathe;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
@@ -1334,7 +1338,7 @@ export class CanvasRenderer {
           ctx.lineJoin = 'round';
           drawPath();
           ctx.strokeStyle = outerCol;
-          ctx.lineWidth = thick + 3.6;
+          ctx.lineWidth = thick + 3.2;
           ctx.stroke();
 
           drawPath();
@@ -1344,29 +1348,29 @@ export class CanvasRenderer {
 
           drawPath();
           ctx.strokeStyle = highlightCol;
-          ctx.lineWidth = Math.max(1.4, thick * 0.32);
+          ctx.lineWidth = Math.max(1.3, thick * 0.3);
           ctx.stroke();
         };
 
-        drawBraidedVine(0.0, halfT * 0.34, halfT * 0.52, '#140f0a', '#4a2c15', '#7c4d27');
-        drawBraidedVine(2.1, halfT * 0.38, halfT * 0.44, '#0c160c', '#2e4a1f', '#4d7c30');
-        drawBraidedVine(4.2, halfT * 0.26, halfT * 0.38, '#140f0a', '#5c381a', '#926032');
+        drawBraidedVine(0.0, halfT * 0.32, halfT * 0.5, '#120f0d', '#3b281c', '#64748b');
+        drawBraidedVine(2.1, halfT * 0.36, halfT * 0.42, '#0a1512', '#134e4a', '#2dd4bf');
+        drawBraidedVine(4.2, halfT * 0.24, halfT * 0.36, '#120f0d', '#443022', '#785a40');
 
-        // Rangers Treehouse carved amber-gold trunk runes pulsing along the oak boughs
-        const rangersRunes = ['ᛟ', 'ᚱ', 'ᛉ', 'ᛏ', 'ᚦ'];
+        // Ignis Arcane Rune Sigils pulsing softly along the ironwood ridge
+        const arcaneRunes = ['ᛟ', '◈', 'ᛉ', '✦', 'ᛟ'];
         ctx.save();
-        ctx.font = 'bold 12px Georgia, serif';
+        ctx.font = 'bold 11px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let ri = 0; ri < 5; ri++) {
           const rx = (-0.36 + ri * 0.18) * len * wallGrow;
-          const ry = Math.sin(ri * 1.9 + tNow * 2.5) * 3.5;
-          const rGlow = 0.55 + Math.sin(tNow * 5 + ri * 1.3) * 0.35;
-          ctx.fillStyle = `rgba(253, 224, 71, ${rGlow})`;
-          ctx.strokeStyle = 'rgba(20, 17, 15, 0.85)';
-          ctx.lineWidth = 2.2;
-          ctx.strokeText(rangersRunes[ri], rx, ry);
-          ctx.fillText(rangersRunes[ri], rx, ry);
+          const ry = Math.sin(ri * 1.9 + tNow * 2.2) * 3.0;
+          const rGlow = (0.45 + Math.sin(tNow * 4.5 + ri * 1.3) * 0.3) * ratio;
+          ctx.fillStyle = ri % 2 === 0 ? `rgba(192, 132, 252, ${rGlow})` : `rgba(125, 211, 252, ${rGlow})`;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.lineWidth = 2.0;
+          ctx.strokeText(arcaneRunes[ri], rx, ry);
+          ctx.fillText(arcaneRunes[ri], rx, ry);
         }
         ctx.restore();
 
@@ -1374,65 +1378,65 @@ export class CanvasRenderer {
         for (const endDir of [-1, 1]) {
           const tipX = endDir * len * 0.48 * wallGrow;
           for (const side of [-1, 1]) {
-            const whip = Math.sin(tNow * 5.2 + endDir + side * 1.5) * 4.5;
-            ctx.strokeStyle = '#14532d';
-            ctx.lineWidth = 3.2;
+            const whip = Math.sin(tNow * 4.8 + endDir + side * 1.5) * 4.0;
+            ctx.strokeStyle = '#0f2922';
+            ctx.lineWidth = 3.0;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(tipX, side * 3);
             ctx.quadraticCurveTo(
-              tipX + endDir * 12,
-              side * (11 + whip * 0.4),
-              tipX + endDir * 19,
-              side * (6 + whip),
+              tipX + endDir * 11,
+              side * (10 + whip * 0.4),
+              tipX + endDir * 18,
+              side * (5 + whip),
             );
             ctx.stroke();
-            ctx.strokeStyle = '#4ade80';
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 1.25;
             ctx.stroke();
           }
         }
 
-        // 4. Sculpted Curved Briar Spikes + Shaded Botanical Leaves + Crimson Wild Buds (Staggered Center-Out Eruption!)
+        // 4. 2.5D Sculpted Briar Stakes, Dark-Emerald Shaded Leaves & Arcane Nightshade Buds
         const nodes = 13;
         for (let i = 0; i <= nodes; i++) {
           const frac = i / nodes;
           const x = (-0.47 + frac * 0.94) * len;
-          const centerDist = Math.abs(frac - 0.5) * 2; // 0 at center, 1 at ends
+          const centerDist = Math.abs(frac - 0.5) * 2;
           const nodeGrow = easeOutBack((elapsed - centerDist * 0.16) / 0.28) * wither;
           if (nodeGrow <= 0.04) continue;
 
-          const sway = Math.sin(tNow * 4.6 + i * 1.15) * 2.2;
+          const sway = Math.sin(tNow * 4.2 + i * 1.15) * 2.0;
 
-          // Curved razor sickle-thorns jutting fiercely on both sides of the barricade
+          // Angled 2.5D briar thorns jutting outward with obsidian-slate to arcane-teal sheen
           for (const dir of [-1, 1]) {
-            const thornLen = (halfT * (1.02 + (i % 3) * 0.18)) * nodeGrow;
-            const curveLean = (i % 2 === 0 ? 1 : -1) * 5.5 + sway * 0.5;
+            const thornLen = halfT * (0.95 + (i % 3) * 0.16) * nodeGrow;
+            const curveLean = (i % 2 === 0 ? 1 : -1) * 5.0 + sway * 0.45;
             ctx.save();
-            ctx.translate(x, dir * (halfT * 0.24));
+            ctx.translate(x, dir * (halfT * 0.22));
             ctx.beginPath();
-            ctx.moveTo(-4.2 * nodeGrow, 0);
-            ctx.quadraticCurveTo(-1.5, dir * thornLen * 0.55, curveLean, dir * thornLen);
-            ctx.quadraticCurveTo(3.2, dir * thornLen * 0.48, 4.2 * nodeGrow, 0);
+            ctx.moveTo(-3.8 * nodeGrow, 0);
+            ctx.quadraticCurveTo(-1.2, dir * thornLen * 0.55, curveLean, dir * thornLen);
+            ctx.quadraticCurveTo(2.8, dir * thornLen * 0.48, 3.8 * nodeGrow, 0);
             ctx.closePath();
             const thGrad = ctx.createLinearGradient(0, 0, curveLean, dir * thornLen);
-            thGrad.addColorStop(0, '#3f230e');
-            thGrad.addColorStop(0.65, '#653a17');
-            thGrad.addColorStop(1, '#d9f99d'); // Venom-gleaming razor tip!
+            thGrad.addColorStop(0, '#1e1b18');
+            thGrad.addColorStop(0.62, '#3f2e21');
+            thGrad.addColorStop(1, i % 2 === 0 ? '#a7f3d0' : '#c084fc');
             ctx.fillStyle = thGrad;
             ctx.fill();
-            ctx.strokeStyle = '#120d08';
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.3;
             ctx.stroke();
             ctx.restore();
           }
 
-          // Botanical pointed double-shaded leaves sprouting along the ridge
+          // Muted forest-emerald & deep-teal shaded leaves blending naturally with terrain
           for (let lf = 0; lf < 2; lf++) {
-            const lfAng = (lf === 0 ? -0.75 : 0.85) + (i % 3 - 1) * 0.28 + Math.sin(tNow * 4.2 + i + lf) * 0.12;
-            const lfLen = (11 + (i % 3) * 2.4) * nodeGrow;
-            const lfWid = (4.2 + (lf % 2) * 0.8) * nodeGrow;
-            const lfY = (i % 2 === 0 ? -4 : 4) + (lf === 0 ? -3 : 3);
+            const lfAng = (lf === 0 ? -0.75 : 0.85) + ((i % 3) - 1) * 0.26 + Math.sin(tNow * 3.8 + i + lf) * 0.1;
+            const lfLen = (10 + (i % 3) * 2.2) * nodeGrow;
+            const lfWid = (3.8 + (lf % 2) * 0.7) * nodeGrow;
+            const lfY = (i % 2 === 0 ? -3.5 : 3.5) + (lf === 0 ? -2.5 : 2.5);
             ctx.save();
             ctx.translate(x, lfY);
             ctx.rotate(lfAng);
@@ -1441,26 +1445,24 @@ export class CanvasRenderer {
             ctx.quadraticCurveTo(lfLen * 0.18, -lfWid, lfLen * 0.85, 0);
             ctx.quadraticCurveTo(lfLen * 0.18, lfWid, -lfLen * 0.3, 0);
             ctx.closePath();
-            ctx.fillStyle = lf === 0 ? '#15803d' : '#16a34a';
+            ctx.fillStyle = lf === 0 ? '#064e3b' : '#0f766e';
             ctx.fill();
-            // Sunlit upper blade half
             ctx.beginPath();
             ctx.moveTo(-lfLen * 0.28, 0);
-            ctx.quadraticCurveTo(lfLen * 0.18, -lfWid * 0.88, lfLen * 0.82, 0);
+            ctx.quadraticCurveTo(lfLen * 0.18, -lfWid * 0.85, lfLen * 0.82, 0);
             ctx.closePath();
-            ctx.fillStyle = lf === 0 ? '#4ade80' : '#86efac';
+            ctx.fillStyle = lf === 0 ? '#10b981' : '#34d399';
             ctx.fill();
-            // Dark outline & leaf vein
             ctx.beginPath();
             ctx.moveTo(-lfLen * 0.3, 0);
             ctx.quadraticCurveTo(lfLen * 0.18, -lfWid, lfLen * 0.85, 0);
             ctx.quadraticCurveTo(lfLen * 0.18, lfWid, -lfLen * 0.3, 0);
             ctx.closePath();
             ctx.strokeStyle = '#052e16';
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.1;
             ctx.stroke();
-            ctx.strokeStyle = '#ecfccb';
-            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = 'rgba(167, 243, 208, 0.65)';
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(-lfLen * 0.2, 0);
             ctx.lineTo(lfLen * 0.65, 0);
@@ -1468,53 +1470,43 @@ export class CanvasRenderer {
             ctx.restore();
           }
 
-          // Wild glowing crimson-gold briar blossoms on every 3rd node
+          // Deep-violet arcane nightshade buds on every 3rd node (matches Ignis staff!)
           if (i % 3 === 1) {
-            const budR = 3.8 * nodeGrow;
-            const budY = (i % 2 === 0 ? -5 : 4) + sway * 0.25;
-            ctx.fillStyle = '#e11d48';
-            ctx.strokeStyle = '#140c10';
-            ctx.lineWidth = 1.2;
+            const budR = 3.6 * nodeGrow;
+            const budY = (i % 2 === 0 ? -4.5 : 3.5) + sway * 0.22;
+            ctx.fillStyle = '#7e22ce';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.15;
             ctx.beginPath();
             ctx.arc(x, budY, budR, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = '#fde047';
+            ctx.fillStyle = '#e9d5ff';
             ctx.beginPath();
             ctx.arc(x - 0.6, budY - 0.6, budR * 0.42, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // 5. Rising Luminous Emerald Thorn-Spores Along the Barricade
+        // 5. Rising Arcane-Teal & Violet Briar Motes Along the Barricade
         for (let sp = 0; sp < 8; sp++) {
-          const spCycle = (tNow * 1.15 + sp * 0.19) % 1;
-          const spX = (-0.44 + (sp / 7) * 0.88) * len + Math.sin(tNow * 3 + sp) * 5;
-          const spY = (sp % 2 === 0 ? -1 : 1) * halfT * 0.4 - spCycle * 22;
-          ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.85 * wither;
-          ctx.fillStyle = sp % 2 === 0 ? '#bef264' : '#86efac';
+          const spCycle = (tNow * 1.1 + sp * 0.19) % 1;
+          const spX = (-0.44 + (sp / 7) * 0.88) * len + Math.sin(tNow * 2.8 + sp) * 4.5;
+          const spY = (sp % 2 === 0 ? -1 : 1) * halfT * 0.38 - spCycle * 20;
+          ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.78 * wither;
+          ctx.fillStyle = sp % 2 === 0 ? '#c084fc' : '#5eead4';
           ctx.beginPath();
-          ctx.arc(spX, spY, 2.2, 0, Math.PI * 2);
+          ctx.arc(spX, spY, 2.0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
-
-        // 6. Sleek Remaining Duration Gauge Along Wall Base
-        ctx.fillStyle = 'rgba(10, 14, 10, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(-len * 0.36, halfT + 6, len * 0.72, 4.5, 2.5);
-        ctx.fill();
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.roundRect(-len * 0.36, halfT + 6, len * 0.72 * ratio, 4.5, 2.5);
-        ctx.fill();
 
         ctx.restore();
         continue;
       }
 
       if (zone.kind === 'carnivorous_bloom') {
-        // Giant 2.5D Animated Man-Eating Rafflesia / Flytrap (4-Stage Eruption -> Suction Maw -> Snap Chomp -> Digesting Bulb!)
+        // 2.5D Arcane-Botanical Carnivorous Bloom (Ignis Slate-Violet Magic + Deep Forest Flora)
         const elapsed = Math.max(0, zone.duration - zone.remaining);
         const snapTime = zone.bloomSnapTime ?? 1.25;
         const isSnapped = elapsed >= snapTime;
@@ -1523,7 +1515,7 @@ export class CanvasRenderer {
         const cy = zone.position.y;
         const r = zone.radius;
         const tNow = state.elapsedTime;
-        const wilt = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const wilt = zone.remaining < 0.5 ? Math.max(0, zone.remaining / 0.5) : 1;
 
         const easeOutBack = (v: number): number => {
           const c = Math.max(0, Math.min(1, v));
@@ -1533,172 +1525,173 @@ export class CanvasRenderer {
         };
         const bloomGrow = easeOutBack(elapsed / 0.34) * wilt;
 
-        // 1. Rich Ground Nectar & Digestive Miasma Aura
-        const auraGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+        // 1. 2.5D Perspective Ground Arcane Miasma & Ignis Slate-Violet Summon Sigil (0.56 Y-foreshortening!)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.56);
+
+        const auraGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, r);
         if (isSnapped) {
-          auraGrad.addColorStop(0, `rgba(217, 70, 239, ${0.46 * wilt})`);
-          auraGrad.addColorStop(0.5, `rgba(134, 25, 143, ${0.24 * wilt})`);
-          auraGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+          auraGrad.addColorStop(0, `rgba(147, 51, 234, ${0.42 * wilt})`);
+          auraGrad.addColorStop(0.52, `rgba(88, 28, 135, ${0.22 * wilt})`);
+          auraGrad.addColorStop(1, 'rgba(30, 27, 75, 0)');
         } else {
-          auraGrad.addColorStop(0, `rgba(244, 114, 182, ${0.38 * wilt})`);
-          auraGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.28 * wilt})`);
-          auraGrad.addColorStop(1, 'rgba(22, 163, 74, 0)');
+          auraGrad.addColorStop(0, `rgba(168, 85, 247, ${0.34 * wilt})`);
+          auraGrad.addColorStop(0.48, `rgba(13, 148, 136, ${0.22 * wilt})`);
+          auraGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
         }
         ctx.fillStyle = auraGrad;
         ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Rangers Treehouse Carved-Oak & Golden-Rune Ritual Ring around Bloom Perimeter
+        // Ignis Slate-Stone & Silver-Violet Arcane Summon Ring
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(tNow * 0.45);
-        ctx.strokeStyle = `rgba(120, 53, 15, ${0.72 * wilt})`;
-        ctx.lineWidth = 4.5;
+        ctx.rotate(tNow * 0.4);
+        ctx.strokeStyle = `rgba(71, 85, 105, ${0.65 * wilt})`;
+        ctx.lineWidth = 3.8;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.strokeStyle = `rgba(253, 224, 71, ${0.65 * wilt})`;
+        ctx.strokeStyle = isSnapped
+          ? `rgba(192, 132, 252, ${0.62 * wilt})`
+          : `rgba(94, 234, 212, ${0.58 * wilt})`;
         ctx.lineWidth = 1.6;
-        ctx.setLineDash([9, 8]);
+        ctx.setLineDash([10, 8]);
         ctx.stroke();
         ctx.setLineDash([]);
         for (let k = 0; k < 8; k++) {
           const ka = (k / 8) * Math.PI * 2;
-          ctx.fillStyle = k % 2 === 0 ? `rgba(34, 197, 94, ${0.88 * wilt})` : `rgba(245, 158, 11, ${0.88 * wilt})`;
-          ctx.strokeStyle = `rgba(20, 17, 15, ${0.9 * wilt})`;
-          ctx.lineWidth = 1.4;
+          ctx.fillStyle = k % 2 === 0 ? `rgba(168, 85, 247, ${0.82 * wilt})` : `rgba(56, 189, 248, ${0.82 * wilt})`;
+          ctx.strokeStyle = `rgba(15, 23, 42, ${0.85 * wilt})`;
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.ellipse(Math.cos(ka) * r * 0.92, Math.sin(ka) * r * 0.92, 6.5, 3.2, ka, 0, Math.PI * 2);
+          ctx.ellipse(Math.cos(ka) * r * 0.9, Math.sin(ka) * r * 0.9, 5.5, 2.8, ka, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
         ctx.restore();
+        ctx.restore();
 
-        // 2. Phase 1 Luring Nectar Suction Streams & Swirling Scent Pollen Pulling Prey Inward!
+        // 2. Phase 1: 2.5D Foreshortened Arcane-Nectar Suction Streams Pulling Prey Inward!
         if (!isSnapped) {
-          // 6 curved aromatic pink-emerald suction ribbons spiraling into the open maw
           for (let s = 0; s < 6; s++) {
-            const baseAng = (s / 6) * Math.PI * 2 + tNow * 1.15;
+            const baseAng = (s / 6) * Math.PI * 2 + tNow * 1.1;
             const streamPhase = (tNow * 1.35 + s * 0.17) % 1;
-            const rOuter = r * (0.98 - streamPhase * 0.35);
-            const rMid = r * (0.62 - streamPhase * 0.25);
-            const rInner = Math.max(18, r * (0.28 - streamPhase * 0.15));
-            const alpha = Math.sin(streamPhase * Math.PI) * 0.78 * wilt;
-            ctx.strokeStyle = s % 2 === 0 ? `rgba(244, 114, 182, ${alpha})` : `rgba(134, 239, 172, ${alpha})`;
-            ctx.lineWidth = 2.8;
+            const rOuter = r * (0.94 - streamPhase * 0.34);
+            const rMid = r * (0.6 - streamPhase * 0.24);
+            const rInner = Math.max(18, r * (0.26 - streamPhase * 0.14));
+            const alpha = Math.sin(streamPhase * Math.PI) * 0.72 * wilt;
+            ctx.strokeStyle = s % 2 === 0 ? `rgba(192, 132, 252, ${alpha})` : `rgba(94, 234, 212, ${alpha})`;
+            ctx.lineWidth = 2.4;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(baseAng) * rOuter, cy + Math.sin(baseAng) * rOuter);
+            ctx.moveTo(cx + Math.cos(baseAng) * rOuter, cy + Math.sin(baseAng) * rOuter * 0.56);
             ctx.quadraticCurveTo(
               cx + Math.cos(baseAng + 0.55) * rMid,
-              cy + Math.sin(baseAng + 0.55) * rMid,
+              cy + Math.sin(baseAng + 0.55) * rMid * 0.56,
               cx + Math.cos(baseAng + 1.05) * rInner,
-              cy + Math.sin(baseAng + 1.05) * rInner,
+              cy + Math.sin(baseAng + 1.05) * rInner * 0.56,
             );
             ctx.stroke();
           }
 
-          // 16 nectar motes getting vacuumed straight into the throat
           for (let p = 0; p < 16; p++) {
             const pCycle = (tNow * 1.45 + p * 0.13) % 1;
-            const pR = r * (0.96 - pCycle * 0.82);
+            const pR = r * (0.92 - pCycle * 0.78);
             const pAng = p * 2.1 + pCycle * 1.9 + tNow * 0.6;
             const px = cx + Math.cos(pAng) * pR;
-            const py = cy + Math.sin(pAng) * pR;
-            ctx.fillStyle = p % 2 === 0 ? '#fbcfe8' : '#bbf7d0';
-            ctx.globalAlpha = Math.sin(pCycle * Math.PI) * 0.92 * wilt;
+            const py = cy + Math.sin(pAng) * pR * 0.56 - (1 - pCycle) * 4;
+            ctx.fillStyle = p % 2 === 0 ? '#e9d5ff' : '#99f6e4';
+            ctx.globalAlpha = Math.sin(pCycle * Math.PI) * 0.85 * wilt;
             ctx.beginPath();
-            ctx.arc(px, py, 2.4 + (1 - pCycle) * 1.6, 0, Math.PI * 2);
+            ctx.arc(px, py, 2.2 + (1 - pCycle) * 1.4, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
 
-        // 3. 8 Writhing Grasping Ground Tendril-Vines Coiling Outward & Pulling In!
+        // 3. 8 Writhing Ironwood & Arcane-Teal Ground Tendril-Vines Coiling Outward (2.5D Foreshortened!)
         ctx.save();
         ctx.translate(cx, cy);
         for (let v = 0; v < 8; v++) {
           const vAng = (v / 8) * Math.PI * 2 + 0.18;
           const reach = isSnapped
-            ? r * (0.48 + Math.sin(tNow * 7 + v) * 0.04) * wilt
-            : r * (0.76 + Math.sin(tNow * 5 + v * 1.4) * 0.08) * Math.min(1, bloomGrow);
-          const wiggle = Math.sin(tNow * 6.5 + v * 1.9) * (isSnapped ? 8 : 15);
+            ? r * (0.46 + Math.sin(tNow * 7 + v) * 0.04) * wilt
+            : r * (0.74 + Math.sin(tNow * 5 + v * 1.4) * 0.07) * Math.min(1, bloomGrow);
+          const wiggle = Math.sin(tNow * 6.2 + v * 1.9) * (isSnapped ? 7 : 13);
           ctx.save();
+          ctx.scale(1, 0.58);
           ctx.rotate(vAng);
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(16, 0);
           ctx.bezierCurveTo(reach * 0.36, wiggle, reach * 0.68, -wiggle * 0.85, reach, wiggle * 0.45);
-          ctx.strokeStyle = '#09150a';
-          ctx.lineWidth = 6.2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 6.0;
           ctx.stroke();
-          ctx.strokeStyle = v % 2 === 0 ? '#15803d' : '#166534';
-          ctx.lineWidth = 3.6;
+          ctx.strokeStyle = v % 2 === 0 ? '#115e59' : '#064e3b';
+          ctx.lineWidth = 3.4;
           ctx.stroke();
-          ctx.strokeStyle = '#4ade80';
-          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          // Tiny glowing magenta lure-bud at tendril tip
-          ctx.fillStyle = isSnapped ? '#a855f7' : '#f472b6';
+          ctx.fillStyle = isSnapped ? '#c084fc' : '#38bdf8';
           ctx.beginPath();
-          ctx.arc(reach, wiggle * 0.45, 2.8 * wilt, 0, Math.PI * 2);
+          ctx.arc(reach, wiggle * 0.45, 2.6 * wilt, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
         // Ground shadow under giant plant body
-        ctx.fillStyle = 'rgba(10, 12, 16, 0.5)';
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.52)';
         ctx.beginPath();
-        ctx.ellipse(0, 8, 52 * bloomGrow, 32 * bloomGrow, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 8, 48 * bloomGrow, 26 * bloomGrow, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 4. 8 Sculpted Botanical Jungle Calyx Leaves Anchoring the Maw (with shaded halves & midribs!)
-        ctx.scale(bloomGrow, bloomGrow);
+        // 4. 8 Sculpted Dark-Emerald Calyx Leaves Anchoring the Maw
+        ctx.scale(bloomGrow, bloomGrow * 0.78);
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2 + 0.12;
-          const flex = Math.sin(tNow * 4.5 + i * 0.9) * 0.07;
+          const flex = Math.sin(tNow * 4.5 + i * 0.9) * 0.06;
           ctx.save();
           ctx.rotate(a + flex);
-          // Full leaf silhouette
           ctx.beginPath();
           ctx.moveTo(4, 0);
-          ctx.quadraticCurveTo(26, -18, 56, 0);
-          ctx.quadraticCurveTo(26, 18, 4, 0);
+          ctx.quadraticCurveTo(26, -17, 54, 0);
+          ctx.quadraticCurveTo(26, 17, 4, 0);
           ctx.closePath();
-          ctx.fillStyle = i % 2 === 0 ? '#14532d' : '#166534';
+          ctx.fillStyle = i % 2 === 0 ? '#064e3b' : '#0f3d33';
           ctx.fill();
-          // Upper sunlit blade half
           ctx.beginPath();
           ctx.moveTo(6, 0);
-          ctx.quadraticCurveTo(26, -16, 53, 0);
+          ctx.quadraticCurveTo(26, -15, 51, 0);
           ctx.closePath();
-          ctx.fillStyle = i % 2 === 0 ? '#22c55e' : '#16a34a';
+          ctx.fillStyle = i % 2 === 0 ? '#0f766e' : '#059669';
           ctx.fill();
-          // Dark outline & crisp midrib vein
           ctx.beginPath();
           ctx.moveTo(4, 0);
-          ctx.quadraticCurveTo(26, -18, 56, 0);
-          ctx.quadraticCurveTo(26, 18, 4, 0);
+          ctx.quadraticCurveTo(26, -17, 54, 0);
+          ctx.quadraticCurveTo(26, 17, 4, 0);
           ctx.closePath();
-          ctx.strokeStyle = '#08140a';
-          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = '#090d14';
+          ctx.lineWidth = 2.0;
           ctx.stroke();
-          ctx.strokeStyle = '#bbf7d0';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = 'rgba(167, 243, 208, 0.68)';
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(10, 0);
-          ctx.lineTo(46, 0);
+          ctx.lineTo(44, 0);
           ctx.stroke();
           ctx.restore();
         }
 
         if (!isSnapped) {
-          // PHASE 1: WIDE-OPEN LURING RAFFLESIA MAW (6 Velvet Crimson-Magenta Petals + Rim Fangs + Bubbling Acid Throat!)
+          // PHASE 1: WIDE-OPEN ARCANE-AMETHYST CARNIVOROUS MAW (Deep Plum-Violet Petals + Ivory Fangs + Mana Throat)
           const timeToSnap = snapTime - elapsed;
-          const preSnapJitter = timeToSnap < 0.28 ? Math.sin(tNow * 65) * (1 - timeToSnap / 0.28) * 3.2 : 0;
-          const openPulse = 1 + Math.sin(tNow * 8) * 0.055 + (timeToSnap < 0.28 ? 0.08 : 0);
+          const preSnapJitter = timeToSnap < 0.28 ? Math.sin(tNow * 65) * (1 - timeToSnap / 0.28) * 3.0 : 0;
+          const openPulse = 1 + Math.sin(tNow * 8) * 0.05 + (timeToSnap < 0.28 ? 0.08 : 0);
 
           ctx.save();
           ctx.translate(preSnapJitter, 0);
@@ -1708,52 +1701,49 @@ export class CanvasRenderer {
             ctx.rotate(a);
             ctx.scale(openPulse, openPulse);
 
-            const pGrad = ctx.createLinearGradient(8, 0, 50, 0);
-            pGrad.addColorStop(0, '#500724');
-            pGrad.addColorStop(0.45, '#be185d');
-            pGrad.addColorStop(0.85, '#db2777');
-            pGrad.addColorStop(1, '#f472b6');
+            const pGrad = ctx.createLinearGradient(8, 0, 48, 0);
+            pGrad.addColorStop(0, '#2e1065');
+            pGrad.addColorStop(0.45, '#6b21a8');
+            pGrad.addColorStop(0.85, '#9333ea');
+            pGrad.addColorStop(1, '#c084fc');
 
             ctx.fillStyle = pGrad;
-            ctx.strokeStyle = '#180612';
-            ctx.lineWidth = 2.3;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(8, 0);
-            ctx.bezierCurveTo(20, -22, 40, -20, 49, 0);
-            ctx.bezierCurveTo(40, 20, 20, 22, 8, 0);
+            ctx.bezierCurveTo(20, -21, 39, -19, 48, 0);
+            ctx.bezierCurveTo(39, 19, 20, 21, 8, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Delicate dark crimson petal veins
-            ctx.strokeStyle = 'rgba(80, 7, 36, 0.5)';
+            ctx.strokeStyle = 'rgba(46, 16, 101, 0.55)';
             ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.moveTo(12, 0);
-            ctx.lineTo(42, 0);
+            ctx.lineTo(41, 0);
             ctx.moveTo(20, 0);
             ctx.quadraticCurveTo(28, -8, 36, -9);
             ctx.moveTo(20, 0);
             ctx.quadraticCurveTo(28, 8, 36, 9);
             ctx.stroke();
 
-            // Glossy spotted pink-white lure nectar warts
-            ctx.fillStyle = '#fbcfe8';
+            ctx.fillStyle = '#e9d5ff';
             ctx.beginPath();
-            ctx.ellipse(26, -6, 3.6, 2.3, -0.3, 0, Math.PI * 2);
-            ctx.ellipse(34, 5, 2.8, 1.9, 0.2, 0, Math.PI * 2);
-            ctx.ellipse(21, 7, 2.1, 1.6, 0, 0, Math.PI * 2);
+            ctx.ellipse(26, -6, 3.4, 2.1, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(34, 5, 2.6, 1.8, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(21, 7, 2.0, 1.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Curved bone-white serrated fangs lining both edges of each petal!
-            ctx.fillStyle = '#fefce8';
-            ctx.strokeStyle = '#1c1015';
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 1.0;
             for (const dir of [-1, 1]) {
               ctx.beginPath();
-              ctx.moveTo(35, dir * 11);
-              ctx.quadraticCurveTo(42, dir * 16, 45, dir * 12);
-              ctx.lineTo(41, dir * 7);
+              ctx.moveTo(35, dir * 10.5);
+              ctx.quadraticCurveTo(41, dir * 15, 44, dir * 11.5);
+              ctx.lineTo(40, dir * 6.5);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
@@ -1761,155 +1751,145 @@ export class CanvasRenderer {
             ctx.restore();
           }
 
-          // Deep Acid-Emerald Throat with Bubbling Digestive Broth & Flickering Stamen Tongue!
-          const throatG = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
-          throatG.addColorStop(0, '#bef264');
-          throatG.addColorStop(0.38, '#22c55e');
-          throatG.addColorStop(0.75, '#14532d');
-          throatG.addColorStop(1, '#052e16');
+          // Deep Arcane-Teal Throat with Luminous Mana Broth
+          const throatG = ctx.createRadialGradient(0, 0, 2, 0, 0, 21);
+          throatG.addColorStop(0, '#99f6e4');
+          throatG.addColorStop(0.38, '#14b8a6');
+          throatG.addColorStop(0.75, '#0f3d33');
+          throatG.addColorStop(1, '#091518');
           ctx.fillStyle = throatG;
-          ctx.strokeStyle = '#180612';
-          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.arc(0, 0, 21, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Inner ring of tiny white throat teeth pointing inward
-          ctx.fillStyle = '#fefce8';
+          ctx.fillStyle = '#f8fafc';
           for (let th = 0; th < 10; th++) {
             const ta = (th / 10) * Math.PI * 2 + tNow * 0.6;
             ctx.save();
             ctx.rotate(ta);
             ctx.beginPath();
-            ctx.moveTo(20, -2.2);
-            ctx.lineTo(13, 0);
-            ctx.lineTo(20, 2.2);
+            ctx.moveTo(19, -2.1);
+            ctx.lineTo(12.5, 0);
+            ctx.lineTo(19, 2.1);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
           }
 
-          // Popping acid bubbles inside throat
           for (let b = 0; b < 4; b++) {
             const bPhase = (tNow * 2.4 + b * 0.27) % 1;
             const ba = b * 1.7 + tNow;
             const br = 4 + b * 2.2;
-            ctx.fillStyle = `rgba(217, 249, 157, ${(1 - bPhase) * 0.92})`;
+            ctx.fillStyle = `rgba(153, 246, 228, ${(1 - bPhase) * 0.88})`;
             ctx.beginPath();
-            ctx.arc(Math.cos(ba) * br, Math.sin(ba) * br, 2.0 + bPhase * 3.6, 0, Math.PI * 2);
+            ctx.arc(Math.cos(ba) * br, Math.sin(ba) * br, 2.0 + bPhase * 3.4, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
         } else {
-          // PHASE 2: VIOLENT SNAP-SHUT & CHOMPING 3D RIBBED PITCHER BULB!
+          // PHASE 2: VIOLENT SNAP-SHUT & CHOMPING 3D AMETHYST-SLATE PITCHER BULB!
           const snapImpact = postSnap < 0.22 ? Math.sin((postSnap / 0.22) * Math.PI) : 0;
           const chew = Math.sin(tNow * 14);
-          const sxScale = 1 + chew * 0.085 + snapImpact * 0.24;
-          const syScale = 1 - chew * 0.075 - snapImpact * 0.16;
+          const sxScale = 1 + chew * 0.08 + snapImpact * 0.22;
+          const syScale = 1 - chew * 0.07 - snapImpact * 0.14;
 
-          // Brief radial snap-burst nectar flash right when jaws slam shut!
+          // 2.5D Elliptical Snap-Burst Shockwave
           if (postSnap < 0.32) {
-            const spAlpha = (1 - postSnap / 0.32) * 0.85;
-            ctx.strokeStyle = `rgba(240, 171, 252, ${spAlpha})`;
-            ctx.lineWidth = 4.5 * (1 - postSnap / 0.32);
+            const spAlpha = (1 - postSnap / 0.32) * 0.82;
+            ctx.strokeStyle = `rgba(192, 132, 252, ${spAlpha})`;
+            ctx.lineWidth = 4.2 * (1 - postSnap / 0.32);
             ctx.beginPath();
-            ctx.arc(0, 0, 36 + postSnap * 145, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 36 + postSnap * 145, (36 + postSnap * 145) * 0.72, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
 
           ctx.save();
           ctx.scale(sxScale, syScale);
 
-          // Main 3D sculpted crimson-plum chomping bulb
           const bulbG = ctx.createRadialGradient(-12, -12, 4, 0, 0, 42);
-          bulbG.addColorStop(0, '#f472b6');
-          bulbG.addColorStop(0.32, '#be185d');
-          bulbG.addColorStop(0.72, '#701a75');
-          bulbG.addColorStop(1, '#2e0642');
+          bulbG.addColorStop(0, '#c084fc');
+          bulbG.addColorStop(0.32, '#7e22ce');
+          bulbG.addColorStop(0.72, '#4c1d95');
+          bulbG.addColorStop(1, '#1e1b4b');
           ctx.fillStyle = bulbG;
-          ctx.strokeStyle = '#14051a';
-          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3.0;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 40, 36, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 39, 35, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Vertical organic petal rib seams curving over the 3D pod
-          ctx.strokeStyle = 'rgba(46, 6, 66, 0.65)';
+          ctx.strokeStyle = 'rgba(30, 27, 75, 0.65)';
           ctx.lineWidth = 2.0;
           for (const rx of [-22, -10, 10, 22]) {
             ctx.beginPath();
-            ctx.moveTo(rx * 0.65, -34);
-            ctx.quadraticCurveTo(rx * 1.25, 0, rx * 0.65, 34);
+            ctx.moveTo(rx * 0.65, -33);
+            ctx.quadraticCurveTo(rx * 1.25, 0, rx * 0.65, 33);
             ctx.stroke();
           }
 
-          // Glossy specular sheen & fuchsia nectar spots on closed petals
-          ctx.fillStyle = 'rgba(253, 242, 248, 0.28)';
+          ctx.fillStyle = 'rgba(233, 213, 255, 0.24)';
           ctx.beginPath();
           ctx.ellipse(-13, -15, 13, 6.5, -0.45, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#f9a8d4';
+          ctx.fillStyle = '#ddd6fe';
           ctx.beginPath();
-          ctx.arc(-18, -14, 3.6, 0, Math.PI * 2);
-          ctx.arc(17, -15, 3.0, 0, Math.PI * 2);
-          ctx.arc(14, 16, 3.4, 0, Math.PI * 2);
-          ctx.arc(-16, 15, 2.8, 0, Math.PI * 2);
+          ctx.arc(-18, -14, 3.4, 0, Math.PI * 2);
+          ctx.arc(17, -15, 2.8, 0, Math.PI * 2);
+          ctx.arc(14, 16, 3.2, 0, Math.PI * 2);
+          ctx.arc(-16, 15, 2.6, 0, Math.PI * 2);
           ctx.fill();
 
-          // Menacing curved jaw seam with 14 interlocking bone-white curved fangs grinding!
           const jawSpread = Math.max(0, chew * 2.4);
-          ctx.strokeStyle = '#14051a';
-          ctx.lineWidth = 4.2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 4.0;
           ctx.beginPath();
-          ctx.moveTo(-34, -2);
-          ctx.quadraticCurveTo(0, 6, 34, -2);
+          ctx.moveTo(-33, -2);
+          ctx.quadraticCurveTo(0, 6, 33, -2);
           ctx.stroke();
 
-          // Glowing acid-green drool peeking between clenched jaws
-          ctx.strokeStyle = '#4ade80';
+          ctx.strokeStyle = '#2dd4bf';
           ctx.lineWidth = 1.8 + jawSpread * 0.4;
           ctx.beginPath();
-          ctx.moveTo(-28, -1);
-          ctx.quadraticCurveTo(0, 5, 28, -1);
+          ctx.moveTo(-27, -1);
+          ctx.quadraticCurveTo(0, 5, 27, -1);
           ctx.stroke();
 
-          ctx.fillStyle = '#fefce8';
-          ctx.strokeStyle = '#14051a';
-          ctx.lineWidth = 1.2;
-          for (let j = -26; j <= 26; j += 8.5) {
-            const curveY = (1 - (j / 34) * (j / 34)) * 3.5;
-            // Upper fang pointing down
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.15;
+          for (let j = -25; j <= 25; j += 8.5) {
+            const curveY = (1 - (j / 33) * (j / 33)) * 3.5;
             ctx.beginPath();
-            ctx.moveTo(j - 3.6, curveY - 2 - jawSpread);
-            ctx.lineTo(j, curveY + 9.5 - jawSpread * 0.3);
-            ctx.lineTo(j + 3.6, curveY - 2 - jawSpread);
+            ctx.moveTo(j - 3.5, curveY - 2 - jawSpread);
+            ctx.lineTo(j, curveY + 9.2 - jawSpread * 0.3);
+            ctx.lineTo(j + 3.5, curveY - 2 - jawSpread);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            // Lower fang interlocking upward
             ctx.beginPath();
             ctx.moveTo(j + 0.6, curveY + 2 + jawSpread);
-            ctx.lineTo(j + 4.2, curveY - 9 + jawSpread * 0.3);
-            ctx.lineTo(j + 7.8, curveY + 2 + jawSpread);
+            ctx.lineTo(j + 4.1, curveY - 8.8 + jawSpread * 0.3);
+            ctx.lineTo(j + 7.6, curveY + 2 + jawSpread);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
           }
           ctx.restore();
 
-          // Rising bubbling digestive acid droplets & violet-emerald toxic spores
           for (let sp = 0; sp < 10; sp++) {
             const spCycle = (tNow * 1.45 + sp * 0.17) % 1;
             const spAng = sp * 1.9 + tNow * 1.2;
             const spR = 14 + (sp % 4) * 11;
             const sx = Math.cos(spAng) * spR;
             const sy = Math.sin(spAng) * spR * 0.55 - spCycle * 44;
-            ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.9 * wilt;
-            ctx.fillStyle = sp % 2 === 0 ? '#86efac' : '#f0abfc';
+            ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.85 * wilt;
+            ctx.fillStyle = sp % 2 === 0 ? '#5eead4' : '#c084fc';
             ctx.beginPath();
-            ctx.arc(sx, sy, 2.4 + (sp % 2) * 1.2, 0, Math.PI * 2);
+            ctx.arc(sx, sy, 2.3 + (sp % 2) * 1.1, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.globalAlpha = 1;
@@ -1917,11 +1897,19 @@ export class CanvasRenderer {
 
         ctx.restore();
 
-        // Remaining duration circular ring
+        // 2.5D Elliptical remaining duration arc along the ground plane
         ctx.beginPath();
-        ctx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-        ctx.strokeStyle = isSnapped ? '#f0abfc' : '#4ade80';
-        ctx.lineWidth = 3.4;
+        ctx.ellipse(
+          cx,
+          cy,
+          r * 0.94,
+          r * 0.94 * 0.56,
+          0,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * ratio,
+        );
+        ctx.strokeStyle = isSnapped ? 'rgba(192, 132, 252, 0.72)' : 'rgba(94, 234, 212, 0.68)';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
         ctx.restore();
@@ -5972,7 +5960,7 @@ export class CanvasRenderer {
           ctx.stroke();
         }
       } else if (fx.kind === 'leaf_storm') {
-        // Intricate 3D-perspective Emerald Razor Leaf Storm (Wind-Stream Gust + Ascending Leaf Cyclone!)
+        // 2.5D Arcane-Gale Razor Leaf Storm (Ignis Slate-Violet & Cyan Mana Currents + Painterly Forest Razor Leaves)
         const start = fx.position;
         const center = fx.endPosition ?? fx.position;
         const r = fx.radius;
@@ -5997,7 +5985,6 @@ export class CanvasRenderer {
           ctx.translate(lx, ly);
           ctx.rotate(rot);
 
-          // Pointed botanical razor-leaf silhouette
           ctx.beginPath();
           ctx.moveTo(-len * 0.58, 0);
           ctx.quadraticCurveTo(-len * 0.08, -wid, len * 0.62, 0);
@@ -6006,26 +5993,24 @@ export class CanvasRenderer {
           ctx.fillStyle = fillMain;
           ctx.fill();
 
-          // Upper sunlit half of leaf blade for crisp 3D fold
           ctx.beginPath();
           ctx.moveTo(-len * 0.55, 0);
-          ctx.quadraticCurveTo(-len * 0.06, -wid * 0.92, len * 0.58, 0);
+          ctx.quadraticCurveTo(-len * 0.06, -wid * 0.9, len * 0.58, 0);
           ctx.closePath();
           ctx.fillStyle = fillLight;
           ctx.fill();
 
-          // Dark forest ink outline + bright central midrib vein
           ctx.beginPath();
           ctx.moveTo(-len * 0.58, 0);
           ctx.quadraticCurveTo(-len * 0.08, -wid, len * 0.62, 0);
           ctx.quadraticCurveTo(-len * 0.08, wid, -len * 0.58, 0);
           ctx.closePath();
-          ctx.strokeStyle = '#052e16';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.15;
           ctx.stroke();
 
-          ctx.strokeStyle = '#ecfccb';
-          ctx.lineWidth = 0.9;
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+          ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(-len * 0.44, 0);
           ctx.lineTo(len * 0.42, 0);
@@ -6033,7 +6018,7 @@ export class CanvasRenderer {
           ctx.restore();
         };
 
-        // 1. Sweeping Wind-Gust Stream & Flying Razor Leaves from Ignis -> Vortex Center (0..0.52)
+        // 1. Sweeping Arcane-Gale Stream & Flying Razor Leaves from Ignis Staff -> Vortex Center
         const dx = center.x - start.x;
         const dy = center.y - start.y;
         const pathLen = Math.hypot(dx, dy);
@@ -6045,22 +6030,23 @@ export class CanvasRenderer {
           const py = ux;
           const gustAngle = Math.atan2(dy, dx);
 
-          // 3 sinuous fluttering emerald wind ribbons (NOT a straight laser!)
+          // 3 sinuous arcane-cyan, violet & sage-emerald wind ribbons
+          const streamCols = ['#38bdf8', '#c084fc', '#34d399'];
           for (let w = 0; w < 3; w++) {
-            const lane = (w - 1) * 16;
+            const lane = (w - 1) * 14;
             const headT = Math.min(1, progress * 2.5 - w * 0.06);
             const tailT = Math.max(0, headT - 0.55);
             if (headT <= 0.02) continue;
             ctx.save();
-            ctx.strokeStyle = w === 1 ? '#bbf7d0' : '#4ade80';
-            ctx.globalAlpha = streamAlpha * (w === 1 ? 0.62 : 0.45);
-            ctx.lineWidth = w === 1 ? 3.2 : 2.2;
+            ctx.strokeStyle = streamCols[w];
+            ctx.globalAlpha = streamAlpha * (w === 1 ? 0.65 : 0.48);
+            ctx.lineWidth = w === 1 ? 3.0 : 2.1;
             ctx.lineCap = 'round';
             ctx.beginPath();
             const segs = 12;
             for (let s = 0; s <= segs; s++) {
               const frac = tailT + ((headT - tailT) * s) / segs;
-              const wave = Math.sin(frac * 10 - progress * 26 + w * 2.1) * (10 + frac * 12);
+              const wave = Math.sin(frac * 10 - progress * 26 + w * 2.1) * (9 + frac * 11);
               const wx = start.x + dx * frac + px * (lane * (0.4 + frac * 0.8) + wave);
               const wy = start.y + dy * frac + py * (lane * (0.4 + frac * 0.8) + wave);
               if (s === 0) ctx.moveTo(wx, wy);
@@ -6070,65 +6056,78 @@ export class CanvasRenderer {
             ctx.restore();
           }
 
-          // 14 tumbling Rangers emerald leaf-shingle & golden-filigree blades shooting forward
           const leafPalette: Array<[string, string]> = [
-            ['#15803d', '#4ade80'],
-            ['#16a34a', '#86efac'],
-            ['#22c55e', '#bef264'],
-            ['#b45309', '#fde047'],
+            ['#064e3b', '#10b981'],
+            ['#134e4a', '#2dd4bf'],
+            ['#3b0764', '#a855f7'],
+            ['#1e293b', '#38bdf8'],
           ];
           for (let i = 0; i < 14; i++) {
             const delay = (i / 14) * 0.24;
             const lfT = (progress - delay) / 0.36;
             if (lfT <= 0 || lfT >= 1.05) continue;
             const clampedT = Math.min(1, lfT);
-            const spread = Math.sin(i * 2.4 + clampedT * 7) * (12 + clampedT * 26);
+            const spread = Math.sin(i * 2.4 + clampedT * 7) * (11 + clampedT * 24);
             const lx = start.x + dx * clampedT + px * spread;
             const ly = start.y + dy * clampedT + py * spread - Math.sin(clampedT * Math.PI) * 14;
             const [cMain, cLight] = leafPalette[i % leafPalette.length];
             const spinRot = gustAngle + Math.sin(progress * 24 + i * 1.7) * 0.75 + i * 0.4;
-            drawLeafBlade(lx, ly, spinRot, 14 + (i % 3) * 3, 4.8 + (i % 2) * 1.2, cMain, cLight, streamAlpha * 0.96);
+            drawLeafBlade(lx, ly, spinRot, 13 + (i % 3) * 2.8, 4.4 + (i % 2) * 1.1, cMain, cLight, streamAlpha * 0.94);
           }
         }
 
-        // 2. Ground Swirling Emerald Gale Shadow & Vortex Base at Target
+        // 2. 2.5D Perspective Ground Arcane-Gale Vortex & Slate Rune Ring
         const easeGrow = 1 - Math.pow(1 - Math.min(1, progress / 0.22), 2.5);
         const curR = r * (0.35 + 0.65 * easeGrow + scatter * 0.28);
 
         ctx.save();
         ctx.translate(center.x, center.y);
-        const groundGrad = ctx.createRadialGradient(0, 0, curR * 0.08, 0, 0, curR * 1.05);
-        groundGrad.addColorStop(0, `rgba(190, 242, 100, ${stormAlpha * 0.28})`);
-        groundGrad.addColorStop(0.55, `rgba(34, 197, 94, ${stormAlpha * 0.24})`);
-        groundGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
+
+        ctx.save();
+        ctx.scale(1, 0.56);
+        const groundGrad = ctx.createRadialGradient(0, 0, curR * 0.08, 0, 0, curR * 1.02);
+        groundGrad.addColorStop(0, `rgba(168, 85, 247, ${stormAlpha * 0.3})`);
+        groundGrad.addColorStop(0.5, `rgba(20, 184, 166, ${stormAlpha * 0.22})`);
+        groundGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
         ctx.fillStyle = groundGrad;
         ctx.beginPath();
-        ctx.ellipse(0, 0, curR * 1.05, curR * 0.58, 0, 0, Math.PI * 2);
+        ctx.arc(0, 0, curR * 1.02, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3. Multi-Tiered Ascending 3D Cyclone Wind Ribbons (ground -> y = -74)
+        // Subtle rotating arcane sigil ring on the ground plane
+        ctx.rotate(spinTime * 0.32);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${stormAlpha * 0.45})`;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([12, 9]);
+        ctx.beginPath();
+        ctx.arc(0, 0, curR * 0.86, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 3. Multi-Tiered Ascending 3D Cyclone Wind Ribbons (ground -> y = -68)
         for (let tier = 0; tier < 4; tier++) {
           const tierFrac = tier / 3;
-          const tierY = -tierFrac * 62 - scatter * 22;
-          const tierR = curR * (0.52 + tierFrac * 0.44);
+          const tierY = -tierFrac * 64 - scatter * 22;
+          const tierR = curR * (0.5 + tierFrac * 0.44);
           const rotOff = spinTime * (1.5 + tier * 0.22) + tier * 1.65;
 
           ctx.save();
           ctx.translate(0, tierY);
-          ctx.scale(1, 0.52);
+          ctx.scale(1, 0.54);
           ctx.lineCap = 'round';
           for (let arm = 0; arm < 2; arm++) {
             const a0 = rotOff + arm * Math.PI;
-            ctx.strokeStyle = tier % 2 === 0 ? '#86efac' : '#dcfce7';
-            ctx.globalAlpha = stormAlpha * (0.58 - tierFrac * 0.14);
-            ctx.lineWidth = (4.2 - tierFrac * 1.3) * (1 - scatter * 0.4);
+            ctx.strokeStyle = tier % 2 === 0 ? '#5eead4' : '#c084fc';
+            ctx.globalAlpha = stormAlpha * (0.56 - tierFrac * 0.14);
+            ctx.lineWidth = (4.0 - tierFrac * 1.2) * (1 - scatter * 0.4);
             ctx.beginPath();
             ctx.arc(0, 0, tierR, a0, a0 + Math.PI * 0.72);
             ctx.stroke();
 
-            ctx.strokeStyle = '#22c55e';
-            ctx.globalAlpha = stormAlpha * 0.42;
-            ctx.lineWidth = 2.0;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.globalAlpha = stormAlpha * 0.38;
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.arc(0, 0, tierR * 0.84, a0 + 0.35, a0 + Math.PI * 0.95);
             ctx.stroke();
@@ -6136,10 +6135,10 @@ export class CanvasRenderer {
           ctx.restore();
         }
 
-        // 4. Crisp Razor Wind-Slice Crescent Flashes Cutting Inside the Storm
+        // 4. Crisp Silver-Arcane Razor Wind-Slice Crescents Cutting Inside the Storm
         for (let sl = 0; sl < 5; sl++) {
           const slPhase = (progress * 3.1 + sl * 0.21) % 1;
-          const slAlpha = Math.sin(slPhase * Math.PI) * stormAlpha * 0.85;
+          const slAlpha = Math.sin(slPhase * Math.PI) * stormAlpha * 0.82;
           if (slAlpha < 0.05) continue;
           const slAng = sl * 1.28 + spinTime * 0.85;
           const slDist = curR * (0.3 + (sl % 3) * 0.26);
@@ -6148,8 +6147,8 @@ export class CanvasRenderer {
           ctx.save();
           ctx.translate(slX, slY);
           ctx.rotate(slAng + Math.PI * 0.5);
-          ctx.strokeStyle = `rgba(236, 252, 203, ${slAlpha})`;
-          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = sl % 2 === 0 ? `rgba(224, 242, 254, ${slAlpha})` : `rgba(233, 213, 255, ${slAlpha})`;
+          ctx.lineWidth = 2.4;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.arc(0, 0, 18 + slPhase * 10, -0.65, 0.65);
@@ -6157,12 +6156,12 @@ export class CanvasRenderer {
           ctx.restore();
         }
 
-        // 5. 36 Individually Animated Depth-Sorted Razor Leaves Orbiting in a 3D Helical Tornado!
+        // 5. 36 Individually Animated Depth-Sorted Razor Leaves Orbiting in a 3D Helical Tornado
         const leafColors: Array<[string, string]> = [
-          ['#15803d', '#4ade80'],
-          ['#16a34a', '#86efac'],
-          ['#22c55e', '#bef264'],
-          ['#0f766e', '#5eead4'],
+          ['#064e3b', '#10b981'],
+          ['#134e4a', '#2dd4bf'],
+          ['#3b0764', '#a855f7'],
+          ['#1e293b', '#38bdf8'],
         ];
         const orbitingLeaves: Array<{
           x: number;
@@ -6182,13 +6181,12 @@ export class CanvasRenderer {
           const hFrac = ((i / 36) + progress * 0.62) % 1;
           const orbitSpeed = 4.8 + (i % 5) * 0.95;
           const ang = seed * Math.PI * 2 + progress * orbitSpeed * Math.PI * 0.55;
-          // Funnel widens slightly as leaves spiral upward, then flings outward on scatter
           const radFactor = 0.28 + hFrac * 0.68 + Math.sin(i * 3.1) * 0.14 + scatter * 0.55;
           const orbitR = curR * radFactor;
-          const depth = Math.sin(ang); // -1 back, +1 front
+          const depth = Math.sin(ang);
           const lx = Math.cos(ang) * orbitR;
-          const ly = depth * orbitR * 0.52 - hFrac * 78 - scatter * (18 + (i % 4) * 10);
-          const tangentAng = Math.atan2(Math.cos(ang) * 0.52, -Math.sin(ang));
+          const ly = depth * orbitR * 0.54 - hFrac * 78 - scatter * (18 + (i % 4) * 10);
+          const tangentAng = Math.atan2(Math.cos(ang) * 0.54, -Math.sin(ang));
           const tumble = Math.sin(progress * 20 + i * 2.1) * 0.55;
           const depthScale = 0.76 + (depth + 1) * 0.22;
           const [cMain, cLight] = leafColors[i % leafColors.length];
@@ -6198,8 +6196,8 @@ export class CanvasRenderer {
             y: ly,
             depth,
             rot: tangentAng + tumble,
-            len: (12 + (i % 4) * 2.8) * depthScale,
-            wid: (4.2 + (i % 3) * 0.9) * depthScale,
+            len: (12 + (i % 4) * 2.6) * depthScale,
+            wid: (4.0 + (i % 3) * 0.85) * depthScale,
             cMain,
             cLight,
             trailAng: tangentAng,
@@ -6207,36 +6205,35 @@ export class CanvasRenderer {
           });
         }
 
-        // Sort back-to-front for genuine 3D tornado layering
         orbitingLeaves.sort((a, b) => a.depth - b.depth);
         for (const lf of orbitingLeaves) {
-          const lfAlpha = stormAlpha * (lf.depth < 0 ? 0.68 : 0.98);
+          const lfAlpha = stormAlpha * (lf.depth < 0 ? 0.68 : 0.96);
           if (lf.hasStreak) {
             ctx.save();
-            ctx.globalAlpha = lfAlpha * 0.45;
+            ctx.globalAlpha = lfAlpha * 0.42;
             ctx.strokeStyle = lf.cLight;
-            ctx.lineWidth = 2.0;
+            ctx.lineWidth = 1.9;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(lf.x, lf.y);
-            ctx.lineTo(lf.x - Math.cos(lf.trailAng) * 18, lf.y - Math.sin(lf.trailAng) * 12);
+            ctx.lineTo(lf.x - Math.cos(lf.trailAng) * 17, lf.y - Math.sin(lf.trailAng) * 11);
             ctx.stroke();
             ctx.restore();
           }
           drawLeafBlade(lf.x, lf.y, lf.rot, lf.len, lf.wid, lf.cMain, lf.cLight, lfAlpha);
         }
 
-        // 6. Rising Luminous Forest Pollen & Emerald Dew Motes
+        // 6. Rising Arcane-Cyan & Emerald Mana Motes
         for (let m = 0; m < 14; m++) {
           const mFrac = (progress * 1.4 + m * 0.13) % 1;
           const mAng = m * 2.3 + spinTime * 0.9;
           const mR = curR * (0.2 + (m % 5) * 0.19);
           const mx = Math.cos(mAng) * mR;
-          const my = Math.sin(mAng) * mR * 0.5 - mFrac * 86;
-          ctx.globalAlpha = stormAlpha * Math.sin(mFrac * Math.PI) * 0.9;
-          ctx.fillStyle = m % 2 === 0 ? '#fef08a' : '#d9f99d';
+          const my = Math.sin(mAng) * mR * 0.54 - mFrac * 84;
+          ctx.globalAlpha = stormAlpha * Math.sin(mFrac * Math.PI) * 0.85;
+          ctx.fillStyle = m % 2 === 0 ? '#c084fc' : '#5eead4';
           ctx.beginPath();
-          ctx.arc(mx, my, 2.2 + (m % 2) * 0.9, 0, Math.PI * 2);
+          ctx.arc(mx, my, 2.1 + (m % 2) * 0.9, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
