@@ -2875,12 +2875,15 @@ body {
 
 .shop-tabs {
   display: flex;
+  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .shop-tab-btn {
-  flex: 1;
-  padding: 9px 14px;
+  flex: 0 1 auto;
+  min-width: 190px;
+  padding: 9px 18px;
   border-radius: 10px;
   border: 1.5px solid #334155;
   background: rgba(15, 23, 42, 0.78);
@@ -2888,7 +2891,34 @@ body {
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.shop-gacha-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #c084fc;
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.55), rgba(30, 41, 59, 0.92));
+  color: #fde047;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.shop-gacha-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.shop-gacha-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .shop-tab-btn:hover {
@@ -2932,14 +2962,14 @@ body {
 }
 
 .shop-filter-chip.fused {
-  border-color: #fbbf24;
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), rgba(146, 64, 14, 0.22));
+  border: 1.5px solid #facc15;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.2), rgba(146, 64, 14, 0.2));
   color: #fef08a;
 }
 
 .shop-filter-chip.fused.active {
   border-color: #fef08a;
-  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45);
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55);
 }
 
 .shop-filter-chip.ready {
@@ -3062,8 +3092,14 @@ body {
 }
 
 .shop-item-card.compact-equip.fused-card {
-  border-color: rgba(251, 191, 36, 0.65);
+  border: 1.5px solid #facc15;
   background: linear-gradient(135deg, rgba(120, 53, 15, 0.32), rgba(15, 23, 42, 0.92));
+}
+
+.shop-item-card.compact-equip.fused-family-card,
+.stash-row.fused-row {
+  border: 1.5px solid #facc15;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25);
 }
 
 .btn.primary.diamond-sell-btn {

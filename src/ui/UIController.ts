@@ -1564,7 +1564,7 @@ export class UIController {
           <div class="equipped-slot-card" style="border-color:${eq.color}">
             <div class="hud-group" style="gap:4px">
               <span class="badge">장비 ${idx + 1}</span>
-              ${eq.isMythic ? '<span class="badge tier4">✨ 특급</span>' : ''}
+              ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
             </div>
             <div style="font-size:22px">${eq.icon}</div>
             <strong style="font-size:12px">${eq.name}</strong>
@@ -1614,7 +1614,7 @@ export class UIController {
                 <div class="stash-row">
                   <div class="stash-row-head">
                     <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
-                    ${eq.isMythic ? '<span class="badge tier4">✨ 특급</span>' : ''}
+                    ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
                   </div>
                   <div class="desc-text">${eq.description}</div>
                   <div class="stash-actions">
@@ -1655,17 +1655,17 @@ export class UIController {
         .join(' · ');
 
       return `
-        <div class="stash-row">
+        <div class="stash-row${mythicOwned ? ' fused-row' : ''}">
           <div class="stash-row-head">
             <span style="color:#e2e8f0">${meta.icon} ${meta.name} (${ownedCount}/${members.length})</span>
             ${
               mythicOwned
                 ? `<span class="badge" style="color:#fde047">✨ ${mythic?.name} 보유중</span>`
-                : `<button class="btn primary" data-action="fuse-family" data-family-id="${family}" ${canFuse ? '' : 'disabled'}>✨ 특급 융합</button>`
+                : `<button class="btn primary" data-action="fuse-family" data-family-id="${family}" ${canFuse ? '' : 'disabled'}>✨ 장비 융합</button>`
             }
           </div>
           <div class="desc-text" style="margin-top:4px">${memberTags}</div>
-          ${mythic ? `<div class="desc-text" style="margin-top:3px;color:#fde68a">특급: ${mythic.icon} ${mythic.name} — ${mythic.description}</div>` : ''}
+          ${mythic ? `<div class="desc-text" style="margin-top:3px;color:#fde68a">융합: ${mythic.icon} ${mythic.name} — ${mythic.description}</div>` : ''}
         </div>
       `;
     }).join('');
@@ -1692,7 +1692,7 @@ export class UIController {
             <div class="equipped-row cols-2">${equipSlotsHtml}</div>
             <h3>🗡️ 영웅 장비 임시 보관함</h3>
             <div class="stash-list">${equipmentStashHtml}</div>
-            <h3>✨ 계열별 특급 융합 (4종 수집 시 합성)</h3>
+            <h3>✨ 계열별 융합 장비 합성 (4종 수집 시 합성)</h3>
             <div class="stash-list">${fusionRowsHtml}</div>
           </div>
         </div>
@@ -1701,14 +1701,6 @@ export class UIController {
   }
 
   private renderShopContent(state: GameState): void {
-    const isWarnNotice = Boolean(
-      state.lastShopNotice &&
-        (state.lastShopNotice.includes('부족') || state.lastShopNotice.startsWith('⚠️')),
-    );
-    const noticeHtml = state.lastShopNotice
-      ? `<div class="notice-banner ${isWarnNotice ? 'warn' : ''}">${this.escapeHtml(state.lastShopNotice)}</div>`
-      : '';
-
     const isMaster = state.playerId === MASTER_PLAYER_ID;
     const playerLabel = state.playerId ? `🪪 ${this.escapeHtml(state.playerId)}` : '🪪 비회원';
     const walletPillHtml = `
@@ -1719,23 +1711,8 @@ export class UIController {
       </div>
     `;
 
-    const economyBarHtml = `
-      <div class="shop-economy-bar">
-        <div class="shop-eco-row">
-          <div class="shop-eco-session">
-            <span>획득 <strong style="color:#38bdf8">+💎 ${state.sessionDiamondsEarned.toLocaleString()}</strong></span>
-            <span>·</span>
-            <span>소비 <strong style="color:#f472b6">-💎 ${state.sessionDiamondsSpent.toLocaleString()}</strong></span>
-            <span class="shop-eco-policy">· 💎 다이아 전용 (골드는 타워 전용)</span>
-          </div>
-          <div class="shop-eco-chips">
-            <span class="shop-eco-chip">👹 보스 희귀 200~500💎</span>
-            <span class="shop-eco-chip">🏰 200W ~200💎</span>
-          </div>
-        </div>
-      </div>
-    `;
-
+    const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
+    const canAffordBox = state.diamonds >= boxCost;
     const tabsHtml = `
       <div class="shop-tabs">
         <button class="shop-tab-btn ${this.shopTab === 'consumables' ? 'active' : ''}" data-action="shop-tab" data-tab="consumables">
@@ -1743,6 +1720,9 @@ export class UIController {
         </button>
         <button class="shop-tab-btn ${this.shopTab === 'equipment' ? 'active' : ''}" data-action="shop-tab" data-tab="equipment">
           👑 영웅 장비 & 유물 상자 (${BASE_EQUIPMENT_LIST.length}종)
+        </button>
+        <button class="shop-gacha-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'} title="${BASE_EQUIPMENT_LIST.length}종 중 무작위 1종 즉시 획득">
+          🎁 무작위 장비 뽑기 · 💎 ${boxCost}
         </button>
       </div>
     `;
@@ -1794,8 +1774,6 @@ export class UIController {
         <div class="shop-grid">${consumablesHtml}</div>
       `;
     } else if (this.shopTab === 'equipment') {
-      const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
-      const canAffordBox = state.diamonds >= boxCost;
       const hasEmptySlot = state.inventory.equipmentSlots.some((s) => s === null);
 
       const fusedFamilies = new Set<EquipmentFamilyId>();
@@ -1826,8 +1804,8 @@ export class UIController {
           ]
             .filter(Boolean)
             .join(' ');
-          const badge = isFused ? ' · ✨융합완료' : isReady ? ' · ⚡가능' : '';
-          return `<button class="${chipCls}" data-action="shop-family" data-family="${meta.id}">${meta.icon} ${meta.name} (${ownedCount}/${members.length})${badge}</button>`;
+          const badge = isReady ? ' · ⚡가능' : '';
+          return `<button class="${chipCls}" data-action="shop-family" data-family="${meta.id}">${meta.icon} ${meta.name}(${ownedCount}/${members.length})${badge}</button>`;
         }),
       ].join('');
 
@@ -1849,7 +1827,7 @@ export class UIController {
         visibleFusedMythics.length > 0
           ? `
             <div class="shop-fused-section">
-              <div class="shop-fused-header">✨ 융합 완성 특급 장비 (${visibleFusedMythics.length})</div>
+              <div class="shop-fused-header">✨ 융합 장비 (${visibleFusedMythics.length})</div>
               <div class="shop-grid shop-grid-equip">
                 ${visibleFusedMythics
                   .map((eq) => {
@@ -1870,7 +1848,7 @@ export class UIController {
                             <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
                             ${statusBadge}
                           </div>
-                          <div class="shop-item-meta">${meta.icon} ${meta.name} · ✨ 융합완료</div>
+                          <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
                           <div class="desc-text shop-item-desc">${eq.description}</div>
                         </div>
                         <div class="shop-card-actions">
@@ -1915,13 +1893,13 @@ export class UIController {
             : `<button class="btn sm shop-equip-btn" data-action="equip-equip-id" data-item-id="${eq.id}" ${stashCount > 0 && hasEmptySlot ? '' : 'disabled'} title="${stashCount <= 0 ? '보유 필요' : hasEmptySlot ? '빈 슬롯에 장착' : '슬롯 가득 참 (4/4)'}">장착</button>`;
 
           return `
-            <div class="shop-item-card compact-equip">
+            <div class="shop-item-card compact-equip${isFamilyFused ? ' fused-family-card' : ''}">
               <div class="shop-item-info">
                 <div class="stash-row-head">
                   <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name}</span>
                   ${statusBadge}
                 </div>
-                <div class="shop-item-meta">${meta.icon} ${meta.name}${isFamilyFused ? ' · <span style="color:#fde047">✨ 융합완료</span>' : ''}</div>
+                <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
                 <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
               <div class="shop-card-actions">
@@ -1941,21 +1919,12 @@ export class UIController {
         .join('');
 
       bodyHtml = `
-        <div class="shop-gacha-card">
-          <div>
-            <div style="font-size:13.5px;font-weight:900;color:#fde047">🎁 무작위 영웅 유물 상자 (${BASE_EQUIPMENT_LIST.length}종 중 1종 즉시 획득 · 상점/보관함에서 💎 판매 가능)</div>
-          </div>
-          <button class="btn primary diamond-buy-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'}>
-            <span>💎 ${boxCost}</span>
-            <span class="buy-sub">뽑기</span>
-          </button>
-        </div>
         <div class="shop-family-filters">${filterChips}</div>
         ${fusedSectionHtml}
         <div class="shop-grid shop-grid-equip">${equipmentCardsHtml}</div>
         <div class="shop-fusion-hint">
           <div class="desc-text" style="color:#fde68a">
-            ✨ <strong>특급 융합 장비(8종)는 상점 비매품</strong>입니다. 계열별 4종 수집 후 <strong>보관함(Q)</strong>에서 융합할 수 있습니다.
+            ✨ <strong>융합 장비(8종)는 상점 비매품</strong>입니다. 계열별 4종 수집 후 <strong>보관함(Q)</strong>에서 융합할 수 있습니다.
           </div>
           <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합</button>
         </div>
@@ -1972,8 +1941,6 @@ export class UIController {
             <button class="btn" data-action="close-overlay">닫기 (ESC)</button>
           </div>
         </div>
-        ${economyBarHtml}
-        ${noticeHtml}
         ${tabsHtml}
         ${bodyHtml}
       </div>

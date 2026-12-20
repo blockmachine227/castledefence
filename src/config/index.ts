@@ -155,14 +155,14 @@ export const EQUIPMENT_FAMILY_META: Array<{
   name: string;
   icon: string;
 }> = [
-  { id: 'attack', name: '맹공 계열', icon: '⚔️' },
-  { id: 'defense', name: '수호 계열', icon: '🛡️' },
-  { id: 'arcane', name: '마력 계열', icon: '🔮' },
-  { id: 'vitality', name: '흡혈·생존 계열', icon: '🩸' },
-  { id: 'elemental', name: '원소 계열', icon: '🌋' },
-  { id: 'precision', name: '정밀·기동 계열', icon: '🎯' },
-  { id: 'utility', name: '시간·유틸 계열', icon: '⏳' },
-  { id: 'dominion', name: '지배·변이 계열', icon: '🧬' },
+  { id: 'attack', name: '맹공', icon: '⚔️' },
+  { id: 'defense', name: '수호', icon: '🛡️' },
+  { id: 'arcane', name: '마력', icon: '🔮' },
+  { id: 'vitality', name: '흡혈·생존', icon: '🩸' },
+  { id: 'elemental', name: '원소', icon: '🌋' },
+  { id: 'precision', name: '정밀·기동', icon: '🎯' },
+  { id: 'utility', name: '시간·유틸', icon: '⏳' },
+  { id: 'dominion', name: '지배·변이', icon: '🧬' },
 ];
 
 export const EQUIPMENT_MAP: Record<EquipmentId, EquipmentConfig> =

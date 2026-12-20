@@ -1852,7 +1852,7 @@ export class GameEngine {
     this.recalculateHeroStats();
     const fxPos = this.state.hero?.position ?? MAP_CONFIG.chokePoint.position;
     this.spawnFloatingText(
-      `✨ 특급 융합! ${mythic.icon} ${mythic.name} 탄생!`,
+      `✨ 융합 장비! ${mythic.icon} ${mythic.name} 탄생!`,
       { x: fxPos.x, y: fxPos.y - 38 },
       '#fbbf24',
       { fontSize: 16, scalePop: true, vy: -32 },
