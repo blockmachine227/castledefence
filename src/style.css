@@ -3153,6 +3153,123 @@ body {
   flex-wrap: wrap;
 }
 
+.shop-tab-btn.fusion-tab.ready {
+  border-color: #34d399;
+  color: #a7f3d0;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+}
+
+.shop-ready-fuse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.88));
+}
+
+.shop-ready-fuse-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+.shop-ready-fuse-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn.primary.shop-fuse-action-btn {
+  background: linear-gradient(180deg, #d97706, #b45309);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btn.primary.shop-fuse-action-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  border-color: #fde68a;
+}
+
+.btn.primary.shop-fuse-action-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.shop-grid.shop-grid-fusion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 820px) {
+  .shop-grid.shop-grid-fusion {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shop-item-card.shop-fusion-card {
+  align-items: stretch;
+  gap: 10px;
+}
+
+.shop-item-card.shop-fusion-card.ready-card {
+  border: 1.5px solid #34d399;
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.28), rgba(15, 23, 42, 0.92));
+}
+
+.shop-item-card.shop-fusion-card.fused-card {
+  border: 1.5px solid #facc15;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.32), rgba(15, 23, 42, 0.92));
+}
+
+.shop-fuse-mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.shop-fuse-mat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.shop-fuse-mat.owned {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(6, 78, 59, 0.28);
+}
+
+.shop-fuse-mat-buy {
+  padding: 1px 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  background: rgba(2, 132, 199, 0.28);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+}
+
+.shop-fuse-mat-buy:hover:not(:disabled) {
+  background: rgba(14, 165, 233, 0.45);
+}
+
+.shop-fuse-mat-buy:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 
 
 

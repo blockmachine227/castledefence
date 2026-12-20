@@ -99,7 +99,7 @@ export class UIController {
   private idPromptAutoStart = true;
   private idDraft = getCurrentPlayerId() ?? '';
   private idPromptError: string | null = null;
-  private shopTab: 'consumables' | 'equipment' | 'sell' = 'consumables';
+  private shopTab: 'consumables' | 'equipment' | 'fusion' = 'consumables';
   private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
   private readonly warlockRig = new WarlockRigRenderer();
@@ -446,7 +446,7 @@ export class UIController {
         this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop' | 'affinity');
       } else if (action === 'shop-tab') {
         const tab = target.dataset.tab;
-        if (tab === 'consumables' || tab === 'equipment') {
+        if (tab === 'consumables' || tab === 'equipment' || tab === 'fusion') {
           this.shopTab = tab;
           this.sync(this.engine.getState(), true);
         }
@@ -1922,6 +1922,19 @@ export class UIController {
       </div>
     `;
 
+    const fusedFamilies = new Set<EquipmentFamilyId>();
+    for (const mythic of FUSION_EQUIPMENT_LIST) {
+      if (
+        state.inventory.equipmentSlots.includes(mythic.id) ||
+        state.inventory.stashEquipment.includes(mythic.id)
+      ) {
+        fusedFamilies.add(mythic.family);
+      }
+    }
+    const readyFuseFamilies = EQUIPMENT_FAMILY_META.filter((meta) =>
+      this.engine.canFuseFamily(meta.id),
+    );
+
     const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
     const canAffordBox = state.diamonds >= boxCost;
     const tabsHtml = `
@@ -1930,7 +1943,10 @@ export class UIController {
           ⚡ 전술 소모품 (${CONSUMABLE_LIST.length}종)
         </button>
         <button class="shop-tab-btn ${this.shopTab === 'equipment' ? 'active' : ''}" data-action="shop-tab" data-tab="equipment">
-          👑 영웅 장비 & 유물 상자 (${BASE_EQUIPMENT_LIST.length}종)
+          👑 영웅 장비 (${BASE_EQUIPMENT_LIST.length}종)
+        </button>
+        <button class="shop-tab-btn fusion-tab ${this.shopTab === 'fusion' ? 'active' : ''}${readyFuseFamilies.length > 0 ? ' ready' : ''}" data-action="shop-tab" data-tab="fusion">
+          ✨ 장비 융합 (${FUSION_EQUIPMENT_LIST.length}종)${readyFuseFamilies.length > 0 ? ` · ⚡${readyFuseFamilies.length}` : ''}
         </button>
         <button class="shop-gacha-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'} title="${BASE_EQUIPMENT_LIST.length}종 중 무작위 1종 즉시 획득">
           🎁 무작위 장비 뽑기 · 💎 ${boxCost}
@@ -1987,16 +2003,6 @@ export class UIController {
     } else if (this.shopTab === 'equipment') {
       const hasEmptySlot = state.inventory.equipmentSlots.some((s) => s === null);
 
-      const fusedFamilies = new Set<EquipmentFamilyId>();
-      for (const mythic of FUSION_EQUIPMENT_LIST) {
-        if (
-          state.inventory.equipmentSlots.includes(mythic.id) ||
-          state.inventory.stashEquipment.includes(mythic.id)
-        ) {
-          fusedFamilies.add(mythic.family);
-        }
-      }
-
       const filterChips = [
         `<button class="shop-filter-chip ${this.shopFamilyFilter === 'all' ? 'active' : ''}" data-action="shop-family" data-family="all">전체 (${BASE_EQUIPMENT_LIST.length})${fusedFamilies.size > 0 ? ` · ✨${fusedFamilies.size}` : ''}</button>`,
         ...EQUIPMENT_FAMILY_META.map((meta) => {
@@ -2033,6 +2039,28 @@ export class UIController {
         if (this.shopFamilyFilter !== 'all' && eq.family !== this.shopFamilyFilter) return false;
         return fusedFamilies.has(eq.family);
       });
+
+      const quickFuseTargets =
+        this.shopFamilyFilter === 'all'
+          ? readyFuseFamilies
+          : readyFuseFamilies.filter((m) => m.id === this.shopFamilyFilter);
+
+      const quickFuseBarHtml =
+        quickFuseTargets.length > 0
+          ? `
+            <div class="shop-ready-fuse-bar">
+              <span class="shop-ready-fuse-label">⚡ 융합 가능 (${quickFuseTargets.length}종)</span>
+              <div class="shop-ready-fuse-btns">
+                ${quickFuseTargets
+                  .map((meta) => {
+                    const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === meta.id);
+                    return `<button class="btn primary sm shop-fuse-action-btn" data-action="fuse-family" data-family-id="${meta.id}">✨ ${meta.name} → ${mythic?.icon ?? ''} ${mythic?.name ?? '융합'}</button>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
 
       const fusedSectionHtml =
         visibleFusedMythics.length > 0
@@ -2131,14 +2159,115 @@ export class UIController {
 
       bodyHtml = `
         <div class="shop-family-filters">${filterChips}</div>
+        ${quickFuseBarHtml}
         ${fusedSectionHtml}
         <div class="shop-grid shop-grid-equip">${equipmentCardsHtml}</div>
         <div class="shop-fusion-hint">
           <div class="desc-text" style="color:#fde68a">
-            ✨ <strong>융합 장비(8종)는 상점 비매품</strong>입니다. 계열별 4종 수집 후 <strong>보관함(Q)</strong>에서 융합할 수 있습니다.
+            ✨ <strong>융합 장비(8종)</strong>는 계열별 4종을 모으면 상점의 <strong>✨ 장비 융합</strong> 탭이나 <strong>보관함(Q)</strong>에서 즉시 합성할 수 있습니다.
           </div>
-          <button class="btn sm" data-action="switch-overlay" data-overlay="inventory">🎒 보관함 융합</button>
+          <button class="btn sm" data-action="shop-tab" data-tab="fusion">✨ 융합 메뉴 열기</button>
         </div>
+      `;
+    } else if (this.shopTab === 'fusion') {
+      const hasEmptySlot = state.inventory.equipmentSlots.some((s) => s === null);
+      const fusionCardsHtml = EQUIPMENT_FAMILY_META.map((meta) => {
+        const family = meta.id;
+        const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
+        const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === family);
+        const ownedCount = members.filter(
+          (m) =>
+            state.inventory.equipmentSlots.includes(m.id) ||
+            state.inventory.stashEquipment.includes(m.id),
+        ).length;
+        const mythicOwned = mythic
+          ? state.inventory.equipmentSlots.includes(mythic.id) ||
+            state.inventory.stashEquipment.includes(mythic.id)
+          : false;
+        const mythicEquipped = mythic ? state.inventory.equipmentSlots.includes(mythic.id) : false;
+        const canFuse = this.engine.canFuseFamily(family);
+
+        const memberPillsHtml = members
+          .map((m) => {
+            const has =
+              state.inventory.equipmentSlots.includes(m.id) ||
+              state.inventory.stashEquipment.includes(m.id);
+            const canBuy = !has && !mythicOwned && state.diamonds >= m.shopCost;
+            return `
+              <div class="shop-fuse-mat${has ? ' owned' : ''}">
+                <span class="shop-fuse-mat-name" style="color:${has ? m.color : '#94a3b8'}">${has ? '✓ ' : ''}${m.icon}${m.shortLabel}</span>
+                ${
+                  !has && !mythicOwned
+                    ? `<button class="btn sm shop-fuse-mat-buy" data-action="buy-equip" data-item-id="${m.id}" ${canBuy ? '' : 'disabled'} title="${m.name} (💎 ${m.shopCost}) 구매">💎${m.shopCost}</button>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+        let actionHtml = '';
+        if (mythicOwned && mythic) {
+          const sellPrice = this.engine.getEquipmentSellDiamonds(mythic.id);
+          actionHtml = `
+            <div class="shop-card-actions">
+              ${
+                mythicEquipped
+                  ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-equip-id" data-item-id="${mythic.id}">해제</button>`
+                  : `<button class="btn sm shop-equip-btn" data-action="equip-equip-id" data-item-id="${mythic.id}" ${hasEmptySlot ? '' : 'disabled'}>장착</button>`
+              }
+              <button class="btn primary diamond-sell-btn" data-action="sell-equip-id" data-item-id="${mythic.id}" title="💎 +${sellPrice} 판매">
+                <span>+${sellPrice}💎</span>
+                <span class="buy-sub">판매</span>
+              </button>
+            </div>
+          `;
+        } else {
+          actionHtml = `
+            <div class="shop-card-actions">
+              <button class="btn primary shop-fuse-action-btn" data-action="fuse-family" data-family-id="${family}" ${canFuse ? '' : 'disabled'}>
+                ✨ 융합하기
+              </button>
+            </div>
+          `;
+        }
+
+        const cardCls = [
+          'shop-item-card',
+          'shop-fusion-card',
+          mythicOwned ? 'fused-card' : canFuse ? 'ready-card' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        return `
+          <div class="${cardCls}">
+            <div class="shop-item-info">
+              <div class="stash-row-head">
+                <span class="shop-item-title" style="color:${mythic?.color ?? '#fde047'}">
+                  ${mythic ? `${mythic.icon} ${mythic.name}` : `${meta.icon} ${meta.name}`}
+                  ${mythic?.attackStyle ? this.renderAttackStyleChip(mythic.attackStyle, true) : ''}
+                </span>
+                <span class="badge ${mythicOwned ? 'tier4' : canFuse ? 'rare' : ''}">
+                  ${mythicOwned ? (mythicEquipped ? '장착중' : '보유중') : `${ownedCount}/${members.length}`}
+                </span>
+              </div>
+              <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
+              ${mythic ? `<div class="desc-text shop-item-desc">${mythic.description}</div>` : ''}
+              <div class="shop-fuse-mats">${memberPillsHtml}</div>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+
+      bodyHtml = `
+        <div class="shop-fusion-hint" style="margin-bottom:4px">
+          <div class="desc-text" style="color:#fde68a">
+            ✨ 각 계열의 <strong>기본 장비 4종</strong>을 모두 보유하면 즉시 융합 장비로 합성할 수 있습니다. (장착 중인 재료가 있으면 융합 장비가 해당 슬롯에 자동 장착됩니다.)
+          </div>
+        </div>
+        <div class="shop-grid shop-grid-fusion">${fusionCardsHtml}</div>
       `;
     }
 
