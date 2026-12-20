@@ -32,7 +32,7 @@ export type EquipmentId =
   | 'runic_mantle'
   | 'assassin_dagger'
   | 'titan_gauntlet'
-  | 'phoenix_pendant'
+  | 'legendary_war_manual'
   | 'sage_tome'
   | 'wanderer_compass'
   | 'parasitic_carapace'
@@ -86,6 +86,7 @@ export interface ConsumableConfig {
 
 export interface EquipmentStatBonuses {
   damagePct?: number;
+  towerDamagePct?: number;
   attackSpeedPct?: number;
   attackRangePct?: number;
   maxHpPct?: number;

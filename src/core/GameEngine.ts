@@ -383,10 +383,10 @@ export class GameEngine {
 
   private static readonly MYTHIC_GRANTS_EFFECTS: Partial<Record<EquipmentId, EquipmentId[]>> = {
     fusion_warlord_blade: ['shadow_step_charm'],
-    fusion_crimson_heart: ['parasitic_carapace', 'soul_reaper_relic'],
+    fusion_crimson_heart: ['parasitic_carapace', 'soul_reaper_relic', 'rewind_ring'],
     fusion_primordial_core: ['inferno_cloak', 'thunder_armor', 'earthshaker_gauntlet', 'vital_bloom_heart'],
     fusion_tempest_halo: ['wanderer_compass', 'eagle_eye_sight', 'refraction_prism'],
-    fusion_chronos_crown: ['mana_siphon_crystal', 'rewind_ring'],
+    fusion_chronos_crown: ['mana_siphon_crystal'],
     fusion_sovereign_relic: ['repulsion_gauntlet', 'adaptive_carapace', 'tyrant_crown', 'void_mirror_plate'],
   };
 
@@ -605,10 +605,24 @@ export class GameEngine {
     return 0.25 + Math.floor((hero.level - 1) / 5) * 0.01;
   }
 
+  private getEquippedTowerDamageMult(): number {
+    let bonus = 0;
+    for (const eqId of this.state.inventory.equipmentSlots) {
+      if (!eqId) continue;
+      const b = EQUIPMENT_MAP[eqId]?.bonuses;
+      if (!b?.towerDamagePct) continue;
+      bonus += b.towerDamagePct * this.getEquipmentLevelMultiplier(eqId);
+    }
+    return 1 + bonus;
+  }
+
   getEffectiveTowerDamage(tower: TowerInstance): number {
     const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
     const oc = TOWER_CONFIGS[tower.type].overclock;
-    let mult = (1 + tower.overclockLevel * oc.damageBonusPerLevel) * this.state.modifiers.towerDamageMult;
+    let mult =
+      (1 + tower.overclockLevel * oc.damageBonusPerLevel) *
+      this.state.modifiers.towerDamageMult *
+      this.getEquippedTowerDamageMult();
     if (tower.type === 'mage') {
       mult *= this.state.modifiers.mageDamageMult;
     }
@@ -886,6 +900,13 @@ export class GameEngine {
       this.state.inventory.equipmentSlots[2],
       this.state.inventory.equipmentSlots[3],
     ];
+    for (const tower of this.state.towers) {
+      if (tower.type === 'barracks') {
+        this.syncBarracksSoldiers(tower, false);
+      } else if (tower.specializationId === 'sorcerer') {
+        this.syncSorcererGolem(tower, false);
+      }
+    }
   }
 
   private grantHeroXp(amount: number): void {
@@ -2469,7 +2490,9 @@ export class GameEngine {
     const oc = TOWER_CONFIGS.barracks.overclock;
     const hpMult = 1 + tower.overclockLevel * oc.hpBonusPerLevel;
     const dmgMult =
-      (1 + tower.overclockLevel * oc.damageBonusPerLevel) * this.state.modifiers.towerDamageMult;
+      (1 + tower.overclockLevel * oc.damageBonusPerLevel) *
+      this.state.modifiers.towerDamageMult *
+      this.getEquippedTowerDamageMult();
 
     const maxHp = Math.round(unit.maxHp * hpMult);
     const damage = Math.round(unit.damage * dmgMult);
@@ -8233,7 +8256,10 @@ export class GameEngine {
       if (tower.specializationId === 'tesla' && ocLv >= 3 && tower.specialCooldown <= 0) {
         const fieldRadius = 100 + (ocLv - 3) * 5;
         const fieldDmg = Math.round(
-          10 * (1 + (ocLv - 3) * 0.45) * this.state.modifiers.towerDamageMult,
+          10 *
+            (1 + (ocLv - 3) * 0.45) *
+            this.state.modifiers.towerDamageMult *
+            this.getEquippedTowerDamageMult(),
         );
         let zapped = 0;
         for (const enemy of this.state.enemies) {
