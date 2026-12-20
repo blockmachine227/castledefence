@@ -542,12 +542,17 @@ export class GameEngine {
     const terrakWallRegenMult = isTerrakWall ? 3 : 1;
     const terrakFlatDmg = hero.configId === 'terrak' ? hero.terrakBonusDamage : 0;
     const terrakSkillBonus = hero.configId === 'terrak' ? hero.terrakBonusSkillPct : 0;
+    const hasVitalBloom = this.hasEquipped('vital_bloom_heart');
+    const vbBonusMult = hasVitalBloom ? this.getEquipmentLevelMultiplier('vital_bloom_heart') : 0;
     const totalSkillDmgMult =
-      (1 + lvlBonus * lc.skillDamagePctPerLevel) * (1 + skillDmgPct + terrakSkillBonus);
+      (1 + lvlBonus * lc.skillDamagePctPerLevel) *
+      (1 + skillDmgPct + terrakSkillBonus + 0.25 * vbBonusMult);
 
     const levelCdr = Math.min(0.4, lvlBonus * lc.skillCooldownPctPerLevel);
-    const skillRadiusMult = 1 + Math.min(0.5, lvlBonus * lc.skillRadiusPctPerLevel);
-    const skillDurationMult = 1 + Math.min(0.6, lvlBonus * lc.skillDurationPctPerLevel);
+    const skillRadiusMult =
+      1 + Math.min(0.5, lvlBonus * lc.skillRadiusPctPerLevel) + 0.2 * vbBonusMult;
+    const skillDurationMult =
+      1 + Math.min(0.6, lvlBonus * lc.skillDurationPctPerLevel) + 0.25 * vbBonusMult;
 
     const baseMaxMp = base.maxMp ?? 160;
     const baseMpRegen = base.mpRegenPerSec ?? 6.0;
@@ -5652,29 +5657,38 @@ export class GameEngine {
       this.spawnFloatingText(`✨ 마력 증폭 (+${surgePct}%)`, { x: hero.position.x, y: hero.position.y - 28 }, '#f0abfc');
     }
 
-    // 🌺 Vital Bloom Heart (Equipment): heal 8% max HP + 20% MR shred in radius 120 on any skill cast!
+    // 🌺 Vital Bloom Heart (Equipment): heal 15% max HP + 10% max MP + 35% MR shred (4s, radius 180 at hero & target) on active skill cast!
     if (this.hasEquipped('vital_bloom_heart')) {
       const vbMult = this.getEquipmentLevelMultiplier('vital_bloom_heart');
-      const healAmt = Math.round(hero.maxHp * Math.min(0.2, 0.09 * vbMult));
+      const healAmt = Math.round(hero.maxHp * Math.min(0.35, 0.15 * vbMult));
+      const mpAmt = Math.round(computed.maxMp * Math.min(0.25, 0.1 * vbMult));
       if (healAmt > 0) {
         hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
       }
-      const shredAmt = Math.min(0.45, 0.2 * vbMult);
+      if (mpAmt > 0) {
+        hero.mp = Math.min(computed.maxMp, hero.mp + mpAmt);
+      }
+      const shredAmt = Math.min(0.6, 0.35 * vbMult);
+      const shredRadius = 180;
+      const castCenter = worldPos ? this.clampToRange(hero.position, worldPos, maxCastRange) : null;
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
-        if (dist(hero.position, enemy.position) <= 120 + enemy.radius) {
-          this.applyStatusEffect(enemy, 'mr_shred', 2.5, shredAmt);
+        const nearHero = dist(hero.position, enemy.position) <= shredRadius + enemy.radius;
+        const nearCast =
+          castCenter !== null && dist(castCenter, enemy.position) <= shredRadius + enemy.radius;
+        if (nearHero || nearCast) {
+          this.applyStatusEffect(enemy, 'mr_shred', 4.0, shredAmt);
         }
       }
       this.spawnVisualEffect({
         kind: 'ring',
-        position: { ...hero.position },
-        radius: 120,
+        position: { ...(castCenter ?? hero.position) },
+        radius: shredRadius,
         color: '#e879f9',
         duration: 0.45,
       });
       this.spawnFloatingText(
-        `🌺 마력 순환 (+${healAmt} HP · 마저↓)`,
+        `🌺 마력 순환 (+${healAmt} HP · +${mpAmt} MP · 마저↓)`,
         { x: hero.position.x, y: hero.position.y - 44 },
         '#f5d0fe',
       );
