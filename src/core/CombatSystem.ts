@@ -119,7 +119,7 @@ export const ARMOR_TYPE_META: Record<ArmorType, AffinityMeta> = {
 
 export const AFFINITY_TABLE: Record<AttackStyle, Record<ArmorType, number>> = {
   melee:     { light: 1.10, heavy: 1.00, stone: 0.80, ice: 0.95, arcane: 1.30, spirit: 0.00 },
-  pierce:    { light: 1.25, heavy: 0.85, stone: 0.70, ice: 0.85, arcane: 1.40, spirit: 0.00 },
+  pierce:    { light: 1.25, heavy: 0.85, stone: 0.70, ice: 0.85, arcane: 1.30, spirit: 0.00 },
   explosive: { light: 1.00, heavy: 1.10, stone: 1.25, ice: 1.25, arcane: 1.15, spirit: 0.00 },
   magic:     { light: 0.95, heavy: 1.10, stone: 0.95, ice: 0.90, arcane: 0.75, spirit: 1.30 },
   elemental: { light: 1.05, heavy: 0.90, stone: 0.95, ice: 1.30, arcane: 0.95, spirit: 1.10 },
