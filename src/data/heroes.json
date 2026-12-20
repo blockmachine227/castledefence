@@ -674,7 +674,7 @@
           "slowRatio": 0.4,
           "burnDps": 26
         },
-        "manaCost": 130,
+        "manaCost": 170,
         "attackStyle": "magic"
       }
     ]
