@@ -87,6 +87,7 @@ export interface ConsumableConfig {
 export interface EquipmentStatBonuses {
   damagePct?: number;
   attackSpeedPct?: number;
+  attackRangePct?: number;
   maxHpPct?: number;
   maxMpBonus?: number;
   maxMpPct?: number;
@@ -147,6 +148,7 @@ export interface HeroComputedStats {
   mpRegenPerSec: number;
   manaCostMult: number;
   damage: number;
+  attackRange: number;
   attackInterval: number;
   moveSpeed: number;
   armor: number;

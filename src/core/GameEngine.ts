@@ -418,6 +418,7 @@ export class GameEngine {
 
     let damagePct = 0;
     let attackSpeedPct = 0;
+    let attackRangePct = 0;
     let maxHpPct = 0;
     let maxMpBonus = 0;
     let maxMpPct = 0;
@@ -442,6 +443,7 @@ export class GameEngine {
       const mult = this.getEquipmentLevelMultiplier(eqId);
       damagePct += (b.damagePct ?? 0) * mult;
       attackSpeedPct += (b.attackSpeedPct ?? 0) * mult;
+      attackRangePct += (b.attackRangePct ?? 0) * mult;
       maxHpPct += (b.maxHpPct ?? 0) * mult;
       maxMpBonus += (b.maxMpBonus ?? 0) * mult;
       maxMpPct += (b.maxMpPct ?? 0) * mult;
@@ -563,6 +565,7 @@ export class GameEngine {
       mpRegenPerSec,
       manaCostMult,
       damage: Math.round(base.damage * totalDmgMult) + terrakFlatDmg,
+      attackRange: Math.round(base.attackRange * (1 + attackRangePct)),
       attackInterval: effectiveAttackInterval,
       moveSpeed: totalMoveSpeed,
       armor: totalArmor,
@@ -3780,7 +3783,7 @@ export class GameEngine {
     const maxCastRange =
       skill.id === 'arcane_boulder' || skill.id === 'piercing_shot'
         ? skill.range
-        : Math.min(skill.range, cfg.stats.attackRange);
+        : Math.min(skill.range, computed.attackRange);
 
     let executed = false;
 
@@ -6574,7 +6577,7 @@ export class GameEngine {
                 sk.id === 'rapid_ki_blast' ||
                 sk.id === 'kamehameha'
               ? sk.range
-              : Math.min(sk.range, cfg.stats.attackRange);
+              : Math.min(sk.range, computed.attackRange);
         const autoTarget =
           findBestTarget(hero.position, autoRange, domain, this.state.enemies) ??
           (hero.engagedEnemyIds.length > 0
@@ -6602,22 +6605,7 @@ export class GameEngine {
 
     if (hero.moveTarget) {
       hero.retaliateEnemyId = null;
-      const prevPos = { ...hero.position };
       hero.position = moveTowards(hero.position, hero.moveTarget, computed.moveSpeed * dt);
-      if (this.hasEquipped('wanderer_compass')) {
-        const moved = dist(prevPos, hero.position);
-        if (moved > 0.05) {
-          const prevCharge = hero.compassCharge;
-          hero.compassCharge = Math.min(100, hero.compassCharge + (moved / 140) * 100);
-          if (prevCharge < 100 && hero.compassCharge >= 100) {
-            this.spawnFloatingText('🧭 돌진 일격 충전 완료!', hero.position, '#7dd3fc', {
-              fontSize: 13,
-              scalePop: true,
-            });
-            this.spawnParticles(hero.position, 10, '#38bdf8', 35, 110, 2, 4, 0.4, -30);
-          }
-        }
-      }
       if (dist(hero.position, hero.moveTarget) < 2) {
         hero.moveTarget = null;
       }
@@ -6686,7 +6674,7 @@ export class GameEngine {
     if (!target) {
       target = findBestTarget(
         hero.position,
-        cfg.stats.attackRange,
+        computed.attackRange,
         cfg.stats.targetDomain,
         this.state.enemies,
       );
@@ -6705,20 +6693,13 @@ export class GameEngine {
         hero.retaliateEnemyId === target.id &&
         dist(hero.position, target.position) > 26
       ) {
-        const prevPos = { ...hero.position };
         hero.position = moveTowards(hero.position, target.position, computed.moveSpeed * 0.8 * dt);
-        if (this.hasEquipped('wanderer_compass')) {
-          const moved = dist(prevPos, hero.position);
-          if (moved > 0.05) {
-            hero.compassCharge = Math.min(100, hero.compassCharge + (moved / 140) * 100);
-          }
-        }
       }
 
       const inMeleeRange =
         !cfg.stats.isMelee ||
         hero.retaliateEnemyId !== target.id ||
-        dist(hero.position, target.position) <= Math.max(42, cfg.stats.attackRange);
+        dist(hero.position, target.position) <= Math.max(42, computed.attackRange);
       if (!isTerrakWall && inMeleeRange && hero.attackCooldown <= 0) {
         let interval = computed.attackInterval;
         let heroArmorPen = 0;
@@ -6756,16 +6737,6 @@ export class GameEngine {
         const hasChronos = this.state.inventory.equipmentSlots.includes('fusion_chronos_crown');
         const manaSiphonPenalty = !hasChronos && this.hasEquipped('mana_siphon_crystal') ? 0.75 : 1.0;
 
-        // 🧭 Wanderer's Compass: at 100% movement charge, next attack becomes a 2.5x True Damage Dash Strike!
-        let isCompassStrike = false;
-        let compassDmgMult = 1.0;
-        if (this.hasEquipped('wanderer_compass') && hero.compassCharge >= 100) {
-          const cMult = this.getEquipmentLevelMultiplier('wanderer_compass');
-          isCompassStrike = true;
-          hero.compassCharge = 0;
-          compassDmgMult = 2.5 * (1 + (cMult - 1) * 0.35);
-        }
-
         const rawDmg = Math.max(
           1,
           Math.round(
@@ -6773,33 +6744,16 @@ export class GameEngine {
               ignisBoost *
               scalePassiveDmgBoost *
               manaSiphonPenalty *
-              compassDmgMult *
               (isHeroCrit ? 2.0 : 1.0),
           ),
         );
-        const attackDmgType = isCompassStrike ? 'true' : cfg.stats.damageType;
+        const attackDmgType = cfg.stats.damageType;
 
         if (cfg.stats.isMelee) {
-          if (isCompassStrike) {
-            const dashFrom = { ...hero.position };
-            if (!isTerrakWall) {
-              hero.position = moveTowards(hero.position, target.position, Math.max(0, dist(hero.position, target.position) - 18));
-            }
-            this.spawnVisualEffect({
-              kind: 'dash_slash',
-              position: dashFrom,
-              endPosition: { ...target.position },
-              radius: 26,
-              color: '#38bdf8',
-              duration: 0.35,
-            });
-            this.spawnParticles(target.position, 14, '#7dd3fc', 55, 175, 2.5, 5, 0.45, -25);
-          }
-
           this.applyDamageToEnemy(target, rawDmg, attackDmgType, 'hero', {
             fromPos: hero.position,
-            isCrit: isHeroCrit || isCompassStrike,
-            labelPrefix: isCompassStrike ? '🧭돌진일격' : isHeroCrit ? '치명타' : undefined,
+            isCrit: isHeroCrit,
+            labelPrefix: isHeroCrit ? '치명타' : undefined,
           });
 
           // 💠 Goku Passive (Saiyan Spirit): every 3rd basic hit unleashes a Blue Ki shockwave!
@@ -7187,17 +7141,6 @@ export class GameEngine {
               -10,
             );
           }
-          if (isCompassStrike) {
-            this.spawnVisualEffect({
-              kind: 'line_beam',
-              position: { ...hero.position },
-              endPosition: { ...target.position },
-              radius: 16,
-              color: '#38bdf8',
-              duration: 0.35,
-            });
-            this.spawnParticles(hero.position, 10, '#7dd3fc', 40, 140, 2.2, 4.4, 0.38, -20);
-          }
           let shotDmg = rawDmg;
           let sylviaPrecisionShot = false;
           let sylviaSlowRatio = 0;
@@ -7221,7 +7164,7 @@ export class GameEngine {
               const bonusMult = cfg.passive.values.bonusMultiplier ?? 0.75;
               const bonusDmg = Math.max(1, Math.round(rawDmg * bonusMult));
               const bonusTargets = this.state.enemies
-                .filter((e) => e.hp > 0 && dist(hero.position, e.position) <= cfg.stats.attackRange + 70)
+                .filter((e) => e.hp > 0 && dist(hero.position, e.position) <= computed.attackRange + 70)
                 .sort((a, b) => dist(hero.position, a.position) - dist(hero.position, b.position))
                 .slice(0, 2);
               for (const bt of bonusTargets) {
@@ -7256,15 +7199,13 @@ export class GameEngine {
             splashRadius: 0,
             color: sylviaPrecisionShot
               ? '#bef264'
-              : isCompassStrike
-                ? '#38bdf8'
-                : hasPrism
-                  ? '#67e8f9'
-                  : shotColor,
+              : hasPrism
+                ? '#67e8f9'
+                : shotColor,
             arcHeight: isMagicShot ? 6 : 10,
             sourceId: 'hero',
             armorPenetration: heroArmorPen,
-            isCrit: isHeroCrit || isCompassStrike || sylviaPrecisionShot,
+            isCrit: isHeroCrit || sylviaPrecisionShot,
             isHeroBasicAttack: true,
             bouncesRemaining: hasPrism ? 3 : 0,
             bounceDecay: 0.85,

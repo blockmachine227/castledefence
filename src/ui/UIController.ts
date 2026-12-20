@@ -1628,7 +1628,7 @@ export class UIController {
         : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 보스 처치, 5웨이브 보상 또는 상점에서 장비를 획득하세요!</div>`;
 
     const statSummary = computed
-      ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
+      ? `<div class="desc-text">현재 영웅 실시간 스탯: <strong>최대 HP ${computed.maxHp}</strong> · <strong>공격력 ${computed.damage}</strong> · <strong>사거리 ${computed.attackRange}</strong> · <strong>공격주기 ${computed.attackInterval.toFixed(2)}s</strong> · <strong>이속 ${computed.moveSpeed}</strong> · <strong>물방 ${Math.round(computed.armor * 100)}%</strong> · <strong>마저 ${Math.round(computed.magicResist * 100)}%</strong> · <strong>치명타 ${Math.round(computed.critChance * 100)}%</strong> · <strong>흡혈 ${Math.round(computed.lifestealPct * 100)}%</strong> · <strong>쿨감 ${Math.round((1 - computed.skillCooldownMult) * 100)}%</strong>${computed.xpGainMult > 1 ? ` · <strong style="color:#34d399">EXP +${Math.round((computed.xpGainMult - 1) * 100)}%</strong>` : ''}</div>`
       : '';
 
     const fusionRowsHtml = EQUIPMENT_FAMILY_META.map((meta) => {

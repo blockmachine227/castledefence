@@ -582,14 +582,16 @@
     },
     {
       "id": "wanderer_compass",
-      "name": "방랑자의 나침반",
-      "shortLabel": "방랑자 나침반",
-      "icon": "🧭",
-      "description": "이동 거리 비례 에너지 충전 (100% 충전 시 다음 첫 공격이 방어 무시 2.5배 돌진 일격).",
+      "name": "천리안의 수정구",
+      "shortLabel": "천리안 수정구",
+      "icon": "🔮",
+      "description": "영웅 공격 사거리 +20% 상승.",
       "shopCost": 400,
       "color": "#4ade80",
       "family": "precision",
-      "bonuses": {},
+      "bonuses": {
+        "attackRangePct": 0.2
+      },
       "rank": 2
     },
     {
@@ -621,14 +623,15 @@
       "name": "폭풍의 천리안",
       "shortLabel": "폭풍 천리안",
       "icon": "🎯",
-      "description": "[특급] 이동 속도 +65%, 공격 속도 +30%, 치명타 확률 +25%, 방랑자 돌진·4타 약점 강타·3회 도탄 동시 발동.",
+      "description": "[특급] 이동 속도 +65%, 공격 속도 +30%, 치명타 확률 +25%, 사거리 +25%, 4타 약점 강타·3회 도탄 동시 발동.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "precision",
       "bonuses": {
         "moveSpeedPct": 0.65,
         "attackSpeedPct": 0.3,
-        "critChanceBonus": 0.25
+        "critChanceBonus": 0.25,
+        "attackRangePct": 0.25
       },
       "isMythic": true
     },

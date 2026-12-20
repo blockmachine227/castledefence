@@ -2480,15 +2480,6 @@ export class CanvasRenderer {
       ctx.lineWidth = 2.6;
       ctx.stroke();
     }
-    if (hero.compassCharge >= 100 && state.inventory.equipmentSlots.includes('wanderer_compass')) {
-      ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y - 6, 30, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
     if (hero.eclipseDarkForm && state.inventory.equipmentSlots.includes('eclipse_cuirass')) {
       ctx.beginPath();
       ctx.arc(hero.position.x, hero.position.y - 4, 34, 0, Math.PI * 2);
