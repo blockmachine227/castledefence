@@ -5775,18 +5775,6 @@ export class CanvasRenderer {
               ctx.stroke();
             }
           }
-
-          for (let s = 0; s < 6; s++) {
-            const sp = (state.elapsedTime * 2.0 + s * 0.16) % 1;
-            const ang = (s / 6) * Math.PI * 2 + state.elapsedTime * 1.8;
-            const rr = r * 0.85 * (1 - sp);
-            ctx.strokeStyle = s % 2 === 0 ? `rgba(216, 180, 254, ${Math.sin(sp * Math.PI) * 0.9})` : `rgba(74, 222, 128, ${Math.sin(sp * Math.PI) * 0.9})`;
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr * 0.54);
-            ctx.lineTo(Math.cos(ang + 0.45) * rr * 0.58, -gateH * 0.36 * sp + Math.sin(ang + 0.45) * rr * 0.32);
-            ctx.stroke();
-          }
         }
 
         // 4. Crisp Closing Seal Ring When the Hellgate Vanishes!
