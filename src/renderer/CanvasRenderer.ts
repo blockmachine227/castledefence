@@ -2163,55 +2163,133 @@ export class CanvasRenderer {
       }
 
       if (zone.kind === 'magma_zone') {
-        const pulse = 0.72 + Math.sin(state.elapsedTime * 6.5) * 0.28;
-        ctx.save();
-        ctx.translate(zone.position.x, zone.position.y);
-        ctx.scale(1, 0.62);
-        const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, zone.radius);
-        grad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * pulse})`);
-        grad.addColorStop(0.45, `rgba(249, 115, 22, ${0.36 * pulse})`);
-        grad.addColorStop(0.85, 'rgba(185, 28, 28, 0.28)');
-        grad.addColorStop(1, 'rgba(127, 29, 29, 0.08)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, zone.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const pulse = 0.8 + Math.sin(tNow * 5.4) * 0.2;
+        const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.2);
+        const fadeOut = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const zAlpha = fadeIn * fadeOut;
 
-        // Bubbling molten magma spots & rising fiery sparks
-        for (let i = 0; i < 9; i++) {
-          const a = (i * Math.PI * 2) / 9 + state.elapsedTime * 0.45;
-          const rPos = ((i * 37) % Math.max(12, Math.floor(zone.radius * 0.75))) + 10;
-          const bx = zone.position.x + Math.cos(a) * rPos;
-          const by = zone.position.y + Math.sin(a) * rPos * 0.62;
-          const bScale = 0.5 + 0.5 * Math.sin(state.elapsedTime * 5 + i * 1.4);
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 146, 60, 0.72)';
+        ctx.globalAlpha = zAlpha;
+
+        // 1. Feathered Outer Heat Glow + Organic Undulating Fluid Lava Pool (no dashed circle!)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.62);
+
+        const outerGlow = ctx.createRadialGradient(0, 0, r * 0.45, 0, 0, r * 1.12);
+        outerGlow.addColorStop(0, `rgba(249, 115, 22, ${(0.28 * pulse).toFixed(3)})`);
+        outerGlow.addColorStop(0.65, `rgba(185, 28, 28, ${(0.2 * pulse).toFixed(3)})`);
+        outerGlow.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        ctx.fillStyle = outerGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Organic fluid perimeter path (wavy viscous boundary)
+        const steps = 36;
+        const buildFluidPath = (scaleR: number, phaseShift: number) => {
           ctx.beginPath();
-          ctx.arc(bx, by, 3 + bScale * 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          for (let i = 0; i <= steps; i++) {
+            const ang = (i / steps) * Math.PI * 2;
+            const wave =
+              0.92 +
+              0.055 * Math.sin(ang * 5 + tNow * 1.9 + phaseShift) +
+              0.035 * Math.cos(ang * 8 - tNow * 2.6 + phaseShift * 1.7);
+            const rr = r * scaleR * wave;
+            const px = Math.cos(ang) * rr;
+            const py = Math.sin(ang) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        };
+
+        // Dark cooled-magma outer rim
+        buildFluidPath(1.0, 0);
+        const poolGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
+        poolGrad.addColorStop(0, `rgba(254, 240, 138, ${(0.76 * pulse).toFixed(3)})`);
+        poolGrad.addColorStop(0.28, `rgba(251, 146, 60, ${(0.72 * pulse).toFixed(3)})`);
+        poolGrad.addColorStop(0.66, 'rgba(220, 38, 38, 0.68)');
+        poolGrad.addColorStop(0.9, 'rgba(124, 45, 18, 0.72)');
+        poolGrad.addColorStop(1, 'rgba(69, 10, 10, 0.55)');
+        ctx.fillStyle = poolGrad;
+        ctx.fill();
+
+        // Soft glowing molten meniscus edge
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(0.45 * pulse).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // 2. Swirling Viscous Convection Currents inside the lava pool
+        for (let c = 0; c < 4; c++) {
+          const baseA = (c / 4) * Math.PI * 2 + tNow * (c % 2 === 0 ? 0.55 : -0.42);
+          const cr = r * (0.28 + (c % 3) * 0.18);
+          ctx.beginPath();
+          ctx.arc(0, 0, cr, baseA, baseA + Math.PI * 0.75);
+          ctx.strokeStyle =
+            c % 2 === 0
+              ? `rgba(254, 249, 195, ${(0.45 * pulse).toFixed(3)})`
+              : `rgba(251, 146, 60, ${(0.42 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 4.5 + Math.sin(tNow * 3 + c) * 1.8;
+          ctx.lineCap = 'round';
+          ctx.stroke();
         }
 
-        ctx.strokeStyle = '#ea580c';
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([7, 4]);
-        ctx.beginPath();
-        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.62, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        // 3. Drifting Cooled Basalt Crust Islands floating on molten magma
+        for (let k = 0; k < 6; k++) {
+          const ka = (k / 6) * Math.PI * 2 + tNow * 0.22 + k * 0.5;
+          const kd = r * (0.42 + (k % 3) * 0.16);
+          const kx = Math.cos(ka) * kd;
+          const ky = Math.sin(ka) * kd;
+          const kr = r * (0.09 + (k % 2) * 0.04);
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.rotate(ka + tNow * 0.3);
+          ctx.fillStyle = 'rgba(41, 18, 12, 0.72)';
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, kr, kr * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        ctx.beginPath();
-        ctx.ellipse(
-          zone.position.x,
-          zone.position.y,
-          zone.radius + 4,
-          (zone.radius + 4) * 0.62,
-          0,
-          -Math.PI / 2,
-          -Math.PI / 2 + Math.PI * 2 * ratio,
-        );
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 3.4;
-        ctx.stroke();
+        ctx.restore();
+
+        // 4. Swelling & Popping Viscous Magma Bubbles
+        for (let i = 0; i < 11; i++) {
+          const cycle = (tNow * 1.15 + i * 0.37) % 1;
+          const a = i * 2.39996 + Math.floor(tNow * 1.15 + i * 0.37) * 0.8;
+          const rPos = r * (0.15 + ((i * 29) % 65) / 100);
+          const bx = cx + Math.cos(a) * rPos;
+          const by = cy + Math.sin(a) * rPos * 0.62 - cycle * 4;
+
+          if (cycle < 0.78) {
+            const swell = Math.sin((cycle / 0.78) * Math.PI * 0.5);
+            const br = (3.5 + (i % 3) * 2.0) * swell;
+            const bGrad = ctx.createRadialGradient(bx - br * 0.25, by - br * 0.25, 0.5, bx, by, br);
+            bGrad.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+            bGrad.addColorStop(0.55, 'rgba(249, 115, 22, 0.88)');
+            bGrad.addColorStop(1, 'rgba(154, 52, 18, 0.75)');
+            ctx.fillStyle = bGrad;
+            ctx.beginPath();
+            ctx.ellipse(bx, by, br, br * 0.78, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const popT = (cycle - 0.78) / 0.22;
+            const popR = (5 + (i % 3) * 2) * (1 + popT * 1.1);
+            ctx.strokeStyle = `rgba(254, 240, 138, ${((1 - popT) * 0.85).toFixed(3)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(bx, by, popR, popR * 0.65, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
         ctx.restore();
         continue;
       }
