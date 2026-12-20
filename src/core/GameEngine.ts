@@ -4071,7 +4071,7 @@ export class GameEngine {
               isCrit: true,
               labelPrefix: '🍃70%',
             });
-            if (enemy.hp > 0) {
+            if (enemy.hp > 0 && enemy.archetype !== 'boss') {
               if (enemy.blockedById) {
                 if (enemy.blockedByKind === 'soldier') {
                   const s = this.state.soldiers.find((sol) => sol.id === enemy.blockedById);
@@ -4095,7 +4095,7 @@ export class GameEngine {
           }
         }
         this.spawnFloatingText(
-          `🍃 Lv.100 잎날 태풍! 적 ${affected}명 (보스 포함) 체력 70% 감소 · 400 넉백!`,
+          `🍃 Lv.100 잎날 태풍! 적 ${affected}명 체력 70% 감소 · 400 넉백(보스 넉백 제외)!`,
           hero.position,
           '#c084fc',
           { fontSize: 17, scalePop: true },
