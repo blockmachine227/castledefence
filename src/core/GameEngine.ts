@@ -5003,7 +5003,7 @@ export class GameEngine {
       this.emitSound('lightning');
       executed = true;
     } else if (skill.id === 'thunderclap_slam') {
-      const radius = skill.radius ?? 145;
+      const radius = skill.radius ?? 218;
       const dmg = Math.round((skill.damage ?? 115) * skillDmgMult);
       const stunDur = skill.duration ?? 2.2;
       const armorShred = skill.values?.armorShred ?? 0.3;
