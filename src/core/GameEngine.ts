@@ -4629,13 +4629,20 @@ export class GameEngine {
       this.emitSound('heal');
       executed = true;
     } else if (skill.id === 'tempest_volley') {
-      const range = skill.range ?? 380;
+      const range = skill.range ?? 440;
       const maxTargets = skill.values?.maxTargets ?? 10;
-      const armorPen = skill.values?.armorPen ?? 0.45;
-      const dmg = Math.round((skill.damage ?? 145) * skillDmgMult);
+      const armorPen = skill.values?.armorPen ?? 0.6;
+      const armorShred = skill.values?.armorShred ?? 0.3;
+      const poisonDur = skill.duration ?? 5.0;
+      const poisonDps = Math.round((skill.values?.poisonDps ?? 24) * skillDmgMult);
+      const dmg = Math.round((skill.damage ?? 165) * skillDmgMult);
       const targets = this.state.enemies
         .filter((e) => e.hp > 0 && dist(hero.position, e.position) <= range + e.radius)
-        .sort((a, b) => b.distanceTraveled - a.distanceTraveled)
+        .sort((a, b) => {
+          if (a.archetype === 'boss' && b.archetype !== 'boss') return -1;
+          if (b.archetype === 'boss' && a.archetype !== 'boss') return 1;
+          return b.distanceTraveled - a.distanceTraveled;
+        })
         .slice(0, maxTargets);
 
       if (targets.length === 0) {
@@ -4653,7 +4660,7 @@ export class GameEngine {
           origin: { x: volleyOrigin.x, y: volleyOrigin.y + spread * 2.2 },
           targetPos: { ...t.position },
           targetEnemyId: t.id,
-          speed: 820,
+          speed: 860,
           damage: dmg,
           damageType: 'physical',
           splashRadius: 0,
@@ -4663,6 +4670,11 @@ export class GameEngine {
           armorPenetration: armorPen,
           isCrit: true,
           applyPoison: true,
+          stackPoison: true,
+          poisonDuration: poisonDur,
+          poisonDps,
+          applyArmorShred: armorShred,
+          armorShredDuration: poisonDur,
           sizeScale: 1.45,
         });
       }
@@ -4676,7 +4688,7 @@ export class GameEngine {
       });
       this.spawnParticles(volleyOrigin, 14, '#bbf7d0', 60, 200, 1.6, 3.4, 0.34, -12);
       this.spawnFloatingText(
-        `🌪️ 폭풍 일제사격! (${arrowCount}발)`,
+        `🌪️ 폭풍 일제사격! (${arrowCount}발 · 방깎/맹독중첩)`,
         { x: hero.position.x, y: hero.position.y - 22 },
         '#bbf7d0',
         { fontSize: 15, scalePop: true },
@@ -6574,6 +6586,7 @@ export class GameEngine {
             ? Math.max(sk.radius ?? 200, sk.range)
             : sk.id === 'arcane_boulder' ||
                 sk.id === 'piercing_shot' ||
+                sk.id === 'tempest_volley' ||
                 sk.id === 'mjolnir_throw' ||
                 sk.id === 'bifrost_tempest' ||
                 sk.id === 'reaper_charge' ||
@@ -10425,9 +10438,27 @@ export class GameEngine {
         }
       }
 
-      // Ranger Poison Arrows (duration & DPS scale with Overclock!)
+      // Ranger / Tempest Volley Poison Arrows (supports stacking poison when p.stackPoison is true!)
       if (p.applyPoison && target.hp > 0) {
-        this.applyStatusEffect(target, 'poison', p.poisonDuration ?? 3.0, p.poisonDps ?? 14);
+        const pDur = p.poisonDuration ?? 3.0;
+        const pDps = p.poisonDps ?? 14;
+        if (p.stackPoison) {
+          const existingPoison = target.statusEffects.find((s) => s.type === 'poison');
+          if (existingPoison) {
+            existingPoison.remaining = Math.max(existingPoison.remaining, pDur);
+            existingPoison.duration = Math.max(existingPoison.duration, pDur);
+            existingPoison.potency = Math.min(pDps * 12, existingPoison.potency + pDps);
+          } else {
+            this.applyStatusEffect(target, 'poison', pDur, pDps);
+          }
+        } else {
+          this.applyStatusEffect(target, 'poison', pDur, pDps);
+        }
+      }
+
+      // Projectile Armor Shred (e.g., Sylvia's Tempest Volley 30% armor shred for 5s)
+      if (p.applyArmorShred && p.applyArmorShred > 0 && target.hp > 0) {
+        this.applyStatusEffect(target, 'armor_shred', p.armorShredDuration ?? 5.0, p.applyArmorShred);
       }
 
       // Arcane Wizard Magic Resist Shred (-20% MR for 4s)

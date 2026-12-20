@@ -25,8 +25,11 @@ export interface Projectile {
   sourceId: string;
   armorPenetration?: number;
   applyPoison?: boolean;
+  stackPoison?: boolean;
   poisonDuration?: number;
   poisonDps?: number;
+  applyArmorShred?: number;
+  armorShredDuration?: number;
   applyCurse?: boolean;
   curseSplashRadius?: number;
   curseDuration?: number;
