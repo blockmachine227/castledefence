@@ -2519,6 +2519,21 @@ body {
   box-shadow: 0 0 24px rgba(192, 132, 252, 0.18);
 }
 
+.reward-card.reward-cat-tower {
+  border-color: #f59e0b;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.16);
+}
+
+.reward-card.reward-cat-consumable {
+  border-color: #c084fc;
+  box-shadow: 0 0 22px rgba(192, 132, 252, 0.18);
+}
+
+.reward-card.reward-cat-diamond {
+  border-color: #38bdf8;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
+}
+
 .reward-card:hover {
   transform: translateY(-4px);
   border-color: #facc15;

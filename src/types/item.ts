@@ -77,6 +77,7 @@ export interface ConsumableConfig {
   icon: string;
   description: string;
   shopCost: number;
+  rewardQty?: number;
   maxStack: number;
   cooldown: number;
   targetMode: ConsumableTargetMode;

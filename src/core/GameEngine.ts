@@ -1,5 +1,6 @@
 import {
   BASE_EQUIPMENT_LIST,
+  CONSUMABLE_LIST,
   CONSUMABLE_MAP,
   ENEMY_MAP,
   EQUIPMENT_MAP,
@@ -491,19 +492,24 @@ export class GameEngine {
     const lvlBonus = Math.max(0, hero.level - 1);
     const lc = HERO_LEVELING_CONFIG;
 
-    // Berserker Elixir buff (+40% damage, +25% attack speed)
-    const berserkerDmgMult = hero.berserkerTimer > 0 ? 1.4 : 1.0;
-    const berserkerSpdMult = hero.berserkerTimer > 0 ? 1.25 : 1.0;
+    // Berserker Elixir buff (read from CONSUMABLE_MAP)
+    const berserkerCfg = CONSUMABLE_MAP.berserker_elixir?.values;
+    const berserkerDmgMult =
+      hero.berserkerTimer > 0 ? 1 + (berserkerCfg?.damageBonus ?? 0.6) : 1.0;
+    const berserkerSpdMult =
+      hero.berserkerTimer > 0 ? 1 + (berserkerCfg?.attackSpeedBonus ?? 0.4) : 1.0;
+    const berserkerSkillMult =
+      hero.berserkerTimer > 0 ? 1 + (berserkerCfg?.skillDamageBonus ?? 0.4) : 1.0;
 
-    // Guardian Barricade aura (+20% armor to nearby allies)
+    // Guardian Barricade aura (+30% armor to nearby allies)
     let barricadeArmorBonus = 0;
     for (const s of this.state.soldiers) {
       if (
         s.isBarricade &&
         s.isAlive &&
-        dist(hero.position, s.position) <= (s.auraRadius ?? 110)
+        dist(hero.position, s.position) <= (s.auraRadius ?? 150)
       ) {
-        barricadeArmorBonus = Math.max(barricadeArmorBonus, s.auraArmorBonus ?? 0.2);
+        barricadeArmorBonus = Math.max(barricadeArmorBonus, s.auraArmorBonus ?? 0.3);
       }
     }
 
@@ -552,7 +558,8 @@ export class GameEngine {
     const vbBonusMult = hasVitalBloom ? this.getEquipmentLevelMultiplier('vital_bloom_heart') : 0;
     const totalSkillDmgMult =
       (1 + lvlBonus * lc.skillDamagePctPerLevel) *
-      (1 + skillDmgPct + terrakSkillBonus + 0.25 * vbBonusMult);
+      (1 + skillDmgPct + terrakSkillBonus + 0.25 * vbBonusMult) *
+      berserkerSkillMult;
 
     const levelCdr = Math.min(0.4, lvlBonus * lc.skillCooldownPctPerLevel);
     const skillRadiusMult =
@@ -564,7 +571,8 @@ export class GameEngine {
     const baseMpRegen = base.mpRegenPerSec ?? 6.0;
     const levelMpRegenBonus = Math.floor(hero.level / 10) * 0.4;
     const maxMp = Math.round(baseMaxMp * (1 + maxMpPct) + maxMpBonus);
-    const manaBoostMult = (hero.manaBoostTimer ?? 0) > 0 ? 2.0 : 1.0;
+    const manaBoostMult =
+      (hero.manaBoostTimer ?? 0) > 0 ? (CONSUMABLE_MAP.mana_potion?.values.regenMult ?? 2.5) : 1.0;
     const mpRegenPerSec = Number(
       ((baseMpRegen + levelMpRegenBonus + mpRegenBonus) * manaBoostMult).toFixed(2),
     );
@@ -636,6 +644,11 @@ export class GameEngine {
     if (baldurAura > 0) {
       mult *= 1 + baldurAura;
     }
+    const hornDmgMult =
+      this.state.modifiers.goldenHornTimer > 0
+        ? 1 + (CONSUMABLE_MAP.golden_horn?.values.damageBonus ?? 0.25)
+        : 1.0;
+    mult *= hornDmgMult;
     return Math.round(stats.damage * mult);
   }
 
@@ -1147,12 +1160,43 @@ export class GameEngine {
 
     if (itemId === 'healing_potion') {
       const hero = this.state.hero;
-      const healRatio = cfg.values.healRatio ?? 0.5;
-      const radius = cfg.radius ?? 260;
-      const origin = hero && hero.isAlive ? { ...hero.position } : { ...MAP_CONFIG.chokePoint.position };
+      const healRatio = cfg.values.healRatio ?? 0.8;
+      const reviveHpRatio = cfg.values.reviveHpRatio ?? 0.6;
+      const reviveMpRatio = cfg.values.reviveMpRatio ?? 0.5;
+      const radius = cfg.radius ?? 320;
+      const wasHeroAlive = Boolean(hero && hero.isAlive);
+      const origin =
+        hero && wasHeroAlive ? { ...hero.position } : { ...MAP_CONFIG.chokePoint.position };
       let healedCount = 0;
 
-      if (hero && hero.isAlive) {
+      if (hero && !wasHeroAlive) {
+        hero.isAlive = true;
+        hero.respawnTimer = 0;
+        const computed = this.getHeroComputedStats();
+        if (computed) {
+          hero.maxHp = computed.maxHp;
+          hero.maxMp = computed.maxMp;
+        }
+        hero.hp = Math.max(1, Math.round(hero.maxHp * reviveHpRatio));
+        hero.mp = Math.min(hero.maxMp, Math.max(hero.mp, Math.round(hero.maxMp * reviveMpRatio)));
+        hero.position = { ...this.state.map.heroSpawnPoint };
+        hero.moveTarget = null;
+        hero.engagedEnemyIds = [];
+        this.spawnVisualEffect({
+          kind: 'heal',
+          position: { ...hero.position },
+          radius: 56,
+          color: '#4ade80',
+          duration: 0.7,
+        });
+        this.spawnFloatingText(
+          `✨ 즉시 부활! (+${hero.hp} HP)`,
+          { x: hero.position.x, y: hero.position.y - 20 },
+          '#86efac',
+          { fontSize: 15, scalePop: true },
+        );
+        healedCount++;
+      } else if (hero && wasHeroAlive) {
         const amt = Math.round(hero.maxHp * healRatio);
         hero.hp = Math.min(hero.maxHp, hero.hp + amt);
         this.spawnVisualEffect({
@@ -1168,7 +1212,7 @@ export class GameEngine {
 
       for (const soldier of this.state.soldiers) {
         if (!soldier.isAlive) continue;
-        if (hero && hero.isAlive && dist(origin, soldier.position) > radius) continue;
+        if (wasHeroAlive && dist(origin, soldier.position) > radius) continue;
         const amt = Math.round(soldier.maxHp * healRatio);
         soldier.hp = Math.min(soldier.maxHp, soldier.hp + amt);
         this.spawnVisualEffect({
@@ -1189,7 +1233,7 @@ export class GameEngine {
         duration: 0.65,
       });
       this.spawnFloatingText(
-        `🧪 치유의 물약! (${healedCount}명 회복)`,
+        `🧪 치유의 물약! (${healedCount}명 ${wasHeroAlive ? '회복' : '부활·회복'})`,
         { x: origin.x, y: origin.y - 24 },
         '#86efac',
       );
@@ -1200,10 +1244,12 @@ export class GameEngine {
         this.spawnFloatingText('영웅이 생존해 있어야 사용할 수 있습니다', MAP_CONFIG.chokePoint.position, '#93c5fd');
         return false;
       }
-      const manaRatio = cfg.values.manaRatio ?? 0.6;
+      const manaRatio = cfg.values.manaRatio ?? 1.0;
+      const duration = cfg.duration ?? 8.0;
+      const regenMult = cfg.values.regenMult ?? 2.5;
       const amt = Math.round(hero.maxMp * manaRatio);
       hero.mp = Math.min(hero.maxMp, hero.mp + amt);
-      hero.manaBoostTimer = Math.max(hero.manaBoostTimer ?? 0, cfg.duration ?? 6.0);
+      hero.manaBoostTimer = Math.max(hero.manaBoostTimer ?? 0, duration);
       this.spawnVisualEffect({
         kind: 'ring',
         position: { ...hero.position },
@@ -1213,7 +1259,7 @@ export class GameEngine {
       });
       this.spawnParticles(hero.position, 22, '#38bdf8', 45, 140, 2.2, 4.4, 0.55, -25);
       this.spawnFloatingText(
-        `🔷 마나의 물약! (+${amt} MP · 재생 2배)`,
+        `🔷 마나의 물약! (+${amt} MP · 재생 ${regenMult}배)`,
         { x: hero.position.x, y: hero.position.y - 26 },
         '#7dd3fc',
         { fontSize: 15, scalePop: true },
@@ -1221,8 +1267,10 @@ export class GameEngine {
       this.emitSound('heal');
     } else if (itemId === 'frost_bomb') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 130;
-      const duration = cfg.duration ?? 4.0;
+      const radius = cfg.radius ?? 190;
+      const duration = cfg.duration ?? 5.0;
+      const slowDur = cfg.values.slowDuration ?? 8.0;
+      const slowRatio = cfg.values.slowRatio ?? 0.5;
       let frozenCount = 0;
 
       for (const enemy of this.state.enemies) {
@@ -1240,6 +1288,7 @@ export class GameEngine {
               potency: 1,
             });
           }
+          this.applyStatusEffect(enemy, 'slow', slowDur, slowRatio);
           frozenCount++;
         }
       }
@@ -1252,7 +1301,7 @@ export class GameEngine {
         duration: 0.6,
       });
       this.spawnFloatingText(
-        `❄️ 빙결 폭탄! (${frozenCount}명 빙결)`,
+        `❄️ 빙결 폭탄! (${frozenCount}명 ${duration}s 빙결 + 둔화)`,
         worldPos,
         '#7dd3fc',
       );
@@ -1260,7 +1309,9 @@ export class GameEngine {
       this.triggerScreenShake(6, 0.22);
       this.emitSound('freeze');
     } else if (itemId === 'golden_horn') {
-      const duration = cfg.duration ?? 10.0;
+      const duration = cfg.duration ?? 12.0;
+      const spdPct = Math.round((cfg.values.attackSpeedBonus ?? 0.5) * 100);
+      const dmgPct = Math.round((cfg.values.damageBonus ?? 0.25) * 100);
       this.state.modifiers.goldenHornTimer = Math.max(
         this.state.modifiers.goldenHornTimer,
         duration,
@@ -1276,24 +1327,24 @@ export class GameEngine {
         duration: 0.7,
       });
       this.spawnFloatingText(
-        `🎺 황금의 나팔! 공속+30% / 골드 2배 (${duration}s)`,
+        `🎺 황금의 나팔! 공속+${spdPct}% · 공격+${dmgPct}% · 골드 2배 (${duration}s)`,
         { x: MAP_CONFIG.width / 2, y: 110 },
         '#fde047',
       );
       this.emitSound('horn');
     } else if (itemId === 'thunder_scroll') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 155;
-      const hpPct = cfg.values.hpPct ?? 0.35;
-      const bossHpPct = cfg.values.bossHpPct ?? 0.12;
-      const stunDur = cfg.duration ?? 2.5;
+      const radius = cfg.radius ?? 190;
+      const hpPct = cfg.values.hpPct ?? 0.4;
+      const bossHpPct = cfg.values.bossHpPct ?? 0.15;
+      const stunDur = cfg.duration ?? 3.0;
       let hits = 0;
 
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
           const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable', { attackStyle: 'elemental' });
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'consumable');
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'stun', stunDur, 1);
           }
@@ -1323,7 +1374,7 @@ export class GameEngine {
         duration: 0.5,
       });
       this.spawnParticles(worldPos, 20, '#fde047', 65, 210, 2.5, 5.5, 0.5, 70);
-      this.spawnFloatingText(`⚡ 천둥 심판! (${hits}명 기절)`, worldPos, '#fef08a', {
+      this.spawnFloatingText(`⚡ 천둥 심판! (${hits}명 고정피해 · ${stunDur}s 기절)`, worldPos, '#fef08a', {
         fontSize: 15,
         scalePop: true,
       });
@@ -1331,12 +1382,12 @@ export class GameEngine {
       this.emitSound('lightning');
     } else if (itemId === 'meteor_flask') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 145;
-      const hpPct = cfg.values.hpPct ?? 0.28;
-      const bossHpPct = cfg.values.bossHpPct ?? 0.10;
-      const burnDur = cfg.duration ?? 5.0;
-      const burnPct = cfg.values.burnPctPerSec ?? 0.05;
-      const bossBurnPct = cfg.values.bossBurnPctPerSec ?? 0.02;
+      const radius = cfg.radius ?? 185;
+      const hpPct = cfg.values.hpPct ?? 0.35;
+      const bossHpPct = cfg.values.bossHpPct ?? 0.14;
+      const burnDur = cfg.duration ?? 6.0;
+      const burnPct = cfg.values.burnPctPerSec ?? 0.07;
+      const bossBurnPct = cfg.values.bossBurnPctPerSec ?? 0.03;
       let hits = 0;
 
       for (const enemy of this.state.enemies) {
@@ -1344,7 +1395,7 @@ export class GameEngine {
         if (dist(worldPos, enemy.position) <= radius + enemy.radius) {
           const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
           const burnDps = enemy.maxHp * (enemy.archetype === 'boss' ? bossBurnPct : burnPct);
-          this.applyDamageToEnemy(enemy, dmg, 'magic', 'consumable', { attackStyle: 'elemental' });
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'consumable');
           if (enemy.hp > 0) {
             this.applyStatusEffect(enemy, 'burn', burnDur, burnDps);
           }
@@ -1361,7 +1412,7 @@ export class GameEngine {
       });
       this.spawnParticles(worldPos, 24, '#f97316', 65, 215, 3, 6.2, 0.58, 110);
       this.emitJuice({ type: 'explosion', position: worldPos, radius, isMeteor: true, isHeavy: true });
-      this.spawnFloatingText(`☄️ 화염 폭격! (${hits}명 화상)`, worldPos, '#fdba74', {
+      this.spawnFloatingText(`☄️ 화염 폭격! (${hits}명 고정폭발 · ${burnDur}s 화상)`, worldPos, '#fdba74', {
         fontSize: 15,
         scalePop: true,
       });
@@ -1372,12 +1423,22 @@ export class GameEngine {
       const origin =
         hero && hero.isAlive ? { ...hero.position } : { ...MAP_CONFIG.chokePoint.position };
       let resetCount = 0;
+      let mpAmt = 0;
       if (hero) {
+        if (!hero.lv100SkillCooldowns) {
+          hero.lv100SkillCooldowns = [0, 0, 0];
+        }
         for (let i = 0; i < 3; i++) {
-          if (hero.skillCooldowns[i] > 0) {
-            hero.skillCooldowns[i] = 0;
+          if (hero.skillCooldowns[i] > 0 || (hero.lv100SkillCooldowns[i] ?? 0) > 0) {
             resetCount++;
           }
+          hero.skillCooldowns[i] = 0;
+          hero.lv100SkillCooldowns[i] = 0;
+        }
+        if (hero.isAlive) {
+          const manaRatio = cfg.values.manaRatio ?? 0.4;
+          mpAmt = Math.round(hero.maxMp * manaRatio);
+          hero.mp = Math.min(hero.maxMp, hero.mp + mpAmt);
         }
       }
       this.spawnVisualEffect({
@@ -1395,10 +1456,11 @@ export class GameEngine {
         duration: 0.55,
       });
       this.spawnParticles(origin, 22, '#fcd34d', 45, 165, 2.5, 5.2, 0.55, -55);
+      const mpText = mpAmt > 0 ? ` · +${mpAmt} MP` : '';
       this.spawnFloatingText(
         resetCount > 0
-          ? `⏳ 시간의 모래시계! 스킬 ${resetCount}개 초기화`
-          : '⏳ 시간의 모래시계! 모든 스킬 준비 완료',
+          ? `⏳ 시간의 모래시계! 스킬 ${resetCount}개 초기화${mpText}`
+          : `⏳ 시간의 모래시계! 모든 스킬 준비 완료${mpText}`,
         { x: origin.x, y: origin.y - 26 },
         '#fde047',
         { fontSize: 15, scalePop: true },
@@ -1408,11 +1470,16 @@ export class GameEngine {
       if (!worldPos) return false;
       const proj = this.pathSystem.projectToNearestPath(worldPos);
       const anchor = proj.distanceFromQuery <= 75 ? { ...proj.point } : { ...worldPos };
-      const maxHp = cfg.values.hp ?? 600;
-      const duration = cfg.duration ?? 8.0;
-      const auraRadius = cfg.radius ?? 110;
-      const auraArmorBonus = cfg.values.auraArmorBonus ?? 0.2;
-      const blockCapacity = cfg.values.blockCapacity ?? 5;
+      const baseHp = cfg.values.baseHp ?? 1200;
+      const minHp = cfg.values.minHp ?? 1500;
+      const waveNum = Math.max(1, this.state.wave.currentWave);
+      const diffMult = this.state.stageDifficultyMult ?? 1;
+      const maxHp = Math.max(minHp, Math.round(baseHp * getWaveHpScale(waveNum) * diffMult));
+      const barricadeArmor = cfg.values.armor ?? 0.55;
+      const duration = cfg.duration ?? 10.0;
+      const auraRadius = cfg.radius ?? 150;
+      const auraArmorBonus = cfg.values.auraArmorBonus ?? 0.3;
+      const blockCapacity = cfg.values.blockCapacity ?? 8;
       const barricadeId = this.nextId('barricade');
 
       const blockedIds: string[] = [];
@@ -1434,7 +1501,7 @@ export class GameEngine {
         homeOffset: { x: 0, y: 0 },
         hp: maxHp,
         maxHp,
-        armor: 0.35,
+        armor: barricadeArmor,
         damage: 0,
         attackInterval: 99,
         attackCooldown: 0,
@@ -1471,7 +1538,7 @@ export class GameEngine {
       });
       this.spawnParticles(anchor, 20, '#93c5fd', 50, 165, 2.5, 5.2, 0.52, -45);
       this.spawnFloatingText(
-        `🛡️ 수호의 성벽! (${duration}s · 방어+20%)`,
+        `🛡️ 수호의 성벽! (HP ${maxHp.toLocaleString()} · ${duration}s · 방어+${Math.round(auraArmorBonus * 100)}%)`,
         { x: anchor.x, y: anchor.y - 24 },
         '#93c5fd',
         { fontSize: 15, scalePop: true },
@@ -1480,12 +1547,12 @@ export class GameEngine {
       this.emitSound('build');
     } else if (itemId === 'corrosive_poison') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 150;
-      const duration = cfg.duration ?? 6.0;
-      const poisonPct = cfg.values.poisonPctPerSec ?? 0.045;
-      const bossPoisonPct = cfg.values.bossPoisonPctPerSec ?? 0.02;
-      const armorShred = cfg.values.armorShred ?? 0.35;
-      const mrShred = cfg.values.mrShred ?? 0.35;
+      const radius = cfg.radius ?? 190;
+      const duration = cfg.duration ?? 8.0;
+      const poisonPct = cfg.values.poisonPctPerSec ?? 0.06;
+      const bossPoisonPct = cfg.values.bossPoisonPctPerSec ?? 0.025;
+      const armorShred = cfg.values.armorShred ?? 0.45;
+      const mrShred = cfg.values.mrShred ?? 0.45;
       let hits = 0;
 
       for (const enemy of this.state.enemies) {
@@ -1515,7 +1582,7 @@ export class GameEngine {
       });
       this.spawnParticles(worldPos, 26, '#84cc16', 50, 175, 2.6, 5.8, 0.6, -35);
       this.spawnFloatingText(
-        `☠️ 부식의 맹독! (${hits}명 방/마저 -35%)`,
+        `☠️ 부식의 맹독! (${hits}명 방/마저 -${Math.round(armorShred * 100)}%)`,
         worldPos,
         '#bef264',
         { fontSize: 15, scalePop: true },
@@ -1524,9 +1591,11 @@ export class GameEngine {
       this.emitSound('magic');
     } else if (itemId === 'gravity_singularity') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 180;
-      const slowDur = cfg.duration ?? 3.0;
-      const slowRatio = cfg.values.slowRatio ?? 0.6;
+      const radius = cfg.radius ?? 220;
+      const slowDur = cfg.duration ?? 4.0;
+      const slowRatio = cfg.values.slowRatio ?? 0.65;
+      const stunDur = cfg.values.stunDuration ?? 1.5;
+      const resistShred = cfg.values.resistShred ?? 0.25;
       let pulled = 0;
 
       for (const enemy of this.state.enemies) {
@@ -1560,6 +1629,9 @@ export class GameEngine {
             y: worldPos.y + Math.sin(angle) * jitter,
           };
           this.applyStatusEffect(enemy, 'slow', slowDur, slowRatio);
+          this.applyStatusEffect(enemy, 'stun', stunDur, 1);
+          this.applyStatusEffect(enemy, 'armor_shred', slowDur, resistShred);
+          this.applyStatusEffect(enemy, 'mr_shred', slowDur, resistShred);
           pulled++;
         }
       }
@@ -1580,7 +1652,7 @@ export class GameEngine {
       });
       this.spawnParticles(worldPos, 28, '#a78bfa', 70, 210, 2.5, 5.5, 0.58, 0);
       this.spawnFloatingText(
-        `🧲 중력 특이점! (${pulled}명 집결 · 둔화 60%)`,
+        `🧲 중력 특이점! (${pulled}명 집결 · 기절 ${stunDur}s · 방/마저 -${Math.round(resistShred * 100)}%)`,
         worldPos,
         '#ddd6fe',
         { fontSize: 15, scalePop: true },
@@ -1589,8 +1661,8 @@ export class GameEngine {
       this.emitSound('teleport');
     } else if (itemId === 'berserker_elixir') {
       const hero = this.state.hero;
-      const radius = cfg.radius ?? 260;
-      const duration = cfg.duration ?? 8.0;
+      const radius = cfg.radius ?? 320;
+      const duration = cfg.duration ?? 10.0;
       const origin =
         hero && hero.isAlive ? { ...hero.position } : { ...MAP_CONFIG.chokePoint.position };
       let buffed = 0;
@@ -1617,7 +1689,7 @@ export class GameEngine {
       });
       this.spawnParticles(origin, 26, '#f87171', 55, 190, 2.8, 5.6, 0.58, -50);
       this.spawnFloatingText(
-        `🩸 광전사의 비약! (${buffed}명 공+40% · 공속+25%)`,
+        `🩸 광전사의 비약! (${buffed}명 공+${Math.round((cfg.values.damageBonus ?? 0.6) * 100)}% · 공속+${Math.round((cfg.values.attackSpeedBonus ?? 0.4) * 100)}% · 스킬+${Math.round((cfg.values.skillDamageBonus ?? 0.4) * 100)}%)`,
         { x: origin.x, y: origin.y - 26 },
         '#fca5a5',
         { fontSize: 15, scalePop: true },
@@ -1626,11 +1698,13 @@ export class GameEngine {
       this.emitSound('horn');
     } else if (itemId === 'gale_scroll') {
       if (!worldPos) return false;
-      const radius = cfg.radius ?? 160;
-      const slowDur = cfg.duration ?? 1.5;
-      const slowRatio = cfg.values.slowRatio ?? 0.45;
-      const normalKb = cfg.values.knockbackDistance ?? 145;
-      const bossKb = cfg.values.bossKnockbackDistance ?? 65;
+      const radius = cfg.radius ?? 210;
+      const slowDur = cfg.duration ?? 3.0;
+      const slowRatio = cfg.values.slowRatio ?? 0.55;
+      const normalKb = cfg.values.knockbackDistance ?? 220;
+      const bossKb = cfg.values.bossKnockbackDistance ?? 90;
+      const hpPct = cfg.values.hpPct ?? 0.15;
+      const bossHpPct = cfg.values.bossHpPct ?? 0.05;
       let pushed = 0;
 
       for (const enemy of this.state.enemies) {
@@ -1657,7 +1731,11 @@ export class GameEngine {
           const kb = enemy.archetype === 'boss' ? bossKb : normalKb;
           enemy.distanceTraveled = Math.max(0, enemy.distanceTraveled - kb);
           enemy.position = this.pathSystem.samplePosition(enemy.pathId, enemy.distanceTraveled);
-          this.applyStatusEffect(enemy, 'slow', slowDur, slowRatio);
+          const dmg = enemy.maxHp * (enemy.archetype === 'boss' ? bossHpPct : hpPct);
+          this.applyDamageToEnemy(enemy, dmg, 'true', 'consumable');
+          if (enemy.hp > 0) {
+            this.applyStatusEffect(enemy, 'slow', slowDur, slowRatio);
+          }
           pushed++;
         }
       }
@@ -1678,7 +1756,7 @@ export class GameEngine {
       });
       this.spawnParticles(worldPos, 28, '#5eead4', 80, 240, 2.4, 5.2, 0.55, -20);
       this.spawnFloatingText(
-        `🌪️ 돌풍의 두루마리! (${pushed}명 격퇴)`,
+        `🌪️ 돌풍의 두루마리! (${pushed}명 격퇴 · 고정피해)`,
         worldPos,
         '#99f6e4',
         { fontSize: 15, scalePop: true },
@@ -2000,37 +2078,83 @@ export class GameEngine {
   // ==================== 5-WAVE ROGUELITE REWARD CARDS ====================
 
   private triggerRewardSelection(): void {
-    const statCards = ROGUELITE_CARDS.filter((c) => c.category === 'stat_boost');
-    const itemCards = ROGUELITE_CARDS.filter((c) => c.category !== 'stat_boost');
-
-    const shuffle = <T,>(arr: T[]): T[] => {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    };
-
-    const chosen: RogueliteCardConfig[] = [];
-    const shuffledStats = shuffle(statCards);
-    const shuffledItems = shuffle(itemCards);
-
-    // Guarantee a rich mix: 2 stat boosts + 1 item OR 1 stat boost + 2 items
-    const itemPickCount = Math.random() < 0.55 ? 1 : 2;
-    for (let i = 0; i < 3 - itemPickCount && i < shuffledStats.length; i++) {
-      chosen.push(shuffledStats[i]);
-    }
-    for (let i = 0; i < itemPickCount && i < shuffledItems.length; i++) {
-      chosen.push(shuffledItems[i]);
-    }
-
-    this.state.pendingRewardCards = shuffle(chosen);
+    this.state.pendingRewardCards = [
+      {
+        id: 'reward_tower_upgrade',
+        title: '타워 향상 카드',
+        icon: '🏰',
+        description: '8종의 영구 타워·골드 강화 카드 중 무작위 1종을 즉시 획득하여 적용합니다.',
+        category: 'random_stat_boost',
+        rarity: 'rare',
+      },
+      {
+        id: 'reward_consumable_supply',
+        title: '소모품 보상',
+        icon: '🎒',
+        description: '12종의 전장 소모품 중 무작위 1종을 가치에 맞춘 수량(3~6개)으로 즉시 보급받습니다.',
+        category: 'random_consumable',
+        rarity: 'epic',
+      },
+      {
+        id: 'reward_diamond_chest',
+        title: '다이아몬드 보상',
+        icon: '💎',
+        description: '250 ~ 600 다이아몬드를 무작위로 즉시 획득합니다. (평균 425💎)',
+        category: 'diamonds',
+        rarity: 'epic',
+        minDiamonds: 250,
+        maxDiamonds: 600,
+      },
+    ];
     this.state.activeOverlay = 'none';
     this.state.interactionMode = { type: 'default' };
     this.state.phase = 'reward_select';
     this.emitSound('reward');
     this.emit();
+  }
+
+  private applyStatBoostCard(card: RogueliteCardConfig): void {
+    if (!card.effectKey || !card.effectValue) return;
+    const m = this.state.modifiers;
+    switch (card.effectKey) {
+      case 'towerDamageMult':
+        m.towerDamageMult += card.effectValue;
+        break;
+      case 'towerAttackSpeedMult':
+        m.towerAttackSpeedMult += card.effectValue;
+        break;
+      case 'goldGainMult':
+        m.goldGainMult += card.effectValue;
+        break;
+      case 'archerRangeMult':
+        m.archerRangeMult += card.effectValue;
+        break;
+      case 'barracksRespawnMult':
+        m.barracksRespawnMult = Math.max(0.3, m.barracksRespawnMult * (1 - card.effectValue));
+        break;
+      case 't4EvolutionDiscount':
+        m.t4EvolutionDiscount = Math.min(0.6, m.t4EvolutionDiscount + card.effectValue);
+        break;
+      case 'mageDamageMult':
+        m.mageDamageMult += card.effectValue;
+        break;
+      case 'artillerySplashMult':
+        m.artillerySplashMult += card.effectValue;
+        break;
+    }
+
+    // Sync barracks soldiers if global tower damage changed
+    if (card.effectKey === 'towerDamageMult') {
+      for (const t of this.state.towers) {
+        if (t.type === 'barracks') {
+          this.syncBarracksSoldiers(t, false);
+        }
+      }
+    }
+
+    const existingRecord = m.appliedCards.find((r) => r.id === card.id);
+    if (existingRecord) existingRecord.count += 1;
+    else m.appliedCards.push({ id: card.id, title: card.title, count: 1 });
   }
 
   selectRewardCard(cardId: string): boolean {
@@ -2040,56 +2164,67 @@ export class GameEngine {
 
     const center = { x: MAP_CONFIG.width / 2, y: 120 };
 
-    if (card.category === 'stat_boost' && card.effectKey && card.effectValue) {
-      const m = this.state.modifiers;
-      switch (card.effectKey) {
-        case 'towerDamageMult':
-          m.towerDamageMult += card.effectValue;
-          break;
-        case 'towerAttackSpeedMult':
-          m.towerAttackSpeedMult += card.effectValue;
-          break;
-        case 'goldGainMult':
-          m.goldGainMult += card.effectValue;
-          break;
-        case 'archerRangeMult':
-          m.archerRangeMult += card.effectValue;
-          break;
-        case 'barracksRespawnMult':
-          m.barracksRespawnMult = Math.max(0.3, m.barracksRespawnMult * (1 - card.effectValue));
-          break;
-        case 't4EvolutionDiscount':
-          m.t4EvolutionDiscount = Math.min(0.6, m.t4EvolutionDiscount + card.effectValue);
-          break;
-        case 'mageDamageMult':
-          m.mageDamageMult += card.effectValue;
-          break;
-        case 'artillerySplashMult':
-          m.artillerySplashMult += card.effectValue;
-          break;
-      }
-
-      // Sync barracks soldiers if global tower damage changed
-      if (card.effectKey === 'towerDamageMult') {
-        for (const t of this.state.towers) {
-          if (t.type === 'barracks') {
-            this.syncBarracksSoldiers(t, false);
-          }
+    if (card.category === 'random_stat_boost') {
+      const allStatCards = ROGUELITE_CARDS.filter((c) => c.category === 'stat_boost');
+      const eligible = allStatCards.filter((c) => {
+        if (
+          c.effectKey === 'barracksRespawnMult' &&
+          this.state.modifiers.barracksRespawnMult <= 0.301
+        ) {
+          return false;
         }
+        if (
+          c.effectKey === 't4EvolutionDiscount' &&
+          this.state.modifiers.t4EvolutionDiscount >= 0.599
+        ) {
+          return false;
+        }
+        return true;
+      });
+      const pool = eligible.length > 0 ? eligible : allStatCards;
+      if (pool.length > 0) {
+        const rolled = pool[Math.floor(Math.random() * pool.length)];
+        this.applyStatBoostCard(rolled);
+        this.spawnFloatingText(
+          `🏰 타워 향상! ${rolled.icon ?? '★'} ${rolled.title}`,
+          center,
+          '#fde047',
+          { fontSize: 16, scalePop: true },
+        );
       }
-
-      const existingRecord = m.appliedCards.find((r) => r.id === card.id);
-      if (existingRecord) existingRecord.count += 1;
-      else m.appliedCards.push({ id: card.id, title: card.title, count: 1 });
-
+    } else if (card.category === 'random_consumable') {
+      const rolled = CONSUMABLE_LIST[Math.floor(Math.random() * CONSUMABLE_LIST.length)];
+      if (rolled) {
+        const qty = rolled.rewardQty ?? 3;
+        const dest = this.addConsumableToInventory(rolled.id, qty);
+        const destLabel =
+          dest === 'quickslot_refill'
+            ? '퀵슬롯 충전'
+            : dest === 'quickslot_equip'
+              ? '퀵슬롯 장착'
+              : '보관함';
+        this.spawnFloatingText(
+          `${rolled.icon} ${rolled.name} x${qty} 획득! (${destLabel})`,
+          center,
+          rolled.color,
+          { fontSize: 16, scalePop: true },
+        );
+      }
+    } else if (card.category === 'stat_boost' && card.effectKey && card.effectValue) {
+      this.applyStatBoostCard(card);
       this.spawnFloatingText(`★ 보상 적용: ${card.title}`, center, '#fde047');
     } else if (card.category === 'consumable' && card.grantConsumableId) {
       const qty = card.grantConsumableCharges ?? 1;
-      this.state.inventory.stashConsumables[card.grantConsumableId] =
-        (this.state.inventory.stashConsumables[card.grantConsumableId] ?? 0) + qty;
+      const dest = this.addConsumableToInventory(card.grantConsumableId, qty);
+      const destLabel =
+        dest === 'quickslot_refill'
+          ? '퀵슬롯 충전'
+          : dest === 'quickslot_equip'
+            ? '퀵슬롯 장착'
+            : '보관함';
       const cfg = CONSUMABLE_MAP[card.grantConsumableId];
       this.spawnFloatingText(
-        `${cfg.icon} ${cfg.name} x${qty} 보관함 획득!`,
+        `${cfg.icon} ${cfg.name} x${qty} 획득! (${destLabel})`,
         center,
         cfg.color,
       );
@@ -2099,12 +2234,12 @@ export class GameEngine {
       const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
       this.grantEquipmentItem(rolled.id, center, '보상 유물');
     } else if (card.category === 'diamonds') {
-      const minD = card.minDiamonds ?? 50;
-      const maxD = card.maxDiamonds ?? 200;
+      const minD = card.minDiamonds ?? 250;
+      const maxD = card.maxDiamonds ?? 600;
       const gained = minD + Math.floor(Math.random() * (maxD - minD + 1));
       this.grantDiamonds(gained);
       this.spawnFloatingText(
-        `💎 왕실 보석함! +${gained} 다이아몬드`,
+        `💎 다이아몬드 보상! +${gained}💎`,
         center,
         '#38bdf8',
         { fontSize: 16, scalePop: true },
@@ -7498,10 +7633,15 @@ export class GameEngine {
         }
       }
       const hasDivineMight = (soldier.divineMightTimer ?? 0) > 0;
-      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 2.0 : 1.0);
+      const berserkerCfg = CONSUMABLE_MAP.berserker_elixir?.values;
+      const soldierSpeedMult =
+        (soldierBerserk ? 1 + (berserkerCfg?.attackSpeedBonus ?? 0.4) : 1.0) *
+        (hasDivineMight ? 2.0 : 1.0);
       const baldurDmgBonus = !soldier.isBarricade ? this.getBaldurAuraBonus(soldier.position) : 0;
       const soldierDmgMult =
-        (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 10 : 1) * (1 + baldurDmgBonus);
+        (soldierBerserk ? 1 + (berserkerCfg?.damageBonus ?? 0.6) : 1.0) *
+        (hasDivineMight ? 10 : 1) *
+        (1 + baldurDmgBonus);
       soldier.attackCooldown = Math.max(0, soldier.attackCooldown - dt * soldierSpeedMult);
 
       if (engaged) {
@@ -8008,7 +8148,10 @@ export class GameEngine {
   }
 
   private updateTowers(dt: number): void {
-    const hornSpeedBonus = this.state.modifiers.goldenHornTimer > 0 ? 1.3 : 1.0;
+    const hornSpeedBonus =
+      this.state.modifiers.goldenHornTimer > 0
+        ? 1 + (CONSUMABLE_MAP.golden_horn?.values.attackSpeedBonus ?? 0.5)
+        : 1.0;
     const speedMult = this.state.modifiers.towerAttackSpeedMult * hornSpeedBonus;
 
     for (const tower of this.state.towers) {
@@ -9510,10 +9653,6 @@ export class GameEngine {
     if (hero.damageReductionTimer > 0) {
       dmg = Math.max(1, Math.round(dmg * 0.5));
     }
-    // Berserker Elixir: +15% damage taken
-    if (hero.berserkerTimer > 0) {
-      dmg = Math.max(1, Math.round(dmg * 1.15));
-    }
     hero.hp -= dmg;
     hero.outOfCombatTimer = 0;
 
@@ -9609,9 +9748,9 @@ export class GameEngine {
         if (
           other.isBarricade &&
           other.isAlive &&
-          dist(other.position, soldier.position) <= (other.auraRadius ?? 110)
+          dist(other.position, soldier.position) <= (other.auraRadius ?? 150)
         ) {
-          armor = Math.min(0.9, armor + (other.auraArmorBonus ?? 0.2));
+          armor = Math.min(0.9, armor + (other.auraArmorBonus ?? 0.3));
           break;
         }
       }
@@ -9623,10 +9762,10 @@ export class GameEngine {
       armor,
       0,
     );
-    if ((soldier.berserkerTimer ?? 0) > 0) {
-      dmg = Math.max(1, Math.round(dmg * 1.15));
-    }
-    if (!soldier.isTemporary && !soldier.isBarricade) {
+    if (soldier.isBarricade) {
+      const capPct = CONSUMABLE_MAP.guardian_barricade?.values.maxHitDamagePct ?? 0.15;
+      dmg = Math.min(dmg, Math.max(1, Math.round(soldier.maxHp * capPct)));
+    } else if (!soldier.isTemporary) {
       dmg = Math.min(dmg, Math.max(1, Math.round(soldier.maxHp * 0.4)));
     }
     soldier.hp -= dmg;
@@ -9844,7 +9983,10 @@ export class GameEngine {
   }
 
   private handleEnemyKilled(enemy: EnemyInstance, killerSourceId?: string): void {
-    const hornGoldMult = this.state.modifiers.goldenHornTimer > 0 ? 2.0 : 1.0;
+    const hornGoldMult =
+      this.state.modifiers.goldenHornTimer > 0
+        ? (CONSUMABLE_MAP.golden_horn?.values.goldMultiplier ?? 2.0)
+        : 1.0;
     let goldGain = Math.round(
       enemy.goldReward * this.state.modifiers.goldGainMult * hornGoldMult,
     );

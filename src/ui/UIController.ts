@@ -1980,7 +1980,7 @@ export class UIController {
                 <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
                 <span class="badge ${totalOwned > 0 ? 'rare' : ''}">${ownedLabel}</span>
               </div>
-              <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s</div>
+              <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s · 웨이브 보급 x${cfg.rewardQty ?? 3}</div>
               <div class="desc-text shop-item-desc">${cfg.description}</div>
             </div>
             <div class="shop-card-actions">
@@ -2358,18 +2358,37 @@ export class UIController {
 
     const cardsHtml = state.pendingRewardCards
       .map((card) => {
+        const isFixedCategory =
+          card.category === 'random_stat_boost' ||
+          card.category === 'random_consumable' ||
+          card.category === 'diamonds';
         const categoryLabel =
-          card.category === 'stat_boost'
-            ? '영구 패시브 강화'
-            : card.category === 'consumable'
-              ? '전장 소모품 보급'
+          card.category === 'random_stat_boost'
+            ? '타워 향상 · 랜덤'
+            : card.category === 'random_consumable'
+              ? '소모품 보급 · 랜덤'
               : card.category === 'diamonds'
-                ? '다이아몬드 보급'
-                : '영웅 유물 지급';
+                ? `다이아 · ${card.minDiamonds ?? 250}~${card.maxDiamonds ?? 600}`
+                : card.category === 'stat_boost'
+                  ? '영구 패시브 강화'
+                  : card.category === 'consumable'
+                    ? '전장 소모품 보급'
+                    : '영웅 유물 지급';
+        const extraClass =
+          card.category === 'random_stat_boost'
+            ? 'reward-cat-tower'
+            : card.category === 'random_consumable'
+              ? 'reward-cat-consumable'
+              : card.category === 'diamonds'
+                ? 'reward-cat-diamond'
+                : '';
         const rarityClass = card.rarity;
+        const badgeText = isFixedCategory
+          ? categoryLabel
+          : `${categoryLabel} · ${card.rarity.toUpperCase()}`;
         return `
-          <button class="reward-card ${rarityClass}" data-reward-card-id="${card.id}">
-            <span class="badge ${rarityClass}">${categoryLabel} · ${card.rarity.toUpperCase()}</span>
+          <button class="reward-card ${rarityClass} ${extraClass}" data-reward-card-id="${card.id}">
+            <span class="badge ${rarityClass}">${badgeText}</span>
             <div class="reward-card-icon">${card.icon ?? '✨'}</div>
             <div class="reward-card-title">${card.title}</div>
             <div class="desc-text" style="color:#cbd5e1">${card.description}</div>
@@ -2382,7 +2401,7 @@ export class UIController {
       <div class="overlay-modal narrow">
         <div class="modal-header">
           <h1>🏆 WAVE ${state.wave.currentWave} 돌파 보상 선택</h1>
-          <p>게임이 일시정지되었습니다. 아래 3개의 무작위 보상 중 1개를 선택하면 즉시 적용됩니다.</p>
+          <p>게임이 일시정지되었습니다. 3개 보상 분야 중 1개를 선택하면 해당 분야 내에서 무작위 보상이 즉시 지급됩니다.</p>
         </div>
         <div class="reward-auto-select-row">
           <label class="reward-auto-select-label">

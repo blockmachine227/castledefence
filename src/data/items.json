@@ -8,15 +8,18 @@
       "name": "치유의 물약",
       "shortLabel": "치유 물약",
       "icon": "🧪",
-      "description": "즉시 발동: 영웅과 주변 반경 260 내 모든 아군(병사/용병) 체력 50% 회복.",
-      "shopCost": 50,
-      "maxStack": 5,
+      "description": "즉시 발동: 영웅과 반경 320 내 아군 체력 80% 회복. 영웅이 사망 상태라면 체력 60%·마나 50%로 즉시 부활시키며 전장 아군을 회복.",
+      "shopCost": 90,
+      "rewardQty": 6,
+      "maxStack": 6,
       "cooldown": 8,
       "targetMode": "instant",
-      "radius": 260,
+      "radius": 320,
       "color": "#22c55e",
       "values": {
-        "healRatio": 0.5
+        "healRatio": 0.8,
+        "reviveHpRatio": 0.6,
+        "reviveMpRatio": 0.5
       }
     },
     {
@@ -24,16 +27,17 @@
       "name": "마나의 물약",
       "shortLabel": "마나 물약",
       "icon": "🔷",
-      "description": "즉시 발동: 영웅의 마나를 최대 마나의 60% 즉시 회복하고 6초간 마나 재생력 +100% 증가.",
-      "shopCost": 45,
-      "maxStack": 5,
+      "description": "즉시 발동: 영웅 마나를 100% 완전 회복하고 8초간 마나 재생력 2.5배(+150%) 증가.",
+      "shopCost": 80,
+      "rewardQty": 6,
+      "maxStack": 6,
       "cooldown": 8,
       "targetMode": "instant",
-      "duration": 6,
+      "duration": 8,
       "color": "#38bdf8",
       "values": {
-        "manaRatio": 0.6,
-        "regenMult": 2
+        "manaRatio": 1.0,
+        "regenMult": 2.5
       }
     },
     {
@@ -41,30 +45,36 @@
       "name": "빙결 폭탄",
       "shortLabel": "빙결 폭탄",
       "icon": "❄️",
-      "description": "위치 지정: 반경 130 내 모든 적을 4초간 빙결(이동·공격 완전 정지).",
-      "shopCost": 60,
+      "description": "위치 지정: 반경 190 내 모든 적을 5초간 완전 빙결 + 해빙 후 추가 3초(총 8초)간 이동 속도 50% 둔화.",
+      "shopCost": 120,
+      "rewardQty": 4,
       "maxStack": 5,
       "cooldown": 10,
       "targetMode": "point",
-      "radius": 130,
-      "duration": 4,
+      "radius": 190,
+      "duration": 5,
       "color": "#38bdf8",
-      "values": {}
+      "values": {
+        "slowDuration": 8,
+        "slowRatio": 0.5
+      }
     },
     {
       "id": "golden_horn",
       "name": "황금의 나팔",
       "shortLabel": "황금 나팔",
       "icon": "🎺",
-      "description": "즉시 발동: 10초 동안 모든 타워 공속 +30%, 적 처치 골드 획득량 2배.",
-      "shopCost": 80,
-      "maxStack": 3,
+      "description": "즉시 발동: 12초 동안 모든 타워 공격 속도 +50%, 공격력 +25%, 적 처치 골드 획득량 2배.",
+      "shopCost": 160,
+      "rewardQty": 3,
+      "maxStack": 4,
       "cooldown": 18,
       "targetMode": "instant",
-      "duration": 10,
+      "duration": 12,
       "color": "#f59e0b",
       "values": {
-        "attackSpeedBonus": 0.3,
+        "attackSpeedBonus": 0.5,
+        "damageBonus": 0.25,
         "goldMultiplier": 2
       }
     },
@@ -73,71 +83,78 @@
       "name": "천둥 심판서",
       "shortLabel": "천둥 심판",
       "icon": "⚡",
-      "description": "위치 지정: 반경 155 내 모든 적에게 최대 체력의 35%(보스 12%) 마법 피해를 입히고 2.5초 기절.",
-      "shopCost": 70,
+      "description": "위치 지정: 반경 190 내 모든 적에게 최대 체력의 40%(보스 15%) 고정 피해(방/마저 무시) + 3초 기절.",
+      "shopCost": 140,
+      "rewardQty": 4,
       "maxStack": 5,
       "cooldown": 11,
       "targetMode": "point",
-      "radius": 155,
-      "duration": 2.5,
+      "radius": 190,
+      "duration": 3,
       "color": "#facc15",
       "values": {
-        "hpPct": 0.35,
-        "bossHpPct": 0.12
-      },
-      "attackStyle": "elemental"
+        "hpPct": 0.4,
+        "bossHpPct": 0.15
+      }
     },
     {
       "id": "meteor_flask",
       "name": "화염 폭격병",
       "shortLabel": "화염 폭격",
       "icon": "☄️",
-      "description": "위치 지정: 반경 145 내 화염 폭발(최대 체력의 28%, 보스 10% 피해) + 5초간 초당 최대 체력의 5%(보스 2%) 화상 피해.",
-      "shopCost": 70,
+      "description": "위치 지정: 반경 185 내 화염 폭발(최대 체력의 35%, 보스 14% 고정 피해) + 6초간 초당 최대 체력의 7%(보스 3%) 화상 고정 피해.",
+      "shopCost": 140,
+      "rewardQty": 4,
       "maxStack": 5,
       "cooldown": 11,
       "targetMode": "point",
-      "radius": 145,
-      "duration": 5,
+      "radius": 185,
+      "duration": 6,
       "color": "#fb923c",
       "values": {
-        "hpPct": 0.28,
-        "bossHpPct": 0.1,
-        "burnPctPerSec": 0.05,
-        "bossBurnPctPerSec": 0.02
-      },
-      "attackStyle": "elemental"
+        "hpPct": 0.35,
+        "bossHpPct": 0.14,
+        "burnPctPerSec": 0.07,
+        "bossBurnPctPerSec": 0.03
+      }
     },
     {
       "id": "time_hourglass",
       "name": "시간의 모래시계",
       "shortLabel": "모래시계",
       "icon": "⏳",
-      "description": "즉시 발동: 현재 쿨타임 중인 모든 영웅 스킬의 남은 쿨타임 즉시 초기화 (소모품 제외).",
-      "shopCost": 85,
-      "maxStack": 3,
+      "description": "즉시 발동: 영웅의 모든 일반·100레벨 스킬 쿨타임 즉시 초기화 + 최대 마나 40% 즉시 회복 (소모품 제외).",
+      "shopCost": 180,
+      "rewardQty": 3,
+      "maxStack": 4,
       "cooldown": 20,
       "targetMode": "instant",
       "color": "#f59e0b",
-      "values": {}
+      "values": {
+        "manaRatio": 0.4
+      }
     },
     {
       "id": "guardian_barricade",
       "name": "수호의 성벽",
       "shortLabel": "수호 성벽",
       "icon": "🛡️",
-      "description": "위치 지정: 지정 위치에 8초간 적의 이동을 막는 임시 방벽 소환 (내구도 600, 주변 반경 110 아군 방어 +20%).",
-      "shopCost": 55,
+      "description": "위치 지정: 10초간 적 최대 8명을 저지하는 웨이브 비례 성벽 소환 (방어 55%, 1타 최대 피해 15% 제한, 반경 150 아군 방어 +30%).",
+      "shopCost": 95,
+      "rewardQty": 5,
       "maxStack": 5,
       "cooldown": 12,
       "targetMode": "point",
-      "radius": 110,
-      "duration": 8,
+      "radius": 150,
+      "duration": 10,
       "color": "#60a5fa",
       "values": {
-        "hp": 600,
-        "auraArmorBonus": 0.2,
-        "blockCapacity": 5
+        "baseHp": 1200,
+        "minHp": 1500,
+        "armor": 0.55,
+        "maxHitDamagePct": 0.15,
+        "auraArmorBonus": 0.3,
+        "blockCapacity": 8
       }
     },
     {
@@ -145,19 +162,20 @@
       "name": "부식의 맹독병",
       "shortLabel": "부식 맹독",
       "icon": "☠️",
-      "description": "위치 지정: 반경 150 내 적들에게 6초간 초당 최대 체력의 4.5%(보스 2%) 독 피해 + 물리/마법 방어력 35% 감소.",
-      "shopCost": 65,
+      "description": "위치 지정: 반경 190 내 적들에게 8초간 초당 최대 체력의 6%(보스 2.5%) 독 고정 피해 + 물리/마법 방어력 45% 감소.",
+      "shopCost": 130,
+      "rewardQty": 4,
       "maxStack": 5,
       "cooldown": 10,
       "targetMode": "point",
-      "radius": 150,
-      "duration": 6,
+      "radius": 190,
+      "duration": 8,
       "color": "#84cc16",
       "values": {
-        "poisonPctPerSec": 0.045,
-        "bossPoisonPctPerSec": 0.02,
-        "armorShred": 0.35,
-        "mrShred": 0.35
+        "poisonPctPerSec": 0.06,
+        "bossPoisonPctPerSec": 0.025,
+        "armorShred": 0.45,
+        "mrShred": 0.45
       },
       "attackStyle": "chemical"
     },
@@ -166,16 +184,19 @@
       "name": "중력 특이점",
       "shortLabel": "중력 특이점",
       "icon": "🧲",
-      "description": "위치 지정: 반경 180 내 모든 적을 중심점으로 강제 끌어당김 + 3초간 이동 속도 60% 감소.",
-      "shopCost": 75,
-      "maxStack": 4,
+      "description": "위치 지정: 반경 220 내 모든 적을 중심으로 강제 집결 + 1.5초 기절 + 4초간 이동 속도 65% 둔화 및 방/마저 25% 감소.",
+      "shopCost": 130,
+      "rewardQty": 4,
+      "maxStack": 5,
       "cooldown": 14,
       "targetMode": "point",
-      "radius": 180,
-      "duration": 3,
+      "radius": 220,
+      "duration": 4,
       "color": "#8b5cf6",
       "values": {
-        "slowRatio": 0.6
+        "slowRatio": 0.65,
+        "stunDuration": 1.5,
+        "resistShred": 0.25
       }
     },
     {
@@ -183,18 +204,19 @@
       "name": "광전사의 비약",
       "shortLabel": "광전사 비약",
       "icon": "🩸",
-      "description": "즉시 발동: 8초간 영웅 및 반경 260 내 아군 공격력 +40%, 공격 속도 +25% (받는 피해 15% 증가).",
-      "shopCost": 65,
-      "maxStack": 4,
+      "description": "즉시 발동: 10초간 영웅 및 반경 320 내 아군 공격력 +60%, 공격 속도 +40%, 영웅 스킬 피해량 +40% 증가 (받는 피해 증가 페널티 없음).",
+      "shopCost": 135,
+      "rewardQty": 4,
+      "maxStack": 5,
       "cooldown": 15,
       "targetMode": "instant",
-      "radius": 260,
-      "duration": 8,
+      "radius": 320,
+      "duration": 10,
       "color": "#ef4444",
       "values": {
-        "damageBonus": 0.4,
-        "attackSpeedBonus": 0.25,
-        "damageTakenBonus": 0.15
+        "damageBonus": 0.6,
+        "attackSpeedBonus": 0.4,
+        "skillDamageBonus": 0.4
       }
     },
     {
@@ -202,18 +224,21 @@
       "name": "돌풍의 두루마리",
       "shortLabel": "돌풍 두루마리",
       "icon": "🌪️",
-      "description": "위치 지정: 반경 160 내 적들을 진행 반대 방향(출발점 쪽)으로 크게 밀쳐냄 + 1.5초 둔화.",
-      "shopCost": 60,
+      "description": "위치 지정: 반경 210 내 적에게 최대 체력의 15%(보스 5%) 고정 피해를 입히고 출발점 방향으로 크게 격퇴(220/보스 90) + 3초간 둔화 55%.",
+      "shopCost": 110,
+      "rewardQty": 5,
       "maxStack": 5,
       "cooldown": 12,
       "targetMode": "point",
-      "radius": 160,
-      "duration": 1.5,
+      "radius": 210,
+      "duration": 3,
       "color": "#2dd4bf",
       "values": {
-        "knockbackDistance": 145,
-        "bossKnockbackDistance": 65,
-        "slowRatio": 0.45
+        "knockbackDistance": 220,
+        "bossKnockbackDistance": 90,
+        "slowRatio": 0.55,
+        "hpPct": 0.15,
+        "bossHpPct": 0.05
       }
     }
   ],

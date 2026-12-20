@@ -27,7 +27,14 @@ export interface EndlessScalingConfig {
   earlyCallBonusPerSecond: number;
 }
 
-export type RogueliteCardCategory = 'stat_boost' | 'consumable' | 'equipment' | 'random_equipment' | 'diamonds';
+export type RogueliteCardCategory =
+  | 'stat_boost'
+  | 'random_stat_boost'
+  | 'consumable'
+  | 'random_consumable'
+  | 'equipment'
+  | 'random_equipment'
+  | 'diamonds';
 
 export interface RogueliteCardConfig {
   id: string;
