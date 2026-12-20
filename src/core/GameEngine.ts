@@ -8102,7 +8102,7 @@ export class GameEngine {
         }
       }
 
-      // Musketeer Lv.50+: Depleted Uranium Armor-Piercing Shell (14s CD, infinite pierce, instakill / 10% boss HP)
+      // Musketeer Lv.50+: Depleted Uranium Armor-Piercing Shell (14s CD, up to 5 pierce, instakill / 10% boss HP)
       if (tower.specializationId === 'musketeers' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
         const duTarget = findBestTarget(
           tower.position,
@@ -8137,7 +8137,7 @@ export class GameEngine {
             sourceId: tower.id,
             armorPenetration: 1.0,
             isCrit: true,
-            pierceRemaining: 999,
+            pierceRemaining: 5,
             hitEnemyIds: [],
           });
 

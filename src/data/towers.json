@@ -310,7 +310,7 @@
         "branch": "B",
         "name": "저격수 (Musketeers)",
         "shortLabel": "저격수",
-        "roleSummary": "초장거리 관통 저격(최대 10명) + 헤드샷 · Lv.50+ 14초마다 열화우라늄탄(관통 즉사/보스 10%)",
+        "roleSummary": "초장거리 관통 저격(최대 10명) + 헤드샷 · Lv.50+ 14초마다 열화우라늄탄(최대 5기 관통 즉사/보스 10%)",
         "cost": 240,
         "damage": 110.4,
         "attackInterval": 1.35,
