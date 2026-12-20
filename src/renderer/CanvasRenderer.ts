@@ -7014,11 +7014,6 @@ export class CanvasRenderer {
       const secs = Math.ceil(Math.max(0.1, lane.countdown));
       const bx = portal.position.x + 54;
       const by = portal.position.y;
-      const summary = preview
-        ? isNorth
-          ? preview.northSummary
-          : preview.southSummary
-        : '';
 
       ctx.save();
       ctx.translate(bx, by);
@@ -7069,41 +7064,28 @@ export class CanvasRenderer {
       ctx.fillText(waitingForStart ? 'START' : `${secs}s`, 0, 13);
       ctx.restore();
 
-      // For boss wave warnings, only show the countdown medallion (no enemy unit intro tooltip)
-      if (!waitingForStart && preview?.hasBoss) continue;
+      // During active wave countdowns, only show the medallion + remaining seconds (no enemy unit intro tooltip)
+      if (!waitingForStart) continue;
 
-      // Floating Enemy Composition Preview Tooltip beside medallion
+      // Compact battle-start prompt beside medallion before Wave 1 starts
       ctx.save();
       const boxX = bx + 28;
-      const boxY = by - 22;
+      const boxY = by - 14;
       const sideLabel = isNorth ? '북부' : '남부';
-      const title = waitingForStart
-        ? `💀 [${sideLabel}] 해골 클릭 시 전투 시작!`
-        : `[${sideLabel}] WAVE ${preview?.waveNumber ?? 1} 예고 (${secs}s)${preview?.hasBoss ? ' · BOSS!' : ''}`;
+      const title = `💀 [${sideLabel}] 해골 클릭 시 전투 시작!`;
       ctx.font = 'bold 11px system-ui, sans-serif';
-      const maxW = Math.max(ctx.measureText(title).width, ctx.measureText(summary).width) + 20;
-      this.drawRoundedRect(boxX, boxY, Math.max(165, maxW), 42, 8);
+      const maxW = ctx.measureText(title).width + 20;
+      this.drawRoundedRect(boxX, boxY, Math.max(165, maxW), 28, 8);
       ctx.fillStyle = 'rgba(28, 20, 14, 0.9)';
       ctx.fill();
-      ctx.strokeStyle = waitingForStart
-        ? '#fde047'
-        : preview?.hasBoss
-          ? '#fb7185'
-          : '#f59e0b';
+      ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = waitingForStart
-        ? '#fef08a'
-        : preview?.hasBoss
-          ? '#fda4af'
-          : '#fde047';
+      ctx.fillStyle = '#fef08a';
       ctx.font = 'bold 11px system-ui, sans-serif';
-      ctx.fillText(title, boxX + 10, boxY + 16);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '10.5px system-ui, sans-serif';
-      ctx.fillText(summary || '적 부대 접근 중', boxX + 10, boxY + 33);
+      ctx.fillText(title, boxX + 10, boxY + 18);
       ctx.restore();
     }
   }
