@@ -3772,7 +3772,7 @@ export class GameEngine {
     const isLv100Ready = this.isLv100SkillReady(hero, skillSlot);
     // Enforce global rule: skill cast range never exceeds hero's basic attackRange!
     const maxCastRange =
-      skill.id === 'arcane_boulder'
+      skill.id === 'arcane_boulder' || skill.id === 'piercing_shot'
         ? skill.range
         : Math.min(skill.range, cfg.stats.attackRange);
 
@@ -3966,7 +3966,7 @@ export class GameEngine {
         duration: 0.62,
       });
       this.spawnParticles({ x: hero.position.x, y: hero.position.y - 24 }, 10, '#bbf7d0', 60, 190, 1.6, 3.4, 0.3, -10);
-      this.spawnFloatingText(`⚡ 관통 사격! (${hits}명 관통)`, hero.position, '#86efac', {
+      this.spawnFloatingText(`🏹 롱보우! (${hits}명 관통)`, hero.position, '#86efac', {
         fontSize: 15,
         scalePop: true,
       });
@@ -6564,6 +6564,7 @@ export class GameEngine {
           : sk.id === 'spirit_bomb'
             ? Math.max(sk.radius ?? 200, sk.range)
             : sk.id === 'arcane_boulder' ||
+                sk.id === 'piercing_shot' ||
                 sk.id === 'mjolnir_throw' ||
                 sk.id === 'bifrost_tempest' ||
                 sk.id === 'reaper_charge' ||

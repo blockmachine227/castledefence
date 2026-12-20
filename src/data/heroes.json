@@ -156,12 +156,12 @@
       {
         "id": "piercing_shot",
         "slot": 2,
-        "name": "관통 사격",
-        "description": "즉시 발동: 사거리 220 내 가장 가까운 적 방향으로 일직선상의 모든 적을 꿰뚫는 방어 무시 치명타 화살(195) 발사.",
+        "name": "롱보우",
+        "description": "즉시 발동: 사거리 440 내 가장 가까운 적 방향으로 일직선상의 모든 적을 꿰뚫는 방어 무시 치명타 화살(195) 발사.",
         "cooldown": 8,
         "targetMode": "self",
         "targetDomain": "both",
-        "range": 220,
+        "range": 440,
         "damage": 195,
         "damageType": "true",
         "manaCost": 100
