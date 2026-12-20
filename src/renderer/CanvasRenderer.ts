@@ -2351,15 +2351,6 @@ export class CanvasRenderer {
       ctx.arc(0, 0, fieldR, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-
-      ctx.beginPath();
-      ctx.ellipse(tower.position.x, tower.position.y, fieldR, fieldR * 0.62, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(125, 211, 252, ${0.55 * pulse})`;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -state.elapsedTime * 36;
-      ctx.stroke();
-      ctx.setLineDash([]);
       ctx.restore();
     }
   }
