@@ -126,7 +126,7 @@
     "passive": {
       "id": "wind_focus",
       "name": "바람의 집중",
-      "description": "연속 공격 시 공속 +15%, 방관 +10%(최대 5중첩).",
+      "description": "연속 공격 시 공속 +15%, 방관 +10%(최대 5중첩). 일반 공격은 관통 특성을 가지며 20레벨마다 +1관통 추가(100레벨 시 5관통).",
       "values": {
         "speedPerStack": 0.15,
         "armorPenPerStack": 0.1,

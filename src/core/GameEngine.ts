@@ -7191,10 +7191,22 @@ export class GameEngine {
             }
           }
           const hasPrism = this.hasEquipped('refraction_prism');
+          const sylviaPierce = hero.configId === 'sylvia' ? Math.floor(hero.level / 20) : 0;
+          let shotTargetPos: Vec2 = { ...target.position };
+          if (sylviaPierce > 0) {
+            const dx = target.position.x - hero.position.x;
+            const dy = target.position.y - hero.position.y;
+            const dLen = Math.hypot(dx, dy) || 1;
+            const pierceDist = Math.max(computed.attackRange, dLen + 120);
+            shotTargetPos = {
+              x: hero.position.x + (dx / dLen) * pierceDist,
+              y: hero.position.y + (dy / dLen) * pierceDist,
+            };
+          }
           this.spawnProjectile({
             kind: 'hero_shot',
             origin: { ...hero.position },
-            targetPos: { ...target.position },
+            targetPos: shotTargetPos,
             targetEnemyId: target.id,
             speed: cfg.stats.projectileSpeed ?? 600,
             damage: shotDmg,
@@ -7205,14 +7217,15 @@ export class GameEngine {
               : hasPrism
                 ? '#67e8f9'
                 : shotColor,
-            arcHeight: isMagicShot ? 6 : 10,
+            arcHeight: sylviaPierce > 0 ? 4 : isMagicShot ? 6 : 10,
             sourceId: 'hero',
             armorPenetration: heroArmorPen,
             isCrit: isHeroCrit || sylviaPrecisionShot,
             isHeroBasicAttack: true,
+            pierceRemaining: sylviaPierce > 0 ? 1 + sylviaPierce : undefined,
             bouncesRemaining: hasPrism ? 3 : 0,
             bounceDecay: 0.85,
-            hitEnemyIds: [target.id],
+            hitEnemyIds: sylviaPierce > 0 ? [] : [target.id],
             slowOnHitRatio: sylviaPrecisionShot ? sylviaSlowRatio : undefined,
             slowOnHitDuration: sylviaPrecisionShot ? sylviaSlowDur : undefined,
           });
@@ -9933,6 +9946,41 @@ export class GameEngine {
             labelPrefix: p.isHeadshot ? '헤드샷' : alreadyHit.length > 1 ? '관통' : undefined,
             fromPos: prevPos,
           });
+        }
+
+        p.pierceRemaining = pierceLeft;
+        if (pierceLeft <= 0 || t >= 1) {
+          this.state.projectiles.splice(i, 1);
+        }
+        continue;
+      }
+
+      // Piercing Sylvia Basic Attack arrow: pierces enemies along flight path up to pierceRemaining
+      if (p.kind === 'hero_shot' && p.pierceRemaining !== undefined) {
+        const alreadyHit = p.hitEnemyIds ?? (p.hitEnemyIds = []);
+        let pierceLeft = p.pierceRemaining;
+        const crossed = this.state.enemies
+          .filter((e) => {
+            if (e.hp <= 0 || alreadyHit.includes(e.id)) return false;
+            const seg = projectPointToSegment(e.position, prevPos, p.position);
+            return seg.distance <= 18 + e.radius;
+          })
+          .sort((a, b) => dist(prevPos, a.position) - dist(prevPos, b.position));
+
+        for (const hitEnemy of crossed) {
+          if (pierceLeft <= 0) break;
+          alreadyHit.push(hitEnemy.id);
+          pierceLeft--;
+          this.spawnParticles(hitEnemy.position, 4, p.color || '#86efac', 40, 120, 1.5, 3.0, 0.2, 10);
+          this.applyDamageToEnemy(hitEnemy, p.damage, p.damageType, p.sourceId, {
+            isCrit: p.isCrit,
+            armorPen: p.armorPenetration,
+            labelPrefix: alreadyHit.length > 1 ? '관통' : undefined,
+            fromPos: prevPos,
+          });
+          if (p.slowOnHitRatio && p.slowOnHitDuration && hitEnemy.hp > 0) {
+            this.applyStatusEffect(hitEnemy, 'slow', p.slowOnHitDuration, p.slowOnHitRatio);
+          }
         }
 
         p.pierceRemaining = pierceLeft;

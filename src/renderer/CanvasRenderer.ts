@@ -2328,12 +2328,6 @@ export class CanvasRenderer {
         }
       }
 
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-      ctx.strokeStyle = '#4ade80';
-      ctx.lineWidth = 3.2;
-      ctx.stroke();
       ctx.restore();
     }
 
