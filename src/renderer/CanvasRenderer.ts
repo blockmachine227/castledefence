@@ -4363,16 +4363,20 @@ export class CanvasRenderer {
         const alpha = Math.max(0, 1 - progress);
 
         ctx.save();
-        // EMP dome fill
-        const eg = ctx.createRadialGradient(x, y, curR * 0.2, x, y, curR);
+        // EMP dome fill (scaled to match perspective-tilted ellipse)
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, 0.62);
+        const eg = ctx.createRadialGradient(0, 0, curR * 0.2, 0, 0, curR);
         eg.addColorStop(0, 'rgba(56, 189, 248, 0)');
         eg.addColorStop(0.75, `rgba(56, 189, 248, ${alpha * 0.25})`);
         eg.addColorStop(0.95, `rgba(224, 242, 254, ${alpha * 0.65})`);
         eg.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = eg;
         ctx.beginPath();
-        ctx.ellipse(x, y, curR, curR * 0.62, 0, 0, Math.PI * 2);
+        ctx.arc(0, 0, curR, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         // Twin crisp electromagnetic rings
         ctx.strokeStyle = `rgba(125, 211, 252, ${alpha * 0.95})`;
@@ -6912,8 +6916,9 @@ export class CanvasRenderer {
         ctx.lineWidth = 3.2;
         ctx.stroke();
       } else {
+        const r = fx.radius * (0.35 + 0.65 * progress);
         ctx.beginPath();
-        ctx.arc(fx.position.x, fx.position.y, fx.radius * (0.35 + 0.65 * progress), 0, Math.PI * 2);
+        ctx.ellipse(fx.position.x, fx.position.y, r, r * 0.62, 0, 0, Math.PI * 2);
         ctx.strokeStyle = fx.color;
         ctx.lineWidth = 2.8;
         ctx.stroke();
