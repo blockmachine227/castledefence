@@ -5443,7 +5443,7 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'hellgate_stampede') {
       if (isLv100Ready) {
-        const gateRadius = 350;
+        const gateRadius = 300;
         const gatePos = { ...hero.position };
         this.state.zones.push({
           id: this.nextId('zone'),
@@ -5468,7 +5468,7 @@ export class GameEngine {
         });
         this.spawnParticles(gatePos, 38, '#c084fc', 65, 220, 2.8, 5.8, 0.8, -35);
         this.spawnFloatingText(
-          `🌀 Lv.100 지옥문 강림! (3초간 반경 350 소멸)`,
+          `🌀 Lv.100 지옥문 강림! (3초간 반경 300 소멸·보스 제외)`,
           hero.position,
           '#d8b4fe',
           { fontSize: 17, scalePop: true },
