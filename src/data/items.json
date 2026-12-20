@@ -506,7 +506,7 @@
       "name": "업화의 불꽃 망토",
       "shortLabel": "불꽃 망토",
       "icon": "🔥",
-      "description": "전투 중 반경 120 내 모든 지상 적에게 초당 12 지속 마법 화염 피해.",
+      "description": "전투 중 반경 120 내 모든 지상 적에게 초당 영웅 최대 체력의 5% 지속 마법 화염 피해.",
       "shopCost": 360,
       "color": "#fb923c",
       "family": "elemental",

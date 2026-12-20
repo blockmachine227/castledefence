@@ -6538,8 +6538,8 @@ export class GameEngine {
         hero.bladeDanceTickTimer = 0.5;
         const cloakMult = this.getEquipmentLevelMultiplier('inferno_cloak');
         const auraRadius = 120;
-        const auraDps = 12 * cloakMult;
-        const tickDmg = Math.max(1, Math.round(auraDps * 0.5 * computed.skillDamageMult));
+        const auraDps = computed.maxHp * 0.05 * cloakMult;
+        const tickDmg = Math.max(1, Math.round(auraDps * 0.5));
         let burnedAny = false;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0 || enemy.isFlying) continue;
