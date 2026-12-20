@@ -2198,28 +2198,6 @@ export class CanvasRenderer {
 
       ctx.globalAlpha = zAlpha;
 
-      // 1. Subtle emerald wind-zone shadow & swirling targeting ring
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1, 0.62);
-      const rainGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
-      rainGrad.addColorStop(0, 'rgba(34, 197, 94, 0.24)');
-      rainGrad.addColorStop(0.7, 'rgba(21, 128, 61, 0.14)');
-      rainGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
-      ctx.fillStyle = rainGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.58)';
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, r, r * 0.62, 0, tNow * 0.6, tNow * 0.6 + Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
       // 2. 28 Cyclical Falling Arrows Dropping From High Sky -> Ground + Impact + Stuck Quivering Shafts!
       const arrowCount = 28;
       const fallTiltX = -0.15; // Slight crisp wind-swept angle (~8.5 deg) from upper-left to lower-right
