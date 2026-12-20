@@ -118,12 +118,12 @@ export const ARMOR_TYPE_META: Record<ArmorType, AffinityMeta> = {
 };
 
 export const AFFINITY_TABLE: Record<AttackStyle, Record<ArmorType, number>> = {
-  melee:     { light: 1.00, heavy: 0.85, stone: 0.80, ice: 1.05, arcane: 1.25, spirit: 0.00 },
-  pierce:    { light: 1.25, heavy: 0.75, stone: 0.70, ice: 0.85, arcane: 1.15, spirit: 0.00 },
-  explosive: { light: 1.00, heavy: 1.25, stone: 1.35, ice: 1.25, arcane: 0.85, spirit: 0.00 },
-  magic:     { light: 1.00, heavy: 1.20, stone: 1.00, ice: 0.90, arcane: 0.75, spirit: 1.30 },
-  elemental: { light: 1.05, heavy: 1.25, stone: 0.90, ice: 1.30, arcane: 0.85, spirit: 1.00 },
-  chemical:  { light: 1.20, heavy: 1.30, stone: 0.75, ice: 0.85, arcane: 1.05, spirit: 0.80 },
+  melee:     { light: 1.00, heavy: 0.80, stone: 0.80, ice: 1.05, arcane: 1.30, spirit: 0.00 },
+  pierce:    { light: 1.25, heavy: 0.70, stone: 0.70, ice: 0.85, arcane: 1.25, spirit: 0.00 },
+  explosive: { light: 1.00, heavy: 1.20, stone: 1.35, ice: 1.25, arcane: 1.05, spirit: 0.00 },
+  magic:     { light: 1.00, heavy: 1.10, stone: 1.00, ice: 0.90, arcane: 0.75, spirit: 1.30 },
+  elemental: { light: 1.05, heavy: 0.90, stone: 0.90, ice: 1.30, arcane: 0.95, spirit: 1.00 },
+  chemical:  { light: 1.20, heavy: 1.25, stone: 0.75, ice: 0.85, arcane: 1.20, spirit: 0.80 },
 };
 
 export function getAffinityMultiplier(
