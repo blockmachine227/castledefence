@@ -3986,11 +3986,11 @@ export class GameEngine {
         attackStyle: 'pierce',
         slowRatio,
         sourceId: 'hero',
-        poisonPctPerSec: isLv100 ? 0.05 : undefined,
+        poisonPctPerSec: isLv100 ? 0.03 : undefined,
         poisonDuration: isLv100 ? 10.0 : undefined,
       });
       this.spawnFloatingText(
-        isLv100 ? '🏹 Lv.100 전역 화살비 (10초 · DPS 3배 · 맹독 초당 5%)!' : '🏹 화살비!',
+        isLv100 ? '🏹 Lv.100 전역 화살비 (10초 · DPS 3배 · 맹독 초당 3%)!' : '🏹 화살비!',
         isLv100 ? hero.position : targetPos,
         '#86efac',
         { fontSize: isLv100 ? 18 : 14, scalePop: isLv100 },
