@@ -9969,13 +9969,16 @@ export class GameEngine {
 
         for (const hitEnemy of crossed) {
           if (pierceLeft <= 0) break;
+          const hitIdx = alreadyHit.length;
           alreadyHit.push(hitEnemy.id);
           pierceLeft--;
+          const falloffMult = Math.max(0.1, 1 - hitIdx * 0.1);
+          const hitDmg = Math.max(1, Math.round(p.damage * falloffMult));
           this.spawnParticles(hitEnemy.position, 4, p.color || '#86efac', 40, 120, 1.5, 3.0, 0.2, 10);
-          this.applyDamageToEnemy(hitEnemy, p.damage, p.damageType, p.sourceId, {
+          this.applyDamageToEnemy(hitEnemy, hitDmg, p.damageType, p.sourceId, {
             isCrit: p.isCrit,
             armorPen: p.armorPenetration,
-            labelPrefix: alreadyHit.length > 1 ? '관통' : undefined,
+            labelPrefix: hitIdx > 0 ? '관통' : undefined,
             fromPos: prevPos,
           });
           if (p.slowOnHitRatio && p.slowOnHitDuration && hitEnemy.hp > 0) {
