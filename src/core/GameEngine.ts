@@ -9629,7 +9629,6 @@ export class GameEngine {
     );
 
     // Ring of Greed passive aura & Hero Kill/Assist XP!
-    let greedBonus = 0;
     if (this.state.hero && this.state.hero.isAlive) {
       const distToHero = dist(this.state.hero.position, enemy.position);
       const computed = this.getHeroComputedStats();
@@ -9638,8 +9637,7 @@ export class GameEngine {
         computed.auraGoldBonus > 0 &&
         distToHero <= computed.auraGoldRadius
       ) {
-        greedBonus = Math.round(goldGain * computed.auraGoldBonus);
-        goldGain += greedBonus;
+        goldGain += Math.round(goldGain * computed.auraGoldBonus);
       }
 
       if (killerSourceId === 'hero') {
@@ -9802,13 +9800,6 @@ export class GameEngine {
       });
     }
 
-    const label = greedBonus > 0 ? `+${goldGain}G (탐욕)` : `+${goldGain}G`;
-    this.spawnFloatingText(
-      label,
-      { x: enemy.position.x, y: enemy.position.y - 16 },
-      '#facc15',
-      { fontSize: 13, vy: -30 },
-    );
     this.emitSound('coin');
     this.emit();
   }
