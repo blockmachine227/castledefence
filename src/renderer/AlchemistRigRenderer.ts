@@ -315,7 +315,7 @@ export class AlchemistRigRenderer {
       this.drawOrbGlow(ctx, orbX, orbY, 64, 'rgba(187,247,208,0.85)', 'rgba(34,197,94,0.4)', wave);
       this.drawOrbGlow(ctx, flkX, flkY, 58, 'rgba(134,239,172,0.9)', 'rgba(250,204,21,0.35)', wave);
     } else if (pose === 'skill1') {
-      // 독성 플라스크: heavy overhead windup & sidearm throw of the glowing emerald flask!
+      // 독성 플라스크: heavy overhead windup & sidearm throw of the glowing emerald flask with dripping acid trail!
       const t = effectProgress;
       const throwP = t < 0.3 ? -(t / 0.3) * 0.65 : Math.sin(Math.min(1, (t - 0.3) / 0.52) * Math.PI);
       const [, , flkX, flkY] = this.drawHierarchy(
@@ -334,9 +334,27 @@ export class AlchemistRigRenderer {
         0.62,
       );
       const flare = Math.max(0, throwP);
-      this.drawOrbGlow(ctx, flkX, flkY, 72 * (0.5 + 0.5 * flare), 'rgba(187,247,208,0.9)', 'rgba(22,163,74,0.55)', 0.45 + flare * 0.55);
+      this.drawOrbGlow(ctx, flkX, flkY, 76 * (0.5 + 0.5 * flare), 'rgba(187,247,208,0.92)', 'rgba(22,163,74,0.58)', 0.48 + flare * 0.52);
+      // Trailing / dripping emerald acid droplets arcing off the flask hand
+      ctx.save();
+      for (let d = 0; d < 7; d++) {
+        const dp = (t * 2.2 + d * 0.14) % 1;
+        const dx = flkX - (d - 2) * 14 - throwP * 28 * dp;
+        const dy = flkY + dp * 88 - Math.sin(dp * Math.PI) * 32;
+        const dr = (7.5 - dp * 4.2) * (0.65 + 0.35 * Math.sin(d * 2.1));
+        ctx.globalAlpha = (1 - dp) * (0.45 + flare * 0.5);
+        const dg = ctx.createRadialGradient(dx - dr * 0.25, dy - dr * 0.25, 1, dx, dy, dr * 1.3);
+        dg.addColorStop(0, '#ecfccb');
+        dg.addColorStop(0.55, d % 2 === 0 ? '#4ade80' : '#a3e635');
+        dg.addColorStop(1, 'rgba(21,128,61,0)');
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     } else if (pose === 'skill2') {
-      // 활력의 비약: tilts back & raises golden-emerald elixir aloft, emitting healing wave!
+      // 활력의 비약: tilts back & raises golden-emerald elixir aloft, emitting healing wave & ascending rays!
       const t = effectProgress;
       const drink = t < 0.24 ? t / 0.24 : t < 0.72 ? 1.0 : Math.max(0, 1 - (t - 0.72) / 0.28);
       const [orbX, orbY, flkX, flkY] = this.drawHierarchy(
@@ -355,10 +373,31 @@ export class AlchemistRigRenderer {
         0.75,
       );
       this.drawAlchemyCircle(ctx, 0, -20, 210 * (0.5 + 0.5 * drink), 60 * (0.5 + 0.5 * drink), time * 3.8, '#facc15', drink * 0.88);
-      this.drawOrbGlow(ctx, flkX, flkY, 78, 'rgba(254,249,195,0.95)', 'rgba(74,222,128,0.55)', drink);
-      this.drawOrbGlow(ctx, orbX, orbY, 64, 'rgba(254,240,138,0.85)', 'rgba(34,197,94,0.4)', drink * 0.85);
+      // Golden ascending healing rays radiating behind/around the uplifted elixir flask
+      ctx.save();
+      ctx.globalAlpha = drink * 0.75;
+      for (let rIdx = 0; rIdx < 6; rIdx++) {
+        const ang = -Math.PI * 0.85 + (rIdx / 5) * Math.PI * 0.7;
+        const rayLen = 135 + Math.sin(time * 9 + rIdx * 1.7) * 24;
+        const rx = flkX + Math.cos(ang) * rayLen;
+        const ry = flkY + Math.sin(ang) * rayLen;
+        const rg = ctx.createLinearGradient(flkX, flkY, rx, ry);
+        rg.addColorStop(0, 'rgba(254,249,195,0.9)');
+        rg.addColorStop(0.55, rIdx % 2 === 0 ? 'rgba(250,204,21,0.52)' : 'rgba(134,239,172,0.45)');
+        rg.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.strokeStyle = rg;
+        ctx.lineWidth = 10 + (rIdx % 2) * 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(flkX, flkY);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+      }
+      ctx.restore();
+      this.drawOrbGlow(ctx, flkX, flkY, 82, 'rgba(254,249,195,0.96)', 'rgba(74,222,128,0.58)', drink);
+      this.drawOrbGlow(ctx, orbX, orbY, 68, 'rgba(254,240,138,0.88)', 'rgba(34,197,94,0.42)', drink * 0.85);
     } else {
-      // skill3: 대연금 폭발 — levitating ultimate slam erupting gold & emerald transmutation circle!
+      // skill3: 대연금 폭발 — levitating ultimate slam erupting double-layered emerald-gold alchemical starburst!
       const t = effectProgress;
       const slam = t < 0.34 ? -(t / 0.34) : Math.sin(Math.min(1, (t - 0.34) / 0.52) * Math.PI);
       const novaAlpha = t < 0.3 ? t / 0.3 : Math.max(0, 1 - (t - 0.72) / 0.28);
@@ -378,9 +417,46 @@ export class AlchemistRigRenderer {
         time,
         0.88,
       );
-      this.drawOrbGlow(ctx, orbX, orbY, 96, 'rgba(254,249,195,0.95)', 'rgba(34,197,94,0.6)', novaAlpha);
-      this.drawOrbGlow(ctx, flkX, flkY, 78, 'rgba(134,239,172,0.9)', 'rgba(250,204,21,0.5)', novaAlpha);
-      this.drawOrbGlow(ctx, 0, -24, 150 * (0.5 + 0.5 * novaAlpha), 'rgba(254,240,138,0.42)', 'rgba(34,197,94,0.22)', novaAlpha * 0.85);
+      this.drawAlchemyCircle(ctx, 0, -24, 245 * (0.55 + 0.45 * novaAlpha), 70 * (0.55 + 0.45 * novaAlpha), time * 5.2, '#4ade80', novaAlpha * 0.86);
+      this.drawAlchemyCircle(ctx, 0, -24, 175 * (0.6 + 0.4 * novaAlpha), 50 * (0.6 + 0.4 * novaAlpha), -time * 6.4, '#facc15', novaAlpha * 0.82);
+      // Radiant double-layered starburst & swirling emerald-gold energy ribbons around orb & flask
+      ctx.save();
+      ctx.globalAlpha = novaAlpha * 0.85;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + time * 4.5;
+        const innerR = 26;
+        const outerR = (i % 2 === 0 ? 150 : 108) * (0.65 + 0.35 * novaAlpha);
+        const sg = ctx.createLinearGradient(
+          orbX + Math.cos(ang) * innerR,
+          orbY + Math.sin(ang) * innerR,
+          orbX + Math.cos(ang) * outerR,
+          orbY + Math.sin(ang) * outerR,
+        );
+        sg.addColorStop(0, '#fef9c3');
+        sg.addColorStop(0.5, i % 2 === 0 ? 'rgba(74,222,128,0.85)' : 'rgba(250,204,21,0.85)');
+        sg.addColorStop(1, 'rgba(34,197,94,0)');
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = i % 2 === 0 ? 11 : 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(orbX + Math.cos(ang) * innerR, orbY + Math.sin(ang) * innerR);
+        ctx.lineTo(orbX + Math.cos(ang) * outerR, orbY + Math.sin(ang) * outerR);
+        ctx.stroke();
+      }
+      // Swirling orbs orbiting the staff-flask resonance core
+      for (let o = 0; o < 4; o++) {
+        const oa = time * 7.5 + (o * Math.PI) / 2;
+        const ox = orbX + Math.cos(oa) * 86;
+        const oy = orbY + Math.sin(oa) * 52;
+        ctx.fillStyle = o % 2 === 0 ? '#fef08a' : '#86efac';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      this.drawOrbGlow(ctx, orbX, orbY, 108, 'rgba(254,249,195,0.96)', 'rgba(34,197,94,0.62)', novaAlpha);
+      this.drawOrbGlow(ctx, flkX, flkY, 84, 'rgba(134,239,172,0.92)', 'rgba(250,204,21,0.52)', novaAlpha);
+      this.drawOrbGlow(ctx, 0, -24, 165 * (0.5 + 0.5 * novaAlpha), 'rgba(254,240,138,0.46)', 'rgba(34,197,94,0.24)', novaAlpha * 0.88);
     }
 
     ctx.restore();

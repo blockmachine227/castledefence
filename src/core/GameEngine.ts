@@ -100,7 +100,6 @@ export class GameEngine {
 
   private gokuAuraTickTimer = 0;
   private vulcanAuraTickTimer = 0;
-  private vulcanStoredHeatDamage = 0;
   private pendingZombieRevives: Array<{
     waveNumber: number;
     pathId: PathBranchId;
@@ -122,8 +121,8 @@ export class GameEngine {
     return minS + Math.random() * (maxS - minS);
   }
 
-  /** 최상위 룰: Lv.100 강화 스킬의 최소 쿨타임 (초). 7초 이내 재시전 시 일반 스킬로 시전됨. */
-  private static readonly LV100_SKILL_MIN_COOLDOWN = 7.0;
+  /** 최상위 룰: Lv.100 강화 스킬의 최소 쿨타임 (초). 8초 이내 재시전 시 일반 스킬로 시전됨. */
+  private static readonly LV100_SKILL_MIN_COOLDOWN = 8.0;
   private static readonly LV100_SKILL_IDS = new Set([
     'spirit_bomb',
     'dimension_obliterate',
@@ -3139,12 +3138,37 @@ export class GameEngine {
             b.distanceTraveled / Math.max(1, b.totalPathLength) -
             a.distanceTraveled / Math.max(1, a.totalPathLength),
         );
-      const wipeCount = aliveEnemies.length > 0 ? Math.max(1, Math.ceil(aliveEnemies.length * 0.5)) : 0;
-      const wipeIds = new Set(aliveEnemies.slice(0, wipeCount).map((e) => e.id));
+      const aliveBosses = aliveEnemies.filter((e) => e.archetype === 'boss');
+      const aliveNonBosses = aliveEnemies.filter((e) => e.archetype !== 'boss');
+      const wipeCount =
+        aliveNonBosses.length > 0 ? Math.max(1, Math.ceil(aliveNonBosses.length * 0.3)) : 0;
+      const wipeIds = new Set(aliveNonBosses.slice(0, wipeCount).map((e) => e.id));
 
       let beamCount = 0;
       const orbOrigin = { x: hero.position.x, y: hero.position.y - 84 };
-      for (const enemy of aliveEnemies) {
+      for (const boss of aliveBosses) {
+        if (beamCount < 14) {
+          this.spawnVisualEffect({
+            kind: 'line_beam',
+            position: { ...orbOrigin },
+            endPosition: { ...boss.position },
+            radius: 6,
+            color: '#fde047',
+            duration: 0.45,
+          });
+          beamCount++;
+        }
+        const bossDmg = Math.max(1, Math.round(boss.hp * 0.3));
+        this.applyDamageToEnemy(boss, bossDmg, 'true', 'hero', {
+          fromPos: hero.position,
+          isCrit: true,
+          labelPrefix: '💥보스30%',
+          bypassBansheeImmunity: true,
+        });
+        this.spawnParticles(boss.position, 14, '#fef08a', 60, 190, 2.5, 5.2, 0.5, -20);
+        hits++;
+      }
+      for (const enemy of aliveNonBosses) {
         if (wipeIds.has(enemy.id)) {
           if (beamCount < 14) {
             this.spawnVisualEffect({
@@ -3178,9 +3202,6 @@ export class GameEngine {
             labelPrefix: '🌐원기옥',
             bypassBansheeImmunity: true,
           });
-          if (enemy.hp > 0) {
-            this.applyStatusEffect(enemy, 'stun', stunDur, 1);
-          }
         }
       }
     } else {
@@ -3219,7 +3240,7 @@ export class GameEngine {
     this.spawnParticles(hero.position, isMaxSsj ? 44 : 32, isMaxSsj ? '#fef08a' : '#7dd3fc', 75, 240, 3.2, 6.5, 0.68, -35);
     this.spawnFloatingText(
       isMaxSsj
-        ? `🌟 초사이어인 원기옥! 적군 절반 소멸 (${hits}명)`
+        ? `🌟 초사이어인 원기옥! 적군 30% 소멸·보스 30% 피해 (${hits}명)`
         : `🌐 원기옥 · 계왕권! (${hits}명)`,
       hero.position,
       isMaxSsj ? '#fef08a' : '#bae6fd',
@@ -3397,7 +3418,7 @@ export class GameEngine {
     isLv100Override?: boolean,
   ): boolean {
     const isLv100 = isLv100Override ?? hero.level >= 100;
-    const radius = isLv100 ? 300 : (skill.radius ?? 190);
+    const radius = isLv100 ? 200 : (skill.radius ?? 190);
     const dmg = Math.round((skill.damage ?? 260) * skillDmgMult);
     const buffDur = skill.duration ?? 6.0;
     const slowDur = skill.values?.slowDuration ?? 3.0;
@@ -3414,7 +3435,7 @@ export class GameEngine {
       }
     }
 
-    // Convert nearest 3 non-boss enemies (or ALL non-boss enemies in radius 300 at Lv.100!) into allies!
+    // Convert nearest 3 non-boss enemies (or ALL non-boss enemies in radius 200 at Lv.100!) into allies!
     const convertCandidates = this.state.enemies
       .filter(
         (e) =>
@@ -3706,7 +3727,7 @@ export class GameEngine {
 
     this.state.zones.push({
       id: this.nextId('zone'),
-      kind: 'magma_zone',
+      kind: 'alchemy_zone',
       position: targetPos,
       radius,
       remaining: dur,
@@ -3805,7 +3826,7 @@ export class GameEngine {
         : 1.0;
     const skillDmgMult =
       computed.skillDamageMult * this.state.modifiers.heroDamageMult * ignisPassiveBoost;
-    // Top-level rule: Lv.100 skill enhancement has a 7s minimum cooldown; casting within 7s casts the normal skill.
+    // Top-level rule: Lv.100 skill enhancement has an 8s minimum cooldown; casting within 8s casts the normal skill.
     const isLv100Ready = this.isLv100SkillReady(hero, skillSlot);
     // Enforce global rule: skill cast range never exceeds hero's basic attackRange!
     const maxCastRange =
@@ -3952,9 +3973,11 @@ export class GameEngine {
         damageType: 'physical',
         slowRatio,
         sourceId: 'hero',
+        poisonPctPerSec: isLv100 ? 0.05 : undefined,
+        poisonDuration: isLv100 ? 10.0 : undefined,
       });
       this.spawnFloatingText(
-        isLv100 ? '🏹 Lv.100 전역 화살비 (10초 · DPS 3배)!' : '🏹 화살비!',
+        isLv100 ? '🏹 Lv.100 전역 화살비 (10초 · DPS 3배 · 맹독 초당 5%)!' : '🏹 화살비!',
         isLv100 ? hero.position : targetPos,
         '#86efac',
         { fontSize: isLv100 ? 18 : 14, scalePop: isLv100 },
@@ -4033,7 +4056,7 @@ export class GameEngine {
         });
         this.spawnParticles(hero.position, 44, '#4ade80', 95, 290, 2.8, 6.0, 0.75, -45);
         for (const enemy of [...this.state.enemies]) {
-          if (enemy.hp <= 0 || enemy.archetype === 'boss') continue;
+          if (enemy.hp <= 0) continue;
           if (dist(hero.position, enemy.position) <= stormRadius + enemy.radius) {
             const cutDmg = Math.max(1, Math.round(enemy.hp * 0.7));
             this.applyDamageToEnemy(enemy, cutDmg, 'true', 'hero', {
@@ -4065,7 +4088,7 @@ export class GameEngine {
           }
         }
         this.spawnFloatingText(
-          `🍃 Lv.100 잎날 태풍! 일반 적 ${affected}명 체력 70% 감소 · 400 넉백!`,
+          `🍃 Lv.100 잎날 태풍! 적 ${affected}명 (보스 포함) 체력 70% 감소 · 400 넉백!`,
           hero.position,
           '#4ade80',
           { fontSize: 17, scalePop: true },
@@ -4481,7 +4504,7 @@ export class GameEngine {
         duration: 0.55,
       });
       this.spawnFloatingText(
-        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적 · 피해 20배)' : '🌪️ 검무! (3초 무적 연참)',
+        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적 · 대공 · 피해 20배)' : '🌪️ 검무! (3초 무적 연참)',
         hero.position,
         '#fecaca',
         { fontSize: isLv100 ? 17 : 14, scalePop: isLv100 },
@@ -4575,7 +4598,7 @@ export class GameEngine {
           duration: 0.85,
         });
         this.spawnFloatingText(
-          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 10배·공속 3배!',
+          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 10배·공속 2배!',
           hero.position,
           '#fef08a',
           { fontSize: 17, scalePop: true },
@@ -5069,7 +5092,7 @@ export class GameEngine {
         let hits = 0;
         for (const enemy of [...this.state.enemies]) {
           if (enemy.hp <= 0) continue;
-          const dmg = Math.max(1, Math.round(enemy.hp * 0.5));
+          const dmg = Math.max(1, Math.round(enemy.hp * 0.3));
           this.applyDamageToEnemy(enemy, dmg, 'true', 'hero', {
             fromPos: hero.position,
             isCrit: true,
@@ -5091,7 +5114,7 @@ export class GameEngine {
 
         const fxPos = worldPos ?? hero.position;
         this.spawnFloatingText(
-          `⚡ 라그나로크 낙뢰! (전체 ${hits}명 체력 50% + 3초 기절)`,
+          `⚡ 라그나로크 낙뢰! (전체 ${hits}명 체력 30% + 3초 기절)`,
           fxPos,
           '#e0f2fe',
           { fontSize: 18, scalePop: true },
@@ -5277,7 +5300,7 @@ export class GameEngine {
       executed = true;
     } else if (skill.id === 'hellgate_stampede') {
       if (isLv100Ready) {
-        const gateRadius = 300;
+        const gateRadius = 350;
         const gatePos = { ...hero.position };
         this.state.zones.push({
           id: this.nextId('zone'),
@@ -5302,7 +5325,7 @@ export class GameEngine {
         });
         this.spawnParticles(gatePos, 38, '#c084fc', 65, 220, 2.8, 5.8, 0.8, -35);
         this.spawnFloatingText(
-          `🌀 Lv.100 지옥문 강림! (3초간 반경 300 소멸)`,
+          `🌀 Lv.100 지옥문 강림! (3초간 반경 350 소멸)`,
           hero.position,
           '#d8b4fe',
           { fontSize: 17, scalePop: true },
@@ -6068,16 +6091,14 @@ export class GameEngine {
         this.vulcanAuraTickTimer -= 1.0;
         const hero = this.state.hero;
         const heatRadius = 500;
-        const storedBonus = Math.round(this.vulcanStoredHeatDamage);
-        this.vulcanStoredHeatDamage = 0;
         let burned = false;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
           if (dist(hero.position, enemy.position) <= heatRadius + enemy.radius) {
-            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.05) + storedBonus);
+            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.07));
             this.applyDamageToEnemy(enemy, burnDmg, 'magic', 'hero', {
               fromPos: hero.position,
-              labelPrefix: storedBonus > 0 ? `🔥열기5%+${storedBonus}` : '🔥열기5%',
+              labelPrefix: '🔥열기7%',
             });
             this.spawnParticles(enemy.position, 5, '#fb923c', 25, 80, 1.8, 3.6, 0.35, -35);
             burned = true;
@@ -6088,7 +6109,7 @@ export class GameEngine {
           position: { ...hero.position },
           radius: heatRadius,
           color: '#f97316',
-          duration: 0.9,
+          duration: 0.96,
         });
         this.spawnParticles(hero.position, 16, '#fb923c', 70, 210, 2.2, 4.6, 0.55, -25);
         this.spawnParticles(hero.position, 10, '#fef08a', 55, 165, 1.6, 3.4, 0.45, -30);
@@ -6098,7 +6119,6 @@ export class GameEngine {
       }
     } else {
       this.vulcanAuraTickTimer = 0;
-      this.vulcanStoredHeatDamage = 0;
     }
 
     this.updateSoldiers(dt);
@@ -6506,7 +6526,7 @@ export class GameEngine {
             lv100Mult,
         );
         for (const enemy of this.state.enemies) {
-          if (enemy.hp <= 0 || enemy.isFlying) continue;
+          if (enemy.hp <= 0 || (!hero.bladeDanceLv100Active && enemy.isFlying)) continue;
           if (dist(hero.position, enemy.position) <= radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, slashDmg, 'physical', 'hero');
           }
@@ -6605,11 +6625,17 @@ export class GameEngine {
         if (hero.skillCooldowns[slot - 1] > 0) continue;
         const sk = cfg.skills[slot - 1];
         const autoManaCost = Math.max(0, Math.round((sk.manaCost ?? 40) * computed.manaCostMult));
+        const isBladeDanceLv100Ready =
+          sk.id === 'blade_dance' && this.isLv100SkillReady(hero, slot);
         const domain =
-          sk.id === 'unyielding_shout' ||
-          (hero.configId === 'vulcan' && sk.id !== 'supernova_burst')
-            ? 'ground'
-            : 'both';
+          sk.id === 'blade_dance'
+            ? isBladeDanceLv100Ready
+              ? 'both'
+              : 'ground'
+            : sk.id === 'unyielding_shout' ||
+                (hero.configId === 'vulcan' && sk.id !== 'supernova_burst')
+              ? 'ground'
+              : 'both';
         const isGlobalLv100Skill =
           this.isLv100SkillReady(hero, slot) &&
           (sk.id === 'spirit_bomb' ||
@@ -6619,18 +6645,20 @@ export class GameEngine {
             sk.id === 'sacred_bastion');
         const autoRange = isGlobalLv100Skill
           ? Infinity
-          : sk.id === 'spirit_bomb'
-            ? Math.max(sk.radius ?? 200, sk.range)
-            : sk.id === 'arcane_boulder' ||
-                sk.id === 'piercing_shot' ||
-                sk.id === 'tempest_volley' ||
-                sk.id === 'mjolnir_throw' ||
-                sk.id === 'bifrost_tempest' ||
-                sk.id === 'reaper_charge' ||
-                sk.id === 'rapid_ki_blast' ||
-                sk.id === 'kamehameha'
-              ? sk.range
-              : Math.min(sk.range, computed.attackRange);
+          : isBladeDanceLv100Ready
+            ? 300
+            : sk.id === 'spirit_bomb'
+              ? Math.max(sk.radius ?? 200, sk.range)
+              : sk.id === 'arcane_boulder' ||
+                  sk.id === 'piercing_shot' ||
+                  sk.id === 'tempest_volley' ||
+                  sk.id === 'mjolnir_throw' ||
+                  sk.id === 'bifrost_tempest' ||
+                  sk.id === 'reaper_charge' ||
+                  sk.id === 'rapid_ki_blast' ||
+                  sk.id === 'kamehameha'
+                ? sk.range
+                : Math.min(sk.range, computed.attackRange);
         const autoTarget =
           findBestTarget(hero.position, autoRange, domain, this.state.enemies) ??
           (hero.engagedEnemyIds.length > 0
@@ -7447,7 +7475,7 @@ export class GameEngine {
         }
       }
       const hasDivineMight = (soldier.divineMightTimer ?? 0) > 0;
-      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 3.0 : 1.0);
+      const soldierSpeedMult = (soldierBerserk ? 1.25 : 1.0) * (hasDivineMight ? 2.0 : 1.0);
       const baldurDmgBonus = !soldier.isBarricade ? this.getBaldurAuraBonus(soldier.position) : 0;
       const soldierDmgMult =
         (soldierBerserk ? 1.4 : 1.0) * (hasDivineMight ? 10 : 1) * (1 + baldurDmgBonus);
@@ -8640,8 +8668,8 @@ export class GameEngine {
         zone.tickTimer = zone.tickInterval;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
-          if ((zone.kind === 'magma_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
-          if (zone.kind === 'magma_zone' && enemy.isFrog && this.state.hero?.configId === 'alchemist') continue;
+          if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
+          if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone') && enemy.isFrog && this.state.hero?.configId === 'alchemist') continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId);
             if (enemy.hp > 0 && zone.slowRatio > 0) {
@@ -8649,6 +8677,17 @@ export class GameEngine {
             }
             if (enemy.hp > 0 && zone.kind === 'magma_zone') {
               this.applyStatusEffect(enemy, 'burn', 2.0, Math.max(18, Math.round(zone.damagePerTick * 0.8)));
+            }
+            if (enemy.hp > 0 && zone.kind === 'alchemy_zone') {
+              this.applyStatusEffect(enemy, 'poison', 2.0, Math.max(16, Math.round(zone.damagePerTick * 0.8)));
+            }
+            if (enemy.hp > 0 && zone.poisonPctPerSec && zone.poisonPctPerSec > 0) {
+              this.applyStatusEffect(
+                enemy,
+                'poison',
+                zone.poisonDuration ?? 10.0,
+                Math.max(1, Math.round(enemy.maxHp * zone.poisonPctPerSec)),
+              );
             }
           }
         }
@@ -9403,9 +9442,6 @@ export class GameEngine {
       dmg = Math.max(1, Math.round(dmg * 1.15));
     }
     hero.hp -= dmg;
-    if (hero.configId === 'vulcan' && hero.level >= 100 && dmg > 0) {
-      this.vulcanStoredHeatDamage += dmg * 0.5;
-    }
     hero.outOfCombatTimer = 0;
 
     if (

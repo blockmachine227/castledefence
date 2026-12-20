@@ -65,9 +65,14 @@ export class HeroArtRenderer {
   private readonly gokuRig = new GokuRigRenderer();
   private readonly afterimages: HeroAfterimage[] = [];
   private readonly motes: HeroMoveMote[] = [];
+  private readonly terrakWallImg = new Image();
   private lastAfterimageTime = 0;
   private lastMoteTime = 0;
   private lastTime = 0;
+
+  constructor() {
+    this.terrakWallImg.src = 'assets/vfx/terrak_last_bastion.png';
+  }
 
   drawHero(
     ctx: CanvasRenderingContext2D,
@@ -228,15 +233,73 @@ export class HeroArtRenderer {
         effectProgress,
       );
     } else if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
-      // 🧱 LAST BASTION: Terrak's Granite-Slate Rock Monolith Fortress Wall (matching Terrak's exact stone texture)
+      // 🧱 LAST BASTION: Terrak's High-Detail Regenerated Granite-Slate & Amethyst Fortress Wall
       const pulse = 0.78 + Math.sin(time * 5.2) * 0.22;
       const ratio = Math.min(1, hero.terrakWallTimer / 10.0);
-      ctx.save();
-      // Wide ground shadow & scattered rock rubble around the monolith base
-      ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';
-      ctx.beginPath();
-      ctx.ellipse(0, 14, 62, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const wallImg = this.terrakWallImg;
+      if (wallImg.complete && wallImg.naturalWidth > 0) {
+        const drawW = 122;
+        const drawH = drawW * (wallImg.naturalHeight / wallImg.naturalWidth);
+        ctx.save();
+        // Ground contact shadow ellipse
+        ctx.fillStyle = 'rgba(10, 8, 16, 0.62)';
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 58, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pulsing perspective-tilted amethyst ground rune glow
+        ctx.save();
+        ctx.scale(1, 0.62);
+        const glowG = ctx.createRadialGradient(0, 20, 8, 0, 20, 68);
+        glowG.addColorStop(0, `rgba(232, 121, 249, ${0.42 * pulse})`);
+        glowG.addColorStop(0.55, `rgba(168, 85, 247, ${0.22 * pulse})`);
+        glowG.addColorStop(1, 'rgba(126, 34, 206, 0)');
+        ctx.fillStyle = glowG;
+        ctx.beginPath();
+        ctx.arc(0, 20, 68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // High-detail Last Bastion wall sprite (bottom-anchored at y = 16)
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(wallImg, -drawW * 0.5, 16 - drawH, drawW, drawH);
+
+        // 6 rising violet crystal energy motes
+        for (let m = 0; m < 6; m++) {
+          const mp = (time * 0.9 + m * 0.17) % 1;
+          const mx = Math.sin(time * 2.1 + m * 2.4) * 44;
+          const my = 10 - mp * (drawH + 14);
+          const mr = (2.2 + (m % 2) * 1.1) * (1 - mp * 0.4);
+          ctx.fillStyle = m % 2 === 0
+            ? `rgba(245, 208, 254, ${(0.88 * Math.sin(mp * Math.PI)).toFixed(3)})`
+            : `rgba(192, 132, 252, ${(0.82 * Math.sin(mp * Math.PI)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, mr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Shimmering 90%-armor fortress barrier dome arc
+        ctx.strokeStyle = `rgba(216, 180, 254, ${0.52 * pulse})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, -drawH * 0.34, 62, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+
+        // Remaining wall duration bar
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(-38, 16, 76, 5);
+        ctx.fillStyle = '#e879f9';
+        ctx.fillRect(-38, 16, 76 * ratio, 5);
+        ctx.restore();
+        topOffset = Math.round(drawH + 6);
+      } else {
+        ctx.save();
+        // Wide ground shadow & scattered rock rubble around the monolith base
+        ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 62, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
 
       // Rear amethyst crystal clusters erupting from rock sockets behind the wall
       for (const [sx, sw, sh, tilt] of [
@@ -482,6 +545,7 @@ export class HeroArtRenderer {
       ctx.fillRect(-38, 16, 76 * ratio, 5);
       ctx.restore();
       topOffset = 94;
+      }
     } else if (hero.configId === 'terrak' && this.terrakRig.isReady()) {
       topOffset = this.terrakRig.draw(
         ctx,

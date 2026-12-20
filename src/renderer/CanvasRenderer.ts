@@ -77,6 +77,7 @@ export class CanvasRenderer {
   private readonly highlandRig = new HighlandRigRenderer();
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
+  private readonly terrakWallImg = new Image();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -107,6 +108,7 @@ export class CanvasRenderer {
     this.camera = camera;
     this.anim = anim;
     this.vfx = vfx;
+    this.terrakWallImg.src = 'assets/vfx/terrak_last_bastion.png';
 
     // Rebake terrain automatically if Chromium GPU context is ever lost and restored
     canvas.addEventListener('contextlost', (e) => {
@@ -1135,39 +1137,104 @@ export class CanvasRenderer {
       } else if (zone.kind === 'terrak_wall_zone') {
         const fade = Math.min(1, ratio * 3);
         const pulse = 0.78 + Math.sin(state.elapsedTime * 4.5) * 0.22;
-        ctx.globalAlpha = 0.88 * fade;
-        // Ground aura
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 2.6;
+        const emerge = Math.min(1, (zone.duration - zone.remaining) / 0.22);
+        const wallImg = this.terrakWallImg;
+        ctx.globalAlpha = 0.94 * fade;
+        // Perspective-tilted amethyst rune ground seal
+        ctx.save();
+        ctx.translate(zone.position.x, zone.position.y);
+        ctx.scale(1, 0.62);
+        const sg = ctx.createRadialGradient(0, 0, 6, 0, 0, zone.radius);
+        sg.addColorStop(0, `rgba(232, 121, 249, ${0.38 * pulse})`);
+        sg.addColorStop(0.65, `rgba(168, 85, 247, ${0.22 * pulse})`);
+        sg.addColorStop(1, 'rgba(126, 34, 206, 0)');
+        ctx.fillStyle = sg;
         ctx.beginPath();
-        ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.arc(0, 0, zone.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = `rgba(192, 132, 252, ${0.72 * pulse})`;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
+        ctx.restore();
 
-        // Imposing crystal stone bastion pillars blocking the road
-        const pillarOffsets = [-34, -17, 0, 17, 34];
-        for (let pi = 0; pi < pillarOffsets.length; pi++) {
-          const px = zone.position.x + pillarOffsets[pi] * 0.35;
-          const py = zone.position.y + pillarOffsets[pi] * 0.95;
-          const h = pi === 2 ? 42 : pi === 1 || pi === 3 ? 34 : 26;
-          ctx.fillStyle = '#4c1d95';
-          ctx.strokeStyle = '#e9d5ff';
-          ctx.lineWidth = 1.8;
+        if (wallImg.complete && wallImg.naturalWidth > 0) {
+          const drawW = 112 * (0.72 + 0.28 * emerge);
+          const drawH = drawW * (wallImg.naturalHeight / wallImg.naturalWidth);
+          // Ground contact shadow ellipse
+          ctx.fillStyle = 'rgba(10, 8, 16, 0.56)';
           ctx.beginPath();
-          ctx.moveTo(px - 8, py + 6);
-          ctx.lineTo(px - 6, py - h * 0.72);
-          ctx.lineTo(px, py - h);
-          ctx.lineTo(px + 6, py - h * 0.72);
-          ctx.lineTo(px + 8, py + 6);
-          ctx.closePath();
+          ctx.ellipse(zone.position.x, zone.position.y + 8, 52 * (0.72 + 0.28 * emerge), 16, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(
+            wallImg,
+            zone.position.x - drawW * 0.5,
+            zone.position.y + 12 - drawH,
+            drawW,
+            drawH,
+          );
+
+          // Rising amethyst shards around the wall
+          for (let sh = 0; sh < 5; sh++) {
+            const sp = (state.elapsedTime * 0.85 + sh * 0.2) % 1;
+            const sx = zone.position.x + Math.sin(state.elapsedTime * 2.0 + sh * 2.1) * 38;
+            const sy = zone.position.y + 6 - sp * (drawH + 10);
+            ctx.fillStyle = sh % 2 === 0
+              ? `rgba(245, 208, 254, ${(0.82 * Math.sin(sp * Math.PI)).toFixed(3)})`
+              : `rgba(192, 132, 252, ${(0.76 * Math.sin(sp * Math.PI)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2 + (sh % 2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Barrier arc
+          ctx.strokeStyle = `rgba(216, 180, 254, ${0.48 * pulse})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(zone.position.x, zone.position.y - drawH * 0.34, 56, Math.PI * 1.1, Math.PI * 1.9);
           ctx.stroke();
 
-          ctx.fillStyle = `rgba(216, 180, 254, ${(0.55 * pulse).toFixed(2)})`;
+          // Elliptical remaining duration arc
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 3.0;
           ctx.beginPath();
-          ctx.arc(px, py - h * 0.5, 3, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.ellipse(
+            zone.position.x,
+            zone.position.y,
+            zone.radius + 3,
+            (zone.radius + 3) * 0.62,
+            0,
+            -Math.PI / 2,
+            -Math.PI / 2 + Math.PI * 2 * ratio,
+          );
+          ctx.stroke();
+        } else {
+          // Imposing crystal stone bastion pillars blocking the road (fallback while image loads)
+          const pillarOffsets = [-34, -17, 0, 17, 34];
+          for (let pi = 0; pi < pillarOffsets.length; pi++) {
+            const px = zone.position.x + pillarOffsets[pi] * 0.35;
+            const py = zone.position.y + pillarOffsets[pi] * 0.95;
+            const h = pi === 2 ? 42 : pi === 1 || pi === 3 ? 34 : 26;
+            ctx.fillStyle = '#4c1d95';
+            ctx.strokeStyle = '#e9d5ff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(px - 8, py + 6);
+            ctx.lineTo(px - 6, py - h * 0.72);
+            ctx.lineTo(px, py - h);
+            ctx.lineTo(px + 6, py - h * 0.72);
+            ctx.lineTo(px + 8, py + 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(216, 180, 254, ${(0.55 * pulse).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py - h * 0.5, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       } else if (zone.kind === 'nuke_zone') {
         // 60s Radioactive Fallout Zone (range 1000)
@@ -2165,6 +2232,121 @@ export class CanvasRenderer {
         continue;
       }
 
+      if (zone.kind === 'alchemy_zone') {
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const pulse = 0.78 + Math.sin(tNow * 5.2) * 0.22;
+        const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.22);
+        const fadeOut = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const zAlpha = fadeIn * fadeOut;
+
+        ctx.save();
+        ctx.globalAlpha = zAlpha;
+
+        // 1. Feathered perspective-tilted emerald-gold corrosion mist pool (no harsh dashed ring)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.62);
+        const poolG = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
+        poolG.addColorStop(0, `rgba(217, 249, 157, ${(0.34 * pulse).toFixed(3)})`);
+        poolG.addColorStop(0.38, `rgba(74, 222, 128, ${(0.32 * pulse).toFixed(3)})`);
+        poolG.addColorStop(0.76, `rgba(21, 128, 61, ${(0.24 * pulse).toFixed(3)})`);
+        poolG.addColorStop(1, 'rgba(5, 46, 22, 0)');
+        ctx.fillStyle = poolG;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Pulsing golden inner transmutation rune ring & hex points
+        const runeR = r * 0.54;
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.48 * pulse).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, runeR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(tNow * 0.65);
+        ctx.strokeStyle = `rgba(190, 242, 100, ${(0.38 * pulse).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const va = tri * Math.PI + (v * Math.PI * 2) / 3;
+            const vx = Math.cos(va) * runeR;
+            const vy = Math.sin(va) * runeR;
+            if (v === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // 3. 14 popping glossy chartreuse-emerald bubbles with white specular highlight
+        for (let b = 0; b < 14; b++) {
+          const seed = b * 1.91 + Math.sin(b * 4.3);
+          const life = (tNow * (0.68 + (b % 4) * 0.14) + (b * 0.27) % 1) % 1;
+          const distR = r * (0.14 + ((b * 0.23) % 0.72));
+          const ang = seed + tNow * (b % 2 === 0 ? 0.18 : -0.14);
+          const bx = cx + Math.cos(ang) * distR;
+          const by = cy + Math.sin(ang) * distR * 0.62 - life * 16;
+          const brad = (2.8 + (b % 3) * 1.6) * Math.sin(life * Math.PI);
+          if (brad <= 0.6) continue;
+          const bFill = b % 3 === 0 ? 'rgba(217, 249, 157, 0.85)' : b % 3 === 1 ? 'rgba(74, 222, 128, 0.82)' : 'rgba(254, 240, 138, 0.76)';
+          ctx.fillStyle = bFill;
+          ctx.strokeStyle = 'rgba(5, 46, 22, 0.58)';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.arc(bx, by, brad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+          ctx.beginPath();
+          ctx.arc(bx - brad * 0.32, by - brad * 0.32, Math.max(0.7, brad * 0.28), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. 8 curling emerald-gold vapor wisps rising from the corrosion pool
+        for (let w = 0; w < 8; w++) {
+          const wp = (tNow * 0.55 + w * 0.125) % 1;
+          const wa = (w / 8) * Math.PI * 2 + tNow * 0.35;
+          const wr = r * (0.28 + (w % 3) * 0.2);
+          const wx = cx + Math.cos(wa) * wr + Math.sin(wp * 5.2 + w) * 8;
+          const wy = cy + Math.sin(wa) * wr * 0.62 - wp * 34;
+          const prad = (10 + (w % 3) * 4) * (0.7 + wp * 0.6);
+          const wAlpha = Math.sin(wp * Math.PI) * 0.34;
+          const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, prad);
+          wg.addColorStop(0, w % 2 === 0 ? `rgba(187, 247, 208, ${wAlpha})` : `rgba(254, 240, 138, ${wAlpha})`);
+          wg.addColorStop(1, 'rgba(21, 128, 61, 0)');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.arc(wx, wy, prad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle elliptical remaining duration arc in emerald-gold
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          cy,
+          r + 2,
+          (r + 2) * 0.62,
+          0,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * ratio,
+        );
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.72)';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.restore();
+        continue;
+      }
+
       if (zone.kind === 'vines') {
         const fadeOut = zone.remaining < 0.4 ? Math.max(0, zone.remaining / 0.4) : 1;
         ctx.globalAlpha = 0.45 * fadeOut;
@@ -2195,6 +2377,7 @@ export class CanvasRenderer {
       const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.2);
       const fadeOut = zone.remaining < 0.4 ? Math.max(0, zone.remaining / 0.4) : 1;
       const zAlpha = fadeIn * fadeOut;
+      const isPoisonRain = Boolean(zone.poisonPctPerSec);
 
       ctx.globalAlpha = zAlpha;
 
@@ -2241,14 +2424,16 @@ export class CanvasRenderer {
           const ux = dxDir / dirLen;
           const uy = dyDir / dirLen;
 
-          ctx.strokeStyle = `rgba(187, 247, 208, ${(0.28 + 0.48 * fallP) * zAlpha})`;
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = isPoisonRain
+            ? `rgba(163, 230, 53, ${(0.38 + 0.5 * fallP) * zAlpha})`
+            : `rgba(187, 247, 208, ${(0.28 + 0.48 * fallP) * zAlpha})`;
+          ctx.lineWidth = isPoisonRain ? 2.2 : 1.6;
           ctx.beginPath();
           ctx.moveTo(ax - ux * trailLen, ay - uy * trailLen);
           ctx.lineTo(ax, ay);
           ctx.stroke();
 
-          // Detailed falling arrow (fletching -> oak shaft -> steel broadhead)
+          // Detailed falling arrow (fletching -> oak shaft -> steel/venom broadhead)
           ctx.save();
           ctx.translate(ax, ay);
           ctx.rotate(Math.atan2(uy, ux));
@@ -2259,11 +2444,13 @@ export class CanvasRenderer {
           ctx.moveTo(-16, 0);
           ctx.lineTo(2, 0);
           ctx.stroke();
-          ctx.strokeStyle = '#fde68a';
+          ctx.strokeStyle = isPoisonRain ? '#bef264' : '#fde68a';
           ctx.lineWidth = 1.6;
           ctx.stroke();
-          // Emerald fletching feathers at tail
-          ctx.fillStyle = i % 3 === 0 ? '#86efac' : '#4ade80';
+          // Emerald/venom fletching feathers at tail
+          ctx.fillStyle = isPoisonRain
+            ? (i % 2 === 0 ? '#a3e635' : '#4ade80')
+            : (i % 3 === 0 ? '#86efac' : '#4ade80');
           ctx.beginPath();
           ctx.moveTo(-16, 0);
           ctx.lineTo(-21, -3.6);
@@ -2272,9 +2459,9 @@ export class CanvasRenderer {
           ctx.lineTo(-21, 3.6);
           ctx.closePath();
           ctx.fill();
-          // Gleaming steel arrowhead
-          ctx.fillStyle = '#f8fafc';
-          ctx.strokeStyle = '#0f172a';
+          // Gleaming steel or venom arrowhead
+          ctx.fillStyle = isPoisonRain ? '#a3e635' : '#f8fafc';
+          ctx.strokeStyle = isPoisonRain ? '#14532d' : '#0f172a';
           ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(7, 0);
@@ -2290,14 +2477,27 @@ export class CanvasRenderer {
           const stuckP = (cycle - 0.44) / 0.56;
           const stuckAlpha = (1 - Math.pow(stuckP, 1.8)) * zAlpha;
 
-          // Impact dust & emerald spark ring right at touchdown (stuckP < 0.35)
+          // Impact dust & emerald/venom spark ring right at touchdown (stuckP < 0.35)
           if (stuckP < 0.35) {
             const impP = stuckP / 0.35;
-            ctx.strokeStyle = `rgba(190, 242, 100, ${(1 - impP) * 0.85 * zAlpha})`;
-            ctx.lineWidth = 1.8 * (1 - impP * 0.5);
+            ctx.strokeStyle = isPoisonRain
+              ? `rgba(163, 230, 53, ${(1 - impP) * 0.92 * zAlpha})`
+              : `rgba(190, 242, 100, ${(1 - impP) * 0.85 * zAlpha})`;
+            ctx.lineWidth = (isPoisonRain ? 2.2 : 1.8) * (1 - impP * 0.5);
             ctx.beginPath();
             ctx.ellipse(landX, landY, 4 + impP * 11, 2 + impP * 5.5, 0, 0, Math.PI * 2);
             ctx.stroke();
+          }
+
+          // Subtle rising venom droplets on Lv.100 poison arrow rain
+          if (isPoisonRain && i % 2 === 0 && stuckP < 0.65) {
+            const vp = stuckP / 0.65;
+            const vx = landX + Math.sin(i * 3.7 + vp * 4.5) * 8;
+            const vy = landY - vp * 20;
+            ctx.fillStyle = `rgba(163, 230, 53, ${(1 - vp) * 0.78 * zAlpha})`;
+            ctx.beginPath();
+            ctx.arc(vx, vy, 2.2 * (1 - vp * 0.4), 0, Math.PI * 2);
+            ctx.fill();
           }
 
           // Angled arrow planted in the earth, quivering briefly from impact
@@ -2312,10 +2512,10 @@ export class CanvasRenderer {
           ctx.moveTo(-13, 0);
           ctx.lineTo(-1, 0);
           ctx.stroke();
-          ctx.strokeStyle = '#fde68a';
+          ctx.strokeStyle = isPoisonRain ? '#bef264' : '#fde68a';
           ctx.lineWidth = 1.4;
           ctx.stroke();
-          ctx.fillStyle = '#4ade80';
+          ctx.fillStyle = isPoisonRain ? '#a3e635' : '#4ade80';
           ctx.beginPath();
           ctx.moveTo(-13, 0);
           ctx.lineTo(-18, -3.2);
@@ -2476,7 +2676,7 @@ export class CanvasRenderer {
     if (hero.configId === 'terrak' && hero.terrakWallTimer > 0) {
       const pulse = 0.7 + Math.sin(state.elapsedTime * 5.2) * 0.3;
       ctx.beginPath();
-      ctx.arc(hero.position.x, hero.position.y, 125, 0, Math.PI * 2);
+      ctx.ellipse(hero.position.x, hero.position.y, 125, 125 * 0.62, 0, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(168, 85, 247, ${0.09 * pulse})`;
       ctx.fill();
       ctx.strokeStyle = `rgba(232, 121, 249, ${0.62 * pulse})`;
@@ -3915,54 +4115,116 @@ export class CanvasRenderer {
         const fade = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
         const cx = fx.position.x;
         const cy = fx.position.y;
+        const tilt = 0.62;
 
         ctx.save();
-        // 1. Expanding radial heat-wave band
-        const innerR = Math.max(0, r * 0.38);
-        const grad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, r);
+        // 1. Perspective-tilted expanding radial scorching heat-wave band + 2 inner ripple ellipses
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, tilt);
+        const innerR = Math.max(0, r * 0.34);
+        const grad = ctx.createRadialGradient(0, 0, innerR, 0, 0, r);
         grad.addColorStop(0, 'rgba(251, 146, 60, 0)');
-        grad.addColorStop(0.55, `rgba(249, 115, 22, ${(0.18 * fade).toFixed(3)})`);
-        grad.addColorStop(0.84, `rgba(239, 68, 68, ${(0.34 * fade).toFixed(3)})`);
-        grad.addColorStop(0.95, `rgba(253, 224, 71, ${(0.42 * fade).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(234, 88, 12, ${(0.18 * fade).toFixed(3)})`);
+        grad.addColorStop(0.76, `rgba(220, 38, 38, ${(0.34 * fade).toFixed(3)})`);
+        grad.addColorStop(0.92, `rgba(251, 146, 60, ${(0.44 * fade).toFixed(3)})`);
+        grad.addColorStop(0.97, `rgba(254, 240, 138, ${(0.52 * fade).toFixed(3)})`);
         grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
         ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // 2. Dancing ring of flame tongues around the expanding perimeter
-        const numFlames = 24;
+        // Outer glowing ember rim
         ctx.beginPath();
-        for (let i = 0; i <= numFlames * 2; i++) {
-          const a = (i / (numFlames * 2)) * Math.PI * 2 + progress * 0.85;
-          const isTip = i % 2 === 0;
-          const flicker = isTip
-            ? 14 + Math.sin(progress * 18 + i * 1.7) * 8
-            : -4 + Math.cos(progress * 14 + i) * 3;
-          const pr = r + flicker * (0.65 + 0.35 * fade);
-          const px = cx + Math.cos(a) * pr;
-          const py = cy + Math.sin(a) * pr;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(251, 146, 60, ${(0.85 * fade).toFixed(3)})`;
-        ctx.lineWidth = 3.2;
+        ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.76 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        // 3. Bright inner ember core ring & trailing wave
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.72 * fade).toFixed(3)})`;
-        ctx.lineWidth = 2.0;
-        ctx.stroke();
-
-        if (r > 50) {
+        // 2 inner trailing scorching ripple ellipses
+        if (r > 48) {
           ctx.beginPath();
-          ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(239, 68, 68, ${(0.4 * fade).toFixed(3)})`;
-          ctx.lineWidth = 2.2;
+          ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${(0.46 * fade).toFixed(3)})`;
+          ctx.lineWidth = 2.8;
           ctx.stroke();
+        }
+        if (r > 88) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 146, 60, ${(0.3 * fade).toFixed(3)})`;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. 16 soft trailing heat-smoke puffs drifting up behind the wave front
+        const smokeCount = 16;
+        for (let s = 0; s < smokeCount; s++) {
+          const sa = (s / smokeCount) * Math.PI * 2 + progress * 0.25 + Math.sin(s * 2.1) * 0.08;
+          const srDist = r * (0.76 + (s % 3) * 0.07);
+          const sx = cx + Math.cos(sa) * srDist;
+          const sy = cy + Math.sin(sa) * srDist * tilt - 8 - progress * (18 + (s % 4) * 6);
+          const sRad = (16 + (s % 3) * 8) * (0.7 + progress * 0.55);
+          const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sRad);
+          sg.addColorStop(0, `rgba(68, 28, 20, ${(0.3 * fade).toFixed(3)})`);
+          sg.addColorStop(0.55, `rgba(124, 45, 18, ${(0.18 * fade).toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(67, 20, 7, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sRad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. 28 upright 2.5D licking flame tongues curving upward around the elliptical perimeter
+        const flameCount = 28;
+        for (let i = 0; i < flameCount; i++) {
+          const a = (i / flameCount) * Math.PI * 2 + progress * 0.32;
+          const fxBaseX = cx + Math.cos(a) * r * 0.96;
+          const fxBaseY = cy + Math.sin(a) * r * 0.96 * tilt;
+          const flicker = 0.72 + 0.38 * Math.sin(progress * 22 + i * 1.9);
+          const fh = (22 + (i % 4) * 9) * flicker * (0.68 + 0.32 * fade);
+          const fw = (7.5 + (i % 3) * 2.8) * (0.8 + 0.2 * fade);
+          const sway = Math.sin(progress * 15 + i * 2.7) * 7 + Math.cos(a) * 5;
+
+          const fg = ctx.createLinearGradient(fxBaseX, fxBaseY, fxBaseX + sway, fxBaseY - fh);
+          fg.addColorStop(0, `rgba(220, 38, 38, ${(0.88 * fade).toFixed(3)})`);
+          fg.addColorStop(0.42, `rgba(249, 115, 22, ${(0.9 * fade).toFixed(3)})`);
+          fg.addColorStop(0.82, `rgba(253, 224, 71, ${(0.86 * fade).toFixed(3)})`);
+          fg.addColorStop(1, 'rgba(254, 249, 195, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(fxBaseX - fw, fxBaseY + 2);
+          ctx.quadraticCurveTo(fxBaseX - fw * 0.8 + sway * 0.35, fxBaseY - fh * 0.55, fxBaseX + sway, fxBaseY - fh);
+          ctx.quadraticCurveTo(fxBaseX + fw * 0.8 + sway * 0.35, fxBaseY - fh * 0.55, fxBaseX + fw, fxBaseY + 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bright yellow-white core flame tongue
+          ctx.fillStyle = `rgba(254, 249, 195, ${(0.72 * fade).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(fxBaseX - fw * 0.42, fxBaseY + 1);
+          ctx.quadraticCurveTo(fxBaseX + sway * 0.25, fxBaseY - fh * 0.36, fxBaseX + sway * 0.65, fxBaseY - fh * 0.62);
+          ctx.quadraticCurveTo(fxBaseX + fw * 0.42 + sway * 0.25, fxBaseY - fh * 0.32, fxBaseX + fw * 0.42, fxBaseY + 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 4. 24 rising bright yellow/orange ember sparks
+        for (let e = 0; e < 24; e++) {
+          const ep = (progress * 1.35 + (e * 0.19) % 1) % 1;
+          const ea = (e / 24) * Math.PI * 2 + progress * 0.55;
+          const erDist = r * (0.42 + ((e * 0.29) % 0.62));
+          const ex = cx + Math.cos(ea) * erDist + Math.sin(ep * 8 + e) * 6;
+          const ey = cy + Math.sin(ea) * erDist * tilt - ep * (38 + (e % 4) * 14);
+          const eRad = (1.8 + (e % 3) * 0.9) * (1 - ep * 0.45);
+          ctx.fillStyle = e % 2 === 0
+            ? `rgba(254, 240, 138, ${(0.95 * fade * Math.sin(ep * Math.PI)).toFixed(3)})`
+            : `rgba(251, 146, 60, ${(0.9 * fade * Math.sin(ep * Math.PI)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(ex, ey, eRad, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       } else if (fx.kind === 'slash_wave' && fx.endPosition) {
@@ -5979,113 +6241,202 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'acid_flask_throw') {
-        // Bron Acid Flask: Spinning green alchemical bottle arcing through air -> shatters into glass shards & bubbling chemical splash!
+        // Bron Acid Flask: Shaded spinning glass flask w/ sloshing liquid & brass collar -> 2.5D splash tendrils, shards & bubbling acid pool (no hard ring!)
         const start = fx.position;
         const end = fx.endPosition ?? fx.position;
         const flightEnd = 0.42;
         if (progress < flightEnd) {
           const ft = progress / flightEnd;
           const bx = start.x + (end.x - start.x) * ft;
-          const by = start.y - 22 + (end.y - (start.y - 22)) * ft - Math.sin(ft * Math.PI) * 64;
+          const by = start.y - 22 + (end.y - (start.y - 22)) * ft - Math.sin(ft * Math.PI) * 68;
 
-          // Trailing emerald vapor droplets
-          for (let tr = 1; tr <= 4; tr++) {
-            const pft = Math.max(0, ft - tr * 0.055);
-            const tx = start.x + (end.x - start.x) * pft;
-            const ty = start.y - 22 + (end.y - (start.y - 22)) * pft - Math.sin(pft * Math.PI) * 64;
-            ctx.fillStyle = `rgba(74, 222, 128, ${(1 - tr * 0.2) * 0.72})`;
+          // Ground shadow ellipse tracking the flask
+          const shScale = 0.45 + 0.55 * (1 - Math.sin(ft * Math.PI));
+          ctx.fillStyle = 'rgba(10, 20, 12, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(bx, start.y + (end.y - start.y) * ft, 8 * shScale, 4.5 * shScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 8 soft radial-gradient emerald vapor puffs trailing behind
+          for (let tr = 8; tr >= 1; tr--) {
+            const pft = Math.max(0, ft - tr * 0.038);
+            const driftX = Math.sin(ft * 16 + tr * 1.3) * (1.2 + tr * 0.45);
+            const tx = start.x + (end.x - start.x) * pft + driftX;
+            const ty = start.y - 22 + (end.y - (start.y - 22)) * pft - Math.sin(pft * Math.PI) * 68 - tr * 1.3;
+            const trRad = 4.2 + tr * 0.85;
+            const tAlpha = (1 - tr / 9.5) * 0.58;
+            const tg = ctx.createRadialGradient(tx, ty, 0.6, tx, ty, trRad);
+            tg.addColorStop(0, `rgba(217, 249, 157, ${tAlpha})`);
+            tg.addColorStop(0.52, `rgba(74, 222, 128, ${tAlpha * 0.72})`);
+            tg.addColorStop(1, 'rgba(21, 128, 61, 0)');
+            ctx.fillStyle = tg;
             ctx.beginPath();
-            ctx.arc(tx, ty, 3.6 - tr * 0.6, 0, Math.PI * 2);
+            ctx.arc(tx, ty, trRad, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Spinning Green Alchemical Glass Flask
+          // Detailed spinning shaded alchemical glass flask
           ctx.save();
           ctx.translate(bx, by);
-          ctx.rotate(ft * Math.PI * 4.2);
+          ctx.rotate(ft * Math.PI * 4.4);
+          // Outer soft emerald glow
+          const halo = ctx.createRadialGradient(0, 2, 2, 0, 2, 15);
+          halo.addColorStop(0, 'rgba(134, 239, 172, 0.65)');
+          halo.addColorStop(1, 'rgba(34, 197, 94, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 2, 15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Round shaded glass bulb
+          const glassG = ctx.createRadialGradient(-2.6, 0.5, 1.2, 0, 3, 8.6);
+          glassG.addColorStop(0, '#ecfccb');
+          glassG.addColorStop(0.45, '#4ade80');
+          glassG.addColorStop(0.85, '#15803d');
+          glassG.addColorStop(1, '#052e16');
+          ctx.fillStyle = glassG;
           ctx.strokeStyle = '#14110f';
           ctx.lineWidth = 1.8;
-          // Round glass bulb
-          ctx.fillStyle = '#22c55e';
           ctx.beginPath();
-          ctx.arc(0, 3, 7.2, 0, Math.PI * 2);
+          ctx.arc(0, 3, 8.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          // Bright emerald inner glow & specular glint
-          ctx.fillStyle = '#bbf7d0';
+
+          // Sloshing inner liquid wave clipped inside bulb
+          ctx.save();
           ctx.beginPath();
-          ctx.arc(-2.2, 1.2, 2.3, 0, Math.PI * 2);
-          ctx.fill();
-          // Glass neck & cork stopper
+          ctx.arc(0, 3, 6.7, 0, Math.PI * 2);
+          ctx.clip();
+          const slosh = Math.sin(ft * Math.PI * 8) * 0.25;
+          ctx.rotate(slosh);
+          ctx.fillStyle = 'rgba(190, 242, 100, 0.85)';
+          ctx.fillRect(-9, 1.5, 18, 10);
+          ctx.restore();
+
+          // Curved glass specular highlight
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+          ctx.lineWidth = 1.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 3, 5.4, Math.PI * 1.12, Math.PI * 1.48);
+          ctx.stroke();
+
+          // Glass neck, brass collar & cork stopper
           ctx.fillStyle = '#dcfce7';
-          ctx.fillRect(-2.4, -7.2, 4.8, 4.5);
-          ctx.strokeRect(-2.4, -7.2, 4.8, 4.5);
+          ctx.strokeStyle = '#14110f';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(-2.8, -7.8, 5.6, 4.8);
+          ctx.strokeRect(-2.8, -7.8, 5.6, 4.8);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-3.6, -5.2, 7.2, 2.2);
+          ctx.strokeRect(-3.6, -5.2, 7.2, 2.2);
           ctx.fillStyle = '#b45309';
-          ctx.fillRect(-2.0, -9.8, 4.0, 2.8);
-          ctx.strokeRect(-2.0, -9.8, 4.0, 2.8);
+          ctx.fillRect(-2.3, -10.8, 4.6, 3.2);
+          ctx.strokeRect(-2.3, -10.8, 4.6, 3.2);
           ctx.restore();
         } else {
-          // Bottle Shatter & Spreading Green Chemical Splash!
+          // Bottle Shatter -> Soft feathered acid pool, 8 arcing 2.5D tendrils, 14 shards, 14 glossy bubbles & vapor curls!
           const st = (progress - flightEnd) / (1 - flightEnd);
-          const fade = st > 0.68 ? Math.max(0, 1 - (st - 0.68) / 0.32) : 1;
-          const spreadR = fx.radius * (0.28 + Math.min(1, st * 1.45) * 0.72);
+          const fade = st > 0.65 ? Math.max(0, 1 - (st - 0.65) / 0.35) : 1;
+          const spreadR = fx.radius * (0.28 + Math.min(1, st * 1.55) * 0.72);
 
-          // Expanding bubbling green chemical puddle
           ctx.save();
           ctx.translate(end.x, end.y);
-          const chemGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, spreadR);
-          chemGrad.addColorStop(0, `rgba(187, 247, 208, ${0.72 * fade})`);
-          chemGrad.addColorStop(0.45, `rgba(34, 197, 94, ${0.58 * fade})`);
-          chemGrad.addColorStop(0.85, `rgba(21, 128, 61, ${0.34 * fade})`);
-          chemGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
+
+          // 1. Feathered perspective-tilted (0.62) radial-gradient acid pool (no hard outer ring!)
+          ctx.save();
+          ctx.scale(1, 0.62);
+          const chemGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, spreadR);
+          chemGrad.addColorStop(0, `rgba(217, 249, 157, ${(0.68 * fade).toFixed(3)})`);
+          chemGrad.addColorStop(0.38, `rgba(74, 222, 128, ${(0.56 * fade).toFixed(3)})`);
+          chemGrad.addColorStop(0.75, `rgba(21, 128, 61, ${(0.32 * fade).toFixed(3)})`);
+          chemGrad.addColorStop(1, 'rgba(5, 46, 22, 0)');
           ctx.fillStyle = chemGrad;
           ctx.beginPath();
-          ctx.ellipse(0, 0, spreadR, spreadR * 0.66, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, spreadR, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
-          // Outer acid splash ring
-          ctx.strokeStyle = `rgba(134, 239, 172, ${0.85 * fade * (1 - st * 0.45)})`;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, spreadR, spreadR * 0.66, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          // 2. 8 arcing 2.5D splash tendrils erupting outward from shatter point
+          if (st < 0.68) {
+            const tp = st / 0.68;
+            const tFade = 1 - tp;
+            for (let tIdx = 0; tIdx < 8; tIdx++) {
+              const ta = (tIdx / 8) * Math.PI * 2 + 0.22;
+              const td = spreadR * (0.35 + tp * 0.78);
+              const tx = Math.cos(ta) * td;
+              const ty = Math.sin(ta) * td * 0.62;
+              const archH = Math.sin(tp * Math.PI) * (24 + (tIdx % 3) * 10);
+              ctx.strokeStyle = tIdx % 2 === 0
+                ? `rgba(190, 242, 100, ${(0.86 * tFade).toFixed(3)})`
+                : `rgba(74, 222, 128, ${(0.82 * tFade).toFixed(3)})`;
+              ctx.lineWidth = (4.2 - tp * 2.4);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, -4);
+              ctx.quadraticCurveTo(tx * 0.52, ty * 0.52 - archH, tx, ty);
+              ctx.stroke();
+            }
+          }
 
-          // Popping chemical bubbles across the splash
-          for (let b = 0; b < 10; b++) {
-            const ba = b * 1.9 + st * 2.2;
-            const br = spreadR * (0.2 + ((b * 0.17) % 0.72));
+          // 3. Rising emerald vapor curls from the acid puddle
+          for (let w = 0; w < 6; w++) {
+            const wa = (w / 6) * Math.PI * 2 + st * 1.4;
+            const wr = spreadR * (0.2 + (w % 3) * 0.22);
+            const wx = Math.cos(wa) * wr + Math.sin(st * 6 + w) * 6;
+            const wy = Math.sin(wa) * wr * 0.62 - st * (24 + (w % 2) * 12);
+            const wRad = (10 + (w % 2) * 5) * (0.65 + st * 0.7);
+            const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, wRad);
+            wg.addColorStop(0, `rgba(187, 247, 208, ${(0.36 * fade).toFixed(3)})`);
+            wg.addColorStop(1, 'rgba(21, 128, 61, 0)');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.arc(wx, wy, wRad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 4. 14 popping glossy chemical bubbles with white specular highlight
+          for (let b = 0; b < 14; b++) {
+            const ba = b * 1.73 + st * 1.8;
+            const br = spreadR * (0.14 + ((b * 0.19) % 0.76));
             const bx = Math.cos(ba) * br;
-            const by = Math.sin(ba) * br * 0.62 - st * 14;
-            const brad = 2.6 + Math.sin(st * Math.PI * 2 + b) * 1.5;
+            const by = Math.sin(ba) * br * 0.62 - st * (12 + (b % 3) * 6);
+            const brad = (2.4 + (b % 3) * 1.3) * Math.sin(Math.min(1, st * 1.15 + (b % 4) * 0.12) * Math.PI);
             if (brad > 0.6) {
-              ctx.fillStyle = b % 2 === 0 ? `rgba(190, 242, 100, ${0.85 * fade})` : `rgba(74, 222, 128, ${0.85 * fade})`;
-              ctx.strokeStyle = `rgba(5, 46, 22, ${0.8 * fade})`;
+              ctx.fillStyle = b % 2 === 0 ? `rgba(217, 249, 157, ${(0.88 * fade).toFixed(3)})` : `rgba(74, 222, 128, ${(0.86 * fade).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(5, 46, 22, ${(0.72 * fade).toFixed(3)})`;
               ctx.lineWidth = 1.0;
               ctx.beginPath();
               ctx.arc(bx, by, brad, 0, Math.PI * 2);
               ctx.fill();
               ctx.stroke();
+              ctx.fillStyle = `rgba(255, 255, 255, ${(0.88 * fade).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(bx - brad * 0.3, by - brad * 0.3, Math.max(0.7, brad * 0.28), 0, Math.PI * 2);
+              ctx.fill();
             }
           }
 
-          // 8 flying translucent glass shards from the shattered flask
-          if (st < 0.75) {
-            const shardFade = 1 - st / 0.75;
-            for (let sh = 0; sh < 8; sh++) {
-              const sa = (sh / 8) * Math.PI * 2 + 0.35;
-              const sd = 14 + st * 58;
+          // 5. 14 flying translucent glass shards from the shattered flask
+          if (st < 0.78) {
+            const shardFade = 1 - st / 0.78;
+            for (let sh = 0; sh < 14; sh++) {
+              const sa = (sh / 14) * Math.PI * 2 + (sh % 2) * 0.22;
+              const sd = 12 + st * (48 + (sh % 3) * 18);
               const sx = Math.cos(sa) * sd;
-              const sy = Math.sin(sa) * sd * 0.68 - Math.sin((st / 0.75) * Math.PI) * 26;
+              const sy = Math.sin(sa) * sd * 0.62 - Math.sin((st / 0.78) * Math.PI) * (20 + (sh % 4) * 6);
               ctx.save();
               ctx.translate(sx, sy);
-              ctx.rotate(sa + st * 7);
-              ctx.fillStyle = `rgba(220, 252, 231, ${0.9 * shardFade})`;
-              ctx.strokeStyle = `rgba(20, 17, 15, ${0.85 * shardFade})`;
-              ctx.lineWidth = 1.1;
+              ctx.rotate(sa + st * (6 + (sh % 3) * 2.5));
+              ctx.fillStyle = sh % 3 === 0
+                ? `rgba(236, 252, 203, ${(0.92 * shardFade).toFixed(3)})`
+                : `rgba(187, 247, 208, ${(0.88 * shardFade).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(20, 17, 15, ${(0.78 * shardFade).toFixed(3)})`;
+              ctx.lineWidth = 1.0;
               ctx.beginPath();
-              ctx.moveTo(-4, -2);
-              ctx.lineTo(4, 0);
-              ctx.lineTo(-1, 3.5);
+              ctx.moveTo(-4.2, -1.8);
+              ctx.lineTo(4.2, 0.2);
+              ctx.lineTo(-0.8, 3.6);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
@@ -6095,68 +6446,135 @@ export class CanvasRenderer {
           ctx.restore();
         }
       } else if (fx.kind === 'vitality_aura') {
-        // Bron Vitality Elixir: Expanding golden-yellow healing aura waves & rising golden sparkles!
+        // Bron Vitality Elixir: Tilted (0.62) golden-emerald pool, double harmonic wave ripples, 2.5D double-helix ribbons & 16 '+' motes!
         const cx = fx.position.x;
         const cy = fx.position.y;
         const r = fx.radius;
         const fade = 1 - progress;
+        const tilt = 0.62;
 
         ctx.save();
         ctx.translate(cx, cy);
-        const auraG = ctx.createRadialGradient(0, 0, 8, 0, 0, r * (0.4 + progress * 0.6));
-        auraG.addColorStop(0, `rgba(254, 249, 195, ${0.52 * fade})`);
-        auraG.addColorStop(0.5, `rgba(250, 204, 21, ${0.34 * fade})`);
-        auraG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+
+        // 1. Perspective-tilted golden-emerald radiant aura pool
+        ctx.save();
+        ctx.scale(1, tilt);
+        const curR = r * (0.4 + progress * 0.6);
+        const auraG = ctx.createRadialGradient(0, 0, 6, 0, 0, curR);
+        auraG.addColorStop(0, `rgba(254, 249, 195, ${(0.58 * fade).toFixed(3)})`);
+        auraG.addColorStop(0.45, `rgba(250, 204, 21, ${(0.36 * fade).toFixed(3)})`);
+        auraG.addColorStop(0.78, `rgba(74, 222, 128, ${(0.24 * fade).toFixed(3)})`);
+        auraG.addColorStop(1, 'rgba(34, 197, 94, 0)');
         ctx.fillStyle = auraG;
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * (0.4 + progress * 0.6), r * (0.28 + progress * 0.42), 0, 0, Math.PI * 2);
+        ctx.arc(0, 0, curR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Dual golden concentric shockwaves
+        // Double harmonic elliptical wave ripples
         for (let ring = 0; ring < 2; ring++) {
-          const rp = Math.max(0, Math.min(1, progress * 1.15 - ring * 0.16));
+          const rp = Math.max(0, Math.min(1, progress * 1.18 - ring * 0.18));
           if (rp <= 0) continue;
-          ctx.strokeStyle = ring === 0 ? `rgba(250, 204, 21, ${(1 - rp) * 0.95})` : `rgba(254, 240, 138, ${(1 - rp) * 0.85})`;
-          ctx.lineWidth = 3.8 - ring * 1.2;
+          ctx.strokeStyle = ring === 0
+            ? `rgba(250, 204, 21, ${((1 - rp) * 0.92).toFixed(3)})`
+            : `rgba(134, 239, 172, ${((1 - rp) * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 3.6 - ring * 1.1;
           ctx.beginPath();
-          ctx.ellipse(0, 0, r * rp, r * 0.68 * rp, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, r * rp, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. 2.5D double-helix golden & emerald healing energy ribbons spiraling upward
+        for (let strand = 0; strand < 2; strand++) {
+          const phaseOffset = strand * Math.PI;
+          ctx.strokeStyle = strand === 0
+            ? `rgba(254, 240, 138, ${(0.82 * fade).toFixed(3)})`
+            : `rgba(134, 239, 172, ${(0.76 * fade).toFixed(3)})`;
+          ctx.lineWidth = 3.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let step = 0; step <= 26; step++) {
+            const sp = step / 26;
+            const ang = phaseOffset + sp * Math.PI * 3.0 + progress * 5.2;
+            const hx = Math.cos(ang) * (r * 0.42 * (0.45 + 0.55 * progress));
+            const hy = Math.sin(ang) * (r * 0.42 * tilt * (0.45 + 0.55 * progress)) - sp * (64 + progress * 22);
+            if (step === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
           ctx.stroke();
         }
 
-        // Rising golden '+' vitality sparkles
-        for (let sp = 0; sp < 10; sp++) {
-          const sa = (sp / 10) * Math.PI * 2 + progress * 1.4;
-          const sr = r * (0.18 + ((sp * 0.23) % 0.65)) * (0.5 + progress * 0.5);
+        // 3. 16 glowing '+' vitality motes floating upward
+        for (let sp = 0; sp < 16; sp++) {
+          const sa = (sp / 16) * Math.PI * 2 + progress * 1.6;
+          const sr = r * (0.14 + ((sp * 0.23) % 0.72)) * (0.48 + progress * 0.52);
           const sx = Math.cos(sa) * sr;
-          const sy = Math.sin(sa) * sr * 0.65 - progress * 38;
-          ctx.strokeStyle = `rgba(254, 240, 138, ${fade})`;
+          const sy = Math.sin(sa) * sr * tilt - progress * (34 + (sp % 4) * 14);
+          const sz = sp % 3 === 0 ? 4.8 : 3.5;
+          ctx.strokeStyle = sp % 2 === 0
+            ? `rgba(254, 240, 138, ${(0.95 * fade).toFixed(3)})`
+            : `rgba(187, 247, 208, ${(0.9 * fade).toFixed(3)})`;
           ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.moveTo(sx - 4, sy);
-          ctx.lineTo(sx + 4, sy);
-          ctx.moveTo(sx, sy - 4);
-          ctx.lineTo(sx, sy + 4);
+          ctx.moveTo(sx - sz, sy);
+          ctx.lineTo(sx + sz, sy);
+          ctx.moveTo(sx, sy - sz);
+          ctx.lineTo(sx, sy + sz);
           ctx.stroke();
         }
         ctx.restore();
       } else if (fx.kind === 'transmutation_blast') {
-        // Bron Transmutation Nova: Detailed billowing emerald-gold alchemy explosion (no flat range circle!)
+        // Bron Transmutation Nova: Fracturing tilted alchemy sigil flash dissolving into 22 three-tier billowing clouds, bubbles, runes & wisps (no flat range circle!)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const r = fx.radius;
-        const fade = progress > 0.62 ? Math.max(0, 1 - (progress - 0.62) / 0.38) : 1;
+        const fade = progress > 0.6 ? Math.max(0, 1 - (progress - 0.6) / 0.4) : 1;
         const bloom = Math.min(1, progress / 0.22);
+        const tilt = 0.62;
 
         ctx.save();
         ctx.translate(cx, cy);
 
-        // 1. Soft central alchemical flash burst (fades quickly into smoke & vapors)
-        if (progress < 0.38) {
-          const ff = 1 - progress / 0.38;
+        // 1. Brief fracturing perspective-tilted (0.62) golden-emerald alchemy sigil flash (0..0.24s)
+        if (progress < 0.26) {
+          const sf = 1 - progress / 0.26;
+          const sigR = r * (0.35 + 0.55 * (progress / 0.26));
+          ctx.save();
+          ctx.scale(1, tilt);
+          ctx.rotate(progress * 4.5);
+          ctx.strokeStyle = `rgba(254, 240, 138, ${(0.92 * sf).toFixed(3)})`;
+          ctx.lineWidth = 3.2;
+          // Fractured glowing arcs (not a solid persistent circle)
+          for (let seg = 0; seg < 6; seg++) {
+            const sa = (seg / 6) * Math.PI * 2 + progress * 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, sigR, sa, sa + 0.68);
+            ctx.stroke();
+          }
+          // Hexagram lines shattering outward
+          ctx.strokeStyle = `rgba(134, 239, 172, ${(0.88 * sf).toFixed(3)})`;
+          ctx.lineWidth = 2.4;
+          for (let tri = 0; tri < 2; tri++) {
+            ctx.beginPath();
+            for (let v = 0; v < 3; v++) {
+              const va = tri * Math.PI + (v * Math.PI * 2) / 3;
+              const vr = sigR * (0.86 + progress * 0.45);
+              if (v === 0) ctx.moveTo(Math.cos(va) * vr, Math.sin(va) * vr);
+              else ctx.lineTo(Math.cos(va) * vr, Math.sin(va) * vr);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Soft central alchemical detonation flash
+        if (progress < 0.36) {
+          const ff = 1 - progress / 0.36;
           const flashG = ctx.createRadialGradient(0, -10, 4, 0, -10, r * (0.4 + 0.55 * bloom));
-          flashG.addColorStop(0, `rgba(255, 255, 232, ${0.95 * ff})`);
-          flashG.addColorStop(0.35, `rgba(254, 240, 138, ${0.72 * ff})`);
-          flashG.addColorStop(0.7, `rgba(74, 222, 128, ${0.38 * ff})`);
+          flashG.addColorStop(0, `rgba(255, 255, 232, ${(0.95 * ff).toFixed(3)})`);
+          flashG.addColorStop(0.36, `rgba(254, 240, 138, ${(0.75 * ff).toFixed(3)})`);
+          flashG.addColorStop(0.68, `rgba(74, 222, 128, ${(0.42 * ff).toFixed(3)})`);
           flashG.addColorStop(1, 'rgba(34, 197, 94, 0)');
           ctx.fillStyle = flashG;
           ctx.beginPath();
@@ -6164,27 +6582,27 @@ export class CanvasRenderer {
           ctx.fill();
         }
 
-        // 2. Multi-layered billowing emerald & golden vapor plumes rising outward and upward
-        const plumeCount = 12;
-        for (let i = 0; i < plumeCount; i++) {
-          const ang = (i / plumeCount) * Math.PI * 2 + Math.sin(i * 3.1) * 0.25;
-          const drift = (0.18 + (i % 3) * 0.16) * r * (0.35 + progress * 0.9);
+        // 2. 22 three-tier billowing emerald / chartreuse / gold radial-gradient smoke clouds
+        const cloudCount = 22;
+        for (let i = 0; i < cloudCount; i++) {
+          const tier = i % 3;
+          const ang = (i / cloudCount) * Math.PI * 2 + Math.sin(i * 3.1) * 0.28 + progress * (tier === 0 ? 0.2 : -0.15);
+          const drift = (0.12 + tier * 0.2) * r * (0.3 + progress * 0.96);
           const px = Math.cos(ang) * drift;
-          const py = Math.sin(ang) * drift * 0.52 - progress * (34 + (i % 4) * 14);
-          const pr = (18 + (i % 3) * 9) * (0.65 + progress * 0.85) * (1 - progress * 0.28);
-          const isGold = i % 4 === 0;
-          const pg = ctx.createRadialGradient(px - pr * 0.25, py - pr * 0.28, pr * 0.1, px, py, pr);
-          if (isGold) {
-            pg.addColorStop(0, `rgba(254, 249, 195, ${0.76 * fade})`);
-            pg.addColorStop(0.55, `rgba(234, 179, 8, ${0.42 * fade})`);
+          const py = Math.sin(ang) * drift * tilt - progress * (28 + tier * 16 + (i % 4) * 10);
+          const pr = (16 + tier * 8 + (i % 2) * 5) * (0.62 + progress * 0.88) * (1 - progress * 0.24);
+          const pg = ctx.createRadialGradient(px - pr * 0.22, py - pr * 0.26, pr * 0.1, px, py, pr);
+          if (tier === 0) {
+            pg.addColorStop(0, `rgba(254, 249, 195, ${(0.74 * fade).toFixed(3)})`);
+            pg.addColorStop(0.52, `rgba(234, 179, 8, ${(0.42 * fade).toFixed(3)})`);
             pg.addColorStop(1, 'rgba(161, 98, 7, 0)');
-          } else if (i % 2 === 0) {
-            pg.addColorStop(0, `rgba(187, 247, 208, ${0.72 * fade})`);
-            pg.addColorStop(0.55, `rgba(34, 197, 94, ${0.45 * fade})`);
-            pg.addColorStop(1, 'rgba(20, 83, 45, 0)');
+          } else if (tier === 1) {
+            pg.addColorStop(0, `rgba(217, 249, 157, ${(0.7 * fade).toFixed(3)})`);
+            pg.addColorStop(0.55, `rgba(101, 163, 13, ${(0.42 * fade).toFixed(3)})`);
+            pg.addColorStop(1, 'rgba(54, 83, 20, 0)');
           } else {
-            pg.addColorStop(0, `rgba(134, 239, 172, ${0.62 * fade})`);
-            pg.addColorStop(0.55, `rgba(21, 128, 61, ${0.38 * fade})`);
+            pg.addColorStop(0, `rgba(134, 239, 172, ${(0.66 * fade).toFixed(3)})`);
+            pg.addColorStop(0.55, `rgba(21, 128, 61, ${(0.4 * fade).toFixed(3)})`);
             pg.addColorStop(1, 'rgba(5, 46, 22, 0)');
           }
           ctx.fillStyle = pg;
@@ -6193,36 +6611,57 @@ export class CanvasRenderer {
           ctx.fill();
         }
 
-        // 3. Bubbling emerald potion droplets / splashes popping across the ground
-        for (let b = 0; b < 8; b++) {
-          const ba = b * 0.82 + 0.35;
-          const bd = (0.22 + (b % 3) * 0.22) * r * bloom;
+        // 3. 10 spiraling upward emerald-gold wisps
+        for (let w = 0; w < 10; w++) {
+          const wa = (w / 10) * Math.PI * 2 + progress * 2.8;
+          const wr = r * (0.14 + (w % 4) * 0.14) * (0.5 + progress * 0.7);
+          const wx = Math.cos(wa) * wr;
+          const wy = Math.sin(wa) * wr * tilt - progress * (44 + (w % 3) * 20);
+          ctx.strokeStyle = w % 2 === 0
+            ? `rgba(254, 240, 138, ${(0.68 * fade).toFixed(3)})`
+            : `rgba(134, 239, 172, ${(0.68 * fade).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(wx, wy + 12);
+          ctx.quadraticCurveTo(wx + Math.sin(wa) * 12, wy, wx - Math.cos(wa) * 8, wy - 14);
+          ctx.stroke();
+        }
+
+        // 4. 12 popping glossy cauldron bubbles across the tilted ground plane
+        for (let b = 0; b < 12; b++) {
+          const ba = b * 0.74 + 0.35;
+          const bd = (0.18 + (b % 4) * 0.19) * r * bloom;
           const bx = Math.cos(ba) * bd;
-          const by = Math.sin(ba) * bd * 0.54;
-          const life = (progress * 1.45 + b * 0.17) % 1;
-          const br = (4 + (b % 3) * 2.5) * Math.sin(life * Math.PI);
-          if (br > 0.5) {
-            ctx.fillStyle = `rgba(187, 247, 208, ${0.85 * fade})`;
-            ctx.strokeStyle = `rgba(22, 163, 74, ${0.8 * fade})`;
-            ctx.lineWidth = 1.4;
+          const by = Math.sin(ba) * bd * tilt;
+          const life = (progress * 1.55 + b * 0.14) % 1;
+          const br = (4 + (b % 3) * 2.6) * Math.sin(life * Math.PI);
+          if (br > 0.6) {
+            ctx.fillStyle = b % 2 === 0 ? `rgba(217, 249, 157, ${(0.88 * fade).toFixed(3)})` : `rgba(134, 239, 172, ${(0.86 * fade).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(20, 83, 45, ${(0.76 * fade).toFixed(3)})`;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.arc(bx, by - life * 12, br, 0, Math.PI * 2);
+            ctx.arc(bx, by - life * 16, br, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.88 * fade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.3, by - life * 16 - br * 0.3, Math.max(0.7, br * 0.28), 0, Math.PI * 2);
+            ctx.fill();
           }
         }
 
-        // 4. Ascending golden alchemy star sparkles (✦)
-        for (let s = 0; s < 10; s++) {
-          const sa = (s / 10) * Math.PI * 2 + progress * 1.9;
-          const sd = r * (0.15 + ((s * 37) % 60) / 100) * (0.4 + progress * 0.7);
+        // 5. 16 spinning 4-point alchemy star runes (✦)
+        for (let s = 0; s < 16; s++) {
+          const sa = (s / 16) * Math.PI * 2 + progress * 2.1;
+          const sd = r * (0.14 + ((s * 37) % 68) / 100) * (0.38 + progress * 0.72);
           const sx = Math.cos(sa) * sd;
-          const sy = Math.sin(sa) * sd * 0.45 - progress * (52 + (s % 4) * 18);
-          const sr = (5.5 + (s % 3) * 2.2) * (1 - progress * 0.45);
+          const sy = Math.sin(sa) * sd * 0.48 - progress * (48 + (s % 4) * 20);
+          const sr = (5.0 + (s % 3) * 2.4) * (1 - progress * 0.42);
           ctx.save();
           ctx.translate(sx, sy);
-          ctx.rotate(progress * 5 + s);
-          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${0.95 * fade})` : `rgba(134, 239, 172, ${0.92 * fade})`;
+          ctx.rotate(progress * (s % 2 === 0 ? 5.5 : -4.8) + s);
+          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${(0.96 * fade).toFixed(3)})` : `rgba(134, 239, 172, ${(0.92 * fade).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(0, -sr);
           ctx.lineTo(sr * 0.3, -sr * 0.3);
@@ -6239,48 +6678,74 @@ export class CanvasRenderer {
 
         ctx.restore();
       } else if (fx.kind === 'frog_transform') {
-        // Individual enemy frog polymorph poof: swirling emerald-gold smoke puffs & star sparkles (no hard circle!)
+        // Individual enemy frog polymorph poof: golden-white flash, 10 radial emerald-gold clouds, 6 twinkling stars & tiny glyph puff!
         const cx = fx.position.x;
         const cy = fx.position.y;
         const fade = 1 - progress;
         ctx.save();
         ctx.translate(cx, cy - 10);
 
-        // Soft pop flash
-        if (progress < 0.35) {
-          const ff = 1 - progress / 0.35;
-          const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-          fg.addColorStop(0, `rgba(254, 249, 195, ${0.9 * ff})`);
-          fg.addColorStop(0.55, `rgba(74, 222, 128, ${0.55 * ff})`);
+        // Soft golden-white pop flash
+        if (progress < 0.36) {
+          const ff = 1 - progress / 0.36;
+          const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+          fg.addColorStop(0, `rgba(255, 255, 240, ${(0.95 * ff).toFixed(3)})`);
+          fg.addColorStop(0.5, `rgba(254, 240, 138, ${(0.62 * ff).toFixed(3)})`);
+          fg.addColorStop(0.78, `rgba(74, 222, 128, ${(0.38 * ff).toFixed(3)})`);
           fg.addColorStop(1, 'rgba(34, 197, 94, 0)');
           ctx.fillStyle = fg;
           ctx.beginPath();
-          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.arc(0, 0, 32, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Puffing emerald-gold alchemy clouds
-        for (let c = 0; c < 7; c++) {
-          const ca = (c / 7) * Math.PI * 2 + progress * 3.8;
-          const cd = 5 + progress * 24;
+        // 10 soft radial-gradient emerald-gold poof clouds
+        for (let c = 0; c < 10; c++) {
+          const ca = (c / 10) * Math.PI * 2 + progress * 3.6;
+          const cd = 4 + progress * (20 + (c % 3) * 6);
           const px = Math.cos(ca) * cd;
-          const py = Math.sin(ca) * cd * 0.65 - progress * 14;
-          const pr = (8 + (c % 2) * 3) * (1 - progress * 0.45);
-          ctx.fillStyle = c % 2 === 0 ? `rgba(187, 247, 208, ${0.84 * fade})` : `rgba(254, 240, 138, ${0.8 * fade})`;
+          const py = Math.sin(ca) * cd * 0.62 - progress * (12 + (c % 2) * 8);
+          const pr = (9 + (c % 3) * 3.2) * (1 - progress * 0.38);
+          const cg = ctx.createRadialGradient(px, py, 1, px, py, pr);
+          if (c % 2 === 0) {
+            cg.addColorStop(0, `rgba(217, 249, 157, ${(0.84 * fade).toFixed(3)})`);
+            cg.addColorStop(0.58, `rgba(74, 222, 128, ${(0.5 * fade).toFixed(3)})`);
+            cg.addColorStop(1, 'rgba(21, 128, 61, 0)');
+          } else {
+            cg.addColorStop(0, `rgba(254, 249, 195, ${(0.82 * fade).toFixed(3)})`);
+            cg.addColorStop(0.58, `rgba(250, 204, 21, ${(0.45 * fade).toFixed(3)})`);
+            cg.addColorStop(1, 'rgba(161, 98, 7, 0)');
+          }
+          ctx.fillStyle = cg;
           ctx.beginPath();
           ctx.arc(px, py, pr, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Ascending transmutation star motes
-        for (let s = 0; s < 4; s++) {
-          const sa = (s / 4) * Math.PI * 2 + progress * 5.2;
-          const sx = Math.cos(sa) * (10 + progress * 18);
-          const sy = Math.sin(sa) * 8 - progress * (18 + s * 6);
-          const sr = 4.2 * fade;
+        // Tiny rising golden diamond glyph puff above the frog
+        ctx.save();
+        ctx.translate(0, -14 - progress * 24);
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.92 * fade).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(4, 0);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(-4, 0);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        // 6 twinkling transmutation stars
+        for (let s = 0; s < 6; s++) {
+          const sa = (s / 6) * Math.PI * 2 + progress * 5.0;
+          const sx = Math.cos(sa) * (9 + progress * 20);
+          const sy = Math.sin(sa) * 9 - progress * (16 + s * 5);
+          const sr = (3.8 + (s % 2) * 1.4) * fade * (0.75 + 0.25 * Math.sin(progress * 18 + s));
           ctx.save();
           ctx.translate(sx, sy);
-          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${fade})` : `rgba(74, 222, 128, ${fade})`;
+          ctx.rotate(progress * 4.5 + s);
+          ctx.fillStyle = s % 2 === 0 ? `rgba(254, 240, 138, ${fade.toFixed(3)})` : `rgba(134, 239, 172, ${fade.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(0, -sr);
           ctx.lineTo(sr * 0.32, -sr * 0.32);
