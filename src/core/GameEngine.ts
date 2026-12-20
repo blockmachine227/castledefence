@@ -8032,7 +8032,7 @@ export class GameEngine {
 
       const ocLv = tower.overclockLevel;
 
-      // Big Bertha Lv.50+: Tactical Nuclear Missile (24s CD, Range 400, 50000 DMG, 10s 5%/2s fallout!)
+      // Big Bertha Lv.50+: Tactical Nuclear Missile (24s CD, Range 400, 1M/200k/100k tiered DMG, 10s 5%/2s fallout!)
       if (tower.specializationId === 'big_bertha' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
         const nukeTarget = this.state.enemies
           .filter((e) => e.hp > 0)
@@ -8049,7 +8049,7 @@ export class GameEngine {
             targetPos: { ...nukeTarget.position },
             targetEnemyId: nukeTarget.id,
             speed: 380,
-            damage: 50000,
+            damage: 1000000,
             damageType: 'true',
             splashRadius: 400,
             color: '#facc15',
@@ -10283,11 +10283,21 @@ export class GameEngine {
       let hitCount = 0;
       for (const enemy of [...this.state.enemies]) {
         if (enemy.hp <= 0) continue;
-        if (dist(p.targetPos, enemy.position) <= nukeRadius + enemy.radius) {
-          this.applyDamageToEnemy(enemy, p.damage, p.damageType, p.sourceId, {
+        const d = dist(p.targetPos, enemy.position);
+        if (d <= nukeRadius + enemy.radius) {
+          let zoneDmg = 100000;
+          let labelPrefix = '☢️핵충격';
+          if (d <= 120 + enemy.radius) {
+            zoneDmg = 1000000;
+            labelPrefix = '☢️핵직격';
+          } else if (d <= 260 + enemy.radius) {
+            zoneDmg = 200000;
+            labelPrefix = '☢️핵폭풍';
+          }
+          this.applyDamageToEnemy(enemy, zoneDmg, p.damageType, p.sourceId, {
             fromPos: p.targetPos,
             isCrit: true,
-            labelPrefix: '☢️핵폭발',
+            labelPrefix,
           });
           hitCount++;
         }
