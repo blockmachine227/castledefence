@@ -1264,14 +1264,18 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
-        // 2.5D Arcane Ironwood Briar Barricade (Ignis Slate-Violet Magic + Naturalistic Dark-Forest Thorns)
+        // Tall Upright 2.5D Arcane Ironwood Briar Barricade (Rises 36-48px vertically regardless of wall angle!)
         const sx = zone.wallStart.x;
         const sy = zone.wallStart.y;
         const ex = zone.wallEnd.x;
         const ey = zone.wallEnd.y;
+        const cx = (sx + ex) * 0.5;
+        const cy = (sy + ey) * 0.5;
         const dx = ex - sx;
         const dy = ey - sy;
         const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
         const ang = Math.atan2(dy, dx);
         const halfT = zone.wallHalfThickness ?? 18;
         const elapsed = Math.max(0, zone.duration - zone.remaining);
@@ -1285,160 +1289,202 @@ export class CanvasRenderer {
           return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
         };
 
-        ctx.translate((sx + ex) * 0.5, (sy + ey) * 0.5);
-        ctx.rotate(ang);
         ctx.globalAlpha = Math.min(1, wither * 1.15);
+        const wallGrow = Math.min(1, elapsed / 0.32);
 
-        const wallGrow = Math.min(1, elapsed / 0.34);
-
-        // 1. Terrain-blended Earth Trench & Ignis Arcane Violet-Cyan Mana Seam
-        ctx.fillStyle = 'rgba(12, 14, 18, 0.52)';
+        // 1. Ground Shadow Trench & Ignis Arcane Violet-Cyan Mana Fissure along wall base
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.56)';
         ctx.beginPath();
-        ctx.ellipse(0, 3, len * 0.53 * wallGrow, halfT * 0.92, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 4, len * 0.54 * wallGrow, halfT * 0.95, 0, 0, Math.PI * 2);
         ctx.fill();
 
         const seamPulse = (0.45 + Math.sin(tNow * 4.5) * 0.2) * ratio;
-        ctx.strokeStyle = `rgba(168, 85, 247, ${seamPulse * 0.6})`;
-        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = `rgba(168, 85, 247, ${seamPulse * 0.62})`;
+        ctx.lineWidth = 4.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-len * 0.47 * wallGrow, 0);
+        ctx.moveTo(-len * 0.48 * wallGrow, 0);
         for (let s = 1; s <= 10; s++) {
-          const fx = -len * 0.47 * wallGrow + (s / 10) * len * 0.94 * wallGrow;
-          const fy = Math.sin(s * 2.3 + tNow * 1.5) * 3.5;
+          const fx = -len * 0.48 * wallGrow + (s / 10) * len * 0.96 * wallGrow;
+          const fy = Math.sin(s * 2.3 + tNow * 1.5) * 3.2;
           ctx.lineTo(fx, fy);
         }
         ctx.stroke();
-        ctx.strokeStyle = `rgba(56, 189, 248, ${seamPulse * 0.48})`;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${seamPulse * 0.5})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
+        ctx.restore();
 
-        // 2. Three Braided Ancient Ironwood & Slate-Bark Briar Trunks
-        const drawBraidedVine = (
+        // Helper: sample world ground point along wall (-0.5..+0.5)
+        const wallPt = (frac: number, hAbove = 0, perpOff = 0): { x: number; y: number } => {
+          const along = (frac - 0.5) * len * wallGrow;
+          const px = -uy;
+          const py = ux;
+          return {
+            x: cx + ux * along + px * perpOff,
+            y: cy + uy * along + py * perpOff * 0.65 - hAbove,
+          };
+        };
+
+        // Helper: draw an upright 2.5D curved thorny ironwood stake rising vertically (-Y)
+        const drawUprightStake = (
+          bx: number,
+          by: number,
+          stakeH: number,
+          baseW: number,
+          leanX: number,
+          colDark: string,
+          colMid: string,
+          colTip: string,
+        ) => {
+          if (stakeH <= 2) return;
+          ctx.beginPath();
+          ctx.moveTo(bx - baseW, by + 2);
+          ctx.quadraticCurveTo(bx - baseW * 0.55 + leanX * 0.45, by - stakeH * 0.52, bx + leanX, by - stakeH);
+          ctx.quadraticCurveTo(bx + baseW * 0.55 + leanX * 0.45, by - stakeH * 0.48, bx + baseW, by + 2);
+          ctx.closePath();
+
+          const g = ctx.createLinearGradient(bx, by, bx + leanX, by - stakeH);
+          g.addColorStop(0, colDark);
+          g.addColorStop(0.62, colMid);
+          g.addColorStop(1, colTip);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = '#0c1018';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Subtle bark highlight ridge
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(bx - baseW * 0.25, by - 2);
+          ctx.quadraticCurveTo(bx + leanX * 0.35, by - stakeH * 0.5, bx + leanX * 0.85, by - stakeH * 0.84);
+          ctx.stroke();
+        };
+
+        // 2. Back Palisade Row: Tall Upright Ironwood Briar Stakes (36..48px tall!)
+        const backCount = 13;
+        for (let i = 0; i <= backCount; i++) {
+          const frac = i / backCount;
+          const centerDist = Math.abs(frac - 0.5) * 2;
+          const nodeGrow = easeOutBack((elapsed - centerDist * 0.14) / 0.26) * wither;
+          if (nodeGrow <= 0.04) continue;
+          const pt = wallPt(frac, 0, -5);
+          const sway = Math.sin(tNow * 3.6 + i * 1.1) * 2.2;
+          const h = (36 + (i % 3) * 6 + ((i + 1) % 2) * 3) * nodeGrow;
+          const lean = ((i % 2 === 0 ? -1 : 1) * 5.5 + sway) * nodeGrow;
+          drawUprightStake(pt.x, pt.y, h, 4.4 * nodeGrow, lean, '#14110f', '#2d2018', i % 2 === 0 ? '#5eead4' : '#c084fc');
+        }
+
+        // 3. Three Vertical Tiers of Braided Horizontal Ironwood Trunks (h = 10, 21, 32px above ground!)
+        const drawElevatedTier = (
+          baseH: number,
+          waveAmp: number,
           phase: number,
-          amp: number,
           thick: number,
           outerCol: string,
           innerCol: string,
           highlightCol: string,
         ) => {
           const segs = 22;
-          const drawPath = () => {
+          const traceTier = () => {
             ctx.beginPath();
             for (let i = 0; i <= segs; i++) {
               const frac = i / segs;
-              const x = (-0.49 + frac * 0.98) * len * wallGrow;
-              const breathe = Math.sin(tNow * 3.4 + frac * 7 + phase) * 1.4;
-              const y = Math.sin(frac * Math.PI * 3.5 + phase) * amp + breathe;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+              const centerDist = Math.abs(frac - 0.5) * 2;
+              const g = Math.min(1, Math.max(0, (elapsed - centerDist * 0.12) / 0.24)) * wither;
+              const h = (baseH + Math.sin(frac * Math.PI * 3.5 + phase) * waveAmp + Math.sin(tNow * 3.4 + frac * 7 + phase) * 1.4) * g;
+              const p = wallPt(frac, h, Math.sin(frac * Math.PI * 2 + phase) * 2.5);
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
             }
           };
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          drawPath();
+          traceTier();
           ctx.strokeStyle = outerCol;
           ctx.lineWidth = thick + 3.2;
           ctx.stroke();
 
-          drawPath();
+          traceTier();
           ctx.strokeStyle = innerCol;
           ctx.lineWidth = thick;
           ctx.stroke();
 
-          drawPath();
+          traceTier();
           ctx.strokeStyle = highlightCol;
           ctx.lineWidth = Math.max(1.3, thick * 0.3);
           ctx.stroke();
         };
 
-        drawBraidedVine(0.0, halfT * 0.32, halfT * 0.5, '#120f0d', '#3b281c', '#64748b');
-        drawBraidedVine(2.1, halfT * 0.36, halfT * 0.42, '#0a1512', '#134e4a', '#2dd4bf');
-        drawBraidedVine(4.2, halfT * 0.24, halfT * 0.36, '#120f0d', '#443022', '#785a40');
+        drawElevatedTier(10, 3.5, 0.0, 7.8, '#0f1116', '#3b281c', '#64748b');
+        drawElevatedTier(21, 4.2, 2.1, 6.8, '#091512', '#134e4a', '#2dd4bf');
+        drawElevatedTier(32, 3.5, 4.2, 5.6, '#0f1116', '#443022', '#94a3b8');
 
-        // Ignis Arcane Rune Sigils pulsing softly along the ironwood ridge
+        // Ignis Arcane Rune Sigils pulsing on the upright wall face (at mid-height ~20px)
         const arcaneRunes = ['ᛟ', '◈', 'ᛉ', '✦', 'ᛟ'];
         ctx.save();
-        ctx.font = 'bold 11px Georgia, serif';
+        ctx.font = 'bold 12px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let ri = 0; ri < 5; ri++) {
-          const rx = (-0.36 + ri * 0.18) * len * wallGrow;
-          const ry = Math.sin(ri * 1.9 + tNow * 2.2) * 3.0;
-          const rGlow = (0.45 + Math.sin(tNow * 4.5 + ri * 1.3) * 0.3) * ratio;
+          const frac = 0.16 + ri * 0.17;
+          const pt = wallPt(frac, 20 * wither + Math.sin(ri * 1.9 + tNow * 2.2) * 2.0, 2);
+          const rGlow = (0.52 + Math.sin(tNow * 4.5 + ri * 1.3) * 0.32) * ratio;
           ctx.fillStyle = ri % 2 === 0 ? `rgba(192, 132, 252, ${rGlow})` : `rgba(125, 211, 252, ${rGlow})`;
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.lineWidth = 2.0;
-          ctx.strokeText(arcaneRunes[ri], rx, ry);
-          ctx.fillText(arcaneRunes[ri], rx, ry);
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.lineWidth = 2.4;
+          ctx.strokeText(arcaneRunes[ri], pt.x, pt.y);
+          ctx.fillText(arcaneRunes[ri], pt.x, pt.y);
         }
         ctx.restore();
 
-        // 3. Curling Whip-Tendrils Extending from Both Barricade Ends
-        for (const endDir of [-1, 1]) {
-          const tipX = endDir * len * 0.48 * wallGrow;
-          for (const side of [-1, 1]) {
-            const whip = Math.sin(tNow * 4.8 + endDir + side * 1.5) * 4.0;
-            ctx.strokeStyle = '#0f2922';
-            ctx.lineWidth = 3.0;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(tipX, side * 3);
-            ctx.quadraticCurveTo(
-              tipX + endDir * 11,
-              side * (10 + whip * 0.4),
-              tipX + endDir * 18,
-              side * (5 + whip),
-            );
-            ctx.stroke();
-            ctx.strokeStyle = '#34d399';
-            ctx.lineWidth = 1.25;
-            ctx.stroke();
-          }
-        }
-
-        // 4. 2.5D Sculpted Briar Stakes, Dark-Emerald Shaded Leaves & Arcane Nightshade Buds
-        const nodes = 13;
-        for (let i = 0; i <= nodes; i++) {
-          const frac = i / nodes;
-          const x = (-0.47 + frac * 0.94) * len;
+        // 4. Front Palisade Row: Sculpted Shorter Front Thorns, Shaded Forest-Teal Leaves & Nightshade Buds
+        const frontCount = 12;
+        for (let i = 0; i <= frontCount; i++) {
+          const frac = i / frontCount;
           const centerDist = Math.abs(frac - 0.5) * 2;
           const nodeGrow = easeOutBack((elapsed - centerDist * 0.16) / 0.28) * wither;
           if (nodeGrow <= 0.04) continue;
 
-          const sway = Math.sin(tNow * 4.2 + i * 1.15) * 2.0;
+          const basePt = wallPt(frac, 0, 5);
+          const sway = Math.sin(tNow * 4.2 + i * 1.25) * 1.8;
+          const fh = (24 + (i % 3) * 5) * nodeGrow;
+          const fLean = ((i % 2 === 0 ? 1 : -1) * 6.5 + sway) * nodeGrow;
+          drawUprightStake(basePt.x, basePt.y, fh, 3.8 * nodeGrow, fLean, '#1c1917', '#443022', '#a7f3d0');
 
-          // Angled 2.5D briar thorns jutting outward with obsidian-slate to arcane-teal sheen
+          // Side-jutting forward/backward thorns along the lower-mid wall face
           for (const dir of [-1, 1]) {
-            const thornLen = halfT * (0.95 + (i % 3) * 0.16) * nodeGrow;
-            const curveLean = (i % 2 === 0 ? 1 : -1) * 5.0 + sway * 0.45;
+            const thornPt = wallPt(frac, (12 + (i % 2) * 8) * nodeGrow, dir * 4);
+            const tLen = (11 + (i % 3) * 2.5) * nodeGrow;
             ctx.save();
-            ctx.translate(x, dir * (halfT * 0.22));
+            ctx.translate(thornPt.x, thornPt.y);
+            ctx.rotate(dir * 0.75 + (i % 2 === 0 ? -0.2 : 0.2));
             ctx.beginPath();
-            ctx.moveTo(-3.8 * nodeGrow, 0);
-            ctx.quadraticCurveTo(-1.2, dir * thornLen * 0.55, curveLean, dir * thornLen);
-            ctx.quadraticCurveTo(2.8, dir * thornLen * 0.48, 3.8 * nodeGrow, 0);
+            ctx.moveTo(-2.6 * nodeGrow, 0);
+            ctx.quadraticCurveTo(0, -tLen * 0.6, dir * 3, -tLen);
+            ctx.quadraticCurveTo(2.4 * nodeGrow, -tLen * 0.4, 2.6 * nodeGrow, 0);
             ctx.closePath();
-            const thGrad = ctx.createLinearGradient(0, 0, curveLean, dir * thornLen);
-            thGrad.addColorStop(0, '#1e1b18');
-            thGrad.addColorStop(0.62, '#3f2e21');
-            thGrad.addColorStop(1, i % 2 === 0 ? '#a7f3d0' : '#c084fc');
-            ctx.fillStyle = thGrad;
+            ctx.fillStyle = i % 2 === 0 ? '#115e59' : '#3b281c';
             ctx.fill();
             ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.1;
             ctx.stroke();
             ctx.restore();
           }
 
-          // Muted forest-emerald & deep-teal shaded leaves blending naturally with terrain
+          // Muted dark-emerald & deep-teal shaded leaves clustered along the wall crest
           for (let lf = 0; lf < 2; lf++) {
-            const lfAng = (lf === 0 ? -0.75 : 0.85) + ((i % 3) - 1) * 0.26 + Math.sin(tNow * 3.8 + i + lf) * 0.1;
+            const crestPt = wallPt(frac, (20 + lf * 11) * nodeGrow, lf === 0 ? 3 : -2);
+            const lfAng = (lf === 0 ? -0.65 : 0.55) + ((i % 3) - 1) * 0.25 + Math.sin(tNow * 3.8 + i + lf) * 0.1;
             const lfLen = (10 + (i % 3) * 2.2) * nodeGrow;
             const lfWid = (3.8 + (lf % 2) * 0.7) * nodeGrow;
-            const lfY = (i % 2 === 0 ? -3.5 : 3.5) + (lf === 0 ? -2.5 : 2.5);
             ctx.save();
-            ctx.translate(x, lfY);
+            ctx.translate(crestPt.x, crestPt.y);
             ctx.rotate(lfAng);
             ctx.beginPath();
             ctx.moveTo(-lfLen * 0.3, 0);
@@ -1461,42 +1507,35 @@ export class CanvasRenderer {
             ctx.strokeStyle = '#052e16';
             ctx.lineWidth = 1.1;
             ctx.stroke();
-            ctx.strokeStyle = 'rgba(167, 243, 208, 0.65)';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(-lfLen * 0.2, 0);
-            ctx.lineTo(lfLen * 0.65, 0);
-            ctx.stroke();
             ctx.restore();
           }
 
-          // Deep-violet arcane nightshade buds on every 3rd node (matches Ignis staff!)
+          // Deep-violet arcane nightshade buds along the upper briar crest
           if (i % 3 === 1) {
-            const budR = 3.6 * nodeGrow;
-            const budY = (i % 2 === 0 ? -4.5 : 3.5) + sway * 0.22;
+            const budPt = wallPt(frac, 30 * nodeGrow, 2);
+            const budR = 3.8 * nodeGrow;
             ctx.fillStyle = '#7e22ce';
             ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.15;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.arc(x, budY, budR, 0, Math.PI * 2);
+            ctx.arc(budPt.x, budPt.y, budR, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#e9d5ff';
             ctx.beginPath();
-            ctx.arc(x - 0.6, budY - 0.6, budR * 0.42, 0, Math.PI * 2);
+            ctx.arc(budPt.x - 0.6, budPt.y - 0.6, budR * 0.42, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // 5. Rising Arcane-Teal & Violet Briar Motes Along the Barricade
+        // 5. Rising Arcane-Teal & Violet Motes Drifting Above the Wall Crest
         for (let sp = 0; sp < 8; sp++) {
           const spCycle = (tNow * 1.1 + sp * 0.19) % 1;
-          const spX = (-0.44 + (sp / 7) * 0.88) * len + Math.sin(tNow * 2.8 + sp) * 4.5;
-          const spY = (sp % 2 === 0 ? -1 : 1) * halfT * 0.38 - spCycle * 20;
+          const spPt = wallPt(0.08 + (sp / 7) * 0.84, 34 * wither + spCycle * 22, 0);
           ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.78 * wither;
           ctx.fillStyle = sp % 2 === 0 ? '#c084fc' : '#5eead4';
           ctx.beginPath();
-          ctx.arc(spX, spY, 2.0, 0, Math.PI * 2);
+          ctx.arc(spPt.x + Math.sin(tNow * 2.8 + sp) * 4, spPt.y, 2.1, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
