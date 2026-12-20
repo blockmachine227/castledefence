@@ -8370,6 +8370,7 @@ export class GameEngine {
 
       if (tower.specializationId === 'tesla') {
         const chainLimit = Math.min(20, (stats.chainTargets ?? 5) + ocLv);
+        const stunChance = Math.min(1, 0.1 + Math.floor(ocLv / 10) * 0.03);
         const chain = findChainTargets(
           target,
           chainLimit,
@@ -8389,6 +8390,9 @@ export class GameEngine {
             tower.id,
             { attackStyle: 'elemental' },
           );
+          if (hitEnemy.hp > 0 && Math.random() < stunChance) {
+            this.applyStatusEffect(hitEnemy, 'stun', 1.0, 1);
+          }
         }
         this.spawnVisualEffect({
           kind: 'lightning_chain',
