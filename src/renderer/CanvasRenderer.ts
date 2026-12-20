@@ -1583,33 +1583,6 @@ export class CanvasRenderer {
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
-
-        // Ignis Slate-Stone & Silver-Violet Arcane Summon Ring
-        ctx.save();
-        ctx.rotate(tNow * 0.4);
-        ctx.strokeStyle = `rgba(71, 85, 105, ${0.65 * wilt})`;
-        ctx.lineWidth = 3.8;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = isSnapped
-          ? `rgba(192, 132, 252, ${0.62 * wilt})`
-          : `rgba(94, 234, 212, ${0.58 * wilt})`;
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([10, 8]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        for (let k = 0; k < 8; k++) {
-          const ka = (k / 8) * Math.PI * 2;
-          ctx.fillStyle = k % 2 === 0 ? `rgba(168, 85, 247, ${0.82 * wilt})` : `rgba(56, 189, 248, ${0.82 * wilt})`;
-          ctx.strokeStyle = `rgba(15, 23, 42, ${0.85 * wilt})`;
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.ellipse(Math.cos(ka) * r * 0.9, Math.sin(ka) * r * 0.9, 5.5, 2.8, ka, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.restore();
         ctx.restore();
 
         // 2. Phase 1: 2.5D Foreshortened Arcane-Nectar Suction Streams Pulling Prey Inward!
@@ -1656,41 +1629,41 @@ export class CanvasRenderer {
         for (let v = 0; v < 8; v++) {
           const vAng = (v / 8) * Math.PI * 2 + 0.18;
           const reach = isSnapped
-            ? r * (0.46 + Math.sin(tNow * 7 + v) * 0.04) * wilt
-            : r * (0.74 + Math.sin(tNow * 5 + v * 1.4) * 0.07) * Math.min(1, bloomGrow);
+            ? r * (0.52 + Math.sin(tNow * 7 + v) * 0.04) * wilt
+            : r * (0.78 + Math.sin(tNow * 5 + v * 1.4) * 0.07) * Math.min(1, bloomGrow);
           const wiggle = Math.sin(tNow * 6.2 + v * 1.9) * (isSnapped ? 7 : 13);
           ctx.save();
           ctx.scale(1, 0.58);
           ctx.rotate(vAng);
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(16, 0);
+          ctx.moveTo(22, 0);
           ctx.bezierCurveTo(reach * 0.36, wiggle, reach * 0.68, -wiggle * 0.85, reach, wiggle * 0.45);
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 6.0;
+          ctx.lineWidth = 6.4;
           ctx.stroke();
           ctx.strokeStyle = v % 2 === 0 ? '#115e59' : '#064e3b';
-          ctx.lineWidth = 3.4;
+          ctx.lineWidth = 3.6;
           ctx.stroke();
           ctx.strokeStyle = '#34d399';
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.25;
           ctx.stroke();
 
           ctx.fillStyle = isSnapped ? '#c084fc' : '#38bdf8';
           ctx.beginPath();
-          ctx.arc(reach, wiggle * 0.45, 2.6 * wilt, 0, Math.PI * 2);
+          ctx.arc(reach, wiggle * 0.45, 2.8 * wilt, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
         // Ground shadow under giant plant body
-        ctx.fillStyle = 'rgba(10, 12, 18, 0.52)';
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.54)';
         ctx.beginPath();
-        ctx.ellipse(0, 8, 48 * bloomGrow, 26 * bloomGrow, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 11, 74 * bloomGrow, 40 * bloomGrow, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 4. 8 Sculpted Dark-Emerald Calyx Leaves Anchoring the Maw
-        ctx.scale(bloomGrow, bloomGrow * 0.78);
+        // 4. 8 Sculpted Dark-Emerald Calyx Leaves Anchoring the Maw (enlarged ~1.55x!)
+        ctx.scale(bloomGrow * 1.55, bloomGrow * 1.24);
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2 + 0.12;
           const flex = Math.sin(tNow * 4.5 + i * 0.9) * 0.06;
@@ -1935,22 +1908,6 @@ export class CanvasRenderer {
         }
 
         ctx.restore();
-
-        // 2.5D Elliptical remaining duration arc along the ground plane
-        ctx.beginPath();
-        ctx.ellipse(
-          cx,
-          cy,
-          r * 0.94,
-          r * 0.94 * 0.56,
-          0,
-          -Math.PI / 2,
-          -Math.PI / 2 + Math.PI * 2 * ratio,
-        );
-        ctx.strokeStyle = isSnapped ? 'rgba(192, 132, 252, 0.72)' : 'rgba(94, 234, 212, 0.68)';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-
         ctx.restore();
         continue;
       }
