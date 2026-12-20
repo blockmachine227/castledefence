@@ -12,6 +12,9 @@ export interface Projectile {
   origin: Vec2;
   position: Vec2;
   targetPos: Vec2;
+  visualPosition?: Vec2;
+  visualTargetPos?: Vec2;
+  visualTargetYOffset?: number;
   targetEnemyId: string | null;
   speed: number;
   damage: number;

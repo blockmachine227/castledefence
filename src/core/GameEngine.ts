@@ -8264,11 +8264,18 @@ export class GameEngine {
             x: origin.x + (dx / len) * lineLen,
             y: origin.y + (dy / len) * lineLen,
           };
+          const vdy = duTarget.position.y + (duTarget.isFlying ? -36 : -12) - origin.y;
+          const vLen = Math.hypot(dx, vdy) || 1;
+          const visualEndPos: Vec2 = {
+            x: origin.x + (dx / vLen) * lineLen,
+            y: origin.y + (vdy / vLen) * lineLen,
+          };
 
           this.spawnProjectile({
             kind: 'du_bullet',
             origin,
             targetPos: endPos,
+            visualTargetPos: visualEndPos,
             targetEnemyId: null,
             speed: 1350,
             damage: 0,
@@ -8572,11 +8579,18 @@ export class GameEngine {
           x: origin.x + (dx / len) * lineLen,
           y: origin.y + (dy / len) * lineLen,
         };
+        const vdy = target.position.y + (target.isFlying ? -36 : -12) - origin.y;
+        const vLen = Math.hypot(dx, vdy) || 1;
+        const visualEndPos: Vec2 = {
+          x: origin.x + (dx / vLen) * lineLen,
+          y: origin.y + (vdy / vLen) * lineLen,
+        };
 
         this.spawnProjectile({
           kind: 'bullet',
           origin,
           targetPos: endPos,
+          visualTargetPos: visualEndPos,
           targetEnemyId: null,
           speed: 1150,
           damage: shotDmg,
@@ -10185,8 +10199,25 @@ export class GameEngine {
       params.bouncesRemaining === undefined &&
       params.splashRadius === 0 &&
       this.hasEquipped('refraction_prism');
+    const isGroundImpact =
+      params.kind === 'shell' || params.kind === 'boulder' || params.kind === 'nuke_missile';
+    let visualTargetYOffset = params.visualTargetYOffset ?? 0;
+    if (!isGroundImpact && params.visualTargetYOffset === undefined && params.targetEnemyId) {
+      const target = this.state.enemies.find((e) => e.id === params.targetEnemyId);
+      if (target) {
+        visualTargetYOffset = target.isFlying ? -36 : -12;
+      }
+    }
+    const visualTargetPos =
+      params.visualTargetPos ??
+      (visualTargetYOffset !== 0
+        ? { x: params.targetPos.x, y: params.targetPos.y + visualTargetYOffset }
+        : undefined);
     this.state.projectiles.push({
       ...params,
+      visualTargetYOffset,
+      visualTargetPos,
+      visualPosition: { ...params.origin },
       bouncesRemaining: autoPrism ? 3 : params.bouncesRemaining,
       bounceDecay: autoPrism ? 0.85 : params.bounceDecay,
       hitEnemyIds:
@@ -10217,6 +10248,9 @@ export class GameEngine {
         const target = this.state.enemies.find((e) => e.id === p.targetEnemyId && e.hp > 0);
         if (target) {
           p.targetPos = { ...target.position };
+          if (p.kind !== 'boulder' && p.kind !== 'nuke_missile') {
+            p.visualTargetYOffset = target.isFlying ? -36 : -12;
+          }
         }
       }
 
@@ -10228,7 +10262,17 @@ export class GameEngine {
         x: p.origin.x + (p.targetPos.x - p.origin.x) * t,
         y: p.origin.y + (p.targetPos.y - p.origin.y) * t - arcOffset,
       };
-      p.trail.push({ ...p.position });
+      if (p.kind !== 'bullet' && p.kind !== 'du_bullet') {
+        const yOff = p.visualTargetYOffset ?? 0;
+        p.visualTargetPos =
+          yOff !== 0 ? { x: p.targetPos.x, y: p.targetPos.y + yOff } : undefined;
+      }
+      const visTarget = p.visualTargetPos ?? p.targetPos;
+      p.visualPosition = {
+        x: p.origin.x + (visTarget.x - p.origin.x) * t,
+        y: p.origin.y + (visTarget.y - p.origin.y) * t - arcOffset,
+      };
+      p.trail.push({ ...p.visualPosition });
       const maxTrail = p.kind === 'bullet' ? 4 : 8;
       if (p.trail.length > maxTrail) {
         p.trail.shift();

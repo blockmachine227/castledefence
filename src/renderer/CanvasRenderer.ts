@@ -631,7 +631,8 @@ export class CanvasRenderer {
       // Ground-projected shadow moving linearly from origin -> targetPos
       const gx = p.origin.x + (p.targetPos.x - p.origin.x) * p.progress;
       const gy = p.origin.y + (p.targetPos.y - p.origin.y) * p.progress + 10;
-      const altitude = Math.max(0, gy - p.position.y);
+      const pPos = p.visualPosition ?? p.position;
+      const altitude = Math.max(0, gy - pPos.y);
       const scale = Math.max(0.45, 1 - altitude / 150);
 
       ctx.save();
@@ -3610,6 +3611,8 @@ export class CanvasRenderer {
   private drawProjectiles(state: GameState): void {
     const ctx = this.ctx;
     for (const p of state.projectiles) {
+      const pPos = p.visualPosition ?? p.position;
+      const pTargetPos = p.visualTargetPos ?? p.targetPos;
       ctx.save();
 
       // Smooth fading motion trail
@@ -3642,7 +3645,7 @@ export class CanvasRenderer {
       if (p.kind === 'beam') {
         ctx.beginPath();
         ctx.moveTo(p.origin.x, p.origin.y);
-        ctx.lineTo(p.targetPos.x, p.targetPos.y);
+        ctx.lineTo(pTargetPos.x, pTargetPos.y);
         ctx.strokeStyle = p.color;
         ctx.lineWidth = 8.5;
         ctx.globalAlpha = 0.52;
@@ -3652,8 +3655,8 @@ export class CanvasRenderer {
         ctx.lineWidth = 3;
         ctx.stroke();
       } else if (p.kind === 'du_bullet') {
-        const angle = Math.atan2(p.targetPos.y - p.origin.y, p.targetPos.x - p.origin.x);
-        ctx.translate(p.position.x, p.position.y);
+        const angle = Math.atan2(pTargetPos.y - p.origin.y, pTargetPos.x - p.origin.x);
+        ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
 
         // Glowing radioactive Mach cone shockwave
@@ -3689,9 +3692,9 @@ export class CanvasRenderer {
         }
       } else if (p.kind === 'bullet') {
         // High-velocity metallic brass & copper Sniper Rifle Bullet
-        const angle = Math.atan2(p.targetPos.y - p.origin.y, p.targetPos.x - p.origin.x);
+        const angle = Math.atan2(pTargetPos.y - p.origin.y, pTargetPos.x - p.origin.x);
         const scale = p.isHeadshot ? 1.25 : 1.05;
-        ctx.translate(p.position.x, p.position.y);
+        ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
         ctx.scale(scale, scale);
 
@@ -3725,9 +3728,9 @@ export class CanvasRenderer {
         ctx.fill();
       } else if (p.kind === 'arrow' || (p.kind === 'hero_shot' && p.damageType !== 'magic')) {
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
-        const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
+        const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
         const sc = p.sizeScale ?? 1;
-        ctx.translate(p.position.x, p.position.y);
+        ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
         if (sc !== 1) ctx.scale(sc, sc);
         ctx.strokeStyle = '#1c1917';
@@ -3761,7 +3764,7 @@ export class CanvasRenderer {
       } else if (p.kind === 'boulder') {
         // Spinning giant obsidian-amethyst Arcane Boulder flying in a parabolic arc!
         const spin = p.elapsed * 9.5;
-        ctx.translate(p.position.x, p.position.y);
+        ctx.translate(pPos.x, pPos.y);
         // Outer violet mana glow
         const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
         g.addColorStop(0, 'rgba(232, 121, 249, 0.75)');
@@ -3809,10 +3812,10 @@ export class CanvasRenderer {
         // Flaming airborne cannonball
         ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, 11, 0, Math.PI * 2);
+        ctx.arc(pPos.x, pPos.y, 11, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, 7, 0, Math.PI * 2);
+        ctx.arc(pPos.x, pPos.y, 7, 0, Math.PI * 2);
         ctx.fillStyle = '#1c1917';
         ctx.fill();
         ctx.strokeStyle = '#fb923c';
@@ -3821,8 +3824,8 @@ export class CanvasRenderer {
       } else if (p.kind === 'nuke_missile') {
         // Giant Tactical Nuclear ICBM Warhead with hazard stripes & blazing exhaust
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
-        const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
-        ctx.translate(p.position.x, p.position.y);
+        const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
+        ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
         ctx.scale(1.9, 1.9);
 
@@ -3884,8 +3887,8 @@ export class CanvasRenderer {
       } else if (p.kind === 'missile') {
         // Sleek Big Bertha Anti-Air Homing Rocket with Jet Thruster Flame!
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
-        const angle = Math.atan2(p.position.y - prev.y, p.position.x - prev.x);
-        ctx.translate(p.position.x, p.position.y);
+        const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
+        ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
 
         // Jet flame plume behind missile
@@ -3937,8 +3940,8 @@ export class CanvasRenderer {
         ctx.stroke();
       } else if (p.kind === 'axe') {
         // Spinning Barbarian Throwing Axe
-        ctx.translate(p.position.x, p.position.y);
-        const spin = performance.now() * 0.018 + (p.position.x + p.position.y) * 0.04;
+        ctx.translate(pPos.x, pPos.y);
+        const spin = performance.now() * 0.018 + (pPos.x + pPos.y) * 0.04;
         ctx.rotate(spin);
 
         // Motion blur arc
@@ -3982,17 +3985,17 @@ export class CanvasRenderer {
         // Glowing magic bolt
         ctx.fillStyle = 'rgba(216, 180, 254, 0.4)';
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, 8.5, 0, Math.PI * 2);
+        ctx.arc(pPos.x, pPos.y, 8.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, 5.2, 0, Math.PI * 2);
+        ctx.arc(pPos.x, pPos.y, 5.2, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.fill();
         ctx.strokeStyle = '#1c1917';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(p.position.x, p.position.y, 2.3, 0, Math.PI * 2);
+        ctx.arc(pPos.x, pPos.y, 2.3, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
       }
