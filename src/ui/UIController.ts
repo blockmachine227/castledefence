@@ -1088,7 +1088,7 @@ export class UIController {
       const items: Array<{ type: TowerBaseType; icon: string; posClass: string }> = [
         { type: 'archer', icon: '🏹', posClass: 'pos-tl' },
         { type: 'barracks', icon: '🛡️', posClass: 'pos-tr' },
-        { type: 'mage', icon: '🔮', posClass: 'pos-bl' },
+        { type: 'mage', icon: '🪄', posClass: 'pos-bl' },
         { type: 'artillery', icon: '💣', posClass: 'pos-br' },
       ];
 
@@ -1105,7 +1105,7 @@ export class UIController {
           const t1 = fam.tiers[0];
           const canAfford = state.gold >= this.engine.getEffectiveEvolutionCost(t1.cost);
           return `
-            <button class="radial-btn ${it.posClass}" data-action="build" data-node-id="${nodeId}" data-type="${it.type}" data-hover-key="build:${it.type}" ${canAfford ? '' : 'disabled'}>
+            <button class="radial-btn build-${it.type} ${it.posClass}" data-action="build" data-node-id="${nodeId}" data-type="${it.type}" data-hover-key="build:${it.type}" ${canAfford ? '' : 'disabled'}>
               <span class="radial-icon">${it.icon}</span>
               <span class="radial-cost ${canAfford ? '' : 'cant-afford'}">${this.engine.getEffectiveEvolutionCost(t1.cost)}</span>
             </button>
@@ -1298,7 +1298,7 @@ export class UIController {
     const iconMap: Record<TowerBaseType, string> = {
       barracks: '🛡️',
       archer: '🏹',
-      mage: '🔮',
+      mage: '🪄',
       artillery: '💣',
     };
     const dmgTypeMap: Record<string, string> = {
