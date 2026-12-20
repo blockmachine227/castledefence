@@ -3898,10 +3898,8 @@ export class GameEngine {
     } else if (skill.id === 'arrow_rain') {
       if (!worldPos) return false;
       const isLv100 = isLv100Ready;
-      const targetPos = isLv100
-        ? { x: this.state.map.width / 2, y: this.state.map.height / 2 }
-        : this.clampToRange(hero.position, worldPos, skill.range);
-      const radius = isLv100 ? 1200 : (skill.radius ?? 95);
+      const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
+      const radius = isLv100 ? 400 : (skill.radius ?? 95);
       const dur = isLv100 ? 10.0 : (skill.duration ?? 3.0);
       const tickInterval = 0.5;
       const dps = (skill.damage ?? 42) * skillDmgMult * (isLv100 ? 2.5 : 1);
@@ -3923,7 +3921,7 @@ export class GameEngine {
         sourceId: 'hero',
       });
       this.spawnFloatingText(
-        isLv100 ? '🏹 Lv.100 전역 화살비 (10초)!' : '🏹 화살비!',
+        isLv100 ? '🏹 Lv.100 화살비 (반경 400 · 10초)!' : '🏹 화살비!',
         isLv100 ? hero.position : targetPos,
         '#86efac',
         { fontSize: isLv100 ? 18 : 14, scalePop: isLv100 },
@@ -6562,7 +6560,6 @@ export class GameEngine {
           this.isLv100SkillReady(hero, slot) &&
           (sk.id === 'spirit_bomb' ||
             sk.id === 'dimension_obliterate' ||
-            sk.id === 'arrow_rain' ||
             sk.id === 'razor_leaf_storm' ||
             sk.id === 'sacred_bastion');
         const autoRange = isGlobalLv100Skill
