@@ -4050,13 +4050,22 @@ export class CanvasRenderer {
         }
       } else if (fx.kind === 'explosion') {
         const r = fx.radius * (0.4 + 0.6 * progress);
+        const fade = Math.max(0, 1 - progress);
+        ctx.save();
+        ctx.translate(fx.position.x, fx.position.y);
+        ctx.scale(1, 0.62);
+        const expGrad = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r);
+        expGrad.addColorStop(0, `rgba(254, 240, 138, ${(0.52 * fade).toFixed(3)})`);
+        expGrad.addColorStop(0.55, `rgba(251, 146, 60, ${(0.38 * fade).toFixed(3)})`);
+        expGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
         ctx.beginPath();
-        ctx.arc(fx.position.x, fx.position.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.36)';
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = expGrad;
         ctx.fill();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.88 * fade).toFixed(3)})`;
+        ctx.lineWidth = 3 * (1 - progress * 0.45);
         ctx.stroke();
+        ctx.restore();
       } else if (fx.kind === 'heal') {
         const r = fx.radius * (0.35 + 0.65 * progress);
         ctx.beginPath();
