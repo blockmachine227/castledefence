@@ -3802,17 +3802,15 @@ export class GameEngine {
     skill: (typeof HERO_MAP)['alchemist']['skills'][number],
   ): boolean {
     const radius = skill.radius ?? 190;
-    const healRatio = skill.values?.healRatio ?? 0.35;
+    const healRatio = skill.values?.healRatio ?? 0.8;
     const heroHeal = Math.round(hero.maxHp * healRatio);
     hero.hp = Math.min(hero.maxHp, hero.hp + heroHeal);
     let healedAllies = 0;
     for (const s of this.state.soldiers) {
       if (!s.isAlive) continue;
-      if (dist(hero.position, s.position) <= radius) {
-        s.hp = Math.min(s.maxHp, s.hp + Math.round(s.maxHp * healRatio));
-        this.spawnParticles(s.position, 8, '#fde047', 30, 100, 2.2, 4.2, 0.44, -32);
-        healedAllies++;
-      }
+      s.hp = Math.min(s.maxHp, s.hp + Math.round(s.maxHp * healRatio));
+      this.spawnParticles(s.position, 8, '#fde047', 30, 100, 2.2, 4.2, 0.44, -32);
+      healedAllies++;
     }
 
     this.spawnVisualEffect({
@@ -8091,8 +8089,8 @@ export class GameEngine {
       } else if (sk.id === 'vitality_elixir') {
         const radius = sk.radius ?? 190;
         for (const ally of this.state.soldiers) {
-          if (ally.isAlive && dist(soldier.position, ally.position) <= radius) {
-            ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.45));
+          if (ally.isAlive) {
+            ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.8));
           }
         }
         this.spawnVisualEffect({ kind: 'ring', position: { ...soldier.position }, radius, color: '#4ade80', duration: 0.48 });

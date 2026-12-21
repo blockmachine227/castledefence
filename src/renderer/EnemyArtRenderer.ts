@@ -13,6 +13,7 @@ const INK = '#1a1410';
  */
 export class EnemyArtRenderer {
   private goblinSprite: HTMLImageElement | null = null;
+  private frogSprite: HTMLImageElement | null = null;
 
   private getGoblinSprite(): HTMLImageElement | null {
     if (!this.goblinSprite) {
@@ -21,6 +22,16 @@ export class EnemyArtRenderer {
     }
     return this.goblinSprite.complete && this.goblinSprite.naturalWidth > 0
       ? this.goblinSprite
+      : null;
+  }
+
+  private getFrogSprite(): HTMLImageElement | null {
+    if (!this.frogSprite) {
+      this.frogSprite = new Image();
+      this.frogSprite.src = 'assets/frog_baldur.png';
+    }
+    return this.frogSprite.complete && this.frogSprite.naturalWidth > 0
+      ? this.frogSprite
       : null;
   }
 
@@ -78,8 +89,8 @@ export class EnemyArtRenderer {
     ctx.save();
 
     // 1. Ground Drop Shadow (separated vertically for Wyvern & floating Lich/Weaver!)
-    const shadowW = isBoss ? r * 1.35 : isWyvern ? r * 1.15 : r * 1.12;
-    const shadowH = isBoss ? r * 0.62 : isWyvern ? r * 0.46 : r * 0.5;
+    const shadowW = enemy.isFrog ? 10 : isBoss ? r * 1.35 : isWyvern ? r * 1.15 : r * 1.12;
+    const shadowH = enemy.isFrog ? 4.5 : isBoss ? r * 0.62 : isWyvern ? r * 0.46 : r * 0.5;
     ctx.fillStyle = isWyvern ? 'rgba(0, 0, 0, 0.3)' : 'rgba(10, 14, 8, 0.52)';
     ctx.beginPath();
     ctx.ellipse(x, y + (isWyvern ? 6 : 16), shadowW, shadowH, 0, 0, Math.PI * 2);
@@ -139,21 +150,23 @@ export class EnemyArtRenderer {
     ctx.restore();
 
     // 3. Visual Status Effect Overlays (aligned cleanly for 4-head regular enemies!)
-    const visualHeight = isBoss
-      ? 48
-      : isWyvern
-        ? 26
-        : enemy.archetype === 'armored'
-          ? 44
-          : enemy.archetype === 'magic_resist' || enemy.archetype === 'ranged'
-            ? 42
-            : enemy.archetype === 'rusher'
-              ? 44
-              : enemy.archetype === 'normal'
-                ? 51
-                : 34;
+    const visualHeight = enemy.isFrog
+      ? 16
+      : isBoss
+        ? 48
+        : isWyvern
+          ? 26
+          : enemy.archetype === 'armored'
+            ? 44
+            : enemy.archetype === 'magic_resist' || enemy.archetype === 'ranged'
+              ? 42
+              : enemy.archetype === 'rusher'
+                ? 44
+                : enemy.archetype === 'normal'
+                  ? 51
+                  : 34;
     const topY = bodyY - visualHeight;
-    const bottomY = bodyY + (isBoss ? 24 : isWyvern ? 18 : 20);
+    const bottomY = bodyY + (enemy.isFrog ? 14 : isBoss ? 24 : isWyvern ? 18 : 20);
 
     if (isFrozen) {
       this.drawFrozenCrystalOverlay(ctx, x, bodyY - (isBoss ? 10 : 2), isBoss ? 34 : r + 6);
@@ -863,9 +876,24 @@ export class EnemyArtRenderer {
     isFrozen: boolean,
   ): void {
     const hopPhase = Math.abs(Math.sin(time * 7.5 + enemy.distanceTraveled * 0.12));
-    const hopY = -hopPhase * 14;
-    const stretchY = (1 + hopPhase * 0.22) * 1.65;
-    const squashX = (1 - hopPhase * 0.14) * 1.65;
+    const hopY = -hopPhase * 7;
+    const fSprite = this.getFrogSprite();
+    if (fSprite && !flash && !isFrozen) {
+      const sz = 24;
+      const squashX = 1 - hopPhase * 0.14;
+      const stretchY = 1 + hopPhase * 0.2;
+      ctx.save();
+      ctx.translate(0, hopY);
+      ctx.scale(squashX, stretchY);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(fSprite, -sz / 2, -sz + 14, sz, sz);
+      ctx.restore();
+      return;
+    }
+
+    const stretchY = (1 + hopPhase * 0.22) * 0.825;
+    const squashX = (1 - hopPhase * 0.14) * 0.825;
 
     ctx.save();
     ctx.translate(0, hopY);

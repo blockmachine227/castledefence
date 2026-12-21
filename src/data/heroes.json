@@ -944,7 +944,7 @@
         "id": "vitality_elixir",
         "slot": 2,
         "name": "활력의 비약",
-        "description": "즉시 발동: 연금 비약을 터뜨려 본인과 반경 190 내 모든 아군 병사의 체력을 최대 체력의 35% 즉시 회복.",
+        "description": "즉시 발동: 연금 비약을 터뜨려 본인과 전장의 모든 아군 병사 체력을 최대 체력의 80% 즉시 회복.",
         "cooldown": 8,
         "targetMode": "self",
         "targetDomain": "both",
@@ -952,7 +952,7 @@
         "radius": 190,
         "duration": 5,
         "values": {
-          "healRatio": 0.35
+          "healRatio": 0.8
         },
         "manaCost": 100
       },
