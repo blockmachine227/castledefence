@@ -4017,15 +4017,8 @@ export class GameEngine {
         kind: 'hammer_shockwave',
         position: { x: hero.position.x + 30, y: hero.position.y + 6 },
         radius: radius * 0.9,
-        color: '#facc15',
+        color: '#fef08a',
         duration: 0.62,
-      });
-      this.spawnVisualEffect({
-        kind: 'stun_burst',
-        position: { ...hero.position },
-        radius,
-        color: '#60a5fa',
-        duration: 0.48,
       });
       this.spawnParticles(hero.position, 22, '#a8864f', 60, 190, 2.6, 5.4, 0.55, 30);
       this.spawnParticles(hero.position, 10, '#fde047', 50, 150, 2.0, 4.0, 0.4, 10);

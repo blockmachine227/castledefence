@@ -4101,27 +4101,11 @@ export class CanvasRenderer {
         const ease = 1 - Math.pow(1 - progress, 2.2);
         const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
         if (fx.color === '#60a5fa') {
-          // Baldur Sacred Bastion: 2.5D Paladin sanctuary perimeter + 6 inked golden-sapphire shield pillars (center clear!)
+          // Baldur Sacred Bastion: 6 inked golden-sapphire paladin shields rising around the perimeter (no rings)
           const rx = fx.radius * (0.28 + 0.72 * ease);
           const ry = rx * 0.58;
           ctx.save();
           ctx.globalAlpha = fade;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 6.0 * (1 - progress * 0.35);
-          ctx.stroke();
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 3.2 * (1 - progress * 0.35);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = '#60a5fa';
-          ctx.lineWidth = 2.2 * (1 - progress * 0.35);
-          ctx.stroke();
-
-          // 6 inked translucent paladin shield crests rising around the perimeter
           for (let i = 0; i < 6; i++) {
             const ang = (i / 6) * Math.PI * 2 + progress * 0.45;
             const px = cx + Math.cos(ang) * rx * 0.94;
@@ -4163,7 +4147,7 @@ export class CanvasRenderer {
         ctx.lineWidth = 3.2;
         ctx.stroke();
       } else if (fx.kind === 'horn_wave') {
-        // Baldur Lv.100 Sacred Bastion Battle-Horn Wave: crisp inked dual 2.5D rings + 12 golden crest shards
+        // Baldur Lv.100 Sacred Bastion: 12 inked golden-sapphire crest shards (no rings)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const ease = 1 - Math.pow(1 - progress, 2.2);
@@ -4172,21 +4156,6 @@ export class CanvasRenderer {
         const fade = Math.max(0, 1 - progress * 0.9);
         ctx.save();
         ctx.globalAlpha = fade;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 6.8 * (1 - progress * 0.4);
-        ctx.stroke();
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 3.8 * (1 - progress * 0.4);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#60a5fa';
-        ctx.lineWidth = 2.6 * (1 - progress * 0.4);
-        ctx.stroke();
-
         for (let i = 0; i < 12; i++) {
           const ang = (i / 12) * Math.PI * 2 + 0.1;
           const sx = cx + Math.cos(ang) * rx;
@@ -6127,15 +6096,13 @@ export class CanvasRenderer {
           ctx.restore();
         }
       } else if (fx.kind === 'hammer_shockwave') {
-        // Baldur Shield Slam: crisp inked ground fissures + flying granite-sapphire shards + 2.5D shockwave (no blinding flash)
+        // Baldur Shield Slam: light-yellow ground fissures with warm shadow + flying granite-gold shards (no shockwave rings)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const ease = 1 - Math.pow(1 - progress, 2.5);
-        const rOuter = fx.radius * (0.18 + 0.86 * ease);
-        const rMid = fx.radius * (0.12 + 0.62 * ease);
         const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
 
-        // 7 radiating granite ground cracks with royal-blue rune glow
+        // 7 radiating ground cracks with dark umber shadow + soft light-yellow highlight
         for (let i = 0; i < 7; i++) {
           const ang = (i / 7) * Math.PI * 2 + 0.3;
           const len = fx.radius * (0.55 + (i % 2) * 0.2) * Math.min(1, ease * 1.3);
@@ -6144,6 +6111,7 @@ export class CanvasRenderer {
           ctx.save();
           ctx.globalAlpha = fade;
           ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
           ctx.beginPath();
           ctx.moveTo(px, py);
           for (let s = 1; s <= 3; s++) {
@@ -6152,33 +6120,17 @@ export class CanvasRenderer {
             py += Math.sin(ang + j) * (len / 3) * 0.58;
             ctx.lineTo(px, py);
           }
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 5.2 * (1 - progress * 0.35);
+          ctx.strokeStyle = '#1c140d';
+          ctx.lineWidth = 6.0 * (1 - progress * 0.35);
           ctx.stroke();
-          ctx.strokeStyle = '#60a5fa';
-          ctx.lineWidth = 2.0 * (1 - progress * 0.35);
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 3.6 * (1 - progress * 0.35);
+          ctx.stroke();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.8 * (1 - progress * 0.35);
           ctx.stroke();
           ctx.restore();
         }
-
-        // Inked golden & sapphire 2.5D shockwave ellipses
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rOuter, rOuter * 0.58, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 6.4 * (1 - progress * 0.45);
-        ctx.stroke();
-        ctx.strokeStyle = fx.color || '#facc15';
-        ctx.lineWidth = 3.4 * (1 - progress * 0.45);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rMid, rMid * 0.58, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#60a5fa';
-        ctx.lineWidth = 2.6 * (1 - progress * 0.45);
-        ctx.stroke();
-        ctx.restore();
 
         // 8 flying inked granite-gold debris chunks
         for (let i = 0; i < 8; i++) {
@@ -7592,7 +7544,7 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'taunt_wave') {
-        // Baldur Unyielding Shout: 3 staggered 2.5D golden-amber war-gong ripples + 8 inked taunt crests
+        // Baldur Unyielding Shout: 3 staggered soft pale-gold & sky-blue war-gong ripples + 8 inked taunt crests
         const cx = fx.position.x;
         const cy = fx.position.y;
         const fade = Math.max(0, 1 - progress * 0.92);
@@ -7604,11 +7556,11 @@ export class CanvasRenderer {
           const ry = rx * 0.58;
           ctx.beginPath();
           ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(20, 17, 26, ${(1 - kp) * 0.72})`;
-          ctx.lineWidth = 5.4 * (1 - kp * 0.4);
-          ctx.stroke();
-          ctx.strokeStyle = k === 1 ? `rgba(96, 165, 250, ${(1 - kp) * 0.9})` : `rgba(250, 204, 21, ${(1 - kp) * 0.95})`;
-          ctx.lineWidth = 3.0 * (1 - kp * 0.4);
+          ctx.strokeStyle =
+            k === 1
+              ? `rgba(191, 219, 254, ${(1 - kp) * 0.65})`
+              : `rgba(254, 240, 138, ${(1 - kp) * 0.72})`;
+          ctx.lineWidth = 2.8 * (1 - kp * 0.4);
           ctx.stroke();
         }
         // 8 outward-flying inked golden war-crest arrowheads

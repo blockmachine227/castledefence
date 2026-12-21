@@ -1174,13 +1174,6 @@ export class HeroArtRenderer {
                       : '249, 115, 22';
 
     if (heroId === 'baldur') {
-      ctx.save();
-      ctx.strokeStyle = `rgba(${rgb}, ${0.42 * intensity})`;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.ellipse(0, 8, 30, 12, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
       return;
     }
 
@@ -1248,20 +1241,7 @@ export class HeroArtRenderer {
           const a = Math.max(0, 1 - hit * 0.85);
           const cx = 34;
           const cy = 4;
-          const rr = 10 + hit * 62;
-          ctx.strokeStyle = `rgba(250, 204, 21, ${a})`;
-          ctx.lineWidth = 5 * (1 - hit * 0.5);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rr, rr * 0.5, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = `rgba(96, 165, 250, ${a})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rr * 0.66, rr * 0.33, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          // jagged ground cracks
-          ctx.strokeStyle = `rgba(30, 20, 12, ${a * 0.95})`;
-          ctx.lineWidth = 2.4;
+          // jagged ground cracks (dark shadow + light yellow)
           for (let i = 0; i < 7; i++) {
             const ang = (i / 7) * Math.PI * 2 + 0.3;
             const len = (18 + (i % 3) * 8) * Math.min(1, hit * 2.2) + 8;
@@ -1274,6 +1254,11 @@ export class HeroArtRenderer {
               py += Math.sin(ang + Math.sin(i * 5 + s) * 0.35) * (len / 3) * 0.5;
               ctx.lineTo(px, py);
             }
+            ctx.strokeStyle = `rgba(28, 20, 13, ${a * 0.9})`;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(254, 240, 138, ${a * 0.92})`;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
           }
           // flying rock debris
@@ -1321,31 +1306,16 @@ export class HeroArtRenderer {
           }
           for (let k = 0; k < 2; k++) {
             const rp = Math.min(1, grow * 1.35 + k * 0.14);
-            ctx.strokeStyle = k === 0 ? `rgba(250, 204, 21, ${f * 0.9})` : `rgba(96, 165, 250, ${f * 0.8})`;
-            ctx.lineWidth = 2.8 * (1 - rp * 0.45);
+            ctx.strokeStyle = k === 0 ? `rgba(254, 249, 195, ${f * 0.72})` : `rgba(191, 219, 254, ${f * 0.65})`;
+            ctx.lineWidth = 2.4 * (1 - rp * 0.45);
             ctx.beginPath();
             ctx.ellipse(px, py, (14 + rp * 48 + k * 10) * scale, (9 + rp * 30 + k * 6) * scale, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
       } else if (pose === 'skill3') {
-        // Sacred Oath: crisp paladin ground sigil & orbiting rune crests (no blinding beam/dome over Baldur)
+        // Sacred Oath: orbiting paladin shield crests only (no ground rings)
         const hold = Math.min(1, t / 0.25) * (t > 0.84 ? 1 - (t - 0.84) / 0.16 : 1);
-        ctx.strokeStyle = `rgba(20, 17, 26, ${0.75 * hold})`;
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.ellipse(6, 9, 46, 17, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(250, 204, 21, ${0.95 * hold})`;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(6, 9, 46, 17, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(96, 165, 250, ${0.88 * hold})`;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(6, 9, 31, 11.5, 0, 0, Math.PI * 2);
-        ctx.stroke();
         for (let i = 0; i < 4; i++) {
           const ang = time * 2.4 + (i * Math.PI) / 2;
           const ox = 6 + Math.cos(ang) * 44;
