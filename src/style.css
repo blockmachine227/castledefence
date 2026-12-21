@@ -303,6 +303,38 @@ body {
   font-size: 12px;
 }
 
+.map-hud-quit-btn {
+  pointer-events: auto;
+  background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
+  border: 1.5px solid #f87171;
+  border-radius: 6px;
+  color: #fef2f2;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.map-hud-quit-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.quit-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn.danger {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #f87171;
+  color: #ffffff;
+}
+
 .map-hud-wave {
   font-size: 12px;
   font-weight: 900;

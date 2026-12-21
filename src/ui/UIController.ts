@@ -82,6 +82,7 @@ export class UIController {
   private overlayModalEl!: HTMLElement;
   private rewardModalEl!: HTMLElement;
   private gameOverModalEl!: HTMLElement;
+  private quitConfirmModalEl!: HTMLElement;
 
   private lastUiSignature = '';
   private lastRadialSignature = '';
@@ -99,6 +100,8 @@ export class UIController {
   private idPromptAutoStart = true;
   private idDraft = getCurrentPlayerId() ?? '';
   private idPromptError: string | null = null;
+  private quitConfirmOpen = false;
+  private pausedByQuitConfirm = false;
   private shopTab: 'consumables' | 'equipment' | 'fusion' = 'consumables';
   private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
@@ -232,6 +235,7 @@ export class UIController {
       <div class="modal-backdrop hidden" id="overlay-modal"></div>
       <div class="modal-backdrop hidden" id="reward-modal"></div>
       <div class="modal-backdrop hidden" id="gameover-modal"></div>
+      <div class="modal-backdrop hidden" id="quit-confirm-modal"></div>
     `;
 
     this.canvasEl = this.root.querySelector('#game-canvas') as HTMLCanvasElement;
@@ -243,6 +247,28 @@ export class UIController {
     this.overlayModalEl = this.root.querySelector('#overlay-modal') as HTMLElement;
     this.rewardModalEl = this.root.querySelector('#reward-modal') as HTMLElement;
     this.gameOverModalEl = this.root.querySelector('#gameover-modal') as HTMLElement;
+    this.quitConfirmModalEl = this.root.querySelector('#quit-confirm-modal') as HTMLElement;
+
+    this.mapStatusHudEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="request-quit"]');
+      if (!btn) return;
+      e.stopPropagation();
+      this.openQuitConfirm();
+    });
+
+    this.quitConfirmModalEl.addEventListener('click', (e) => {
+      if (e.target === this.quitConfirmModalEl) {
+        this.closeQuitConfirm(false);
+        return;
+      }
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'cancel-quit') {
+        this.closeQuitConfirm(false);
+      } else if (btn.dataset.action === 'confirm-quit') {
+        this.closeQuitConfirm(true);
+      }
+    });
 
     // On-map Kingdom Rush Radial Menu clicks & hover previews
     this.radialLayerEl.addEventListener('click', (e) => {
@@ -791,10 +817,59 @@ export class UIController {
               : `💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 200}`
           }</span>
           <span class="map-hud-sub">${waveSub}</span>
+          <span class="map-hud-sep"></span>
+          <button class="map-hud-quit-btn" data-action="request-quit" title="현재 전투를 종료하고 로비로 돌아갑니다">🚪 종료</button>
         </div>
       </div>
       ${hornBadge}
       ${berserkBadge}
+    `;
+  }
+
+  private openQuitConfirm(): void {
+    const state = this.engine.getState();
+    if (state.phase === 'hero_select' || state.phase === 'game_over') return;
+    if (state.phase === 'playing') {
+      this.engine.togglePause();
+      this.pausedByQuitConfirm = true;
+    } else {
+      this.pausedByQuitConfirm = false;
+    }
+    this.quitConfirmOpen = true;
+    this.renderQuitConfirmModal();
+  }
+
+  private closeQuitConfirm(confirmed: boolean): void {
+    this.quitConfirmOpen = false;
+    const shouldResume = this.pausedByQuitConfirm;
+    this.pausedByQuitConfirm = false;
+    this.renderQuitConfirmModal();
+    if (confirmed) {
+      this.engine.returnToHeroSelect();
+      void this.refreshHallOfFame();
+    } else if (shouldResume && this.engine.getState().phase === 'paused') {
+      this.engine.togglePause();
+    }
+  }
+
+  private renderQuitConfirmModal(): void {
+    if (!this.quitConfirmOpen) {
+      this.quitConfirmModalEl.classList.add('hidden');
+      this.quitConfirmModalEl.innerHTML = '';
+      return;
+    }
+    this.quitConfirmModalEl.classList.remove('hidden');
+    this.quitConfirmModalEl.innerHTML = `
+      <div class="overlay-modal narrow quit-confirm-modal">
+        <div class="modal-header">
+          <h1>🚪 게임 종료 확인</h1>
+          <p>현재 진행 중인 전투를 종료하고 영웅·맵 선택 화면으로 돌아가시겠습니까?</p>
+        </div>
+        <div class="quit-confirm-actions">
+          <button class="btn" data-action="cancel-quit">계속하기</button>
+          <button class="btn danger" data-action="confirm-quit">확인 (종료)</button>
+        </div>
+      </div>
     `;
   }
 
