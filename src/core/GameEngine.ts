@@ -4077,13 +4077,6 @@ export class GameEngine {
         color: '#facc15',
         duration: 0.9,
       });
-      this.spawnVisualEffect({
-        kind: 'hammer_shockwave',
-        position: { x: hero.position.x + 14, y: hero.position.y + 4 },
-        radius: radius * 0.7,
-        color: '#fde047',
-        duration: 0.55,
-      });
       this.spawnParticles(hero.position, 16, '#fef9c3', 80, 230, 2.0, 4.2, 0.4, -20);
       this.spawnFloatingText(
         `📣 불굴의 외침! (${candidates.length}명 도발 · +${selfHeal} HP)`,
