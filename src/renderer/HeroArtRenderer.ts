@@ -1173,6 +1173,17 @@ export class HeroArtRenderer {
                       ? '250, 204, 21'
                       : '249, 115, 22';
 
+    if (heroId === 'baldur') {
+      ctx.save();
+      ctx.strokeStyle = `rgba(${rgb}, ${0.42 * intensity})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 30, 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     const r = pose === 'skill3' ? 56 : pose === 'passive' ? 36 : 44;
     ctx.save();
     ctx.translate(0, -32);
@@ -1184,23 +1195,6 @@ export class HeroArtRenderer {
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
-
-    // Baldur S3: Radiant Golden Wings of Light behind character
-    if (heroId === 'baldur' && pose === 'skill3') {
-      ctx.globalAlpha = intensity * 0.85;
-      for (const side of [-1, 1]) {
-        ctx.fillStyle = '#fef08a';
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.moveTo(side * 10, -4);
-        ctx.quadraticCurveTo(side * 38, -28, side * 50, 2);
-        ctx.quadraticCurveTo(side * 32, 6, side * 12, 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
 
     // Ultimate rotating sunburst rays (Slot 3)
     if (pose === 'skill3') {
@@ -1294,90 +1288,83 @@ export class HeroArtRenderer {
           }
         }
       } else if (pose === 'skill2') {
-        // Unyielding Shout: hammer-on-shield CLASH -- starburst flash & sonic gong rings at chest
+        // Unyielding Shout: hammer-on-shield CLASH -- crisp inked steel sparks & sonic gong rings (no blinding white flash)
         const clashPulse = (a0: number, a1: number): number =>
           t >= a0 && t <= a1 ? 1 - (t - a0) / (a1 - a0) : 0;
         const f1 = clashPulse(0.4, 0.62);
         const f2 = clashPulse(0.7, 1.0);
-        for (const [f, scale] of [[f1, 1], [f2, 1.4]] as Array<[number, number]>) {
+        for (const [f, scale] of [[f1, 1], [f2, 1.35]] as Array<[number, number]>) {
           if (f <= 0) continue;
-          const px = 20;
-          const py = -34;
+          const px = 22;
+          const py = -32;
           const grow = 1 - f;
-          // white-gold flash
-          const g = ctx.createRadialGradient(px, py, 0, px, py, 26 * scale);
-          g.addColorStop(0, `rgba(255, 255, 255, ${f})`);
-          g.addColorStop(0.5, `rgba(253, 224, 71, ${f * 0.7})`);
-          g.addColorStop(1, 'rgba(250, 204, 21, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(px, py, 26 * scale, 0, Math.PI * 2);
-          ctx.fill();
-          // spark spikes
-          ctx.strokeStyle = `rgba(254, 249, 195, ${f})`;
-          ctx.lineWidth = 2.4;
-          for (let i = 0; i < 12; i++) {
-            const ang = (i / 12) * Math.PI * 2 + 0.2;
-            const r0 = 6 + grow * 10;
-            const r1 = (18 + (i % 2) * 12) * scale * (0.6 + grow);
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + 0.25;
+            const distR = (14 + grow * 28) * scale;
+            const sx = px + Math.cos(ang) * distR;
+            const sy = py + Math.sin(ang) * distR * 0.72;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(ang);
+            ctx.fillStyle = i % 2 === 0 ? `rgba(250, 204, 21, ${f})` : `rgba(96, 165, 250, ${f})`;
+            ctx.strokeStyle = `rgba(20, 17, 26, ${f * 0.9})`;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.moveTo(px + Math.cos(ang) * r0, py + Math.sin(ang) * r0);
-            ctx.lineTo(px + Math.cos(ang) * r1, py + Math.sin(ang) * r1);
+            ctx.moveTo(6, 0);
+            ctx.lineTo(0, -2.5);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(0, 2.5);
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
+            ctx.restore();
           }
-          // expanding sonic gong rings
-          for (let k = 0; k < 3; k++) {
-            const rp = Math.min(1, grow * 1.4 + k * 0.1);
-            ctx.strokeStyle = `rgba(250, 204, 21, ${f * (1 - k * 0.25)})`;
-            ctx.lineWidth = 3.4 * (1 - rp * 0.5);
+          for (let k = 0; k < 2; k++) {
+            const rp = Math.min(1, grow * 1.35 + k * 0.14);
+            ctx.strokeStyle = k === 0 ? `rgba(250, 204, 21, ${f * 0.9})` : `rgba(96, 165, 250, ${f * 0.8})`;
+            ctx.lineWidth = 2.8 * (1 - rp * 0.45);
             ctx.beginPath();
-            ctx.arc(px, py, (12 + rp * 54 + k * 12) * scale, 0, Math.PI * 2);
+            ctx.ellipse(px, py, (14 + rp * 48 + k * 10) * scale, (9 + rp * 30 + k * 6) * scale, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
       } else if (pose === 'skill3') {
-        // Sacred Oath: pillar of holy light & rising golden motes over the kneeling paladin
-        const hold = Math.min(1, t / 0.3) * (t > 0.84 ? 1 - (t - 0.84) / 0.16 : 1);
-        const beamG = ctx.createLinearGradient(0, -110, 0, 4);
-        beamG.addColorStop(0, 'rgba(254, 249, 195, 0)');
-        beamG.addColorStop(0.55, `rgba(254, 240, 138, ${0.34 * hold})`);
-        beamG.addColorStop(1, `rgba(250, 204, 21, ${0.5 * hold})`);
-        ctx.fillStyle = beamG;
+        // Sacred Oath: crisp paladin ground sigil & orbiting rune crests (no blinding beam/dome over Baldur)
+        const hold = Math.min(1, t / 0.25) * (t > 0.84 ? 1 - (t - 0.84) / 0.16 : 1);
+        ctx.strokeStyle = `rgba(20, 17, 26, ${0.75 * hold})`;
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
-        ctx.moveTo(-18, 4);
-        ctx.lineTo(-10, -110);
-        ctx.lineTo(10, -110);
-        ctx.lineTo(18, 4);
-        ctx.closePath();
-        ctx.fill();
-        // ground sigil
-        ctx.strokeStyle = `rgba(250, 204, 21, ${0.9 * hold})`;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(8, 8, 46, 17, 0, 0, Math.PI * 2);
+        ctx.ellipse(6, 9, 46, 17, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.strokeStyle = `rgba(147, 197, 253, ${0.8 * hold})`;
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.95 * hold})`;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(8, 8, 30, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(6, 9, 46, 17, 0, 0, Math.PI * 2);
         ctx.stroke();
-        // rising motes
-        for (let i = 0; i < 12; i++) {
-          const cyc = (time * 0.9 + i * 0.083) % 1;
-          ctx.fillStyle = `rgba(254, 240, 138, ${Math.sin(cyc * Math.PI) * hold})`;
+        ctx.strokeStyle = `rgba(96, 165, 250, ${0.88 * hold})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(6, 9, 31, 11.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const ang = time * 2.4 + (i * Math.PI) / 2;
+          const ox = 6 + Math.cos(ang) * 44;
+          const oy = 6 + Math.sin(ang) * 16 - 4;
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.fillStyle = `rgba(250, 204, 21, ${hold})`;
+          ctx.strokeStyle = `rgba(20, 17, 26, ${hold})`;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(Math.cos(i * 2.3) * 34 + 8, 6 - cyc * 90, 2 + (i % 2), 0, Math.PI * 2);
+          ctx.moveTo(0, -6);
+          ctx.lineTo(4.5, 0);
+          ctx.lineTo(0, 6);
+          ctx.lineTo(-4.5, 0);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
-        // shimmering sanctuary dome
-        const domeG = ctx.createRadialGradient(0, -14, 6, 0, -14, 54);
-        domeG.addColorStop(0, `rgba(254, 249, 195, ${0.22 * hold})`);
-        domeG.addColorStop(0.7, `rgba(250, 204, 21, ${0.2 * hold})`);
-        domeG.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        ctx.fillStyle = domeG;
-        ctx.beginPath();
-        ctx.arc(0, -8, 54, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
       }
     } else if (heroId === 'sylvia') {
       if (pose === 'attack') {
