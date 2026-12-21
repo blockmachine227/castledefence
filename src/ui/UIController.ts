@@ -2361,25 +2361,28 @@ export class UIController {
         const isFixedCategory =
           card.category === 'random_stat_boost' ||
           card.category === 'random_consumable' ||
+          card.category === 'random_equipment' ||
           card.category === 'diamonds';
         const categoryLabel =
           card.category === 'random_stat_boost'
             ? '타워 향상 · 랜덤'
             : card.category === 'random_consumable'
               ? '소모품 보급 · 랜덤'
-              : card.category === 'diamonds'
-                ? `다이아 · ${card.minDiamonds ?? 250}~${card.maxDiamonds ?? 600}`
-                : card.category === 'stat_boost'
-                  ? '영구 패시브 강화'
-                  : card.category === 'consumable'
-                    ? '전장 소모품 보급'
-                    : '영웅 유물 지급';
+              : card.category === 'random_equipment'
+                ? '영웅 장비 · 랜덤'
+                : card.category === 'diamonds'
+                  ? `다이아 · ${card.minDiamonds ?? 250}~${card.maxDiamonds ?? 600}`
+                  : card.category === 'stat_boost'
+                    ? '영구 패시브 강화'
+                    : card.category === 'consumable'
+                      ? '전장 소모품 보급'
+                      : '영웅 유물 지급';
         const extraClass =
           card.category === 'random_stat_boost'
             ? 'reward-cat-tower'
             : card.category === 'random_consumable'
               ? 'reward-cat-consumable'
-              : card.category === 'diamonds'
+              : card.category === 'random_equipment' || card.category === 'diamonds'
                 ? 'reward-cat-diamond'
                 : '';
         const rarityClass = card.rarity;

@@ -2106,14 +2106,14 @@ export class GameEngine {
         rarity: 'epic',
       },
       {
-        id: 'reward_diamond_chest',
-        title: '다이아몬드 보상',
-        icon: '💎',
-        description: '250 ~ 600 다이아몬드를 무작위로 즉시 획득합니다. (평균 425💎)',
-        category: 'diamonds',
+        id: 'reward_hero_equipment',
+        title: '영웅 장비 보상',
+        icon: '👑',
+        description: '무작위 영웅 유물 장비 1종 또는 다이아몬드(100 ~ 500💎)를 무작위로 획득합니다.',
+        category: 'random_equipment',
         rarity: 'epic',
-        minDiamonds: 250,
-        maxDiamonds: 600,
+        minDiamonds: 100,
+        maxDiamonds: 500,
       },
     ];
     this.state.activeOverlay = 'none';
@@ -2241,8 +2241,23 @@ export class GameEngine {
     } else if (card.category === 'equipment' && card.grantEquipmentId) {
       this.grantEquipmentItem(card.grantEquipmentId, center, '보상 유물');
     } else if (card.category === 'random_equipment') {
-      const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
-      this.grantEquipmentItem(rolled.id, center, '보상 유물');
+      const rollIdx = Math.floor(Math.random() * (BASE_EQUIPMENT_LIST.length + 1));
+      if (rollIdx < BASE_EQUIPMENT_LIST.length) {
+        const rolled = BASE_EQUIPMENT_LIST[rollIdx];
+        this.grantEquipmentItem(rolled.id, center, '보상 유물');
+      } else {
+        const minD = card.minDiamonds ?? 100;
+        const maxD = card.maxDiamonds ?? 500;
+        const gained = minD + Math.floor(Math.random() * (maxD - minD + 1));
+        this.grantDiamonds(gained);
+        this.spawnFloatingText(
+          `💎 다이아몬드 보상! +${gained}💎`,
+          center,
+          '#38bdf8',
+          { fontSize: 16, scalePop: true },
+        );
+        this.emitSound('coin');
+      }
     } else if (card.category === 'diamonds') {
       const minD = card.minDiamonds ?? 250;
       const maxD = card.maxDiamonds ?? 600;
