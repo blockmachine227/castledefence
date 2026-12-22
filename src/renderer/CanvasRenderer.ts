@@ -3976,7 +3976,7 @@ export class CanvasRenderer {
         if (p.damageType === 'physical') {
           // Catapult heavy grey siege boulder (no dark outline)
           const spin = p.elapsed * 8.5;
-          const sc = p.sizeScale ?? 0.85;
+          const sc = p.sizeScale ?? 1.25;
           ctx.translate(pPos.x, pPos.y);
           ctx.scale(sc, sc);
           ctx.rotate(spin);

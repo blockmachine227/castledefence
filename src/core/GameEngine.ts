@@ -8385,7 +8385,7 @@ export class GameEngine {
             color: '#a8a29e',
             arcHeight: 82,
             sourceId: tower.id,
-            sizeScale: 1.55,
+            sizeScale: 1.85,
             applyArmorShred: 0.4,
             armorShredDuration: 5.0,
             catapultStunChance: 1.0,
