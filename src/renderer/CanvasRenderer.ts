@@ -7585,17 +7585,7 @@ export class CanvasRenderer {
 
         ctx.save();
 
-        // 1. Soft 2.5D void ground shadow spanning the skill radius
-        const shadowG = ctx.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
-        shadowG.addColorStop(0, `rgba(4, 4, 8, ${0.65 * alpha})`);
-        shadowG.addColorStop(0.6, `rgba(12, 10, 20, ${0.38 * alpha})`);
-        shadowG.addColorStop(1, 'rgba(6, 6, 10, 0)');
-        ctx.fillStyle = shadowG;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 4, r, r * 0.56, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 2. Swirling dark-magic vortex ribbon strands rising from base to full radius
+        // 1. Swirling dark-magic vortex ribbon strands rising from base to full radius
         const strandCount = 5;
         for (let s = 0; s < strandCount; s++) {
           const baseAng = spin * 0.85 + (s / strandCount) * Math.PI * 2;
