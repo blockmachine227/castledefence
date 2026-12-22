@@ -8210,7 +8210,16 @@ export class GameEngine {
       const effectiveRange = this.getEffectiveTowerRange(tower);
       const effectiveSplash = this.getEffectiveTowerSplash(tower);
 
-      tower.attackCooldown = Math.max(0, tower.attackCooldown - dt * speedMult);
+      let chronoHasteBonus = 0;
+      for (const other of this.state.towers) {
+        if (other.specializationId !== 'chronomancer' || other.stunTimer > 0) continue;
+        if (dist(tower.position, other.position) <= 145) {
+          const b = Math.min(0.35, 0.15 + Math.floor(other.overclockLevel / 10) * 0.04);
+          if (b > chronoHasteBonus) chronoHasteBonus = b;
+        }
+      }
+
+      tower.attackCooldown = Math.max(0, tower.attackCooldown - dt * speedMult * (1 + chronoHasteBonus));
       tower.specialCooldown = Math.max(
         0,
         tower.specialCooldown - dt * (tower.specializationId === 'big_bertha' ? speedMult : 1),
@@ -8349,6 +8358,107 @@ export class GameEngine {
             isHeavy: true,
           });
           this.emitSound('crit');
+        }
+      }
+
+      // Catapult Lv.50+: Shatter Stone (12s CD, 3x DMG, 120px splash, 5s -40% armor_shred)
+      if (tower.specializationId === 'catapult' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const stoneTarget = findBestTarget(
+          tower.position,
+          effectiveRange,
+          'both',
+          this.state.enemies,
+          stats.damageType,
+        );
+        if (stoneTarget) {
+          tower.ultimateCooldown = 12.0;
+          this.spawnProjectile({
+            kind: 'boulder',
+            origin: { x: tower.position.x, y: tower.position.y - 24 },
+            targetPos: { ...stoneTarget.position },
+            targetEnemyId: stoneTarget.id,
+            speed: 380,
+            damage: Math.round(effectiveDamage * 3.0),
+            damageType: 'physical',
+            attackStyle: stats.attackStyle,
+            splashRadius: 120,
+            color: '#a8a29e',
+            arcHeight: 82,
+            sourceId: tower.id,
+            sizeScale: 1.55,
+            applyArmorShred: 0.4,
+            armorShredDuration: 5.0,
+            catapultStunChance: 1.0,
+            catapultStunDuration: 1.2,
+            catapultKnockback: 26,
+          });
+          this.spawnFloatingText('🪨 분쇄 투석!', tower.position, '#e7e5e4', {
+            fontSize: 15,
+            scalePop: true,
+          });
+          this.emitSound('explosion');
+        }
+      }
+
+      // Chronomancer Lv.50+: Global Time Stop (20s CD, 2.2s stun / 1.1s on bosses)
+      if (tower.specializationId === 'chronomancer' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const alive = this.state.enemies.filter((e) => e.hp > 0);
+        if (alive.length > 0) {
+          tower.ultimateCooldown = 20.0;
+          for (const enemy of alive) {
+            const dur = enemy.archetype === 'boss' ? 1.1 : 2.2;
+            this.applyStatusEffect(enemy, 'stun', dur, 1);
+            this.spawnParticles(enemy.position, 4, '#67e8f9', 20, 75, 2.0, 3.8, 0.45, -15);
+          }
+          this.spawnParticles(tower.position, 24, '#22d3ee', 65, 220, 2.6, 5.2, 0.65, -25);
+          this.spawnFloatingText(
+            `⏳ 전역 시간 정지! (${alive.length}명 정지)`,
+            tower.position,
+            '#a5f3fc',
+            { fontSize: 16, scalePop: true },
+          );
+          this.emitSound('magic');
+        }
+      }
+
+      // Inferno Tower Lv.50+: Overheat Nova (14s CD, 210px radius, 3.5x DMG + burn + 50% armor/mr shred)
+      if (tower.specializationId === 'inferno_tower' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+        const novaRadius = 210;
+        const novaTargets = this.state.enemies.filter(
+          (e) => e.hp > 0 && dist(tower.position, e.position) <= novaRadius + e.radius,
+        );
+        if (novaTargets.length > 0) {
+          tower.ultimateCooldown = 14.0;
+          const novaDmg = Math.round(effectiveDamage * 3.5);
+          for (const enemy of novaTargets) {
+            this.applyDamageToEnemy(enemy, novaDmg, 'magic', tower.id, {
+              fromPos: tower.position,
+              isCrit: true,
+              labelPrefix: '🔥과열노바',
+              attackStyle: 'elemental',
+            });
+            if (enemy.hp > 0) {
+              this.applyStatusEffect(enemy, 'burn', 4.5, Math.max(25, Math.round(effectiveDamage * 0.6)));
+              this.applyStatusEffect(enemy, 'armor_shred', 5.0, 0.5);
+              this.applyStatusEffect(enemy, 'mr_shred', 5.0, 0.5);
+            }
+          }
+          this.spawnVisualEffect({
+            kind: 'fire_wave',
+            position: { ...tower.position },
+            radius: novaRadius,
+            color: '#f97316',
+            duration: 0.72,
+          });
+          this.spawnParticles(tower.position, 26, '#fb923c', 75, 230, 3.0, 6.0, 0.55, -35);
+          this.spawnFloatingText(
+            `🔥 과열 노바! (${novaTargets.length}명 방/마저 -50%)`,
+            tower.position,
+            '#fed7aa',
+            { fontSize: 16, scalePop: true },
+          );
+          this.triggerScreenShake(9, 0.3, 0.02, tower.position);
+          this.emitSound('explosion');
         }
       }
 
@@ -8559,6 +8669,51 @@ export class GameEngine {
         }
       }
 
+      // Chronomancer T4-C: Gravity Well (12s CD, pulls enemies inward + 50% slow)
+      if (tower.specializationId === 'chronomancer' && target && tower.specialCooldown <= 0) {
+        tower.specialCooldown = 12.0;
+        const dur = 2.0 + Math.floor(ocLv / 10) * 0.3;
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'gravity_well_zone',
+          position: { ...target.position },
+          radius: 120,
+          remaining: dur,
+          duration: dur,
+          tickTimer: 0.25,
+          tickInterval: 0.35,
+          damagePerTick: Math.max(8, Math.round(effectiveDamage * 0.25)),
+          damageType: 'magic',
+          attackStyle: 'magic',
+          slowRatio: 0.5,
+          sourceId: tower.id,
+        });
+        this.spawnParticles(target.position, 16, '#22d3ee', 40, 130, 2.2, 4.4, 0.5, -20);
+        this.emitSound('magic');
+      }
+
+      // Inferno Tower T4-C: Napalm Field (10s CD, 4.5s burning oil pool + 30% slow)
+      if (tower.specializationId === 'inferno_tower' && target && tower.specialCooldown <= 0) {
+        tower.specialCooldown = 10.0;
+        this.state.zones.push({
+          id: this.nextId('zone'),
+          kind: 'napalm_zone',
+          position: { ...target.position },
+          radius: 95,
+          remaining: 4.5,
+          duration: 4.5,
+          tickTimer: 0.3,
+          tickInterval: 0.45,
+          damagePerTick: Math.max(12, Math.round(effectiveDamage * 0.55)),
+          damageType: 'magic',
+          attackStyle: 'elemental',
+          slowRatio: 0.3,
+          sourceId: tower.id,
+        });
+        this.spawnParticles(target.position, 18, '#fb923c', 45, 145, 2.4, 4.8, 0.55, -25);
+        this.emitSound('explosion');
+      }
+
       if (!target || tower.attackCooldown > 0) continue;
 
       tower.attackCooldown = stats.attackInterval;
@@ -8714,11 +8869,17 @@ export class GameEngine {
       }
 
       const projKind =
-        tower.type === 'archer'
-          ? 'arrow'
-          : tower.type === 'mage'
-            ? 'bolt'
-            : 'shell';
+        tower.specializationId === 'catapult'
+          ? 'boulder'
+          : tower.specializationId === 'chronomancer'
+            ? 'chrono_orb'
+            : tower.specializationId === 'inferno_tower'
+              ? 'inferno_shot'
+              : tower.type === 'archer'
+                ? 'arrow'
+                : tower.type === 'mage'
+                  ? 'bolt'
+                  : 'shell';
 
       const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.8 : undefined;
       const rangerPoisonDps =
@@ -8726,6 +8887,9 @@ export class GameEngine {
       const sorcererCurseDur = tower.specializationId === 'sorcerer' ? 4.0 + ocLv * 0.5 : undefined;
       const sorcererCurseDps =
         tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.28)) : undefined;
+      const isInferno = tower.specializationId === 'inferno_tower';
+      const isCatapult = tower.specializationId === 'catapult';
+      const isChrono = tower.specializationId === 'chronomancer';
 
       this.spawnProjectile({
         kind: projKind,
@@ -8741,20 +8905,36 @@ export class GameEngine {
         arcHeight:
           tower.specializationId === 'big_bertha'
             ? 87
-            : projKind === 'shell'
-              ? 58
-              : projKind === 'arrow'
-                ? 18
-                : 6,
+            : isCatapult
+              ? 64
+              : projKind === 'shell'
+                ? 58
+                : projKind === 'arrow'
+                  ? 18
+                  : isInferno
+                    ? 16
+                    : isChrono
+                      ? 12
+                      : 6,
         sourceId: tower.id,
         applyPoison: tower.specializationId === 'rangers',
         poisonDuration: rangerPoisonDur,
         poisonDps: rangerPoisonDps,
+        applyBurn: isInferno,
+        burnDuration: isInferno ? 3.5 : undefined,
+        burnDps: isInferno ? Math.max(12, Math.round(effectiveDamage * 0.45)) : undefined,
+        applyArmorShred: isInferno ? Math.min(0.6, 0.3 + Math.floor(ocLv / 10) * 0.05) : undefined,
+        armorShredDuration: isInferno ? 3.5 : undefined,
         applyMrShred: false,
         applyCurse: tower.specializationId === 'sorcerer',
         curseSplashRadius: tower.specializationId === 'sorcerer' ? effectiveSplash : 0,
         curseDuration: sorcererCurseDur,
         curseDps: sorcererCurseDps,
+        catapultStunChance: isCatapult ? Math.min(0.6, 0.25 + Math.floor(ocLv / 10) * 0.05) : undefined,
+        catapultStunDuration: isCatapult ? 0.8 : undefined,
+        catapultKnockback: isCatapult ? 18 : undefined,
+        slowOnHitRatio: isChrono ? 0.35 : undefined,
+        slowOnHitDuration: isChrono ? 1.2 : undefined,
       });
 
       this.emitJuice({
@@ -8938,11 +9118,47 @@ export class GameEngine {
             }
           }
         }
+      } else if (zone.kind === 'gravity_well_zone') {
+        // Pull non-boss enemies inside the gravity well toward zone.position along their path!
+        for (const enemy of this.state.enemies) {
+          if (enemy.hp <= 0 || enemy.archetype === 'boss') continue;
+          const curDist = dist(zone.position, enemy.position);
+          if (curDist <= zone.radius + enemy.radius && curDist > 10) {
+            const step = 56 * dt;
+            const fwdDist = Math.min(enemy.totalPathLength, enemy.distanceTraveled + step);
+            const bwdDist = Math.max(0, enemy.distanceTraveled - step);
+            const fwdPos = this.pathSystem.samplePosition(enemy.pathId, fwdDist);
+            const bwdPos = this.pathSystem.samplePosition(enemy.pathId, bwdDist);
+            const dFwd = dist(zone.position, fwdPos);
+            const dBwd = dist(zone.position, bwdPos);
+            if (dFwd < curDist && dFwd <= dBwd) {
+              enemy.distanceTraveled = fwdDist;
+              enemy.position = fwdPos;
+            } else if (dBwd < curDist) {
+              enemy.distanceTraveled = bwdDist;
+              enemy.position = bwdPos;
+            }
+          }
+        }
+        if (zone.tickTimer <= 0) {
+          zone.tickTimer = zone.tickInterval;
+          for (const enemy of this.state.enemies) {
+            if (enemy.hp <= 0) continue;
+            if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
+              this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId, {
+                attackStyle: zone.attackStyle,
+              });
+              if (enemy.hp > 0 && zone.slowRatio > 0) {
+                this.applyStatusEffect(enemy, 'slow', zone.tickInterval + 0.35, zone.slowRatio);
+              }
+            }
+          }
+        }
       } else if (zone.tickTimer <= 0) {
         zone.tickTimer = zone.tickInterval;
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
-          if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
+          if ((zone.kind === 'magma_zone' || zone.kind === 'napalm_zone' || zone.kind === 'alchemy_zone' || zone.kind === 'vines') && enemy.isFlying) continue;
           if ((zone.kind === 'magma_zone' || zone.kind === 'alchemy_zone') && enemy.isFrog && this.state.hero?.configId === 'alchemist') continue;
           if (dist(zone.position, enemy.position) <= zone.radius + enemy.radius) {
             this.applyDamageToEnemy(enemy, zone.damagePerTick, zone.damageType, zone.sourceId, {
@@ -8951,8 +9167,8 @@ export class GameEngine {
             if (enemy.hp > 0 && zone.slowRatio > 0) {
               this.applyStatusEffect(enemy, 'slow', zone.tickInterval + 0.4, zone.slowRatio);
             }
-            if (enemy.hp > 0 && zone.kind === 'magma_zone') {
-              this.applyStatusEffect(enemy, 'burn', 2.0, Math.max(18, Math.round(zone.damagePerTick * 0.8)));
+            if (enemy.hp > 0 && (zone.kind === 'magma_zone' || zone.kind === 'napalm_zone')) {
+              this.applyStatusEffect(enemy, 'burn', 2.2, Math.max(18, Math.round(zone.damagePerTick * 0.8)));
             }
             if (enemy.hp > 0 && zone.kind === 'alchemy_zone') {
               this.applyStatusEffect(enemy, 'poison', 2.0, Math.max(16, Math.round(zone.damagePerTick * 0.8)));
@@ -10466,7 +10682,7 @@ export class GameEngine {
   }
 
   private resolveProjectileImpact(p: Projectile): void {
-    if (p.kind === 'boulder') {
+    if (p.kind === 'boulder' && p.damageType !== 'physical') {
       const r = p.splashRadius > 0 ? p.splashRadius : 85;
       const stunDur = p.boulderStunDuration ?? 1.0;
       const zoneDur = p.boulderZoneDuration ?? 7.0;
@@ -10604,28 +10820,31 @@ export class GameEngine {
     }
 
     if (p.splashRadius > 0) {
-      if (p.kind === 'bolt') {
-        this.spawnVisualEffect({
-          kind: 'ring',
-          position: { ...p.targetPos },
-          radius: p.splashRadius,
-          color: '#fb923c',
-          duration: 0.36,
-        });
-        this.spawnParticles(p.targetPos, 10, '#fb923c', 45, 135, 2.2, 4.5, 0.38, 40);
+      if (p.kind === 'bolt' || p.kind === 'chrono_orb') {
+        this.spawnParticles(
+          p.targetPos,
+          10,
+          p.kind === 'chrono_orb' ? '#22d3ee' : '#fb923c',
+          45,
+          135,
+          2.2,
+          4.5,
+          0.38,
+          40,
+        );
         this.emitSound('magic');
       } else {
         this.spawnVisualEffect({
           kind: 'explosion',
           position: { ...p.targetPos },
           radius: p.splashRadius,
-          color: p.color,
+          color: p.kind === 'boulder' ? '#a8a29e' : p.color,
           duration: 0.34,
         });
         this.spawnParticles(
           p.targetPos,
           p.splashRadius >= 95 ? 16 : 9,
-          '#fb923c',
+          p.kind === 'boulder' ? '#a8a29e' : '#fb923c',
           55,
           175,
           2.5,
@@ -10671,6 +10890,42 @@ export class GameEngine {
               p.curseDuration ?? 4.0,
               p.curseDps ?? 18,
             );
+          }
+          if (p.applyBurn && enemy.hp > 0) {
+            this.applyStatusEffect(
+              enemy,
+              'burn',
+              p.burnDuration ?? 3.5,
+              p.burnDps ?? 18,
+            );
+          }
+          if (p.applyArmorShred && p.applyArmorShred > 0 && enemy.hp > 0) {
+            this.applyStatusEffect(
+              enemy,
+              'armor_shred',
+              p.armorShredDuration ?? 3.5,
+              p.applyArmorShred,
+            );
+          }
+          if (p.slowOnHitRatio && p.slowOnHitRatio > 0 && enemy.hp > 0) {
+            this.applyStatusEffect(
+              enemy,
+              'slow',
+              p.slowOnHitDuration ?? 1.2,
+              p.slowOnHitRatio,
+            );
+          }
+          if (
+            p.catapultStunChance &&
+            p.catapultStunChance > 0 &&
+            enemy.hp > 0 &&
+            Math.random() < p.catapultStunChance
+          ) {
+            this.applyStatusEffect(enemy, 'stun', p.catapultStunDuration ?? 0.8, 1);
+            if (p.catapultKnockback && p.catapultKnockback > 0 && enemy.archetype !== 'boss') {
+              enemy.distanceTraveled = Math.max(0, enemy.distanceTraveled - p.catapultKnockback);
+              enemy.position = this.pathSystem.samplePosition(enemy.pathId, enemy.distanceTraveled);
+            }
           }
         }
       }

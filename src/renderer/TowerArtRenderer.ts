@@ -13,10 +13,13 @@ const TOWER_SPRITE_PATHS: Record<string, string> = {
   magic_school: 'assets/towers/tower_magic_school.png',
   rangers: 'assets/towers/tower_rangers.png',
   musketeers: 'assets/towers/tower_musketeers.png',
+  catapult: 'assets/towers/tower_catapult.png',
   arcane_wizard: 'assets/towers/tower_arcane.png',
   sorcerer: 'assets/towers/tower_sorcerer.png',
+  chronomancer: 'assets/towers/tower_chronomancer.png',
   big_bertha: 'assets/towers/tower_big_bertha.png',
   tesla: 'assets/towers/tower_tesla.png',
+  inferno_tower: 'assets/towers/tower_inferno_tower.png',
 };
 
 /**
@@ -107,7 +110,16 @@ export class TowerArtRenderer {
       let drawH = (160 * tierScale) / 1.62;
       if (tower.specializationId === 'sorcerer') {
         drawH *= 1.1;
-      } else if (tower.specializationId === 'musketeers' && sprite.naturalHeight > 0) {
+      } else if (
+        (tower.specializationId === 'musketeers' ||
+          tower.specializationId === 'catapult' ||
+          tower.specializationId === 'chronomancer' ||
+          tower.specializationId === 'inferno_tower') &&
+        sprite.naturalHeight > 0
+      ) {
+        if (tower.specializationId === 'chronomancer') {
+          drawH *= 1.15;
+        }
         drawW = drawH * (sprite.naturalWidth / sprite.naturalHeight);
       }
       renderedSpriteH = drawH * towerScale;
@@ -115,18 +127,19 @@ export class TowerArtRenderer {
       ctx.save();
       ctx.translate(0, 28);
 
-      // Subtle ambient magic/holy glow behind arcane/sorcerer/tesla/paladins/magic_school spires
+      // Subtle ambient magic/holy glow behind arcane/sorcerer/chronomancer/tesla/inferno_tower/paladins/magic_school spires
       if (
         tower.type === 'mage' ||
         tower.specializationId === 'tesla' ||
+        tower.specializationId === 'inferno_tower' ||
         tower.specializationId === 'paladins' ||
         tower.specializationId === 'magic_school'
       ) {
         const pulse = 0.65 + Math.sin(time * 4.5) * 0.35;
         const glowColor =
-          tower.specializationId === 'sorcerer'
+          tower.specializationId === 'sorcerer' || tower.specializationId === 'inferno_tower'
             ? `rgba(249, 115, 22, ${0.22 * pulse})`
-            : tower.specializationId === 'tesla'
+            : tower.specializationId === 'tesla' || tower.specializationId === 'chronomancer'
               ? `rgba(56, 189, 248, ${0.24 * pulse})`
               : tower.specializationId === 'paladins'
                 ? `rgba(250, 204, 21, ${0.2 * pulse})`

@@ -337,6 +337,44 @@
           }
         ],
         "attackStyle": "pierce"
+      },
+      {
+        "tier": 4,
+        "id": "catapult",
+        "branch": "C",
+        "name": "투석타워 (Catapult)",
+        "shortLabel": "투석",
+        "roleSummary": "광역 바위 투석(반경 68 + 25%~60% 기절/넉백) · Lv.50+ 12초마다 분쇄 투석(3배 피해 + 방어력 -40%)",
+        "cost": 240,
+        "damage": 86,
+        "attackInterval": 1.55,
+        "range": 245,
+        "damageType": "physical",
+        "targetDomain": "both",
+        "splashRadius": 68,
+        "projectileSpeed": 420,
+        "color": "#78716c",
+        "accentColor": "#d6d3d1",
+        "abilities": [
+          {
+            "id": "boulder_barrage",
+            "name": "거석 투척",
+            "description": "착탄 반경 68에 광역 물리 피해를 입히고 25% 확률(OC 10레벨당 +5%, 최대 60%)로 0.8초 기절 + 넉백",
+            "chance": 0.25,
+            "duration": 0.8,
+            "radius": 68
+          },
+          {
+            "id": "shatter_stone",
+            "name": "분쇄 투석",
+            "description": "Lv.50+ 해금: 12초마다 초대형 공성 바위를 투척해 반경 120 적에게 3배 피해 + 5초간 물리 방어력 40% 감소",
+            "cooldown": 12,
+            "duration": 5.0,
+            "radius": 120,
+            "value": 0.4
+          }
+        ],
+        "attackStyle": "explosive"
       }
     ],
     "overclock": {
@@ -460,6 +498,42 @@
           }
         ],
         "attackStyle": "magic"
+      },
+      {
+        "tier": 4,
+        "id": "chronomancer",
+        "branch": "C",
+        "name": "크로노맨서 (Chronomancer)",
+        "shortLabel": "크로노",
+        "roleSummary": "소형 광역 중력탄 + 12초마다 중력 특이점(적 끌어당김) + 인접 타워 공속 +15%~+35% · Lv.50+ 20초마다 전역 시간 정지",
+        "cost": 270,
+        "damage": 58,
+        "attackInterval": 1.15,
+        "range": 205,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "splashRadius": 50,
+        "projectileSpeed": 560,
+        "color": "#06b6d4",
+        "accentColor": "#a5f3fc",
+        "abilities": [
+          {
+            "id": "gravity_well",
+            "name": "중력 특이점",
+            "description": "12초마다 적 밀집 지점에 시공간 균열을 열어 반경 120 내 적들을 끌어당기고 50% 감속 (OC 10레벨당 지속 +0.3초)",
+            "cooldown": 12,
+            "duration": 2.0,
+            "radius": 120
+          },
+          {
+            "id": "temporal_haste",
+            "name": "시간 가속 오라",
+            "description": "주변 반경 145 내 인접 아군 타워의 공격속도 +15% 증가 (OC 10레벨당 +4%, 최대 +35%, 중복 미적용)",
+            "radius": 145,
+            "value": 0.15
+          }
+        ],
+        "attackStyle": "magic"
       }
     ],
     "overclock": {
@@ -575,6 +649,42 @@
             "name": "연쇄 번개 & 전자기장",
             "description": "일반 공격 10% 확률 1초 기절(OC 10레벨마다 +3%) · 연쇄 대상 최대 20명 · OC 3+ 주변 전자기장(범위 100, 2초 주기)",
             "maxTargets": 20
+          }
+        ],
+        "attackStyle": "elemental"
+      },
+      {
+        "tier": 4,
+        "id": "inferno_tower",
+        "branch": "C",
+        "name": "화염타워 (Inferno)",
+        "shortLabel": "화염",
+        "roleSummary": "고속 소이탄(화상+방어력 -30%~-60% 용해) + 10초마다 네이팜 지대 · Lv.50+ 14초마다 과열 노바",
+        "cost": 320,
+        "damage": 54,
+        "attackInterval": 0.62,
+        "range": 175,
+        "damageType": "magic",
+        "targetDomain": "both",
+        "splashRadius": 75,
+        "projectileSpeed": 520,
+        "color": "#ea580c",
+        "accentColor": "#fed7aa",
+        "abilities": [
+          {
+            "id": "melting_flame",
+            "name": "용해 화염",
+            "description": "빠른 소이탄 포격으로 착탄 반경 75에 화상 피해 + 물리 방어력 30% 감소 (OC 10레벨당 +5%, 최대 60%)",
+            "duration": 3.5,
+            "value": 0.3
+          },
+          {
+            "id": "napalm_field",
+            "name": "네이팜 지대",
+            "description": "10초마다 적 위치에 4.5초간 불타는 네이팜 장판(반경 95)을 생성해 지속 화염 피해 + 이동속도 30% 감소",
+            "cooldown": 10,
+            "duration": 4.5,
+            "radius": 95
           }
         ],
         "attackStyle": "elemental"

@@ -10,10 +10,13 @@ export type TowerSpecializationId =
   | 'magic_school'
   | 'rangers'
   | 'musketeers'
+  | 'catapult'
   | 'arcane_wizard'
   | 'sorcerer'
+  | 'chronomancer'
   | 'big_bertha'
-  | 'tesla';
+  | 'tesla'
+  | 'inferno_tower';
 
 export interface TowerAbilityConfig {
   id: string;

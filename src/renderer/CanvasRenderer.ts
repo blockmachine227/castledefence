@@ -2185,6 +2185,99 @@ export class CanvasRenderer {
         continue;
       }
 
+      if (zone.kind === 'gravity_well_zone') {
+        // Chronomancer Gravity Well: inward-spiraling cyan/indigo spacetime suction streams (no outer ring)
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.2);
+        const fadeOut = zone.remaining < 0.4 ? Math.max(0, zone.remaining / 0.4) : 1;
+        const zAlpha = fadeIn * fadeOut;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.58);
+
+        const coreG = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.9);
+        coreG.addColorStop(0, `rgba(8, 51, 68, ${0.72 * zAlpha})`);
+        coreG.addColorStop(0.45, `rgba(6, 182, 212, ${0.28 * zAlpha})`);
+        coreG.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = coreG;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5 inward-spiraling spacetime suction streams
+        for (let s = 0; s < 5; s++) {
+          const baseAng = (s / 5) * Math.PI * 2 + tNow * 2.2;
+          const phase = (tNow * 1.3 + s * 0.2) % 1;
+          const rStart = r * (0.95 - phase * 0.4);
+          const rEnd = Math.max(10, r * (0.28 - phase * 0.18));
+          const alpha = Math.sin(phase * Math.PI) * 0.78 * zAlpha;
+          ctx.strokeStyle = s % 2 === 0 ? `rgba(103, 232, 249, ${alpha})` : `rgba(165, 243, 252, ${alpha})`;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(baseAng) * rStart, Math.sin(baseAng) * rStart);
+          ctx.quadraticCurveTo(
+            Math.cos(baseAng + 0.7) * ((rStart + rEnd) * 0.55),
+            Math.sin(baseAng + 0.7) * ((rStart + rEnd) * 0.55),
+            Math.cos(baseAng + 1.35) * rEnd,
+            Math.sin(baseAng + 1.35) * rEnd,
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+        continue;
+      }
+
+      if (zone.kind === 'napalm_zone') {
+        // Inferno Tower Napalm Field: organic blazing amber-orange pool + flickering flame tongues (no outer ring)
+        const cx = zone.position.x;
+        const cy = zone.position.y;
+        const r = zone.radius;
+        const tNow = state.elapsedTime;
+        const fadeIn = Math.min(1, (zone.duration - zone.remaining) / 0.2);
+        const fadeOut = zone.remaining < 0.45 ? Math.max(0, zone.remaining / 0.45) : 1;
+        const zAlpha = fadeIn * fadeOut;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.6);
+
+        const napGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
+        napGrad.addColorStop(0, `rgba(253, 224, 71, ${0.42 * zAlpha})`);
+        napGrad.addColorStop(0.45, `rgba(249, 115, 22, ${0.48 * zAlpha})`);
+        napGrad.addColorStop(0.82, `rgba(185, 28, 28, ${0.28 * zAlpha})`);
+        napGrad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        ctx.fillStyle = napGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 10 flickering flame tongues across the napalm pool
+        for (let f = 0; f < 10; f++) {
+          const ang = (f / 10) * Math.PI * 2 + Math.sin(tNow * 2 + f) * 0.2;
+          const distR = r * (0.2 + ((f * 0.29) % 0.65));
+          const fx = cx + Math.cos(ang) * distR;
+          const fy = cy + Math.sin(ang) * distR * 0.6;
+          const fh = 10 + Math.sin(tNow * 11 + f * 1.9) * 5;
+          ctx.save();
+          ctx.globalAlpha = 0.85 * zAlpha;
+          ctx.fillStyle = f % 2 === 0 ? '#fb923c' : '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(fx - 4, fy);
+          ctx.quadraticCurveTo(fx - 2, fy - fh * 0.7, fx, fy - fh);
+          ctx.quadraticCurveTo(fx + 2, fy - fh * 0.7, fx + 4, fy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        continue;
+      }
+
       if (zone.kind === 'magma_zone') {
         const cx = zone.position.x;
         const cy = zone.position.y;
@@ -3851,52 +3944,102 @@ export class CanvasRenderer {
         ctx.lineTo(3, 3.5);
         ctx.closePath();
         ctx.fill();
-      } else if (p.kind === 'boulder') {
-        // Spinning giant obsidian-amethyst Arcane Boulder flying in a parabolic arc!
-        const spin = p.elapsed * 9.5;
+      } else if (p.kind === 'chrono_orb') {
+        // Chronomancer glowing cyan-gold spacetime orb
         ctx.translate(pPos.x, pPos.y);
-        // Outer violet mana glow
-        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
-        g.addColorStop(0, 'rgba(232, 121, 249, 0.75)');
-        g.addColorStop(0.55, 'rgba(147, 51, 234, 0.38)');
-        g.addColorStop(1, 'rgba(147, 51, 234, 0)');
-        ctx.fillStyle = g;
+        const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, 15);
+        cg.addColorStop(0, '#ecfeff');
+        cg.addColorStop(0.45, 'rgba(34, 211, 238, 0.85)');
+        cg.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = cg;
         ctx.beginPath();
-        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.rotate(spin);
-        // Obsidian stone polygon body
-        ctx.fillStyle = '#33293e';
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 2.6;
+        ctx.fillStyle = '#fde047';
         ctx.beginPath();
-        ctx.moveTo(-16, -2);
-        ctx.lineTo(-9, -15);
-        ctx.lineTo(8, -14);
-        ctx.lineTo(17, 1);
-        ctx.lineTo(7, 15);
-        ctx.lineTo(-10, 13);
-        ctx.closePath();
+        ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-
-        // Protruding bright amethyst crystal spikes
-        ctx.fillStyle = '#c084fc';
-        ctx.strokeStyle = '#f5d0fe';
-        ctx.lineWidth = 1.4;
-        for (const [cx, cy, tx, ty] of [
-          [-4, -10, -2, -23],
-          [8, -6, 20, -14],
-          [-6, 8, -17, 16],
-        ]) {
+      } else if (p.kind === 'inferno_shot') {
+        // Inferno Tower blazing incendiary fireball
+        ctx.translate(pPos.x, pPos.y);
+        const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
+        fg.addColorStop(0, '#fef9c3');
+        fg.addColorStop(0.4, 'rgba(251, 146, 60, 0.92)');
+        fg.addColorStop(0.8, 'rgba(220, 38, 38, 0.55)');
+        fg.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 'boulder') {
+        if (p.damageType === 'physical') {
+          // Catapult heavy grey siege boulder (no dark outline)
+          const spin = p.elapsed * 8.5;
+          const sc = p.sizeScale ?? 0.85;
+          ctx.translate(pPos.x, pPos.y);
+          ctx.scale(sc, sc);
+          ctx.rotate(spin);
+          ctx.fillStyle = '#78716c';
           ctx.beginPath();
-          ctx.moveTo(cx - 4, cy);
-          ctx.lineTo(tx, ty);
-          ctx.lineTo(cx + 4, cy + 3);
+          ctx.moveTo(-14, -2);
+          ctx.lineTo(-8, -13);
+          ctx.lineTo(7, -12);
+          ctx.lineTo(15, 1);
+          ctx.lineTo(6, 13);
+          ctx.lineTo(-9, 11);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
+
+          ctx.fillStyle = '#a8a29e';
+          ctx.beginPath();
+          ctx.moveTo(-9, -8);
+          ctx.lineTo(4, -9);
+          ctx.lineTo(7, -1);
+          ctx.lineTo(-4, 2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Spinning giant obsidian-amethyst Arcane Boulder flying in a parabolic arc!
+          const spin = p.elapsed * 9.5;
+          ctx.translate(pPos.x, pPos.y);
+          // Outer violet mana glow
+          const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+          g.addColorStop(0, 'rgba(232, 121, 249, 0.75)');
+          g.addColorStop(0.55, 'rgba(147, 51, 234, 0.38)');
+          g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.rotate(spin);
+          // Obsidian stone polygon body
+          ctx.fillStyle = '#33293e';
+          ctx.beginPath();
+          ctx.moveTo(-16, -2);
+          ctx.lineTo(-9, -15);
+          ctx.lineTo(8, -14);
+          ctx.lineTo(17, 1);
+          ctx.lineTo(7, 15);
+          ctx.lineTo(-10, 13);
+          ctx.closePath();
+          ctx.fill();
+
+          // Protruding bright amethyst crystal spikes
+          ctx.fillStyle = '#c084fc';
+          for (const [cx, cy, tx, ty] of [
+            [-4, -10, -2, -23],
+            [8, -6, 20, -14],
+            [-6, 8, -17, 16],
+          ]) {
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, cy);
+            ctx.lineTo(tx, ty);
+            ctx.lineTo(cx + 4, cy + 3);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
       } else if (p.kind === 'shell') {
         // Heavy angled Big Bertha artillery shell

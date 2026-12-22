@@ -1252,10 +1252,13 @@ export class UIController {
           magic_school: '🎓',
           rangers: '🌿',
           musketeers: '🎯',
+          catapult: '🪨',
           arcane_wizard: '💎',
           sorcerer: '💀',
+          chronomancer: '⏳',
           big_bertha: '🚀',
           tesla: '⚡',
+          inferno_tower: '🔥',
         };
         family.specializations.forEach((spec, idx) => {
           const actualCost = this.engine.getEffectiveEvolutionCost(spec.cost);
