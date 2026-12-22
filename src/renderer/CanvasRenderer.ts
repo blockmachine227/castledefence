@@ -4338,36 +4338,36 @@ export class CanvasRenderer {
         const innerR = Math.max(0, r * 0.34);
         const grad = ctx.createRadialGradient(0, 0, innerR, 0, 0, r);
         grad.addColorStop(0, 'rgba(251, 146, 60, 0)');
-        grad.addColorStop(0.45, `rgba(234, 88, 12, ${(0.18 * fade).toFixed(3)})`);
-        grad.addColorStop(0.76, `rgba(220, 38, 38, ${(0.34 * fade).toFixed(3)})`);
-        grad.addColorStop(0.92, `rgba(251, 146, 60, ${(0.44 * fade).toFixed(3)})`);
-        grad.addColorStop(0.97, `rgba(254, 240, 138, ${(0.52 * fade).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(234, 88, 12, ${(0.08 * fade).toFixed(3)})`);
+        grad.addColorStop(0.76, `rgba(220, 38, 38, ${(0.15 * fade).toFixed(3)})`);
+        grad.addColorStop(0.92, `rgba(251, 146, 60, ${(0.2 * fade).toFixed(3)})`);
+        grad.addColorStop(0.97, `rgba(253, 224, 71, ${(0.22 * fade).toFixed(3)})`);
         grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Outer glowing ember rim
+        // Soft outer ember rim
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.76 * fade).toFixed(3)})`;
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(0.36 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
         // 2 inner trailing scorching ripple ellipses
         if (r > 48) {
           ctx.beginPath();
           ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(239, 68, 68, ${(0.46 * fade).toFixed(3)})`;
-          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = `rgba(239, 68, 68, ${(0.22 * fade).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
           ctx.stroke();
         }
         if (r > 88) {
           ctx.beginPath();
           ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(251, 146, 60, ${(0.3 * fade).toFixed(3)})`;
-          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = `rgba(251, 146, 60, ${(0.15 * fade).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         }
         ctx.restore();
@@ -4381,8 +4381,8 @@ export class CanvasRenderer {
           const sy = cy + Math.sin(sa) * srDist * tilt - 8 - progress * (18 + (s % 4) * 6);
           const sRad = (16 + (s % 3) * 8) * (0.7 + progress * 0.55);
           const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sRad);
-          sg.addColorStop(0, `rgba(68, 28, 20, ${(0.3 * fade).toFixed(3)})`);
-          sg.addColorStop(0.55, `rgba(124, 45, 18, ${(0.18 * fade).toFixed(3)})`);
+          sg.addColorStop(0, `rgba(68, 28, 20, ${(0.22 * fade).toFixed(3)})`);
+          sg.addColorStop(0.55, `rgba(124, 45, 18, ${(0.12 * fade).toFixed(3)})`);
           sg.addColorStop(1, 'rgba(67, 20, 7, 0)');
           ctx.fillStyle = sg;
           ctx.beginPath();
@@ -4402,9 +4402,9 @@ export class CanvasRenderer {
           const sway = Math.sin(progress * 15 + i * 2.7) * 7 + Math.cos(a) * 5;
 
           const fg = ctx.createLinearGradient(fxBaseX, fxBaseY, fxBaseX + sway, fxBaseY - fh);
-          fg.addColorStop(0, `rgba(220, 38, 38, ${(0.88 * fade).toFixed(3)})`);
-          fg.addColorStop(0.42, `rgba(249, 115, 22, ${(0.9 * fade).toFixed(3)})`);
-          fg.addColorStop(0.82, `rgba(253, 224, 71, ${(0.86 * fade).toFixed(3)})`);
+          fg.addColorStop(0, `rgba(220, 38, 38, ${(0.48 * fade).toFixed(3)})`);
+          fg.addColorStop(0.42, `rgba(249, 115, 22, ${(0.5 * fade).toFixed(3)})`);
+          fg.addColorStop(0.82, `rgba(253, 224, 71, ${(0.42 * fade).toFixed(3)})`);
           fg.addColorStop(1, 'rgba(254, 249, 195, 0)');
           ctx.fillStyle = fg;
           ctx.beginPath();
@@ -4414,8 +4414,8 @@ export class CanvasRenderer {
           ctx.closePath();
           ctx.fill();
 
-          // Bright yellow-white core flame tongue
-          ctx.fillStyle = `rgba(254, 249, 195, ${(0.72 * fade).toFixed(3)})`;
+          // Softened warm-gold core flame tongue
+          ctx.fillStyle = `rgba(253, 224, 71, ${(0.32 * fade).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(fxBaseX - fw * 0.42, fxBaseY + 1);
           ctx.quadraticCurveTo(fxBaseX + sway * 0.25, fxBaseY - fh * 0.36, fxBaseX + sway * 0.65, fxBaseY - fh * 0.62);
