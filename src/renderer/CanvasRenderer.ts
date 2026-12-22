@@ -78,6 +78,9 @@ export class CanvasRenderer {
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly terrakWallImg = new Image();
+  private readonly ignisBrambleWallImg = new Image();
+  private readonly ignisBloomOpenImg = new Image();
+  private readonly ignisBloomClosedImg = new Image();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -109,6 +112,9 @@ export class CanvasRenderer {
     this.anim = anim;
     this.vfx = vfx;
     this.terrakWallImg.src = 'assets/vfx/terrak_last_bastion.png';
+    this.ignisBrambleWallImg.src = 'assets/vfx/ignis_bramble_wall.png';
+    this.ignisBloomOpenImg.src = 'assets/vfx/ignis_bloom_open.png';
+    this.ignisBloomClosedImg.src = 'assets/vfx/ignis_bloom_closed.png';
 
     // Rebake terrain automatically if Chromium GPU context is ever lost and restored
     canvas.addEventListener('contextlost', (e) => {
@@ -1304,6 +1310,38 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.restore();
 
+        const brambleImg = this.ignisBrambleWallImg;
+        if (brambleImg.complete && brambleImg.naturalWidth > 0) {
+          const uprightAng = Math.abs(ang) > Math.PI * 0.5 ? ang + Math.PI : ang;
+          const emergeY = Math.min(1, easeOutBack(wallGrow));
+          const drawW = Math.max(len * 1.12, 112) * wallGrow;
+          const drawH =
+            drawW * (brambleImg.naturalHeight / brambleImg.naturalWidth) * (0.38 + 0.62 * emergeY);
+
+          ctx.save();
+          ctx.translate(cx, cy + 4);
+          ctx.rotate(uprightAng);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(brambleImg, -drawW * 0.5, -drawH + 14, drawW, drawH);
+          ctx.restore();
+
+          // Rising arcane-violet & emerald thorn motes above the bramble wall
+          for (let m = 0; m < 6; m++) {
+            const mp = (tNow * 0.9 + m * 0.17) % 1;
+            const along = ((m + 0.5) / 6 - 0.5) * len * 0.82;
+            const mx = cx + ux * along + Math.sin(tNow * 2.2 + m) * 5;
+            const my = cy + uy * along - 12 - mp * 34;
+            ctx.fillStyle = m % 2 === 0 ? '#c084fc' : '#5eead4';
+            ctx.globalAlpha = Math.sin(mp * Math.PI) * 0.78 * wither;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.0 + (m % 2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          continue;
+        }
+
         // Helper: sample world ground point along wall (-0.5..+0.5)
         const wallPt = (frac: number, hAbove = 0, perpOff = 0): { x: number; y: number } => {
           const along = (frac - 0.5) * len * wallGrow;
@@ -1607,6 +1645,56 @@ export class CanvasRenderer {
             ctx.fill();
           }
           ctx.globalAlpha = 1;
+        }
+
+        const bloomImg = isSnapped ? this.ignisBloomClosedImg : this.ignisBloomOpenImg;
+        if (bloomImg.complete && bloomImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, wilt * 1.15);
+          // Ground contact shadow ellipse
+          ctx.fillStyle = 'rgba(10, 8, 16, 0.56)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 12, 54 * bloomGrow, 20 * bloomGrow, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          let sx = 1;
+          let sy = 1;
+          if (!isSnapped) {
+            const breath = Math.sin(tNow * 5.2) * 0.038;
+            sx = 1 + breath;
+            sy = 1 - breath * 0.8;
+          } else if (postSnap < 0.28) {
+            const chomp = Math.sin((postSnap / 0.28) * Math.PI);
+            sx = 1 + chomp * 0.22;
+            sy = 1 - chomp * 0.18;
+          } else {
+            const chew = Math.sin(postSnap * 12) * 0.035;
+            sx = 1 + chew;
+            sy = 1 - chew;
+          }
+
+          const drawW = 132 * Math.max(0.2, bloomGrow) * sx;
+          const drawH = 132 * Math.max(0.2, bloomGrow) * sy;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(bloomImg, cx - drawW * 0.5, cy + 20 - drawH, drawW, drawH);
+
+          // Rising arcane-teal & violet digestion spores
+          for (let sp = 0; sp < 8; sp++) {
+            const spCycle = (tNow * 1.25 + sp * 0.19) % 1;
+            const spAng = sp * 1.7 + tNow * 1.1;
+            const spR = 16 + (sp % 4) * 10;
+            const px = cx + Math.cos(spAng) * spR;
+            const py = cy - 12 + Math.sin(spAng) * spR * 0.45 - spCycle * 48;
+            ctx.fillStyle = sp % 2 === 0 ? '#5eead4' : '#c084fc';
+            ctx.globalAlpha = Math.sin(spCycle * Math.PI) * 0.82 * wilt;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2 + (sp % 2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx.restore();
+          continue;
         }
 
         // 3. 8 Writhing Ironwood & Arcane-Teal Ground Tendril-Vines Coiling Outward (2.5D Foreshortened!)
