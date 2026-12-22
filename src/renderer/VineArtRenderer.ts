@@ -241,15 +241,17 @@ export function drawWrithingVineSnare(
       }
     }
 
-    // 3. 8 thorny briar stalks erupting upward from dark soil mounds (sorted back-to-front for 2.5D depth)
+    // 3. 10 thorny briar stalks erupting upward from dark soil mounds (sorted back-to-front for 2.5D depth)
     const shoots = [
       { ang: -Math.PI * 0.78, dist: 0.56, h: 30, lean: 0.25, thick: 4.4, delay: 0.04 },
+      { ang: -Math.PI * 0.62, dist: 0.22, h: 35, lean: 0.14, thick: 4.8, delay: 0.01 },
       { ang: -Math.PI * 0.45, dist: 0.46, h: 34, lean: -0.15, thick: 4.8, delay: 0.0 },
       { ang: -Math.PI * 0.18, dist: 0.62, h: 28, lean: -0.32, thick: 4.2, delay: 0.08 },
       { ang: Math.PI * 0.92, dist: 0.34, h: 36, lean: 0.22, thick: 5.0, delay: 0.03 },
       { ang: Math.PI * 0.08, dist: 0.36, h: 33, lean: -0.24, thick: 4.6, delay: 0.06 },
       { ang: Math.PI * 0.72, dist: 0.58, h: 31, lean: 0.28, thick: 4.5, delay: 0.05 },
       { ang: Math.PI * 0.48, dist: 0.52, h: 35, lean: -0.12, thick: 4.9, delay: 0.02 },
+      { ang: Math.PI * 0.36, dist: 0.24, h: 33, lean: -0.18, thick: 4.7, delay: 0.07 },
       { ang: Math.PI * 0.22, dist: 0.6, h: 29, lean: -0.28, thick: 4.3, delay: 0.09 },
     ]
       .map((s, idx) => ({
@@ -299,11 +301,13 @@ export function drawWrithingVineSnare(
       ctx.fill();
       ctx.stroke();
 
-      // 2 sharp side thorns on the briar stalk
+      // 4 sharp side thorns on the briar stalk
       if (grow > 0.45) {
-        for (const [tf, side] of [
-          [0.42, -1],
-          [0.68, 1],
+        for (const [tf, side, tScale] of [
+          [0.28, 1, 1.05],
+          [0.46, -1, 0.98],
+          [0.64, 1, 0.88],
+          [0.8, -1, 0.75],
         ] as const) {
           const bx = s.sx + (midX - s.sx) * tf * 1.4;
           const by = s.sy + (tipY - s.sy) * tf;
@@ -311,9 +315,9 @@ export function drawWrithingVineSnare(
           ctx.strokeStyle = '#14111a';
           ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.moveTo(bx, by - 1.5);
-          ctx.lineTo(bx + side * 6.5 * grow, by - 3.5 * grow);
-          ctx.lineTo(bx, by + 1.8);
+          ctx.moveTo(bx, by - 1.4);
+          ctx.lineTo(bx + side * 6.4 * tScale * grow, by - 3.4 * tScale * grow);
+          ctx.lineTo(bx, by + 1.6);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
