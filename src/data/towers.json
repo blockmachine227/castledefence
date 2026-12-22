@@ -435,7 +435,7 @@
         "roleSummary": "광역 마법(OC 5마다 범위 +10) + 쇠약의 저주(물방 -50%·마법피해 +20%) + 바위 정령",
         "cost": 280,
         "damage": 114,
-        "attackInterval": 1.05,
+        "attackInterval": 0.875,
         "range": 215,
         "splashRadius": 68,
         "damageType": "magic",
@@ -454,7 +454,7 @@
           {
             "id": "rock_golem",
             "name": "바위 정령 소환",
-            "description": "길목을 막는 바위 정령 소환 (오버클럭 시 스탯 대폭 상승 및 개체수 최대 3기)",
+            "description": "길목을 막는 바위 정령 소환 (오버클럭 1·10·20레벨마다 1기씩, 최대 3기)",
             "cooldown": 14,
             "value": 560
           }

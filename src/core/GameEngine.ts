@@ -2991,7 +2991,7 @@ export class GameEngine {
   private syncSorcererGolem(tower: TowerInstance, initialSpawn: boolean): void {
     const oc = TOWER_CONFIGS.mage.overclock;
     const ocLv = tower.overclockLevel;
-    const desiredCount = Math.min(3, 1 + ocLv);
+    const desiredCount = ocLv >= 20 ? 3 : ocLv >= 10 ? 2 : ocLv >= 1 ? 1 : 0;
     const hpMult = 1 + ocLv * Math.max(oc.hpBonusPerLevel, 0.35);
     const dmgMult =
       (1 + ocLv * Math.max(oc.damageBonusPerLevel, 0.32)) *

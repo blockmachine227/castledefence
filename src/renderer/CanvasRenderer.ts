@@ -3613,7 +3613,7 @@ export class CanvasRenderer {
       ctx.save();
 
       // Smooth fading motion trail
-      if (p.trail.length >= 2 && p.kind !== 'beam') {
+      if (p.trail.length >= 2) {
         for (let i = 1; i < p.trail.length; i++) {
           const ratio = i / p.trail.length;
           ctx.beginPath();
@@ -3628,6 +3628,10 @@ export class CanvasRenderer {
             ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
             ctx.globalAlpha = ratio * 0.38;
             ctx.lineWidth = 2.0 * ratio;
+          } else if (p.kind === 'beam') {
+            ctx.strokeStyle = '#e879f9';
+            ctx.globalAlpha = ratio * 0.65;
+            ctx.lineWidth = 5.4 * ratio;
           } else {
             ctx.strokeStyle = p.kind === 'shell' ? '#fb923c' : p.color;
             ctx.globalAlpha = ratio * (p.kind === 'shell' ? 0.6 : 0.78);
@@ -3640,17 +3644,48 @@ export class CanvasRenderer {
       }
 
       if (p.kind === 'beam') {
+        // Arcane Wizard Photon Cannon Energy Orb (replaces straight beam)
+        const pulse = 0.88 + Math.sin(state.elapsedTime * 28 + p.elapsed * 20) * 0.12;
+        ctx.translate(pPos.x, pPos.y);
+
+        // Outer violet-magenta plasma aura
+        const outerG = ctx.createRadialGradient(0, 0, 2, 0, 0, 17 * pulse);
+        outerG.addColorStop(0, 'rgba(245, 208, 254, 0.92)');
+        outerG.addColorStop(0.45, 'rgba(217, 70, 239, 0.65)');
+        outerG.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = outerG;
         ctx.beginPath();
-        ctx.moveTo(p.origin.x, p.origin.y);
-        ctx.lineTo(pTargetPos.x, pTargetPos.y);
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 8.5;
-        ctx.globalAlpha = 0.52;
+        ctx.arc(0, 0, 17 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4 swirling photon plasma wisps orbiting the core
+        const spin = state.elapsedTime * 11 + p.elapsed * 8;
+        ctx.fillStyle = '#e879f9';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.1;
+        for (let k = 0; k < 4; k++) {
+          const a = spin + (k * Math.PI) / 2;
+          const wx = Math.cos(a) * 7.5;
+          const wy = Math.sin(a) * 7.5;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Crisp photon core orb
+        ctx.fillStyle = '#f0abfc';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.2 * pulse, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-1, -1, 3.1 * pulse, 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.kind === 'du_bullet') {
         // Depleted Uranium Sniper Bullet: sleek rifle slug in radioactive lime-emerald color
         const angle = Math.atan2(pTargetPos.y - p.origin.y, pTargetPos.x - p.origin.x);
