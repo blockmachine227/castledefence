@@ -333,26 +333,83 @@ export class VFXSystem {
       ctx.rotate(d.rotation);
 
       if (d.kind === 'crater' || d.kind === 'scorch') {
-        // Scorched soot outer ring
-        ctx.fillStyle = d.kind === 'scorch' ? 'rgba(20, 12, 8, 0.72)' : 'rgba(32, 24, 18, 0.65)';
+        const r = d.radius;
+        const isScorch = d.kind === 'scorch';
+
+        // 1. Irregular jagged scorched soot splatter (replaces plain outer ellipse)
+        const sootG = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 1.32);
+        sootG.addColorStop(0, isScorch ? 'rgba(16, 10, 7, 0.78)' : 'rgba(26, 20, 15, 0.68)');
+        sootG.addColorStop(0.65, isScorch ? 'rgba(24, 16, 11, 0.45)' : 'rgba(36, 28, 21, 0.34)');
+        sootG.addColorStop(1, 'rgba(16, 10, 7, 0)');
+        ctx.fillStyle = sootG;
         ctx.beginPath();
-        ctx.ellipse(0, 0, d.radius * 1.15, d.radius * 0.72, 0, 0, Math.PI * 2);
+        const lobes = 14;
+        for (let i = 0; i <= lobes; i++) {
+          const ang = (i / lobes) * Math.PI * 2;
+          const jag = 0.88 + Math.sin(i * 3.7 + d.rotation * 5) * 0.22 + Math.cos(i * 5.3) * 0.12;
+          const px = Math.cos(ang) * r * 1.24 * jag;
+          const py = Math.sin(ang) * r * 0.76 * jag;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
         ctx.fill();
 
-        // Recessed 3D crater bowl
-        ctx.fillStyle = '#18120e';
-        ctx.beginPath();
-        ctx.ellipse(0, 1, d.radius * 0.72, d.radius * 0.44, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Glowing hot embers inside fresh meteor scorch
-        if (d.kind === 'scorch' && d.elapsed < 3.5) {
-          ctx.globalAlpha = alpha * (1 - d.elapsed / 3.5);
-          ctx.strokeStyle = '#f97316';
-          ctx.lineWidth = 2;
+        // 2. Radiating ground fracture cracks around crater
+        ctx.strokeStyle = 'rgba(12, 9, 7, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + 0.25;
+          const len = r * (0.72 + (i % 2) * 0.28);
+          let cx = Math.cos(ang) * r * 0.35;
+          let cy = Math.sin(ang) * r * 0.22;
           ctx.beginPath();
-          ctx.ellipse(0, 1, d.radius * 0.45, d.radius * 0.25, 0, 0, Math.PI * 2);
+          ctx.moveTo(cx, cy);
+          for (let s = 1; s <= 2; s++) {
+            const j = Math.sin(i * 4.3 + s * 2.1 + d.rotation) * 0.32;
+            cx += Math.cos(ang + j) * (len * 0.36);
+            cy += Math.sin(ang + j) * (len * 0.22);
+            ctx.lineTo(cx, cy);
+          }
           ctx.stroke();
+        }
+
+        // 3. Raised earthy crater rim highlight & recessed irregular crater pit
+        ctx.fillStyle = 'rgba(78, 61, 44, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 1.5, r * 0.76, r * 0.46, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#120d0a';
+        ctx.beginPath();
+        for (let i = 0; i <= 10; i++) {
+          const ang = (i / 10) * Math.PI * 2;
+          const jag = 0.88 + Math.sin(i * 4.1 + d.rotation * 3) * 0.12;
+          const px = Math.cos(ang) * r * 0.62 * jag;
+          const py = Math.sin(ang) * r * 0.38 * jag + 1;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Glowing hot embers along inner cracks inside fresh meteor/artillery scorch
+        if (isScorch && d.elapsed < 3.5) {
+          const emberAlpha = alpha * (1 - d.elapsed / 3.5);
+          ctx.save();
+          ctx.globalAlpha = emberAlpha;
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < 4; i++) {
+            const ang = (i / 4) * Math.PI * 2 + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r * 0.18, Math.sin(ang) * r * 0.11 + 1);
+            ctx.lineTo(Math.cos(ang + 0.2) * r * 0.52, Math.sin(ang + 0.2) * r * 0.32 + 1);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
       } else {
         // Subtle battle scorch/residue mark where enemy fell

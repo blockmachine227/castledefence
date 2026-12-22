@@ -3805,81 +3805,186 @@ export class CanvasRenderer {
           ctx.stroke();
         }
       } else if (p.kind === 'shell') {
-        // Flaming airborne cannonball
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
-        ctx.beginPath();
-        ctx.arc(pPos.x, pPos.y, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(pPos.x, pPos.y, 7, 0, Math.PI * 2);
-        ctx.fillStyle = '#1c1917';
-        ctx.fill();
-        ctx.strokeStyle = '#fb923c';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else if (p.kind === 'nuke_missile') {
-        // Giant Tactical Nuclear ICBM Warhead with hazard stripes & blazing exhaust
+        // Compact angled Big Bertha artillery shell (not a round ball)
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
         const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
         ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
-        ctx.scale(1.9, 1.9);
 
-        // Blazing rocket exhaust
-        const flameLen = 14 + Math.sin(state.elapsedTime * 60) * 5;
-        ctx.fillStyle = '#f97316';
+        // Small propellant flame wake
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.85)';
         ctx.beginPath();
-        ctx.moveTo(-9, -4.2);
-        ctx.lineTo(-9 - flameLen, 0);
-        ctx.lineTo(-9, 4.2);
+        ctx.moveTo(-6, -2.6);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-6, 2.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(-6, -1.2);
+        ctx.lineTo(-10, 0);
+        ctx.lineTo(-6, 1.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Steel artillery shell casing + ogive nose cone with crisp dark ink outline
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-6.5, -3.4);
+        ctx.lineTo(1.5, -3.4);
+        ctx.quadraticCurveTo(6.5, -2.6, 9, 0);
+        ctx.quadraticCurveTo(6.5, 2.6, 1.5, 3.4);
+        ctx.lineTo(-6.5, 3.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Copper driving band & orange-red fuse tip
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(-3.8, -3.0, 2.2, 6.0);
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.moveTo(4.2, -2.4);
+        ctx.quadraticCurveTo(7.2, -1.6, 9, 0);
+        ctx.quadraticCurveTo(7.2, 1.6, 4.2, 2.4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top metallic specular highlight
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(-0.5, -1.4, 3.8, 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 'nuke_missile') {
+        // High-craft Tactical Nuclear ICBM Warhead (shaded fuselage, riveted nozzle, hazard band, glowing core & 3D exhaust)
+        const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
+        const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
+        ctx.translate(pPos.x, pPos.y);
+        ctx.rotate(angle);
+        ctx.scale(1.85, 1.85);
+
+        // Outer lime-amber heat aura
+        const auraG = ctx.createRadialGradient(0, 0, 3, 0, 0, 18);
+        auraG.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
+        auraG.addColorStop(0.6, 'rgba(190, 242, 100, 0.22)');
+        auraG.addColorStop(1, 'rgba(190, 242, 100, 0)');
+        ctx.fillStyle = auraG;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3-layer blazing rocket exhaust plume
+        const flameLen = 15 + Math.sin(state.elapsedTime * 60) * 4.5;
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.moveTo(-10, -4.4);
+        ctx.lineTo(-10 - flameLen, 0);
+        ctx.lineTo(-10, 4.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-10, -2.9);
+        ctx.lineTo(-10 - flameLen * 0.72, 0);
+        ctx.lineTo(-10, 2.9);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#fef9c3';
         ctx.beginPath();
-        ctx.moveTo(-9, -2.2);
-        ctx.lineTo(-9 - flameLen * 0.65, 0);
-        ctx.lineTo(-9, 2.2);
+        ctx.moveTo(-10, -1.5);
+        ctx.lineTo(-10 - flameLen * 0.44, 0);
+        ctx.lineTo(-10, 1.5);
         ctx.closePath();
         ctx.fill();
 
-        // Stabilizer fins
-        ctx.fillStyle = '#b91c1c';
-        ctx.strokeStyle = '#111827';
+        // Thruster bell nozzle
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#14111a';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(-8, -3);
-        ctx.lineTo(-12, -8);
-        ctx.lineTo(-4, -3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-8, 3);
-        ctx.lineTo(-12, 8);
-        ctx.lineTo(-4, 3);
+        ctx.moveTo(-8.5, -2.6);
+        ctx.lineTo(-11.2, -3.8);
+        ctx.lineTo(-11.2, 3.8);
+        ctx.lineTo(-8.5, 2.6);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Missile fuselage (olive-steel + yellow nuclear hazard band)
-        ctx.fillStyle = '#334155';
+        // Swept crimson-steel stabilizer fins (top & bottom)
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = side === -1 ? '#dc2626' : '#991b1b';
+          ctx.strokeStyle = '#14111a';
+          ctx.lineWidth = 1.25;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-8.5, side * 3.4);
+          ctx.lineTo(-12.5, side * 8.4);
+          ctx.lineTo(-7.2, side * 8.0);
+          ctx.lineTo(-3.8, side * 3.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Cylindrical shaded steel fuselage
+        const bodyG = ctx.createLinearGradient(0, -4.2, 0, 4.2);
+        bodyG.addColorStop(0, '#64748b');
+        bodyG.addColorStop(0.42, '#334155');
+        bodyG.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bodyG;
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
-        ctx.roundRect(-9, -3.8, 16, 7.6, 2);
+        ctx.roundRect(-9, -4.0, 16, 8.0, 1.8);
         ctx.fill();
         ctx.stroke();
 
+        // Yellow-black nuclear hazard stripe band
         ctx.fillStyle = '#facc15';
-        ctx.fillRect(-1, -3.5, 4, 7);
+        ctx.fillRect(-1.5, -3.6, 4.4, 7.2);
+        ctx.fillStyle = '#14111a';
+        ctx.fillRect(-0.5, -3.6, 1.1, 7.2);
+        ctx.fillRect(1.5, -3.6, 1.0, 7.2);
 
-        // Crimson warhead cone
-        ctx.fillStyle = '#dc2626';
+        // Glowing radioactive core viewport
+        ctx.fillStyle = '#bef264';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 0.9;
         ctx.beginPath();
-        ctx.moveTo(7, -3.8);
-        ctx.lineTo(14, 0);
-        ctx.lineTo(7, 3.8);
+        ctx.arc(-5.2, 0, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Curved ogive crimson warhead nose cone with metallic glint
+        const noseG = ctx.createLinearGradient(7, -4.0, 7, 4.0);
+        noseG.addColorStop(0, '#f87171');
+        noseG.addColorStop(0.45, '#dc2626');
+        noseG.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = noseG;
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(7, -4.0);
+        ctx.quadraticCurveTo(11.8, -3.1, 15.2, 0);
+        ctx.quadraticCurveTo(11.8, 3.1, 7, 4.0);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+
+        // Specular highlight along top edge
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(1.5, -2.1, 5.2, 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Center fin ridge
+        ctx.fillStyle = '#b91c1c';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.0;
+        ctx.fillRect(-9.2, -0.9, 5.5, 1.8);
+        ctx.strokeRect(-9.2, -0.9, 5.5, 1.8);
       } else if (p.kind === 'missile') {
         // Sleek Big Bertha Anti-Air Homing Rocket with Jet Thruster Flame!
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
