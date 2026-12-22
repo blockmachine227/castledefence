@@ -226,8 +226,6 @@ export function drawWrithingVineSnare(
         ctx.rotate(ang + popP * 2.4);
         ctx.globalAlpha = fadeOut * popAlpha;
         ctx.fillStyle = i % 2 === 0 ? '#443627' : '#33291e';
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(-4, -1);
         ctx.lineTo(0, -4);
@@ -236,7 +234,6 @@ export function drawWrithingVineSnare(
         ctx.lineTo(-3.5, 2.5);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
         ctx.restore();
       }
     }
@@ -277,29 +274,22 @@ export function drawWrithingVineSnare(
       // Soil mound at base
       ctx.save();
       ctx.fillStyle = '#2a2118';
-      ctx.strokeStyle = '#14111a';
-      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.ellipse(s.sx, s.sy + 1, baseW * 1.6, baseW * 0.72, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
-      // Tapered curved briar stalk with ink outline
+      // Tapered curved briar stalk (no ink outline)
       const stalkGrad = ctx.createLinearGradient(s.sx, s.sy, tipX, tipY);
       stalkGrad.addColorStop(0, '#2a2016');
       stalkGrad.addColorStop(0.5, '#3f4224');
       stalkGrad.addColorStop(1, '#5b6d35');
       ctx.fillStyle = stalkGrad;
-      ctx.strokeStyle = '#14111a';
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = 'round';
       ctx.beginPath();
       ctx.moveTo(s.sx - baseW * 0.5, s.sy);
       ctx.quadraticCurveTo(midX - baseW * 0.32, midY, tipX, tipY);
       ctx.quadraticCurveTo(midX + baseW * 0.32, midY, s.sx + baseW * 0.5, s.sy);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
 
       // 4 sharp side thorns on the briar stalk
       if (grow > 0.45) {
@@ -312,15 +302,12 @@ export function drawWrithingVineSnare(
           const bx = s.sx + (midX - s.sx) * tf * 1.4;
           const by = s.sy + (tipY - s.sy) * tf;
           ctx.fillStyle = '#3b3421';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(bx, by - 1.4);
           ctx.lineTo(bx + side * 6.4 * tScale * grow, by - 3.4 * tScale * grow);
           ctx.lineTo(bx, by + 1.6);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
         }
       }
       ctx.restore();

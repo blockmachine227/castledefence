@@ -2162,8 +2162,6 @@ export class CanvasRenderer {
             const sh = (i === 0 ? 22 : 13 + (i % 3) * 3.5) * (0.85 + ratio * 0.25);
 
             ctx.fillStyle = i % 2 === 0 ? '#a855f7' : '#c084fc';
-            ctx.strokeStyle = '#1e1b4b';
-            ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(sx - 6, sy + 2);
             ctx.lineTo(sx - 3, sy - sh * 0.75);
@@ -2172,7 +2170,6 @@ export class CanvasRenderer {
             ctx.lineTo(sx + 6, sy + 2);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
 
             ctx.fillStyle = '#f5d0fe';
             ctx.beginPath();
@@ -4294,9 +4291,6 @@ export class CanvasRenderer {
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = expGrad;
         ctx.fill();
-        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.88 * fade).toFixed(3)})`;
-        ctx.lineWidth = 3 * (1 - progress * 0.45);
-        ctx.stroke();
         ctx.restore();
       } else if (fx.kind === 'heal') {
         const cx = fx.position.x;
@@ -4304,7 +4298,7 @@ export class CanvasRenderer {
         const ease = 1 - Math.pow(1 - progress, 2.2);
         const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
         if (fx.color === '#60a5fa') {
-          // Baldur Sacred Bastion: 6 inked golden-sapphire paladin shields rising around the perimeter (no rings)
+          // Baldur Sacred Bastion: 6 golden-sapphire paladin shields rising around the perimeter (no rings/outlines)
           const rx = fx.radius * (0.28 + 0.72 * ease);
           const ry = rx * 0.58;
           ctx.save();
@@ -4316,8 +4310,6 @@ export class CanvasRenderer {
             ctx.save();
             ctx.translate(px, py);
             ctx.fillStyle = i % 2 === 0 ? 'rgba(96, 165, 250, 0.85)' : 'rgba(250, 204, 21, 0.85)';
-            ctx.strokeStyle = '#14111a';
-            ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(-7, -10);
             ctx.lineTo(7, -10);
@@ -4326,7 +4318,6 @@ export class CanvasRenderer {
             ctx.lineTo(-7, 2);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
             ctx.restore();
           }
           ctx.restore();
@@ -4336,9 +4327,6 @@ export class CanvasRenderer {
           ctx.ellipse(cx, cy, r, r * 0.62, 0, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
           ctx.fill();
-          ctx.strokeStyle = '#86efac';
-          ctx.lineWidth = 3.0;
-          ctx.stroke();
         }
       } else if (fx.kind === 'frost_burst') {
         const r = fx.radius * (0.3 + 0.7 * progress);
@@ -4347,7 +4335,7 @@ export class CanvasRenderer {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
         ctx.fill();
       } else if (fx.kind === 'horn_wave') {
-        // Baldur Lv.100 Sacred Bastion: 12 inked golden-sapphire crest shards (no rings)
+        // Baldur Lv.100 Sacred Bastion: 12 golden-sapphire crest shards (no rings/outlines)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const ease = 1 - Math.pow(1 - progress, 2.2);
@@ -4364,8 +4352,6 @@ export class CanvasRenderer {
           ctx.translate(sx, sy);
           ctx.rotate(ang);
           ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#93c5fd';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(8, 0);
           ctx.lineTo(0, -4);
@@ -4373,7 +4359,6 @@ export class CanvasRenderer {
           ctx.lineTo(0, 4);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.restore();
         }
         ctx.restore();
@@ -4930,19 +4915,6 @@ export class CanvasRenderer {
         ctx.arc(0, 0, curR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-
-        // Twin crisp electromagnetic rings
-        ctx.strokeStyle = `rgba(125, 211, 252, ${alpha * 0.95})`;
-        ctx.lineWidth = 5 * (1 - progress * 0.4);
-        ctx.beginPath();
-        ctx.ellipse(x, y, curR, curR * 0.62, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(x, y, curR * 0.92, curR * 0.57, 0, 0, Math.PI * 2);
-        ctx.stroke();
 
         // Radial jagged electric arcs
         for (let a = 0; a < 16; a++) {
@@ -6193,10 +6165,7 @@ export class CanvasRenderer {
         const isWhiteQuake = fx.color === '#f8fafc' || fx.color === '#ffffff';
         const isTerrakQuake = fx.color === '#e879f9' || fx.color === '#c084fc';
         const mainCol = isWhiteQuake ? '#f8fafc' : isTerrakQuake ? '#c084fc' : '#ef4444';
-        const hiCol = isWhiteQuake ? '#ffffff' : isTerrakQuake ? '#f5d0fe' : '#fde047';
         const ease = 1 - Math.pow(1 - progress, 2.4);
-        const rOuter = fx.radius * (0.15 + 0.85 * ease);
-        const rInner = fx.radius * (0.1 + 0.58 * ease);
         const fade = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
 
         // 1. 9 jagged radiating ground fissures (dark obsidian trench + glowing inner vein)
@@ -6219,35 +6188,13 @@ export class CanvasRenderer {
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
           for (let s = 1; s < pts.length; s++) ctx.lineTo(pts[s].x, pts[s].y);
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 6.2 * (1 - progress * 0.35);
-          ctx.stroke();
           ctx.strokeStyle = mainCol;
-          ctx.lineWidth = 2.4 * (1 - progress * 0.35);
+          ctx.lineWidth = 2.8 * (1 - progress * 0.35);
           ctx.stroke();
           ctx.restore();
         }
 
-        // 2. Inked 2.5D seismic shockwave ellipses
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rOuter, rOuter * 0.58, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 7.2 * (1 - progress * 0.45);
-        ctx.stroke();
-        ctx.strokeStyle = mainCol;
-        ctx.lineWidth = 3.8 * (1 - progress * 0.45);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rInner, rInner * 0.58, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = hiCol;
-        ctx.lineWidth = 2.4 * (1 - progress * 0.45);
-        ctx.stroke();
-        ctx.restore();
-
-        // 3. 10 erupting inked obsidian boulders & crystal spikes popping along the quake ring
+        // 2. 10 erupting obsidian boulders & crystal spikes popping along the quake area (no outlines/rings)
         for (let i = 0; i < 10; i++) {
           const ang = (i / 10) * Math.PI * 2 + 0.35;
           const distR = fx.radius * (0.28 + (i % 3) * 0.22) * (0.35 + 0.65 * ease);
@@ -6261,8 +6208,6 @@ export class CanvasRenderer {
           ctx.scale(sc, sc);
           ctx.globalAlpha = fade;
           ctx.fillStyle = '#33293e';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 2.0;
           ctx.beginPath();
           ctx.moveTo(-8, -1);
           ctx.lineTo(-4, -8);
@@ -6272,18 +6217,14 @@ export class CanvasRenderer {
           ctx.lineTo(-6, 6);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           // Glowing crystal spike on shard
           ctx.fillStyle = mainCol;
-          ctx.strokeStyle = hiCol;
-          ctx.lineWidth = 1.0;
           ctx.beginPath();
           ctx.moveTo(-2, -4);
           ctx.lineTo(2, -13);
           ctx.lineTo(4, -3);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.restore();
         }
       } else if (fx.kind === 'hammer_shockwave') {
@@ -6335,8 +6276,6 @@ export class CanvasRenderer {
           ctx.rotate(ang + progress * 3.4);
           ctx.globalAlpha = fade;
           ctx.fillStyle = i % 2 === 0 ? '#64748b' : '#475569';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(-6, -2);
           ctx.lineTo(0, -7);
@@ -6345,7 +6284,6 @@ export class CanvasRenderer {
           ctx.lineTo(-4, 5);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#60a5fa';
           ctx.beginPath();
           ctx.arc(0, -1, 2.0, 0, Math.PI * 2);
@@ -6392,15 +6330,6 @@ export class CanvasRenderer {
           ctx.closePath();
           ctx.fillStyle = fillLight;
           ctx.fill();
-
-          ctx.beginPath();
-          ctx.moveTo(-len * 0.58, 0);
-          ctx.quadraticCurveTo(-len * 0.08, -wid, len * 0.62, 0);
-          ctx.quadraticCurveTo(-len * 0.08, wid, -len * 0.58, 0);
-          ctx.closePath();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 1.15;
-          ctx.stroke();
 
           ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
           ctx.lineWidth = 0.85;
@@ -7642,26 +7571,10 @@ export class CanvasRenderer {
         }
         ctx.restore();
       } else if (fx.kind === 'taunt_wave') {
-        // Baldur Unyielding Shout: 3 staggered soft pale-gold & sky-blue war-gong ripples + 8 inked taunt crests
+        // Baldur Unyielding Shout: 8 outward-flying golden-sapphire war-crest arrowheads (no rings/outlines)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const fade = Math.max(0, 1 - progress * 0.92);
-        for (let k = 0; k < 3; k++) {
-          const kp = Math.max(0, Math.min(1, progress * 1.25 - k * 0.14));
-          if (kp <= 0) continue;
-          const ease = 1 - Math.pow(1 - kp, 2.2);
-          const rx = fx.radius * (0.16 + 0.84 * ease);
-          const ry = rx * 0.58;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.strokeStyle =
-            k === 1
-              ? `rgba(191, 219, 254, ${(1 - kp) * 0.65})`
-              : `rgba(254, 240, 138, ${(1 - kp) * 0.72})`;
-          ctx.lineWidth = 2.8 * (1 - kp * 0.4);
-          ctx.stroke();
-        }
-        // 8 outward-flying inked golden war-crest arrowheads
         const crestR = fx.radius * (0.2 + 0.82 * (1 - Math.pow(1 - progress, 2.0)));
         for (let i = 0; i < 8; i++) {
           const ang = (i / 8) * Math.PI * 2 + 0.2;
@@ -7672,8 +7585,6 @@ export class CanvasRenderer {
           ctx.rotate(ang);
           ctx.globalAlpha = fade;
           ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#60a5fa';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(8, 0);
           ctx.lineTo(-4, -4.5);
@@ -7681,7 +7592,6 @@ export class CanvasRenderer {
           ctx.lineTo(-4, 4.5);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.restore();
         }
       } else if (fx.kind === 'stun_burst') {
@@ -7691,15 +7601,7 @@ export class CanvasRenderer {
         const rx = fx.radius * (0.24 + 0.76 * ease);
         const ry = rx * 0.58;
         const fade = Math.max(0, 1 - progress);
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(20, 17, 26, ${fade * 0.75})`;
-        ctx.lineWidth = 5.0 * (1 - progress * 0.4);
-        ctx.stroke();
-        ctx.strokeStyle = fx.color;
-        ctx.lineWidth = 2.8 * (1 - progress * 0.4);
-        ctx.stroke();
-        // 6 inked rune shards spinning along rim
+        // 6 rune shards spinning along rim (no outer ring/outline)
         for (let i = 0; i < 6; i++) {
           const ang = (i / 6) * Math.PI * 2 + progress * 1.4;
           const sx = cx + Math.cos(ang) * rx * 0.92;
@@ -7709,8 +7611,6 @@ export class CanvasRenderer {
           ctx.rotate(ang + progress * 3);
           ctx.globalAlpha = fade;
           ctx.fillStyle = fx.color;
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(0, -5);
           ctx.lineTo(4, 0);
@@ -7718,7 +7618,6 @@ export class CanvasRenderer {
           ctx.lineTo(-4, 0);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.restore();
         }
       } else if (fx.kind === 'ignis_aoe_burst') {
@@ -7774,8 +7673,6 @@ export class CanvasRenderer {
           ctx.translate(sx, sy);
           ctx.rotate(ang + Math.PI * 0.5);
           ctx.fillStyle = i % 2 === 0 ? '#c084fc' : '#4ade80';
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(4.5, 0);
           ctx.lineTo(0, -2.2);
@@ -7783,7 +7680,6 @@ export class CanvasRenderer {
           ctx.lineTo(0, 2.2);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
           ctx.restore();
         }
         ctx.restore();

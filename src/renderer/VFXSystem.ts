@@ -457,20 +457,7 @@ export class VFXSystem {
       ctx.restore();
     }
 
-    // 2. Expanding Impact Shockwave Rings
-    for (const sw of this.shockwaves) {
-      const t = sw.elapsed / sw.duration;
-      const easeOut = 1 - Math.pow(1 - t, 3);
-      const r = sw.maxRadius * (0.15 + 0.85 * easeOut);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - t);
-      ctx.beginPath();
-      ctx.ellipse(sw.position.x, sw.position.y, r, r * 0.72, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = sw.color;
-      ctx.lineWidth = sw.lineWidth * (1 - t * 0.65);
-      ctx.stroke();
-      ctx.restore();
-    }
+    // 2. Expanding Impact Shockwave Rings (disabled — no outer boundary rings)
 
     // 3. Sky-Falling Meteor Fireball Streak
     for (const m of this.meteors) {
