@@ -148,6 +148,7 @@ export interface VisualEffect {
     | 'kamehameha_beam'
     | 'spirit_bomb_orb'
     | 'nuke_explosion'
+    | 'ignis_aoe_burst'
     | 'emp_pulse'
     | 'boulder_shatter'
     | 'void_portal'

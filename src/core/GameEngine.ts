@@ -7433,33 +7433,56 @@ export class GameEngine {
               y: hero.position.y + (dy / dLen) * pierceDist,
             };
           }
-          this.spawnProjectile({
-            kind: 'hero_shot',
-            origin: { ...hero.position },
-            targetPos: shotTargetPos,
-            targetEnemyId: target.id,
-            speed: cfg.stats.projectileSpeed ?? 600,
-            damage: shotDmg,
-            damageType: attackDmgType,
-            attackStyle: cfg.stats.attackStyle,
-            splashRadius: 0,
-            color: sylviaPrecisionShot
-              ? '#bef264'
-              : hasPrism
-                ? '#67e8f9'
-                : shotColor,
-            arcHeight: sylviaPierce > 0 ? 4 : isMagicShot ? 6 : 10,
-            sourceId: 'hero',
-            armorPenetration: heroArmorPen,
-            isCrit: isHeroCrit || sylviaPrecisionShot,
-            isHeroBasicAttack: true,
-            pierceRemaining: sylviaPierce > 0 ? 1 + sylviaPierce : undefined,
-            bouncesRemaining: hasPrism ? 3 : 0,
-            bounceDecay: 0.85,
-            hitEnemyIds: sylviaPierce > 0 ? [] : [target.id],
-            slowOnHitRatio: sylviaPrecisionShot ? sylviaSlowRatio : undefined,
-            slowOnHitDuration: sylviaPrecisionShot ? sylviaSlowDur : undefined,
-          });
+          if (hero.configId === 'ignis') {
+            const aoePos = { ...target.position };
+            const aoeRadius = 50;
+            for (const e of this.state.enemies) {
+              if (e.hp <= 0) continue;
+              if (dist(aoePos, e.position) <= aoeRadius + e.radius) {
+                this.applyDamageToEnemy(e, shotDmg, 'magic', 'hero', {
+                  fromPos: aoePos,
+                  isCrit: isHeroCrit,
+                  attackStyle: 'magic',
+                });
+              }
+            }
+            this.spawnVisualEffect({
+              kind: 'ignis_aoe_burst',
+              position: aoePos,
+              radius: aoeRadius,
+              color: '#a855f7',
+              duration: 0.44,
+            });
+            this.emitSound('magic');
+          } else {
+            this.spawnProjectile({
+              kind: 'hero_shot',
+              origin: { ...hero.position },
+              targetPos: shotTargetPos,
+              targetEnemyId: target.id,
+              speed: cfg.stats.projectileSpeed ?? 600,
+              damage: shotDmg,
+              damageType: attackDmgType,
+              attackStyle: cfg.stats.attackStyle,
+              splashRadius: 0,
+              color: sylviaPrecisionShot
+                ? '#bef264'
+                : hasPrism
+                  ? '#67e8f9'
+                  : shotColor,
+              arcHeight: sylviaPierce > 0 ? 4 : isMagicShot ? 6 : 10,
+              sourceId: 'hero',
+              armorPenetration: heroArmorPen,
+              isCrit: isHeroCrit || sylviaPrecisionShot,
+              isHeroBasicAttack: true,
+              pierceRemaining: sylviaPierce > 0 ? 1 + sylviaPierce : undefined,
+              bouncesRemaining: hasPrism ? 3 : 0,
+              bounceDecay: 0.85,
+              hitEnemyIds: sylviaPierce > 0 ? [] : [target.id],
+              slowOnHitRatio: sylviaPrecisionShot ? sylviaSlowRatio : undefined,
+              slowOnHitDuration: sylviaPrecisionShot ? sylviaSlowDur : undefined,
+            });
+          }
         }
       }
     } else {
