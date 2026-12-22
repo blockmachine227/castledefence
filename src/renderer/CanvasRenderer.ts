@@ -7565,12 +7565,12 @@ export class CanvasRenderer {
         // Mahad Dimension Obliterate: Full-radius black dark-magic particle tornado for skill duration
         const cx = fx.position.x;
         const cy = fx.position.y;
-        const r = fx.radius * 0.8;
+        const r = fx.radius * 0.56;
         const fadeIn = progress < 0.12 ? progress / 0.12 : 1;
         const fadeOut = progress > 0.8 ? Math.max(0, (1 - progress) / 0.2) : 1;
         const alpha = fadeIn * fadeOut;
         const spin = state.elapsedTime * 5.6;
-        const tornadoH = Math.min(240, Math.max(115, fx.radius * 0.92)) * 0.8;
+        const tornadoH = Math.min(240, Math.max(115, fx.radius * 0.92)) * 0.56;
 
         ctx.save();
 
