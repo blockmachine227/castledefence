@@ -8759,7 +8759,14 @@ export class GameEngine {
         attackStyle: stats.attackStyle,
         splashRadius: effectiveSplash,
         color: stats.accentColor,
-        arcHeight: projKind === 'shell' ? 58 : projKind === 'arrow' ? 18 : 6,
+        arcHeight:
+          tower.specializationId === 'big_bertha'
+            ? 87
+            : projKind === 'shell'
+              ? 58
+              : projKind === 'arrow'
+                ? 18
+                : 6,
         sourceId: tower.id,
         applyPoison: tower.specializationId === 'rangers',
         poisonDuration: rangerPoisonDur,
