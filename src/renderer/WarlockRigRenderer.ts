@@ -270,10 +270,10 @@ export class WarlockRigRenderer {
         time,
         0.35,
       );
-      this.drawOrbGlow(ctx, orbX, orbY, 44, 'rgba(52,211,153,0.45)', 'rgba(147,51,234,0.22)', 0.75);
-      this.drawOrbGlow(ctx, flmX, flmY, 38, 'rgba(192,132,252,0.4)', 'rgba(52,211,153,0.18)', 0.7);
+      this.drawOrbGlow(ctx, orbX, orbY, 36, 'rgba(148,163,184,0.22)', 'rgba(15,15,22,0.45)', 0.65);
+      this.drawOrbGlow(ctx, flmX, flmY, 32, 'rgba(71,85,105,0.25)', 'rgba(9,9,14,0.45)', 0.6);
     } else if (pose === 'attack') {
-      // Sharp pull-back windup -> forward arcane bolt thrust with orb flare!
+      // Sharp pull-back windup -> forward arcane bolt thrust with dark void flare!
       const t = effectProgress;
       const wind = t < 0.32 ? t / 0.32 : Math.max(0, 1 - (t - 0.32) / 0.48);
       const thrust = t < 0.32 ? 0 : Math.sin(Math.min(1, (t - 0.32) / 0.5) * Math.PI);
@@ -293,10 +293,10 @@ export class WarlockRigRenderer {
         time,
         0.55,
       );
-      this.drawOrbGlow(ctx, orbX, orbY, 55 + thrust * 38, 'rgba(220,255,240,0.9)', 'rgba(147,51,234,0.45)', 0.4 + thrust * 0.6);
-      this.drawOrbGlow(ctx, flmX, flmY, 44 + wind * 26, 'rgba(168,85,247,0.6)', 'rgba(52,211,153,0.3)', 0.55);
+      this.drawOrbGlow(ctx, orbX, orbY, 48 + thrust * 30, 'rgba(148,163,184,0.38)', 'rgba(15,15,22,0.55)', 0.35 + thrust * 0.55);
+      this.drawOrbGlow(ctx, flmX, flmY, 38 + wind * 20, 'rgba(71,85,105,0.38)', 'rgba(9,9,14,0.5)', 0.5);
     } else if (pose === 'passive') {
-      // 어둠의 공명: dual-hand resonance surge with orbiting emerald-violet rune ring
+      // 어둠의 공명: dual-hand resonance surge with orbiting dark obsidian rune ring
       const wave = Math.sin(effectProgress * Math.PI);
       const [orbX, orbY, flmX, flmY] = this.drawHierarchy(
         ctx,
@@ -314,11 +314,11 @@ export class WarlockRigRenderer {
         time,
         0.7,
       );
-      this.drawArcaneCircle(ctx, 0, -210, 175 * (0.65 + 0.35 * wave), 48 * (0.65 + 0.35 * wave), time * 5.2, '#a855f7', wave * 0.85);
-      this.drawOrbGlow(ctx, orbX, orbY, 68, 'rgba(52,211,153,0.85)', 'rgba(147,51,234,0.4)', wave);
-      this.drawOrbGlow(ctx, flmX, flmY, 62, 'rgba(192,132,252,0.85)', 'rgba(52,211,153,0.35)', wave);
+      this.drawArcaneCircle(ctx, 0, -210, 175 * (0.65 + 0.35 * wave), 48 * (0.65 + 0.35 * wave), time * 5.2, '#27272a', wave * 0.85);
+      this.drawOrbGlow(ctx, orbX, orbY, 56, 'rgba(148,163,184,0.35)', 'rgba(15,15,22,0.55)', wave);
+      this.drawOrbGlow(ctx, flmX, flmY, 52, 'rgba(71,85,105,0.4)', 'rgba(9,9,14,0.55)', wave);
     } else if (pose === 'skill1') {
-      // 흑마도: dramatic forward dark-bolt bombardment swing + expanding cast halo
+      // 흑마도: dramatic forward dark-bolt bombardment swing + expanding dark cast halo
       const t = effectProgress;
       const lunge = t < 0.28 ? -(t / 0.28) * 0.55 : Math.sin(Math.min(1, (t - 0.28) / 0.54) * Math.PI);
       const [orbX, orbY, flmX, flmY] = this.drawHierarchy(
@@ -338,10 +338,10 @@ export class WarlockRigRenderer {
         0.75,
       );
       const flare = Math.max(0, lunge);
-      this.drawOrbGlow(ctx, orbX, orbY, 85 * (0.5 + 0.5 * flare), 'rgba(233,213,255,0.9)', 'rgba(126,34,206,0.55)', flare * 0.95);
-      this.drawOrbGlow(ctx, flmX, flmY, 64, 'rgba(52,211,153,0.75)', 'rgba(147,51,234,0.4)', 0.45 + flare * 0.45);
+      this.drawOrbGlow(ctx, orbX, orbY, 72 * (0.5 + 0.5 * flare), 'rgba(148,163,184,0.42)', 'rgba(15,15,22,0.6)', flare * 0.9);
+      this.drawOrbGlow(ctx, flmX, flmY, 56, 'rgba(71,85,105,0.42)', 'rgba(9,9,14,0.55)', 0.45 + flare * 0.45);
       if (flare > 0.15) {
-        this.drawArcaneCircle(ctx, flmX - 30, flmY, 70 * flare, 70 * flare, time * 7, '#34d399', flare * 0.7);
+        this.drawArcaneCircle(ctx, flmX - 30, flmY, 70 * flare, 70 * flare, time * 7, '#18181b', flare * 0.75);
       }
     } else if (pose === 'skill2') {
       // 어둠의 주술진: staff ground slam conjuring a rotating dark hex circle underfoot!
@@ -364,9 +364,9 @@ export class WarlockRigRenderer {
         0.72,
       );
       this.drawArcaneCircle(ctx, 0, -18, 225 * (0.55 + 0.45 * circleAlpha), 66 * (0.55 + 0.45 * circleAlpha), -time * 4.2, '#18181b', circleAlpha * 0.9);
-      this.drawOrbGlow(ctx, orbX, orbY, 70, 'rgba(52,211,153,0.85)', 'rgba(147,51,234,0.45)', circleAlpha * 0.9);
+      this.drawOrbGlow(ctx, orbX, orbY, 58, 'rgba(148,163,184,0.36)', 'rgba(15,15,22,0.58)', circleAlpha * 0.9);
     } else {
-      // skill3: 차원의 흑마법 — high levitating ultimate cast with twin dimensional rift rings!
+      // skill3: 차원의 흑마법 — high levitating ultimate cast with twin dark void rings!
       const lift = Math.sin(effectProgress * Math.PI);
       const [orbX, orbY, flmX, flmY] = this.drawHierarchy(
         ctx,
@@ -385,10 +385,10 @@ export class WarlockRigRenderer {
         time,
         0.9,
       );
-      this.drawArcaneCircle(ctx, 0, -24, 240 * (0.5 + 0.5 * lift), 68 * (0.5 + 0.5 * lift), time * 5.8, '#34d399', lift * 0.9);
-      this.drawArcaneCircle(ctx, 0, -260 - lift * 36, 185 * (0.5 + 0.5 * lift), 52 * (0.5 + 0.5 * lift), -time * 6.4, '#c084fc', lift * 0.92);
-      this.drawOrbGlow(ctx, orbX, orbY, 96 * (0.5 + 0.5 * lift), 'rgba(220,255,240,0.95)', 'rgba(147,51,234,0.6)', lift);
-      this.drawOrbGlow(ctx, flmX, flmY, 88 * (0.5 + 0.5 * lift), 'rgba(216,180,254,0.95)', 'rgba(16,185,129,0.55)', lift);
+      this.drawArcaneCircle(ctx, 0, -24, 240 * (0.5 + 0.5 * lift), 68 * (0.5 + 0.5 * lift), time * 5.8, '#18181b', lift * 0.9);
+      this.drawArcaneCircle(ctx, 0, -260 - lift * 36, 185 * (0.5 + 0.5 * lift), 52 * (0.5 + 0.5 * lift), -time * 6.4, '#3f3f46', lift * 0.92);
+      this.drawOrbGlow(ctx, orbX, orbY, 80 * (0.5 + 0.5 * lift), 'rgba(148,163,184,0.45)', 'rgba(15,15,22,0.65)', lift);
+      this.drawOrbGlow(ctx, flmX, flmY, 74 * (0.5 + 0.5 * lift), 'rgba(71,85,105,0.48)', 'rgba(9,9,14,0.65)', lift);
     }
 
     ctx.restore();
