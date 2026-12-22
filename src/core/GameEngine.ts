@@ -8279,6 +8279,7 @@ export class GameEngine {
             speed: 1350,
             damage: 0,
             damageType: 'true',
+            attackStyle: stats.attackStyle,
             splashRadius: 0,
             color: '#84cc16',
             arcHeight: 0,
@@ -10291,14 +10292,14 @@ export class GameEngine {
           .sort((a, b) => dist(prevPos, a.position) - dist(prevPos, b.position));
 
         for (const hitEnemy of crossed) {
-          if (pierceLeft <= 0) break;
+          if (pierceLeft <= 0.001) break;
           const isFirstHit = alreadyHit.length === 0;
           alreadyHit.push(hitEnemy.id);
-          pierceLeft--;
 
           if (isDuShell) {
-            this.spawnParticles(hitEnemy.position, 10, '#bef264', 55, 165, 2.2, 4.4, 0.32, 10);
             if (hitEnemy.archetype === 'boss') {
+              pierceLeft -= 1;
+              this.spawnParticles(hitEnemy.position, 10, '#bef264', 55, 165, 2.2, 4.4, 0.32, 10);
               const bossDmg = Math.max(1, Math.round(hitEnemy.hp * 0.1));
               this.applyDamageToEnemy(hitEnemy, bossDmg, 'true', p.sourceId, {
                 isCrit: true,
@@ -10306,6 +10307,24 @@ export class GameEngine {
                 fromPos: prevPos,
               });
             } else {
+              const mult = getAffinityMultiplier(
+                p.attackStyle ?? 'pierce',
+                hitEnemy.armorType,
+                'physical',
+              );
+              if (mult <= 0) {
+                this.spawnFloatingText('🛡️ 면역', hitEnemy.position, '#cbd5e1', {
+                  fontSize: 13,
+                });
+                continue;
+              }
+              const cost = 1 / mult;
+              if (pierceLeft + 1e-6 < cost * 0.5) {
+                pierceLeft = 0;
+                break;
+              }
+              pierceLeft -= cost;
+              this.spawnParticles(hitEnemy.position, 10, '#bef264', 55, 165, 2.2, 4.4, 0.32, 10);
               hitEnemy.hp = 0;
               this.spawnFloatingText('☢️ 즉사!', hitEnemy.position, '#bef264', {
                 fontSize: 16,
@@ -10316,6 +10335,8 @@ export class GameEngine {
             }
             continue;
           }
+
+          pierceLeft--;
 
           // Crisp metallic impact sparks
           this.spawnParticles(hitEnemy.position, 5, p.isHeadshot ? '#fde047' : '#fb923c', 45, 130, 1.6, 3.2, 0.22, 15);
@@ -10346,7 +10367,7 @@ export class GameEngine {
         }
 
         p.pierceRemaining = pierceLeft;
-        if (pierceLeft <= 0 || t >= 1) {
+        if (pierceLeft <= 0.001 || t >= 1) {
           this.state.projectiles.splice(i, 1);
         }
         continue;
