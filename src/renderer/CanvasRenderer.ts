@@ -2012,20 +2012,9 @@ export class CanvasRenderer {
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Outer Pitch-Black Binding Ring + Ash-Slate Rune Band
+        // 2. Ash-Slate Rune Band (outer ring removed)
         ctx.save();
         ctx.rotate(tNow * 0.42);
-        ctx.strokeStyle = `rgba(9, 9, 14, ${0.94 * fade})`;
-        ctx.lineWidth = 4.0;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(139, 92, 246, ${0.42 * fade * pulse})`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
-        ctx.stroke();
 
         ctx.strokeStyle = `rgba(71, 85, 105, ${0.65 * fade})`;
         ctx.lineWidth = 1.6;
@@ -7576,12 +7565,12 @@ export class CanvasRenderer {
         // Mahad Dimension Obliterate: Full-radius black dark-magic particle tornado for skill duration
         const cx = fx.position.x;
         const cy = fx.position.y;
-        const r = fx.radius;
+        const r = fx.radius * 0.8;
         const fadeIn = progress < 0.12 ? progress / 0.12 : 1;
         const fadeOut = progress > 0.8 ? Math.max(0, (1 - progress) / 0.2) : 1;
         const alpha = fadeIn * fadeOut;
         const spin = state.elapsedTime * 5.6;
-        const tornadoH = Math.min(240, Math.max(115, r * 0.92));
+        const tornadoH = Math.min(240, Math.max(115, fx.radius * 0.92)) * 0.8;
 
         ctx.save();
 
@@ -7601,7 +7590,7 @@ export class CanvasRenderer {
             else ctx.lineTo(px, py);
           }
           ctx.strokeStyle = `rgba(6, 6, 10, ${0.68 * alpha})`;
-          ctx.lineWidth = Math.max(7, r * 0.075);
+          ctx.lineWidth = Math.max(10.5, fx.radius * 0.075 * 1.5);
           ctx.lineCap = 'round';
           ctx.stroke();
 
@@ -7610,8 +7599,8 @@ export class CanvasRenderer {
           ctx.stroke();
         }
 
-        // 3. Dense orbiting black dark-magic particles filling the full skill radius
-        const particleCount = r > 220 ? 96 : 68;
+        // 3. Dense orbiting black dark-magic particles filling the tornado
+        const particleCount = fx.radius > 220 ? 96 : 68;
         for (let p = 0; p < particleCount; p++) {
           // Deterministic per-particle parameters
           const seed1 = ((p * 73) % 97) / 97;
@@ -7641,12 +7630,12 @@ export class CanvasRenderer {
           const pSize = (3.2 + seed3 * 4.8) * Math.min(1.35, 0.85 + r / 360);
           const pAlpha = Math.sin(cycle * Math.PI) * 0.92 * alpha;
 
-          // Dark smoke / obsidian trail streak
+          // Dark smoke / obsidian trail streak (50% thicker black lines)
           ctx.strokeStyle =
             p % 7 === 0
               ? `rgba(88, 28, 135, ${pAlpha * 0.65})`
               : `rgba(8, 8, 12, ${pAlpha * 0.82})`;
-          ctx.lineWidth = pSize * 1.15;
+          ctx.lineWidth = pSize * 1.15 * 1.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(px - tx * streakLen, py - ty * streakLen);
