@@ -7849,55 +7849,69 @@ export class CanvasRenderer {
           ctx.restore();
         }
       } else if (fx.kind === 'ignis_aoe_burst') {
-        // Ignis Basic Attack AoE (50px): 2.5D arcane-emerald magic sigil & upward-erupting inked flame wisps
+        // Ignis Basic Attack AoE (50px): compact 2.5D swirling arcane-emerald whirlwind at waist height
         const cx = fx.position.x;
-        const cy = fx.position.y;
+        const cy = fx.position.y - 18;
         const ease = 1 - Math.pow(1 - progress, 2.2);
-        const rx = fx.radius * (0.35 + 0.65 * ease);
-        const ry = rx * 0.58;
+        const rx = fx.radius * (0.38 + 0.58 * ease);
         const fade = progress > 0.65 ? Math.max(0, (1 - progress) / 0.35) : 1;
+        const spin = progress * Math.PI * 3.8;
 
         ctx.save();
         ctx.globalAlpha = fade;
 
-        // Soft arcane-violet ground gradient
+        // Soft arcane-violet & emerald mist at waist height
         const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
         g.addColorStop(0, 'rgba(192, 132, 252, 0.34)');
         g.addColorStop(0.65, 'rgba(74, 222, 128, 0.18)');
         g.addColorStop(1, 'rgba(168, 85, 247, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, rx, rx * 0.54, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp 2.5D arcane sigil rim
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx * 0.92, ry * 0.92, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(20, 17, 26, 0.72)';
-        ctx.lineWidth = 3.4 * (1 - progress * 0.35);
-        ctx.stroke();
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 1.8 * (1 - progress * 0.35);
-        ctx.stroke();
+        // 3 stacked 2.5D swirling vortex ribbons ascending through waist height
+        for (let l = 0; l < 3; l++) {
+          const ly = cy + 8 - l * 9 - progress * 4;
+          const lr = rx * (0.58 + l * 0.18);
+          const a0 = spin * (l % 2 === 0 ? 1 : -0.85) + l * 2.1;
+          const a1 = a0 + Math.PI * 1.28;
+          ctx.save();
+          ctx.translate(cx, ly);
+          ctx.scale(1, 0.5);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, lr, a0, a1);
+          ctx.strokeStyle = 'rgba(20, 17, 26, 0.72)';
+          ctx.lineWidth = (4.6 - l * 0.6) * (1 - progress * 0.3);
+          ctx.stroke();
+          ctx.strokeStyle = l % 2 === 0 ? '#c084fc' : '#4ade80';
+          ctx.lineWidth = (2.4 - l * 0.3) * (1 - progress * 0.3);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        // 6 upward-erupting inked emerald/violet arcane wisps around the 50px zone
+        // 6 small inked arcane/emerald shards orbiting inside the whirlwind
         for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2 + 0.3;
-          const distR = rx * (0.45 + (i % 2) * 0.32);
-          const bx = cx + Math.cos(ang) * distR;
-          const by = cy + Math.sin(ang) * distR * 0.58;
-          const h = Math.sin(Math.min(1, progress * 1.15) * Math.PI) * (20 + (i % 2) * 8);
-          if (h <= 1) continue;
+          const ang = spin * 1.15 + (i / 6) * Math.PI * 2;
+          const distR = rx * (0.52 + (i % 2) * 0.3);
+          const sx = cx + Math.cos(ang) * distR;
+          const sy = cy + 6 - (i % 3) * 7 + Math.sin(ang) * distR * 0.48;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang + Math.PI * 0.5);
           ctx.fillStyle = i % 2 === 0 ? '#c084fc' : '#4ade80';
           ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(bx - 3.6, by);
-          ctx.quadraticCurveTo(bx - 2.2, by - h * 0.55, bx, by - h);
-          ctx.quadraticCurveTo(bx + 2.2, by - h * 0.55, bx + 3.6, by);
+          ctx.moveTo(4.5, 0);
+          ctx.lineTo(0, -2.2);
+          ctx.lineTo(-3.5, 0);
+          ctx.lineTo(0, 2.2);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
+          ctx.restore();
         }
         ctx.restore();
       } else {
