@@ -3557,13 +3557,13 @@ export class GameEngine {
     this.spawnVisualEffect({
       kind: 'dimension_rift',
       position: targetPos,
-      radius: isLv100 ? 340 : radius,
-      color: '#38bdf8',
-      duration: 1.35,
+      radius,
+      color: '#09090b',
+      duration: stunDur,
     });
-    this.spawnParticles(targetPos, isLv100 ? 42 : 30, '#38bdf8', 85, 260, 2.8, 5.8, 0.7, -45);
-    this.spawnParticles(targetPos, 22, '#6366f1', 60, 200, 2.4, 5.2, 0.62, -30);
-    this.spawnParticles(targetPos, 14, '#e0f2fe', 70, 220, 2.0, 4.0, 0.45, -55);
+    this.spawnParticles(targetPos, isLv100 ? 48 : 34, '#09090b', 85, 250, 3.0, 6.5, 0.75, -45);
+    this.spawnParticles(targetPos, 24, '#18181b', 60, 200, 2.6, 5.5, 0.65, -35);
+    this.spawnParticles(targetPos, 14, '#4c1d95', 70, 210, 2.0, 4.2, 0.5, -55);
     this.spawnFloatingText(
       isLv100
         ? `🌌 Lv.100 전역 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`

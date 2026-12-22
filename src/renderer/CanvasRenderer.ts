@@ -7573,140 +7573,108 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (fx.kind === 'dimension_rift') {
-        // Mahad Dimension Obliterate: 50%-opacity faceted crystal pillar rising, fracturing, and shattering into shards
+        // Mahad Dimension Obliterate: Full-radius black dark-magic particle tornado for skill duration
         const cx = fx.position.x;
         const cy = fx.position.y;
-        const r = Math.min(240, fx.radius);
-        const fade = progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1;
-        const baseAlpha = 0.5 * fade;
-        const shatterPoint = 0.36;
+        const r = fx.radius;
+        const fadeIn = progress < 0.12 ? progress / 0.12 : 1;
+        const fadeOut = progress > 0.8 ? Math.max(0, (1 - progress) / 0.2) : 1;
+        const alpha = fadeIn * fadeOut;
+        const spin = state.elapsedTime * 5.6;
+        const tornadoH = Math.min(240, Math.max(115, r * 0.92));
 
         ctx.save();
-        ctx.globalAlpha = baseAlpha;
 
-        // Ground shadow & faint crystal base glow
-        const baseG = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * 0.62);
-        baseG.addColorStop(0, 'rgba(99, 102, 241, 0.55)');
-        baseG.addColorStop(0.6, 'rgba(56, 189, 248, 0.25)');
-        baseG.addColorStop(1, 'rgba(30, 27, 75, 0)');
-        ctx.fillStyle = baseG;
+        // 1. Soft 2.5D void ground shadow spanning the skill radius
+        const shadowG = ctx.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
+        shadowG.addColorStop(0, `rgba(4, 4, 8, ${0.65 * alpha})`);
+        shadowG.addColorStop(0.6, `rgba(12, 10, 20, ${0.38 * alpha})`);
+        shadowG.addColorStop(1, 'rgba(6, 6, 10, 0)');
+        ctx.fillStyle = shadowG;
         ctx.beginPath();
-        ctx.ellipse(cx, cy + 4, r * 0.62, r * 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy + 4, r, r * 0.56, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        if (progress < shatterPoint) {
-          // Phase 1: Tall 3-faceted polygonal crystal pillar rising & cracking before shatter
-          const riseT = Math.min(1, progress / 0.16);
-          const riseEase = 1 - Math.pow(1 - riseT, 2.6);
-          const pillarH = Math.max(95, Math.min(145, r * 0.85)) * riseEase;
-          const halfW = 44;
-          const crackShake = progress > 0.2 ? Math.sin(progress * 95) * 2.2 : 0;
-
-          ctx.save();
-          ctx.translate(cx + crackShake, cy + 4);
-          ctx.strokeStyle = '#14111a';
-          ctx.lineWidth = 2.0;
-          ctx.lineJoin = 'round';
-
-          // Left illuminated crystal facet
-          ctx.fillStyle = '#93c5fd';
+        // 2. Swirling dark-magic vortex ribbon strands rising from base to full radius
+        const strandCount = 5;
+        for (let s = 0; s < strandCount; s++) {
+          const baseAng = spin * 0.85 + (s / strandCount) * Math.PI * 2;
+          const steps = 18;
           ctx.beginPath();
-          ctx.moveTo(-halfW, 0);
-          ctx.lineTo(-halfW * 0.72, -pillarH * 0.74);
-          ctx.lineTo(0, -pillarH);
-          ctx.lineTo(-halfW * 0.22, -pillarH * 0.68);
-          ctx.lineTo(-halfW * 0.28, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Center violet-indigo crystal facet
-          ctx.fillStyle = '#6366f1';
-          ctx.beginPath();
-          ctx.moveTo(-halfW * 0.28, 0);
-          ctx.lineTo(-halfW * 0.22, -pillarH * 0.68);
-          ctx.lineTo(0, -pillarH);
-          ctx.lineTo(halfW * 0.28, -pillarH * 0.66);
-          ctx.lineTo(halfW * 0.26, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Right shadow crystal facet
-          ctx.fillStyle = '#312e81';
-          ctx.beginPath();
-          ctx.moveTo(halfW * 0.26, 0);
-          ctx.lineTo(halfW * 0.28, -pillarH * 0.66);
-          ctx.lineTo(0, -pillarH);
-          ctx.lineTo(halfW * 0.76, -pillarH * 0.72);
-          ctx.lineTo(halfW, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Glowing fracture lines appearing across the pillar just before shatter
-          if (progress > 0.16) {
-            const crackAlpha = Math.min(1, (progress - 0.16) / 0.16);
-            ctx.strokeStyle = `rgba(224, 242, 254, ${crackAlpha})`;
-            ctx.lineWidth = 2.0;
-            for (const [yFrac, dx1, dx2] of [
-              [0.32, -30, 26],
-              [0.54, 28, -26],
-              [0.72, -18, 22],
-            ]) {
-              ctx.beginPath();
-              ctx.moveTo(dx1, -pillarH * yFrac);
-              ctx.lineTo(0, -pillarH * (yFrac + 0.05));
-              ctx.lineTo(dx2, -pillarH * (yFrac - 0.04));
-              ctx.stroke();
-            }
+          for (let i = 0; i <= steps; i++) {
+            const hFrac = i / steps;
+            const ang = baseAng + hFrac * Math.PI * 2.4;
+            const funnelR = r * (0.28 + 0.72 * Math.pow(hFrac, 0.72));
+            const px = cx + Math.cos(ang) * funnelR;
+            const py = cy - hFrac * tornadoH + Math.sin(ang) * funnelR * 0.44;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
           }
-          ctx.restore();
-        } else {
-          // Phase 2: Shattered polygonal crystal chunks bursting outward & falling with gravity
-          const sp = (progress - shatterPoint) / (1 - shatterPoint);
-          const easeOut = 1 - Math.pow(1 - sp, 2.0);
-          const pillarH = Math.max(95, Math.min(145, r * 0.85));
+          ctx.strokeStyle = `rgba(6, 6, 10, ${0.68 * alpha})`;
+          ctx.lineWidth = Math.max(7, r * 0.075);
+          ctx.lineCap = 'round';
+          ctx.stroke();
 
-          for (let sh = 0; sh < 16; sh++) {
-            const ang = (sh / 16) * Math.PI * 2 + (sh % 3) * 0.25;
-            const startY = cy - pillarH * (0.15 + ((sh * 0.23) % 0.72));
-            const maxDist = 28 + (sh % 4) * 26 + r * 0.28;
-            const sx = cx + Math.cos(ang) * maxDist * easeOut;
-            const arcLift = Math.sin(sp * Math.PI) * (24 + (sh % 3) * 14);
-            const fallDrop = sp * sp * (pillarH * 0.42);
-            const sy = startY + Math.sin(ang) * maxDist * 0.45 * easeOut - arcLift + fallDrop;
-            const sz = (7 + (sh % 3) * 3.5) * (1 - sp * 0.35);
-
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(ang + sp * (sh % 2 === 0 ? 4.8 : -4.4));
-
-            // 2-tone faceted polygonal crystal shard with ink outline
-            ctx.fillStyle = sh % 3 === 0 ? '#93c5fd' : sh % 3 === 1 ? '#6366f1' : '#a855f7';
-            ctx.strokeStyle = '#14111a';
-            ctx.lineWidth = 1.6;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(0, -sz * 1.4);
-            ctx.lineTo(sz * 0.75, -sz * 0.15);
-            ctx.lineTo(sz * 0.25, sz * 1.15);
-            ctx.lineTo(-sz * 0.68, sz * 0.3);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Inner bright facet highlight
-            ctx.fillStyle = '#e0f2fe';
-            ctx.beginPath();
-            ctx.moveTo(0, -sz * 1.2);
-            ctx.lineTo(sz * 0.25, -sz * 0.1);
-            ctx.lineTo(-sz * 0.2, sz * 0.3);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
+          ctx.strokeStyle = `rgba(109, 40, 217, ${0.26 * alpha})`;
+          ctx.lineWidth = Math.max(2.2, r * 0.022);
+          ctx.stroke();
         }
+
+        // 3. Dense orbiting black dark-magic particles filling the full skill radius
+        const particleCount = r > 220 ? 96 : 68;
+        for (let p = 0; p < particleCount; p++) {
+          // Deterministic per-particle parameters
+          const seed1 = ((p * 73) % 97) / 97;
+          const seed2 = ((p * 41) % 89) / 89;
+          const seed3 = ((p * 19) % 53) / 53;
+
+          // Continuous upward spiral cycle [0..1)
+          const cycle = (progress * (1.5 + seed2 * 1.1) + seed1) % 1;
+          // Keep ~30% of particles sweeping near the ground outer rim so radius is unmistakable
+          const isRimSweeper = p % 3 === 0;
+          const hFrac = isRimSweeper ? cycle * 0.28 : cycle;
+          const funnelFactor = isRimSweeper
+            ? 0.72 + 0.28 * seed3
+            : 0.22 + 0.78 * Math.pow(hFrac, 0.68) * (0.65 + 0.35 * seed3);
+          const orbitR = r * funnelFactor;
+
+          const angSpeed = (1.15 - funnelFactor * 0.35) * (p % 2 === 0 ? 1 : 0.88);
+          const ang = spin * angSpeed + seed1 * Math.PI * 2 + cycle * Math.PI * 3.4;
+
+          const px = cx + Math.cos(ang) * orbitR;
+          const py = cy - hFrac * tornadoH + Math.sin(ang) * orbitR * 0.48;
+
+          // Tangential velocity direction for motion streak
+          const tx = -Math.sin(ang);
+          const ty = Math.cos(ang) * 0.48;
+          const streakLen = (9 + seed2 * 13) * Math.min(1.4, r / 140);
+          const pSize = (3.2 + seed3 * 4.8) * Math.min(1.35, 0.85 + r / 360);
+          const pAlpha = Math.sin(cycle * Math.PI) * 0.92 * alpha;
+
+          // Dark smoke / obsidian trail streak
+          ctx.strokeStyle =
+            p % 7 === 0
+              ? `rgba(88, 28, 135, ${pAlpha * 0.65})`
+              : `rgba(8, 8, 12, ${pAlpha * 0.82})`;
+          ctx.lineWidth = pSize * 1.15;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px - tx * streakLen, py - ty * streakLen);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          // Core dark particle body (black ink / charcoal / subtle ash-violet mote)
+          ctx.fillStyle =
+            p % 9 === 0
+              ? `rgba(148, 163, 184, ${pAlpha * 0.75})`
+              : p % 5 === 0
+                ? `rgba(39, 39, 42, ${pAlpha * 0.95})`
+                : `rgba(5, 5, 8, ${pAlpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pSize * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.restore();
       } else if (fx.kind === 'blade_dance') {
         // High-speed 3D Spinning Blade Tornado Cyclone!
