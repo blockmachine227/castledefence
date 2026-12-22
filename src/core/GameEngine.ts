@@ -7296,7 +7296,7 @@ export class GameEngine {
                 kind: 'quake_slam',
                 position: { ...hero.position },
                 radius: 100,
-                color: '#c084fc',
+                color: '#f8fafc',
                 duration: 0.44,
               });
               this.spawnFloatingText('🪨 대지 강타!', { x: hero.position.x, y: hero.position.y - 24 }, '#e9d5ff');
@@ -10863,7 +10863,7 @@ export class GameEngine {
               kind: 'quake_slam',
               position: { ...target.position },
               radius: 100,
-              color: '#c084fc',
+              color: '#f8fafc',
               duration: 0.44,
             });
           }

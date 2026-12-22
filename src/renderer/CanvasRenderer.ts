@@ -6224,9 +6224,10 @@ export class CanvasRenderer {
         // High-craft Tectonic Earthquake: jagged glowing fissures + erupting inked rock/crystal shards + 2.5D shockwave
         const cx = fx.position.x;
         const cy = fx.position.y;
+        const isWhiteQuake = fx.color === '#f8fafc' || fx.color === '#ffffff';
         const isTerrakQuake = fx.color === '#e879f9' || fx.color === '#c084fc';
-        const mainCol = isTerrakQuake ? '#c084fc' : '#ef4444';
-        const hiCol = isTerrakQuake ? '#f5d0fe' : '#fde047';
+        const mainCol = isWhiteQuake ? '#f8fafc' : isTerrakQuake ? '#c084fc' : '#ef4444';
+        const hiCol = isWhiteQuake ? '#ffffff' : isTerrakQuake ? '#f5d0fe' : '#fde047';
         const ease = 1 - Math.pow(1 - progress, 2.4);
         const rOuter = fx.radius * (0.15 + 0.85 * ease);
         const rInner = fx.radius * (0.1 + 0.58 * ease);
