@@ -1121,7 +1121,6 @@ export class CanvasRenderer {
       const ratio = Math.max(0, zone.remaining / zone.duration);
 
       if (zone.kind === 'hellgate_zone') {
-        const pulse = 0.72 + Math.sin(state.elapsedTime * 5.2) * 0.28;
         ctx.globalAlpha = 0.55 * Math.min(1, ratio * 3);
         const hg = ctx.createRadialGradient(
           zone.position.x,
@@ -1138,9 +1137,6 @@ export class CanvasRenderer {
         ctx.beginPath();
         ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.65, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = `rgba(216, 180, 254, ${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.stroke();
       } else if (zone.kind === 'terrak_wall_zone') {
         const fade = Math.min(1, ratio * 3);
         const pulse = 0.78 + Math.sin(state.elapsedTime * 4.5) * 0.22;
@@ -1159,9 +1155,6 @@ export class CanvasRenderer {
         ctx.beginPath();
         ctx.arc(0, 0, zone.radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = `rgba(192, 132, 252, ${0.72 * pulse})`;
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
         ctx.restore();
 
         if (wallImg.complete && wallImg.naturalWidth > 0) {
@@ -1230,7 +1223,6 @@ export class CanvasRenderer {
         }
       } else if (zone.kind === 'nuke_zone') {
         // 60s Radioactive Fallout Zone (range 1000)
-        const pulse = 0.7 + Math.sin(state.elapsedTime * 3.2) * 0.3;
         const fade = Math.min(1, ratio * 4);
         ctx.globalAlpha = 0.22 * fade;
         const rg = ctx.createRadialGradient(
@@ -1248,13 +1240,6 @@ export class CanvasRenderer {
         ctx.beginPath();
         ctx.ellipse(zone.position.x, zone.position.y, zone.radius, zone.radius * 0.65, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.globalAlpha = 0.45 * fade * pulse;
-        ctx.strokeStyle = '#bef264';
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([14, 10]);
-        ctx.stroke();
-        ctx.setLineDash([]);
       } else if (zone.kind === 'bramble_wall' && zone.wallStart && zone.wallEnd) {
         // Tall Upright 2.5D Arcane Ironwood Briar Barricade (Rises 36-48px vertically regardless of wall angle!)
         const sx = zone.wallStart.x;
@@ -2167,15 +2152,6 @@ export class CanvasRenderer {
         ctx.restore();
 
         if (isExpanding) {
-          // Animated outer crystal spread wave ring
-          ctx.strokeStyle = `rgba(240, 171, 252, ${0.65 * pulse})`;
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([8, 5]);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, r * 0.94, r * 0.94 * 0.62, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
           // Faceted amethyst crystal clusters erupting outward as the zone expands!
           const shardCount = r >= 105 ? 9 : r >= 75 ? 6 : 4;
           for (let i = 0; i < shardCount; i++) {
@@ -4370,9 +4346,6 @@ export class CanvasRenderer {
         ctx.arc(fx.position.x, fx.position.y, r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
         ctx.fill();
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = 3.2;
-        ctx.stroke();
       } else if (fx.kind === 'horn_wave') {
         // Baldur Lv.100 Sacred Bastion: 12 inked golden-sapphire crest shards (no rings)
         const cx = fx.position.x;
@@ -4410,9 +4383,6 @@ export class CanvasRenderer {
         ctx.arc(fx.position.x, fx.position.y, r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(167, 139, 250, 0.32)';
         ctx.fill();
-        ctx.strokeStyle = '#ddd6fe';
-        ctx.lineWidth = 3;
-        ctx.stroke();
       } else if (fx.kind === 'fire_wave') {
         const ease = 1 - Math.pow(1 - progress, 2.1);
         const r = 18 + (fx.radius - 18) * ease;
@@ -4438,13 +4408,6 @@ export class CanvasRenderer {
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
-
-        // Soft outer ember rim
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(251, 146, 60, ${(0.36 * fade).toFixed(3)})`;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
 
         // 2 inner trailing scorching ripple ellipses
         if (r > 48) {
@@ -7553,14 +7516,6 @@ export class CanvasRenderer {
             ctx.stroke();
           }
         }
-
-        ctx.strokeStyle = '#f5d0fe';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(3, r * 0.85), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
       } else if (fx.kind === 'dimension_rift') {
         // Mahad Dimension Obliterate: Full-radius black dark-magic particle tornado for skill duration
         const cx = fx.position.x;

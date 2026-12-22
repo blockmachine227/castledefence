@@ -9278,13 +9278,6 @@ export class GameEngine {
         }
       }
 
-      this.spawnVisualEffect({
-        kind: 'ring',
-        position: { ...boss.position },
-        radius: gazeRadius,
-        color: '#10b981',
-        duration: 0.72,
-      });
       this.spawnParticles(boss.position, 24, '#6ee7b7', 55, 185, 2.6, 5.4, 0.58, -25);
       this.triggerScreenShake(10, 0.32, 0.018, boss.position);
       this.emitSound('magic');
