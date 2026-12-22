@@ -7590,7 +7590,7 @@ export class CanvasRenderer {
           const riseT = Math.min(1, progress / 0.16);
           const riseEase = 1 - Math.pow(1 - riseT, 2.6);
           const pillarH = Math.max(95, Math.min(145, r * 0.85)) * riseEase;
-          const halfW = 24;
+          const halfW = 44;
           const crackShake = progress > 0.2 ? Math.sin(progress * 95) * 2.2 : 0;
 
           ctx.save();
@@ -7641,9 +7641,9 @@ export class CanvasRenderer {
             ctx.strokeStyle = `rgba(224, 242, 254, ${crackAlpha})`;
             ctx.lineWidth = 2.0;
             for (const [yFrac, dx1, dx2] of [
-              [0.32, -16, 14],
-              [0.54, 15, -14],
-              [0.72, -10, 12],
+              [0.32, -30, 26],
+              [0.54, 28, -26],
+              [0.72, -18, 22],
             ]) {
               ctx.beginPath();
               ctx.moveTo(dx1, -pillarH * yFrac);
