@@ -7589,17 +7589,17 @@ export class CanvasRenderer {
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
-          ctx.strokeStyle = `rgba(6, 6, 10, ${0.68 * alpha})`;
+          ctx.strokeStyle = `rgba(107, 114, 128, ${0.72 * alpha})`;
           ctx.lineWidth = Math.max(10.5, fx.radius * 0.075 * 1.5);
           ctx.lineCap = 'round';
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(109, 40, 217, ${0.26 * alpha})`;
+          ctx.strokeStyle = `rgba(209, 213, 219, ${0.42 * alpha})`;
           ctx.lineWidth = Math.max(2.2, r * 0.022);
           ctx.stroke();
         }
 
-        // 3. Dense orbiting black dark-magic particles filling the tornado
+        // 3. Dense orbiting gray dark-magic particles filling the tornado
         const particleCount = fx.radius > 220 ? 96 : 68;
         for (let p = 0; p < particleCount; p++) {
           // Deterministic per-particle parameters
@@ -7630,11 +7630,11 @@ export class CanvasRenderer {
           const pSize = (3.2 + seed3 * 4.8) * Math.min(1.35, 0.85 + r / 360);
           const pAlpha = Math.sin(cycle * Math.PI) * 0.92 * alpha;
 
-          // Dark smoke / obsidian trail streak (50% thicker black lines)
+          // Gray smoke / ash trail streak (50% thicker lines)
           ctx.strokeStyle =
             p % 7 === 0
-              ? `rgba(88, 28, 135, ${pAlpha * 0.65})`
-              : `rgba(8, 8, 12, ${pAlpha * 0.82})`;
+              ? `rgba(156, 163, 175, ${pAlpha * 0.75})`
+              : `rgba(75, 85, 99, ${pAlpha * 0.85})`;
           ctx.lineWidth = pSize * 1.15 * 1.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -7642,13 +7642,13 @@ export class CanvasRenderer {
           ctx.lineTo(px, py);
           ctx.stroke();
 
-          // Core dark particle body (black ink / charcoal / subtle ash-violet mote)
+          // Core gray particle body
           ctx.fillStyle =
             p % 9 === 0
-              ? `rgba(148, 163, 184, ${pAlpha * 0.75})`
+              ? `rgba(229, 231, 235, ${pAlpha * 0.85})`
               : p % 5 === 0
-                ? `rgba(39, 39, 42, ${pAlpha * 0.95})`
-                : `rgba(5, 5, 8, ${pAlpha})`;
+                ? `rgba(156, 163, 175, ${pAlpha * 0.92})`
+                : `rgba(82, 82, 91, ${pAlpha * 0.95})`;
           ctx.beginPath();
           ctx.arc(px, py, pSize * 0.65, 0, Math.PI * 2);
           ctx.fill();
