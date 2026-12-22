@@ -112,6 +112,9 @@ export interface SoldierInstance {
   critMultiplier: number;
   healCooldown: number;
   slowSkillCooldown?: number;
+  skillAnimTimer?: number;
+  skillAnimDuration?: number;
+  skillAnimKind?: 'paladin_heal' | 'barbarian_cleave' | 'magic_slow';
   isPaladin: boolean;
   isBarbarian: boolean;
   isMagicStudent?: boolean;

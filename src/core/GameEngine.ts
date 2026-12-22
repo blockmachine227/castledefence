@@ -7543,19 +7543,19 @@ export class GameEngine {
 
       const towerOcLv = tower?.overclockLevel ?? 0;
 
+      if ((soldier.skillAnimTimer ?? 0) > 0) {
+        soldier.skillAnimTimer = Math.max(0, (soldier.skillAnimTimer ?? 0) - dt);
+      }
+
       if (soldier.isPaladin) {
         soldier.healCooldown = Math.max(0, soldier.healCooldown - dt);
         if (soldier.healCooldown <= 0 && soldier.hp < soldier.maxHp * 0.8) {
           const healAmt = Math.round(soldier.maxHp * 0.8);
           soldier.hp = Math.min(soldier.maxHp, soldier.hp + healAmt);
           soldier.healCooldown = Math.max(1.0, 9.0 - Math.floor(towerOcLv / 10));
-          this.spawnVisualEffect({
-            kind: 'heal',
-            position: { ...soldier.position },
-            radius: 18,
-            color: '#fef08a',
-            duration: 0.4,
-          });
+          soldier.skillAnimKind = 'paladin_heal';
+          soldier.skillAnimDuration = 0.68;
+          soldier.skillAnimTimer = 0.68;
           this.spawnFloatingText(`+${healAmt}`, soldier.position, '#fef08a');
           this.emitSound('heal');
         }
@@ -7578,6 +7578,9 @@ export class GameEngine {
             )[0];
             if (slowTarget) {
               soldier.slowSkillCooldown = 10.0;
+              soldier.skillAnimKind = 'magic_slow';
+              soldier.skillAnimDuration = 0.56;
+              soldier.skillAnimTimer = 0.56;
               this.applyStatusEffect(slowTarget, 'slow', slowDur, 0.5);
               this.spawnVisualEffect({
                 kind: 'line_beam',
@@ -7587,7 +7590,6 @@ export class GameEngine {
                 color: '#a78bfa',
                 duration: 0.24,
               });
-              this.spawnParticles(slowTarget.position, 6, '#c4b5fd', 25, 80, 2, 3.8, 0.3, 10);
               this.spawnFloatingText(`❄️ 감속 ${slowDur}s`, slowTarget.position, '#c4b5fd', {
                 fontSize: 13,
               });
@@ -7710,6 +7712,9 @@ export class GameEngine {
             },
           );
           if (soldier.isBarbarian) {
+            soldier.skillAnimKind = 'barbarian_cleave';
+            soldier.skillAnimDuration = 0.34;
+            soldier.skillAnimTimer = 0.34;
             const splashRadius = 58;
             const splashRatio = 0.1 + Math.floor(towerOcLv / 10) * 0.1;
             const splashDmg = Math.max(1, Math.round(dmg * splashRatio));

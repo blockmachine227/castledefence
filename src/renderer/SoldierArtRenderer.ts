@@ -55,9 +55,61 @@ export class SoldierArtRenderer {
     const breath = 1 + Math.sin(time * 4.2 + soldier.slotIndex * 1.3) * 0.024;
     const swingAngle =
       anim.swingTimer > 0 ? Math.sin(Math.min(1, anim.swingTimer / 0.22) * Math.PI) * 0.16 : 0;
-    ctx.translate(0, 14);
-    ctx.rotate(swingAngle);
-    ctx.scale(1, breath);
+
+    let skillOffX = 0;
+    let skillOffY = 0;
+    let skillRot = 0;
+    let skillScaleX = 1;
+    let skillScaleY = 1;
+
+    if ((soldier.skillAnimTimer ?? 0) > 0 && (soldier.skillAnimDuration ?? 0) > 0) {
+      const p = 1 - Math.max(0, Math.min(1, (soldier.skillAnimTimer ?? 0) / (soldier.skillAnimDuration ?? 1)));
+      if (soldier.skillAnimKind === 'paladin_heal') {
+        // Kneel wind-up -> upward oath leap with chest/weapon raised
+        if (p < 0.25) {
+          const k = p / 0.25;
+          skillOffY = k * 3.5;
+          skillScaleX = 1 + k * 0.1;
+          skillScaleY = 1 - k * 0.14;
+          skillRot = k * 0.08;
+        } else {
+          const u = (p - 0.25) / 0.75;
+          const arc = Math.sin(u * Math.PI);
+          skillOffY = -arc * 11;
+          skillScaleX = 1 - arc * 0.06;
+          skillScaleY = 1 + arc * 0.14;
+          skillRot = -arc * 0.16;
+        }
+      } else if (soldier.skillAnimKind === 'barbarian_cleave') {
+        // 360-degree whirlwind spin cleave with dynamic hop
+        const hop = Math.sin(p * Math.PI);
+        skillOffY = -hop * 9;
+        skillRot = p * Math.PI * 2;
+        skillScaleX = 1 + hop * 0.22;
+        skillScaleY = 1 - hop * 0.12;
+      } else if (soldier.skillAnimKind === 'magic_slow') {
+        // Staff wind-up lean back -> forward lunge cast thrust
+        if (p < 0.35) {
+          const w = Math.sin((p / 0.35) * (Math.PI * 0.5));
+          skillOffX = -w * 4.5;
+          skillOffY = -w * 2;
+          skillRot = -w * 0.22;
+          skillScaleX = 1 - w * 0.08;
+          skillScaleY = 1 + w * 0.08;
+        } else {
+          const f = Math.sin(((p - 0.35) / 0.65) * Math.PI);
+          skillOffX = f * 8;
+          skillOffY = -f * 4;
+          skillRot = f * 0.26;
+          skillScaleX = 1 + f * 0.14;
+          skillScaleY = 1 - f * 0.08;
+        }
+      }
+    }
+
+    ctx.translate(skillOffX, 14 + skillOffY);
+    ctx.rotate(swingAngle + skillRot);
+    ctx.scale(skillScaleX, breath * skillScaleY);
     ctx.drawImage(img, -drawSize * 0.5, -drawSize, drawSize, drawSize);
     ctx.restore();
   }
