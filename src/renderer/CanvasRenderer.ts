@@ -7564,184 +7564,141 @@ export class CanvasRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (fx.kind === 'dimension_rift') {
-        // Mahad Dimension Obliterate: Sky-ripping vertical dimensional tear with starfield void,
-        // spacetime cracks, shattered space shards, and perspective-tilted ground distortion!
+        // Mahad Dimension Obliterate: 50%-opacity faceted crystal pillar rising, fracturing, and shattering into shards
         const cx = fx.position.x;
         const cy = fx.position.y;
-        const r = Math.min(260, fx.radius);
-        const tNow = state.elapsedTime;
-        const open =
-          progress < 0.18
-            ? 1 - Math.pow(1 - progress / 0.18, 3)
-            : progress > 0.76
-              ? Math.max(0, 1 - (progress - 0.76) / 0.24)
-              : 1;
-        const fade = progress > 0.8 ? Math.max(0, 1 - (progress - 0.8) / 0.2) : 1;
-        const riftH = Math.max(96, Math.min(185, r * 1.18)) * (0.35 + 0.65 * open);
-        const riftW = (28 + Math.min(34, r * 0.2)) * open;
-        const riftCy = cy - riftH * 0.42;
+        const r = Math.min(240, fx.radius);
+        const fade = progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1;
+        const baseAlpha = 0.5 * fade;
+        const shatterPoint = 0.36;
 
-        // 1. Perspective-tilted ground gravitational warp ellipse (no magic circle / no hexagram)
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, 0.56);
-        const warpR = r * (0.52 + 0.48 * Math.min(1, progress * 1.9));
-        const warpG = ctx.createRadialGradient(0, 0, warpR * 0.08, 0, 0, warpR);
-        warpG.addColorStop(0, `rgba(2, 6, 23, ${0.84 * fade})`);
-        warpG.addColorStop(0.45, `rgba(30, 27, 75, ${0.52 * fade})`);
-        warpG.addColorStop(0.78, `rgba(56, 189, 248, ${0.26 * fade})`);
-        warpG.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = warpG;
+        ctx.globalAlpha = baseAlpha;
+
+        // Ground shadow & faint crystal base glow
+        const baseG = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * 0.62);
+        baseG.addColorStop(0, 'rgba(99, 102, 241, 0.55)');
+        baseG.addColorStop(0.6, 'rgba(56, 189, 248, 0.25)');
+        baseG.addColorStop(1, 'rgba(30, 27, 75, 0)');
+        ctx.fillStyle = baseG;
         ctx.beginPath();
-        ctx.arc(0, 0, warpR, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy + 4, r * 0.62, r * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Concentric collapsing warp shockwaves
-        for (let ring = 0; ring < 2; ring++) {
-          const rp = ((progress * 2.2 + ring * 0.5) % 1);
-          const rr = r * (ring === 0 ? 1 - rp * 0.72 : 0.22 + rp * 0.85);
-          ctx.strokeStyle =
-            ring === 0
-              ? `rgba(125, 211, 252, ${(1 - rp) * 0.72 * fade})`
-              : `rgba(129, 140, 248, ${(1 - rp) * 0.58 * fade})`;
-          ctx.lineWidth = ring === 0 ? 2.4 : 1.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, rr, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
+        if (progress < shatterPoint) {
+          // Phase 1: Tall 3-faceted polygonal crystal pillar rising & cracking before shatter
+          const riseT = Math.min(1, progress / 0.16);
+          const riseEase = 1 - Math.pow(1 - riseT, 2.6);
+          const pillarH = Math.max(95, Math.min(145, r * 0.85)) * riseEase;
+          const halfW = 24;
+          const crackShake = progress > 0.2 ? Math.sin(progress * 95) * 2.2 : 0;
 
-        // 2. Jagged Vertical-Diagonal Dimensional Tear (Void Abyss + Starfield)
-        ctx.save();
-        ctx.translate(cx, riftCy);
-        ctx.rotate(-0.18 + Math.sin(progress * Math.PI) * 0.08);
-
-        const buildRiftPath = (wScale: number, hScale: number) => {
-          const halfH = riftH * 0.56 * hScale;
-          const pts: Array<[number, number]> = [
-            [0, -halfH],
-            [riftW * 0.42 * wScale, -halfH * 0.68],
-            [riftW * 0.88 * wScale, -halfH * 0.34],
-            [riftW * 0.56 * wScale, -halfH * 0.04],
-            [riftW * 1.02 * wScale, halfH * 0.26],
-            [riftW * 0.48 * wScale, halfH * 0.62],
-            [0, halfH],
-            [-riftW * 0.46 * wScale, halfH * 0.66],
-            [-riftW * 0.96 * wScale, halfH * 0.3],
-            [-riftW * 0.52 * wScale, halfH * 0.02],
-            [-riftW * 0.9 * wScale, -halfH * 0.38],
-            [-riftW * 0.38 * wScale, -halfH * 0.72],
-          ];
-          ctx.beginPath();
-          ctx.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) {
-            ctx.lineTo(pts[i][0], pts[i][1]);
-          }
-          ctx.closePath();
-        };
-
-        // Outer electric-indigo distortion glow
-        buildRiftPath(1.42, 1.08);
-        ctx.fillStyle = `rgba(99, 102, 241, ${0.32 * fade * open})`;
-        ctx.fill();
-
-        // Abyssal void tear interior clipped with twinkling distant stars
-        ctx.save();
-        buildRiftPath(1, 1);
-        ctx.fillStyle = `rgba(2, 6, 23, ${0.96 * fade})`;
-        ctx.fill();
-        ctx.clip();
-
-        for (let st = 0; st < 14; st++) {
-          const sx = Math.sin(st * 12.9898 + tNow * 0.8) * riftW * 0.68;
-          const sy = Math.cos(st * 7.233 - tNow * 1.1) * riftH * 0.42;
-          const blink = 0.45 + 0.55 * Math.sin(tNow * 11 + st * 2.1);
-          ctx.fillStyle =
-            st % 3 === 0
-              ? `rgba(224, 242, 254, ${blink * fade})`
-              : `rgba(125, 211, 252, ${blink * 0.85 * fade})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, st % 4 === 0 ? 2.1 : 1.25, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Cyan & Ice-White glowing tear edges
-        buildRiftPath(1.06, 1.02);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * fade})`;
-        ctx.lineWidth = 4.2;
-        ctx.stroke();
-
-        buildRiftPath(0.98, 0.99);
-        ctx.strokeStyle = `rgba(240, 249, 255, ${0.95 * fade})`;
-        ctx.lineWidth = 1.9;
-        ctx.stroke();
-
-        // 3. Branching Spacetime Lightning Cracks radiating outward
-        const crackCount = 6;
-        for (let k = 0; k < crackCount; k++) {
-          const side = k % 2 === 0 ? 1 : -1;
-          const baseY = -riftH * 0.34 + (k / (crackCount - 1)) * riftH * 0.68;
-          const len = (24 + (k % 3) * 16 + r * 0.14) * open;
-          const jitter = Math.sin(tNow * 24 + k * 3.1) * 8;
-          const x1 = side * riftW * 0.72;
-          const x2 = x1 + side * len * 0.48;
-          const y2 = baseY + jitter - (k % 2 === 0 ? 6 : -6);
-          const x3 = x1 + side * len;
-          const y3 = y2 + (k % 3 - 1) * 14 - jitter * 0.5;
-
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.8 * fade})`;
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(x1, baseY);
-          ctx.lineTo(x2, y2);
-          ctx.lineTo(x3, y3);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(240, 249, 255, ${0.9 * fade})`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-        }
-
-        // 4. Collapse Flash Streak when the dimensional tear snaps shut
-        if (progress > 0.74) {
-          const ct = (progress - 0.74) / 0.26;
-          const streakAlpha = Math.sin(ct * Math.PI) * 0.95;
-          ctx.strokeStyle = `rgba(240, 249, 255, ${streakAlpha})`;
-          ctx.lineWidth = 3.5 * (1 - ct * 0.6);
-          ctx.beginPath();
-          ctx.moveTo(0, -riftH * 0.68 * (1 + ct * 0.2));
-          ctx.lineTo(0, riftH * 0.68 * (1 + ct * 0.2));
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // 5. Shattered Glass / Space Shards spinning outward from the tear
-        for (let sh = 0; sh < 10; sh++) {
-          const sa = sh * 0.6283 + (sh % 2 === 0 ? 0.35 : -0.2);
-          const sDist = (18 + Math.pow(progress, 0.72) * (r * 0.58 + (sh % 3) * 20));
-          const sx = cx + Math.cos(sa) * sDist;
-          const sy = riftCy + Math.sin(sa) * sDist * 0.68;
-          const size = (4.5 + (sh % 3) * 2.8) * fade;
           ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(tNow * (sh % 2 === 0 ? 6.5 : -5.8) + sh);
-          ctx.fillStyle =
-            sh % 3 === 0
-              ? `rgba(224, 242, 254, ${0.9 * fade})`
-              : sh % 3 === 1
-                ? `rgba(56, 189, 248, ${0.84 * fade})`
-                : `rgba(129, 140, 248, ${0.82 * fade})`;
+          ctx.translate(cx + crackShake, cy + 4);
+          ctx.strokeStyle = '#14111a';
+          ctx.lineWidth = 2.0;
+          ctx.lineJoin = 'round';
+
+          // Left illuminated crystal facet
+          ctx.fillStyle = '#93c5fd';
           ctx.beginPath();
-          ctx.moveTo(0, -size * 1.45);
-          ctx.lineTo(size * 0.72, 0);
-          ctx.lineTo(0, size * 1.15);
-          ctx.lineTo(-size * 0.58, 0);
+          ctx.moveTo(-halfW, 0);
+          ctx.lineTo(-halfW * 0.72, -pillarH * 0.74);
+          ctx.lineTo(0, -pillarH);
+          ctx.lineTo(-halfW * 0.22, -pillarH * 0.68);
+          ctx.lineTo(-halfW * 0.28, 0);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+
+          // Center violet-indigo crystal facet
+          ctx.fillStyle = '#6366f1';
+          ctx.beginPath();
+          ctx.moveTo(-halfW * 0.28, 0);
+          ctx.lineTo(-halfW * 0.22, -pillarH * 0.68);
+          ctx.lineTo(0, -pillarH);
+          ctx.lineTo(halfW * 0.28, -pillarH * 0.66);
+          ctx.lineTo(halfW * 0.26, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Right shadow crystal facet
+          ctx.fillStyle = '#312e81';
+          ctx.beginPath();
+          ctx.moveTo(halfW * 0.26, 0);
+          ctx.lineTo(halfW * 0.28, -pillarH * 0.66);
+          ctx.lineTo(0, -pillarH);
+          ctx.lineTo(halfW * 0.76, -pillarH * 0.72);
+          ctx.lineTo(halfW, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing fracture lines appearing across the pillar just before shatter
+          if (progress > 0.16) {
+            const crackAlpha = Math.min(1, (progress - 0.16) / 0.16);
+            ctx.strokeStyle = `rgba(224, 242, 254, ${crackAlpha})`;
+            ctx.lineWidth = 2.0;
+            for (const [yFrac, dx1, dx2] of [
+              [0.32, -16, 14],
+              [0.54, 15, -14],
+              [0.72, -10, 12],
+            ]) {
+              ctx.beginPath();
+              ctx.moveTo(dx1, -pillarH * yFrac);
+              ctx.lineTo(0, -pillarH * (yFrac + 0.05));
+              ctx.lineTo(dx2, -pillarH * (yFrac - 0.04));
+              ctx.stroke();
+            }
+          }
           ctx.restore();
+        } else {
+          // Phase 2: Shattered polygonal crystal chunks bursting outward & falling with gravity
+          const sp = (progress - shatterPoint) / (1 - shatterPoint);
+          const easeOut = 1 - Math.pow(1 - sp, 2.0);
+          const pillarH = Math.max(95, Math.min(145, r * 0.85));
+
+          for (let sh = 0; sh < 16; sh++) {
+            const ang = (sh / 16) * Math.PI * 2 + (sh % 3) * 0.25;
+            const startY = cy - pillarH * (0.15 + ((sh * 0.23) % 0.72));
+            const maxDist = 28 + (sh % 4) * 26 + r * 0.28;
+            const sx = cx + Math.cos(ang) * maxDist * easeOut;
+            const arcLift = Math.sin(sp * Math.PI) * (24 + (sh % 3) * 14);
+            const fallDrop = sp * sp * (pillarH * 0.42);
+            const sy = startY + Math.sin(ang) * maxDist * 0.45 * easeOut - arcLift + fallDrop;
+            const sz = (7 + (sh % 3) * 3.5) * (1 - sp * 0.35);
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(ang + sp * (sh % 2 === 0 ? 4.8 : -4.4));
+
+            // 2-tone faceted polygonal crystal shard with ink outline
+            ctx.fillStyle = sh % 3 === 0 ? '#93c5fd' : sh % 3 === 1 ? '#6366f1' : '#a855f7';
+            ctx.strokeStyle = '#14111a';
+            ctx.lineWidth = 1.6;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, -sz * 1.4);
+            ctx.lineTo(sz * 0.75, -sz * 0.15);
+            ctx.lineTo(sz * 0.25, sz * 1.15);
+            ctx.lineTo(-sz * 0.68, sz * 0.3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner bright facet highlight
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.moveTo(0, -sz * 1.2);
+            ctx.lineTo(sz * 0.25, -sz * 0.1);
+            ctx.lineTo(-sz * 0.2, sz * 0.3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
+        ctx.restore();
       } else if (fx.kind === 'blade_dance') {
         // High-speed 3D Spinning Blade Tornado Cyclone!
         const ease = 1 - Math.pow(1 - progress, 2);
