@@ -7541,12 +7541,14 @@ export class GameEngine {
         y: rallyCenter.y + soldier.homeOffset.y,
       };
 
+      const towerOcLv = tower?.overclockLevel ?? 0;
+
       if (soldier.isPaladin) {
         soldier.healCooldown = Math.max(0, soldier.healCooldown - dt);
-        if (soldier.healCooldown <= 0 && soldier.hp < soldier.maxHp * 0.82) {
-          const healAmt = Math.round(soldier.maxHp * 0.3);
+        if (soldier.healCooldown <= 0 && soldier.hp < soldier.maxHp * 0.8) {
+          const healAmt = Math.round(soldier.maxHp * 0.8);
           soldier.hp = Math.min(soldier.maxHp, soldier.hp + healAmt);
-          soldier.healCooldown = 6.0;
+          soldier.healCooldown = Math.max(1.0, 9.0 - Math.floor(towerOcLv / 10));
           this.spawnVisualEffect({
             kind: 'heal',
             position: { ...soldier.position },
@@ -7556,6 +7558,42 @@ export class GameEngine {
           });
           this.spawnFloatingText(`+${healAmt}`, soldier.position, '#fef08a');
           this.emitSound('heal');
+        }
+      }
+
+      if (soldier.isMagicStudent && !soldier.heroCloneId) {
+        soldier.slowSkillCooldown = Math.max(0, (soldier.slowSkillCooldown ?? 0) - dt);
+        const slowDur = Math.floor(towerOcLv / 10);
+        if (soldier.slowSkillCooldown <= 0 && slowDur > 0) {
+          const slowRange = soldier.rangedAttackRange > 0 ? soldier.rangedAttackRange : 210;
+          const inRange = this.state.enemies.filter(
+            (e) => e.hp > 0 && dist(soldier.position, e.position) <= slowRange + e.radius,
+          );
+          if (inRange.length > 0) {
+            const nonSlowed = inRange.filter(
+              (e) => !e.statusEffects.some((s) => s.type === 'slow'),
+            );
+            const slowTarget = (nonSlowed.length > 0 ? nonSlowed : inRange).sort(
+              (a, b) => b.distanceTraveled - a.distanceTraveled,
+            )[0];
+            if (slowTarget) {
+              soldier.slowSkillCooldown = 10.0;
+              this.applyStatusEffect(slowTarget, 'slow', slowDur, 0.5);
+              this.spawnVisualEffect({
+                kind: 'line_beam',
+                position: { ...soldier.position },
+                endPosition: { ...slowTarget.position },
+                radius: 4,
+                color: '#a78bfa',
+                duration: 0.24,
+              });
+              this.spawnParticles(slowTarget.position, 6, '#c4b5fd', 25, 80, 2, 3.8, 0.3, 10);
+              this.spawnFloatingText(`❄️ 감속 ${slowDur}s`, slowTarget.position, '#c4b5fd', {
+                fontSize: 13,
+              });
+              this.emitSound('magic');
+            }
+          }
         }
       }
 
@@ -7673,7 +7711,8 @@ export class GameEngine {
           );
           if (soldier.isBarbarian) {
             const splashRadius = 58;
-            const splashDmg = Math.max(1, Math.round(dmg * 0.6));
+            const splashRatio = 0.6 + Math.floor(towerOcLv / 10) * 0.1;
+            const splashDmg = Math.max(1, Math.round(dmg * splashRatio));
             const splashCenter = { ...engaged.position };
             for (const other of this.state.enemies) {
               if (other.id === engaged.id || other.hp <= 0 || other.isFlying) continue;

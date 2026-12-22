@@ -111,6 +111,7 @@ export interface SoldierInstance {
   critChance: number;
   critMultiplier: number;
   healCooldown: number;
+  slowSkillCooldown?: number;
   isPaladin: boolean;
   isBarbarian: boolean;
   isMagicStudent?: boolean;
