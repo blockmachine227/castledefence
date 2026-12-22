@@ -7711,7 +7711,7 @@ export class GameEngine {
           );
           if (soldier.isBarbarian) {
             const splashRadius = 58;
-            const splashRatio = 0.6 + Math.floor(towerOcLv / 10) * 0.1;
+            const splashRatio = 0.1 + Math.floor(towerOcLv / 10) * 0.1;
             const splashDmg = Math.max(1, Math.round(dmg * splashRatio));
             const splashCenter = { ...engaged.position };
             for (const other of this.state.enemies) {
