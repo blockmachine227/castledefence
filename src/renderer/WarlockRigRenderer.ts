@@ -363,7 +363,7 @@ export class WarlockRigRenderer {
         time,
         0.72,
       );
-      this.drawArcaneCircle(ctx, 0, -18, 225 * (0.55 + 0.45 * circleAlpha), 66 * (0.55 + 0.45 * circleAlpha), -time * 4.2, '#9333ea', circleAlpha * 0.9);
+      this.drawArcaneCircle(ctx, 0, -18, 225 * (0.55 + 0.45 * circleAlpha), 66 * (0.55 + 0.45 * circleAlpha), -time * 4.2, '#18181b', circleAlpha * 0.9);
       this.drawOrbGlow(ctx, orbX, orbY, 70, 'rgba(52,211,153,0.85)', 'rgba(147,51,234,0.45)', circleAlpha * 0.9);
     } else {
       // skill3: 차원의 흑마법 — high levitating ultimate cast with twin dimensional rift rings!

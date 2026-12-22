@@ -4393,10 +4393,10 @@ export class GameEngine {
         kind: 'ring',
         position: targetPos,
         radius,
-        color: '#a855f7',
+        color: '#18181b',
         duration: 0.6,
       });
-      this.spawnParticles(targetPos, 20, '#9333ea', 45, 145, 2.5, 5.0, 0.52, -20);
+      this.spawnParticles(targetPos, 20, '#09090b', 45, 145, 2.5, 5.0, 0.52, -20);
       this.spawnFloatingText('✡️ 어둠의 주술진!', targetPos, '#e9d5ff', {
         fontSize: 16,
         scalePop: true,
@@ -4683,10 +4683,10 @@ export class GameEngine {
         kind: 'ring',
         position: targetPos,
         radius,
-        color: '#a855f7',
+        color: '#18181b',
         duration: 0.6,
       });
-      this.spawnParticles(targetPos, 20, '#9333ea', 45, 145, 2.5, 5.0, 0.52, -20);
+      this.spawnParticles(targetPos, 20, '#09090b', 45, 145, 2.5, 5.0, 0.52, -20);
       this.spawnFloatingText('✡️ 어둠의 주술진!', targetPos, '#e9d5ff', {
         fontSize: 16,
         scalePop: true,
@@ -5801,10 +5801,10 @@ export class GameEngine {
         kind: 'ring',
         position: targetPos,
         radius,
-        color: '#a855f7',
+        color: '#18181b',
         duration: 0.6,
       });
-      this.spawnParticles(targetPos, 20, '#9333ea', 45, 145, 2.5, 5.0, 0.52, -20);
+      this.spawnParticles(targetPos, 20, '#09090b', 45, 145, 2.5, 5.0, 0.52, -20);
       this.spawnFloatingText('✡️ 어둠의 주술진!', targetPos, '#e9d5ff', {
         fontSize: 16,
         scalePop: true,

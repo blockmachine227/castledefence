@@ -1997,32 +1997,38 @@ export class CanvasRenderer {
         const easeGrow = 1 - Math.pow(1 - grow, 3);
         const pulse = 0.8 + Math.sin(tNow * 5.2) * 0.2;
 
-        // 1. 2.5D Cursed Blood-Obsidian Ritual Pool (perspective-tilted ellipse)
+        // 1. 2.5D Pitch-Black Obsidian Ritual Pool (perspective-tilted ellipse)
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(easeGrow, easeGrow * 0.62);
 
         const poolGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
-        poolGrad.addColorStop(0, `rgba(18, 4, 14, ${0.88 * fade})`);
-        poolGrad.addColorStop(0.48, `rgba(88, 12, 54, ${0.62 * fade})`);
-        poolGrad.addColorStop(0.82, `rgba(159, 18, 57, ${0.38 * fade})`);
-        poolGrad.addColorStop(1, 'rgba(76, 5, 25, 0)');
+        poolGrad.addColorStop(0, `rgba(4, 4, 7, ${0.92 * fade})`);
+        poolGrad.addColorStop(0.5, `rgba(15, 15, 22, ${0.76 * fade})`);
+        poolGrad.addColorStop(0.84, `rgba(30, 27, 46, ${0.46 * fade})`);
+        poolGrad.addColorStop(1, 'rgba(9, 9, 14, 0)');
         ctx.fillStyle = poolGrad;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Outer Engraved Binding Ring + Crimson Rune Band
+        // 2. Outer Pitch-Black Binding Ring + Ash-Slate Rune Band
         ctx.save();
         ctx.rotate(tNow * 0.42);
-        ctx.strokeStyle = `rgba(225, 29, 72, ${0.88 * fade * pulse})`;
-        ctx.lineWidth = 3.0;
+        ctx.strokeStyle = `rgba(9, 9, 14, ${0.94 * fade})`;
+        ctx.lineWidth = 4.0;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(251, 113, 133, ${0.62 * fade})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(139, 92, 246, ${0.42 * fade * pulse})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(71, 85, 105, ${0.65 * fade})`;
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([7, 6]);
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.81, 0, Math.PI * 2);
@@ -2040,17 +2046,15 @@ export class CanvasRenderer {
           ctx.save();
           ctx.translate(rx, ry);
           ctx.rotate(ra + Math.PI / 2);
-          ctx.fillStyle = `rgba(254, 205, 211, ${(0.65 + 0.35 * Math.sin(tNow * 5.5 + ri)) * fade})`;
+          ctx.fillStyle = `rgba(148, 163, 184, ${(0.55 + 0.35 * Math.sin(tNow * 5.5 + ri)) * fade})`;
           ctx.fillText(runes[ri], 0, 0);
           ctx.restore();
         }
         ctx.restore();
 
-        // 3. Slow Counter-Rotating Cursed Pentagram Binding Seal + Anchor Nodes
+        // 3. Slow Counter-Rotating Pitch-Black Pentagram Binding Seal + Anchor Nodes
         ctx.save();
         ctx.rotate(-tNow * 0.55);
-        ctx.strokeStyle = `rgba(244, 63, 94, ${0.84 * fade * pulse})`;
-        ctx.lineWidth = 2.2;
         const starR = r * 0.72;
         ctx.beginPath();
         for (let v = 0; v <= 5; v++) {
@@ -2060,27 +2064,32 @@ export class CanvasRenderer {
           if (v === 0) ctx.moveTo(vx, vy);
           else ctx.lineTo(vx, vy);
         }
+        ctx.strokeStyle = `rgba(6, 6, 10, ${0.95 * fade})`;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(100, 116, 139, ${0.48 * fade * pulse})`;
+        ctx.lineWidth = 1.1;
         ctx.stroke();
 
-        // Glowing vertex anchor sigils
+        // Dark obsidian vertex anchor sigils
         for (let v = 0; v < 5; v++) {
           const va = (v * Math.PI * 2) / 5 - Math.PI / 2;
           const vx = Math.cos(va) * starR;
           const vy = Math.sin(va) * starR;
-          ctx.fillStyle = `rgba(255, 228, 230, ${0.9 * fade * pulse})`;
+          ctx.fillStyle = `rgba(12, 12, 18, ${0.96 * fade})`;
           ctx.beginPath();
-          ctx.arc(vx, vy, 4.2, 0, Math.PI * 2);
+          ctx.arc(vx, vy, 4.4, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = `rgba(190, 18, 60, ${0.85 * fade})`;
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = `rgba(148, 163, 184, ${0.72 * fade * pulse})`;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(vx, vy, 7.2, 0, Math.PI * 2);
           ctx.stroke();
         }
 
         // Inner Shackled Ring
-        ctx.strokeStyle = `rgba(159, 18, 57, ${0.92 * fade})`;
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = `rgba(9, 9, 13, ${0.94 * fade})`;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
         ctx.stroke();
@@ -2091,12 +2100,12 @@ export class CanvasRenderer {
           const wa = tNow * 1.4 + (w * Math.PI * 2) / 4;
           const wx = Math.cos(wa) * r * 0.62;
           const wy = Math.sin(wa) * r * 0.62;
-          const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, 18);
-          wg.addColorStop(0, `rgba(24, 4, 16, ${0.58 * fade})`);
-          wg.addColorStop(1, 'rgba(24, 4, 16, 0)');
+          const wg = ctx.createRadialGradient(wx, wy, 1, wx, wy, 20);
+          wg.addColorStop(0, `rgba(4, 4, 8, ${0.78 * fade})`);
+          wg.addColorStop(1, 'rgba(4, 4, 8, 0)');
           ctx.fillStyle = wg;
           ctx.beginPath();
-          ctx.arc(wx, wy, 18, 0, Math.PI * 2);
+          ctx.arc(wx, wy, 20, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -2113,18 +2122,18 @@ export class CanvasRenderer {
           const midX = (rimX + tipX) * 0.5;
           const midY = (rimY + tipY) * 0.5 - archH;
 
-          // Dark obsidian chain body
-          ctx.strokeStyle = `rgba(24, 6, 18, ${0.88 * fade})`;
-          ctx.lineWidth = 4.6;
+          // Pitch-black obsidian chain body
+          ctx.strokeStyle = `rgba(6, 6, 10, ${0.95 * fade})`;
+          ctx.lineWidth = 4.8;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(rimX, rimY);
           ctx.quadraticCurveTo(midX, midY, tipX, tipY);
           ctx.stroke();
 
-          // Crimson cursed iron edge & dashed link glints
-          ctx.strokeStyle = `rgba(225, 29, 72, ${0.78 * fade})`;
-          ctx.lineWidth = 1.9;
+          // Dark iron link glints
+          ctx.strokeStyle = `rgba(100, 116, 139, ${0.68 * fade})`;
+          ctx.lineWidth = 1.8;
           ctx.setLineDash([5, 5]);
           ctx.lineDashOffset = -tNow * 14;
           ctx.beginPath();
@@ -2134,7 +2143,7 @@ export class CanvasRenderer {
           ctx.setLineDash([]);
 
           // Binding anchor stake at rim
-          ctx.fillStyle = `rgba(251, 113, 133, ${0.9 * fade})`;
+          ctx.fillStyle = `rgba(148, 163, 184, ${0.85 * fade})`;
           ctx.beginPath();
           ctx.arc(rimX, rimY, 3.0, 0, Math.PI * 2);
           ctx.fill();
