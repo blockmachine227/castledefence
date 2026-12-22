@@ -665,9 +665,9 @@
         "attackInterval": 0.62,
         "range": 175,
         "damageType": "magic",
-        "targetDomain": "both",
+        "targetDomain": "ground",
         "splashRadius": 75,
-        "projectileSpeed": 520,
+        "projectileSpeed": 280,
         "color": "#ea580c",
         "accentColor": "#fed7aa",
         "abilities": [

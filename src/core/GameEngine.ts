@@ -8425,7 +8425,7 @@ export class GameEngine {
       if (tower.specializationId === 'inferno_tower' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
         const novaRadius = 210;
         const novaTargets = this.state.enemies.filter(
-          (e) => e.hp > 0 && dist(tower.position, e.position) <= novaRadius + e.radius,
+          (e) => e.hp > 0 && !e.isFlying && dist(tower.position, e.position) <= novaRadius + e.radius,
         );
         if (novaTargets.length > 0) {
           tower.ultimateCooldown = 14.0;
@@ -10865,7 +10865,7 @@ export class GameEngine {
       }
 
       const isAirburst = p.kind === 'missile';
-      const domain = p.kind === 'shell' ? 'ground' : isAirburst ? 'air' : 'both';
+      const domain = p.kind === 'shell' || p.kind === 'inferno_shot' ? 'ground' : isAirburst ? 'air' : 'both';
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0) continue;
         if (!canTargetEnemy(domain, enemy)) continue;
