@@ -150,14 +150,14 @@ export function drawWrithingThornyVineBand(
   phaseOffset = 0,
 ): void {
   const grad = ctx.createLinearGradient(-halfSpan, 0, halfSpan, 0);
-  grad.addColorStop(0, '#0a5e2e');
-  grad.addColorStop(0.35, '#19802b');
-  grad.addColorStop(0.7, '#4aa321');
-  grad.addColorStop(1, '#78c61c');
+  grad.addColorStop(0, '#2a2016');
+  grad.addColorStop(0.35, '#3b3421');
+  grad.addColorStop(0.7, '#4c5b2c');
+  grad.addColorStop(1, '#5e6e38');
 
   ctx.fillStyle = grad;
-  ctx.strokeStyle = '#073b1c';
-  ctx.lineWidth = Math.max(0.8, baseThick * 0.35);
+  ctx.strokeStyle = '#14111a';
+  ctx.lineWidth = Math.max(1.0, baseThick * 0.42);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -175,77 +175,6 @@ export function drawWrithingThornyVineBand(
   drawThornyStrand(ctx, ptsA, baseThick * 1.06, maxT, THORN_SPEC_A, waveTime);
 }
 
-function sampleCurvedPath(
-  sx: number,
-  sy: number,
-  ex: number,
-  ey: number,
-  bend: number,
-  amp: number,
-  phase: number,
-  waveTime: number,
-  maxT: number,
-  steps = 26,
-): VinePoint[] {
-  const dx = ex - sx;
-  const dy = ey - sy;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
-  const px = -uy;
-  const py = ux;
-
-  const pts: VinePoint[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * maxT;
-    const arch = Math.sin(t * Math.PI) * bend;
-    const wave =
-      Math.sin(t * Math.PI * 3.2 + phase + waveTime) * amp * Math.sin(t * Math.PI * 0.92 + 0.08);
-    const offset = arch + wave;
-    pts.push({
-      x: sx + dx * t + px * offset,
-      y: sy + dy * t + py * offset,
-      tx: ux,
-      ty: uy,
-    });
-  }
-  for (let i = 0; i < pts.length; i++) {
-    const prev = pts[Math.max(0, i - 1)];
-    const next = pts[Math.min(pts.length - 1, i + 1)];
-    const tx = next.x - prev.x;
-    const ty = next.y - prev.y;
-    const tLen = Math.hypot(tx, ty) || 1;
-    pts[i].tx = tx / tLen;
-    pts[i].ty = ty / tLen;
-  }
-  return pts;
-}
-
-function drawSproutingLeaf(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  angle: number,
-  size: number,
-  unfurl: number,
-): void {
-  if (unfurl <= 0.05) return;
-  const s = size * Math.min(1, unfurl);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#064e24';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(s * 0.55, -s * 0.48, s, 0);
-  ctx.quadraticCurveTo(s * 0.55, s * 0.48, 0, 0);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
 /**
  * Ranger's Wrath of the Forest / Vine Snare AoE animation:
  * 1) Vines erupt from the Ranger tower base and snake across the terrain to the target area.
@@ -258,139 +187,66 @@ export function drawWrithingVineSnare(
   radius: number,
   progress: number,
   time: number,
-  originX?: number,
-  originY?: number,
+  _originX?: number,
+  _originY?: number,
 ): void {
-  const hasOrigin =
-    originX !== undefined &&
-    originY !== undefined &&
-    Math.hypot(x - originX, y - originY) > 12;
-
-  const travelPhase = hasOrigin ? Math.min(1, progress / 0.26) : 1;
-  const travelEase = 1 - Math.pow(1 - travelPhase, 2.2);
-  const snarePhase = hasOrigin
-    ? Math.max(0, Math.min(1, (progress - 0.16) / 0.2))
-    : Math.min(1, progress / 0.22);
-  const snareEase = 1 - Math.pow(1 - snarePhase, 2);
-  const fadeOut = progress > 0.85 ? Math.max(0, (1 - progress) / 0.15) : 1;
-  const waveTime = time * 4.8;
+  const snarePhase = Math.min(1, progress / 0.24);
+  const snareEase = 1 - Math.pow(1 - snarePhase, 2.2);
+  const fadeOut = progress > 0.82 ? Math.max(0, (1 - progress) / 0.18) : 1;
+  const waveTime = time * 4.4;
 
   ctx.save();
   ctx.globalAlpha = fadeOut;
 
-  // 1. Growing root conduits snaking from Ranger tower -> target zone
-  if (hasOrigin && originX !== undefined && originY !== undefined) {
-    const dx = x - originX;
-    const dy = y - originY;
-    const distLen = Math.hypot(dx, dy) || 1;
-    const px = -dy / distLen;
-    const py = dx / distLen;
+  if (snareEase > 0.02) {
+    const ry = radius * 0.62;
 
-    const tendrils = [
-      { bend: 16, amp: 8, thick: 2.6, phase: 0.2, endOffX: 0, endOffY: 0 },
-      { bend: -22, amp: 10, thick: 2.1, phase: 2.1, endOffX: px * radius * 0.48, endOffY: py * radius * 0.34 },
-      { bend: 24, amp: 9, thick: 2.0, phase: 4.0, endOffX: -px * radius * 0.48, endOffY: -py * radius * 0.34 },
-    ];
+    // 1. Grounded dark soil contact shadow (blends naturally into any terrain)
+    const groundGrad = ctx.createRadialGradient(x, y, 4, x, y, radius * 0.92);
+    groundGrad.addColorStop(0, 'rgba(18, 14, 10, 0.36)');
+    groundGrad.addColorStop(0.65, 'rgba(22, 18, 12, 0.2)');
+    groundGrad.addColorStop(1, 'rgba(18, 14, 10, 0)');
+    ctx.fillStyle = groundGrad;
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 0.92 * snareEase, ry * 0.92 * snareEase, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    for (let tIdx = 0; tIdx < tendrils.length; tIdx++) {
-      const td = tendrils[tIdx];
-      const ex = x + td.endOffX;
-      const ey = y + td.endOffY;
-      const pts = sampleCurvedPath(
-        originX,
-        originY,
-        ex,
-        ey,
-        td.bend,
-        td.amp,
-        td.phase,
-        waveTime * 0.65,
-        travelEase,
-        24,
-      );
-
-      // Subtle dark root-furrow shadow on ground
-      if (pts.length >= 2) {
+    // 2. Small inked soil/pebble clods popping up as roots burst from beneath the ground
+    if (progress < 0.45) {
+      const popP = progress / 0.45;
+      const popAlpha = 1 - popP;
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * Math.PI * 2 + 0.4;
+        const distR = radius * (0.28 + (i % 3) * 0.18) * (0.4 + 0.6 * popP);
+        const lift = Math.sin(popP * Math.PI) * (12 + (i % 2) * 6);
+        const sx = x + Math.cos(ang) * distR;
+        const sy = y + Math.sin(ang) * distR * 0.6 - lift;
         ctx.save();
-        ctx.strokeStyle = 'rgba(10, 32, 16, 0.48)';
-        ctx.lineWidth = td.thick * 2.5;
-        ctx.lineCap = 'round';
+        ctx.translate(sx, sy);
+        ctx.rotate(ang + popP * 2.4);
+        ctx.globalAlpha = fadeOut * popAlpha;
+        ctx.fillStyle = i % 2 === 0 ? '#443627' : '#33291e';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y + 2);
-        for (let i = 1; i < pts.length; i++) {
-          ctx.lineTo(pts[i].x, pts[i].y + 2);
-        }
+        ctx.moveTo(-4, -1);
+        ctx.lineTo(0, -4);
+        ctx.lineTo(4, 0);
+        ctx.lineTo(1, 3.5);
+        ctx.lineTo(-3.5, 2.5);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
-
-      const grad = ctx.createLinearGradient(originX, originY, ex, ey);
-      grad.addColorStop(0, '#064e24');
-      grad.addColorStop(0.45, '#15803d');
-      grad.addColorStop(0.85, '#4ade80');
-      grad.addColorStop(1, '#bef264');
-
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#073b1c';
-      ctx.lineWidth = 1.0;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-
-      drawThornyStrand(
-        ctx,
-        pts,
-        td.thick,
-        travelEase,
-        tIdx === 0 ? THORN_SPEC_A : THORN_SPEC_B,
-        waveTime + tIdx,
-      );
-
-      // Unfurling leaves along the growing root
-      if (pts.length > 4) {
-        for (let k = 1; k <= 3; k++) {
-          const frac = k * 0.25;
-          if (travelEase < frac) continue;
-          const pIdx = Math.min(pts.length - 1, Math.round((frac / Math.max(0.05, travelEase)) * (pts.length - 1)));
-          const pt = pts[pIdx];
-          const side = (k + tIdx) % 2 === 0 ? 1 : -1;
-          const leafAngle = Math.atan2(pt.ty, pt.tx) + side * 0.85 + Math.sin(waveTime + k) * 0.12;
-          drawSproutingLeaf(ctx, pt.x, pt.y, leafAngle, 7.5, (travelEase - frac) * 5);
-        }
-      }
-
-      // Sap pulse traveling from tower to snare zone
-      if (pts.length >= 2) {
-        const pulseT = ((time * 1.35 + tIdx * 0.33) % 1) * travelEase;
-        const pIdx = Math.min(pts.length - 1, Math.round((pulseT / Math.max(0.01, travelEase)) * (pts.length - 1)));
-        const p = pts[pIdx];
-        ctx.fillStyle = 'rgba(190, 242, 100, 0.85)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
-  }
 
-  // 2. Target area snare cage (emerges as the vines arrive)
-  if (snareEase > 0.02) {
-    const ry = radius * 0.68;
-
-    // Soft emerald ground aura under the writhing vines
-    const forestGrad = ctx.createRadialGradient(x, y, 4, x, y, radius);
-    forestGrad.addColorStop(0, 'rgba(34, 197, 94, 0.3)');
-    forestGrad.addColorStop(0.65, 'rgba(21, 128, 61, 0.18)');
-    forestGrad.addColorStop(1, 'rgba(20, 83, 45, 0)');
-    ctx.fillStyle = forestGrad;
-    ctx.beginPath();
-    ctx.ellipse(x, y, radius * snareEase, ry * snareEase, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisscrossing writhing thorny vine bands binding the snare interior
-    const maxT = 0.2 + 0.8 * snareEase;
+    // 3. Crisscrossing writhing thorny briar bands erupting directly at the snare zone
+    const maxT = 0.18 + 0.82 * snareEase;
     const layers = [
-      { oy: -radius * 0.24, rot: -0.18, span: radius * 0.86, amp: radius * 0.11, arch: -radius * 0.1, thick: 2.3, phase: 0.4 },
-      { oy: radius * 0.02, rot: 0.08, span: radius * 0.98, amp: radius * 0.13, arch: radius * 0.04, thick: 2.7, phase: 1.7 },
-      { oy: radius * 0.24, rot: 0.2, span: radius * 0.84, amp: radius * 0.1, arch: radius * 0.11, thick: 2.2, phase: 3.1 },
+      { oy: -radius * 0.2, rot: -0.18, span: radius * 0.82, amp: radius * 0.1, arch: -radius * 0.09, thick: 2.2, phase: 0.4 },
+      { oy: radius * 0.02, rot: 0.08, span: radius * 0.92, amp: radius * 0.12, arch: radius * 0.04, thick: 2.6, phase: 1.7 },
+      { oy: radius * 0.2, rot: 0.2, span: radius * 0.8, amp: radius * 0.09, arch: radius * 0.1, thick: 2.1, phase: 3.1 },
     ];
 
     for (const l of layers) {

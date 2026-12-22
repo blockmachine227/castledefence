@@ -96,19 +96,6 @@ export class EnemyArtRenderer {
     ctx.ellipse(x, y + (isWyvern ? 6 : 16), shadowW, shadowH, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Root vines clutching ground beneath feet
-    if (isRooted) {
-      ctx.save();
-      ctx.strokeStyle = '#15803d';
-      ctx.lineWidth = 3.2;
-      ctx.setLineDash([5, 3]);
-      ctx.beginPath();
-      ctx.ellipse(x, y + 4, r + 6, (r + 6) * 0.55, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
     // 2. Transform Monster Body (Altitude + Bob + Tilt + Directional Flip + Elastic Squash/Stretch)
     ctx.save();
     ctx.translate(x, bodyY);

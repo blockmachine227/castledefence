@@ -2360,22 +2360,19 @@ export class CanvasRenderer {
 
       if (zone.kind === 'vines') {
         const fadeOut = zone.remaining < 0.4 ? Math.max(0, zone.remaining / 0.4) : 1;
-        ctx.globalAlpha = 0.45 * fadeOut;
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.72)';
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([7, 5]);
+        ctx.globalAlpha = 0.24 * fadeOut;
+        ctx.fillStyle = 'rgba(14, 12, 10, 0.55)';
         ctx.beginPath();
         ctx.ellipse(
           zone.position.x,
           zone.position.y,
-          zone.radius,
-          zone.radius * 0.68,
+          zone.radius * 0.88,
+          zone.radius * 0.56,
           0,
           0,
           Math.PI * 2,
         );
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.fill();
         ctx.restore();
         continue;
       }
