@@ -81,12 +81,22 @@ export class SoldierArtRenderer {
           skillRot = -arc * 0.16;
         }
       } else if (soldier.skillAnimKind === 'barbarian_cleave') {
-        // 360-degree whirlwind spin cleave with dynamic hop
-        const hop = Math.sin(p * Math.PI);
-        skillOffY = -hop * 9;
-        skillRot = p * Math.PI * 2;
-        skillScaleX = 1 + hop * 0.22;
-        skillScaleY = 1 - hop * 0.12;
+        // Upright wind-up & forward lunge while a spinning battle axe orbits around him
+        if (p < 0.22) {
+          const w = Math.sin((p / 0.22) * (Math.PI * 0.5));
+          skillOffX = -w * 3.5;
+          skillOffY = w * 2.5;
+          skillRot = -w * 0.16;
+          skillScaleX = 1 - w * 0.06;
+          skillScaleY = 1 + w * 0.06;
+        } else {
+          const f = Math.sin(((p - 0.22) / 0.78) * Math.PI);
+          skillOffX = f * 6.5;
+          skillOffY = -f * 5;
+          skillRot = f * 0.2;
+          skillScaleX = 1 + f * 0.14;
+          skillScaleY = 1 - f * 0.08;
+        }
       } else if (soldier.skillAnimKind === 'magic_slow') {
         // Staff wind-up lean back -> forward lunge cast thrust
         if (p < 0.35) {
@@ -107,10 +117,61 @@ export class SoldierArtRenderer {
       }
     }
 
+    const isBarbarianCleave =
+      soldier.skillAnimKind === 'barbarian_cleave' &&
+      (soldier.skillAnimTimer ?? 0) > 0 &&
+      (soldier.skillAnimDuration ?? 0) > 0;
+    const cleaveP = isBarbarianCleave
+      ? 1 - Math.max(0, Math.min(1, (soldier.skillAnimTimer ?? 0) / (soldier.skillAnimDuration ?? 1)))
+      : 0;
+    const orbitAng = cleaveP * Math.PI * 2;
+    const axeBehind = isBarbarianCleave && Math.sin(orbitAng) < 0;
+
+    const drawSpinningAxe = () => {
+      if (!isBarbarianCleave) return;
+      const axeAlpha = cleaveP < 0.12 ? cleaveP / 0.12 : cleaveP > 0.85 ? (1 - cleaveP) / 0.15 : 1;
+      const ax = skillOffX + Math.cos(orbitAng) * 20;
+      const ay = -12 + skillOffY + Math.sin(orbitAng) * 10;
+      const axeSpin = cleaveP * Math.PI * 8;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, axeAlpha));
+      ctx.translate(ax, ay);
+      ctx.rotate(axeSpin);
+      // Wooden haft (no outline)
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-1.8, -11, 3.6, 22);
+      // Curved steel axe blades (no outline)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(1.5, -9);
+      ctx.quadraticCurveTo(10, -7, 9, 0);
+      ctx.quadraticCurveTo(10, 5, 1.5, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(-1.5, -8);
+      ctx.quadraticCurveTo(-8, -6, -7.5, -1);
+      ctx.quadraticCurveTo(-8, 3, -1.5, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    if (axeBehind) {
+      drawSpinningAxe();
+    }
+
+    ctx.save();
     ctx.translate(skillOffX, 14 + skillOffY);
     ctx.rotate(swingAngle + skillRot);
     ctx.scale(skillScaleX, breath * skillScaleY);
     ctx.drawImage(img, -drawSize * 0.5, -drawSize, drawSize, drawSize);
+    ctx.restore();
+
+    if (isBarbarianCleave && !axeBehind) {
+      drawSpinningAxe();
+    }
     ctx.restore();
   }
 
