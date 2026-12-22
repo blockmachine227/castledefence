@@ -3928,58 +3928,63 @@ export class CanvasRenderer {
           ctx.stroke();
         }
       } else if (p.kind === 'shell') {
-        // Compact angled Big Bertha artillery shell (not a round ball)
+        // Heavy angled Big Bertha artillery shell
         const prev = p.trail.length >= 2 ? p.trail[p.trail.length - 2] : p.origin;
         const angle = Math.atan2(pPos.y - prev.y, pPos.x - prev.x);
         ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
+        ctx.scale(1.32, 1.38);
 
-        // Small propellant flame wake
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.85)';
+        // Propellant flame wake
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.88)';
         ctx.beginPath();
-        ctx.moveTo(-6, -2.6);
-        ctx.lineTo(-14, 0);
-        ctx.lineTo(-6, 2.6);
+        ctx.moveTo(-7, -3.2);
+        ctx.lineTo(-16, 0);
+        ctx.lineTo(-7, 3.2);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.moveTo(-6, -1.2);
-        ctx.lineTo(-10, 0);
-        ctx.lineTo(-6, 1.2);
+        ctx.moveTo(-7, -1.5);
+        ctx.lineTo(-11.5, 0);
+        ctx.lineTo(-7, 1.5);
         ctx.closePath();
         ctx.fill();
 
-        // Steel artillery shell casing + ogive nose cone with crisp dark ink outline
-        ctx.fillStyle = '#334155';
+        // Heavy shaded steel artillery shell casing + ogive nose cone
+        const shellG = ctx.createLinearGradient(0, -4.4, 0, 4.4);
+        shellG.addColorStop(0, '#64748b');
+        shellG.addColorStop(0.45, '#334155');
+        shellG.addColorStop(1, '#0f172a');
+        ctx.fillStyle = shellG;
         ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.75;
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(-6.5, -3.4);
-        ctx.lineTo(1.5, -3.4);
-        ctx.quadraticCurveTo(6.5, -2.6, 9, 0);
-        ctx.quadraticCurveTo(6.5, 2.6, 1.5, 3.4);
-        ctx.lineTo(-6.5, 3.4);
+        ctx.moveTo(-7.5, -4.3);
+        ctx.lineTo(1.8, -4.3);
+        ctx.quadraticCurveTo(7.4, -3.3, 10.2, 0);
+        ctx.quadraticCurveTo(7.4, 3.3, 1.8, 4.3);
+        ctx.lineTo(-7.5, 4.3);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Copper driving band & orange-red fuse tip
+        // Heavy copper driving band & orange-red fuse tip
         ctx.fillStyle = '#d97706';
-        ctx.fillRect(-3.8, -3.0, 2.2, 6.0);
+        ctx.fillRect(-4.6, -3.8, 2.7, 7.6);
         ctx.fillStyle = '#ea580c';
         ctx.beginPath();
-        ctx.moveTo(4.2, -2.4);
-        ctx.quadraticCurveTo(7.2, -1.6, 9, 0);
-        ctx.quadraticCurveTo(7.2, 1.6, 4.2, 2.4);
+        ctx.moveTo(4.8, -3.0);
+        ctx.quadraticCurveTo(8.2, -2.0, 10.2, 0);
+        ctx.quadraticCurveTo(8.2, 2.0, 4.8, 3.0);
         ctx.closePath();
         ctx.fill();
 
         // Top metallic specular highlight
         ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
         ctx.beginPath();
-        ctx.ellipse(-0.5, -1.4, 3.8, 0.85, 0, 0, Math.PI * 2);
+        ctx.ellipse(-0.4, -2.0, 4.2, 0.95, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.kind === 'nuke_missile') {
         // High-craft Tactical Nuclear ICBM Warhead (shaded fuselage, riveted nozzle, hazard band, glowing core & 3D exhaust)
