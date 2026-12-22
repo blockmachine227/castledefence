@@ -3652,41 +3652,40 @@ export class CanvasRenderer {
         ctx.lineWidth = 3;
         ctx.stroke();
       } else if (p.kind === 'du_bullet') {
+        // Depleted Uranium Sniper Bullet: sleek rifle slug in radioactive lime-emerald color
         const angle = Math.atan2(pTargetPos.y - p.origin.y, pTargetPos.x - p.origin.x);
         ctx.translate(pPos.x, pPos.y);
         ctx.rotate(angle);
+        ctx.scale(1.32, 1.32);
 
-        // Glowing radioactive Mach cone shockwave
-        ctx.strokeStyle = 'rgba(190, 242, 100, 0.72)';
-        ctx.lineWidth = 1.8;
+        // Radioactive lime tail spark
+        ctx.fillStyle = 'rgba(163, 230, 53, 0.92)';
         ctx.beginPath();
-        ctx.moveTo(14, 0);
-        ctx.lineTo(-10, -9);
-        ctx.moveTo(14, 0);
-        ctx.lineTo(-10, 9);
+        ctx.moveTo(-6, -2.2);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-6, 2.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pointed depleted-uranium slug body with crisp dark ink outline
+        ctx.fillStyle = '#84cc16';
+        ctx.strokeStyle = '#14111a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2.8);
+        ctx.lineTo(2, -2.8);
+        ctx.quadraticCurveTo(7.5, -2.2, 10, 0);
+        ctx.quadraticCurveTo(7.5, 2.2, 2, 2.8);
+        ctx.lineTo(-6, 2.8);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
 
-        const duSprite =
-          this.assets.getSource('du_bullet') === 'local' ? this.assets.getSprite('du_bullet') : null;
-        if (duSprite) {
-          const dw = 34;
-          const dh =
-            duSprite.naturalWidth > 0 ? dw * (duSprite.naturalHeight / duSprite.naturalWidth) : 14;
-          ctx.drawImage(duSprite, -dw * 0.5, -dh * 0.5, dw, dh);
-        } else {
-          ctx.fillStyle = '#1e293b';
-          ctx.strokeStyle = '#bef264';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(-11, -3.5);
-          ctx.lineTo(5, -3.5);
-          ctx.lineTo(14, 0);
-          ctx.lineTo(5, 3.5);
-          ctx.lineTo(-11, 3.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
+        // Specular glint along top edge of bullet
+        ctx.fillStyle = '#ecfccb';
+        ctx.beginPath();
+        ctx.ellipse(1, -1.1, 4.2, 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.kind === 'bullet') {
         // High-velocity metallic brass & copper Sniper Rifle Bullet
         const angle = Math.atan2(pTargetPos.y - p.origin.y, pTargetPos.x - p.origin.x);
