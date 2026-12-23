@@ -792,6 +792,9 @@ export class GameEngine {
   }
 
   private getEffectiveMaxWaves(): number {
+    if (this.state.map.maxWaves) {
+      return this.state.map.maxWaves;
+    }
     return this.state.gameMode === 'endless'
       ? Number.POSITIVE_INFINITY
       : (WAVE_SCALING_CONFIG.maxWaves ?? 200);
@@ -6333,6 +6336,10 @@ export class GameEngine {
           '#38bdf8',
           { fontSize: 16, scalePop: true },
         );
+        if (this.state.map.isCastleDefense && this.state.lives > 0 && this.state.lives < this.state.maxLives) {
+          const repair = Math.max(1, Math.round(this.state.maxLives * 0.03));
+          this.state.lives = Math.min(this.state.maxLives, this.state.lives + repair);
+        }
       }
 
       if (checkWave >= maxWaves) {
@@ -6353,7 +6360,9 @@ export class GameEngine {
       this.pendingZombieRevives.length > 0;
 
     if (wave.highestCompletedWave >= maxWaves && !wave.inProgress && this.state.phase === 'playing') {
-      this.state.score += this.state.lives * 500;
+      this.state.score += this.state.map.isCastleDefense
+        ? Math.round((this.state.lives / Math.max(1, this.state.maxLives)) * 10000)
+        : this.state.lives * 500;
       const clearDiamonds = Math.max(120, Math.min(300, Math.round(150 + this.state.score / 10000)));
       this.state.lastClearDiamonds = clearDiamonds;
       this.grantDiamonds(clearDiamonds);
@@ -9469,16 +9478,72 @@ export class GameEngine {
           if (enemy.configId !== 'medusa') {
             continue;
           }
+        } else if (
+          this.state.map.isCastleDefense &&
+          dist(enemy.position, this.state.map.exitPoint) <= rangedAttackRange + 24
+        ) {
+          if (enemy.attackCooldown <= 0) {
+            enemy.attackCooldown = enemy.attackInterval;
+            enemy.attackSwingTimer = enemy.configId === 'ice_wyvern' ? 0.34 : 0.26;
+            const gatePos = this.state.map.exitPoint;
+            const isMagicEnemy = enemyCfg?.damageType === 'magic';
+            const isIceWyvern = enemy.configId === 'ice_wyvern';
+            this.spawnVisualEffect({
+              kind: 'line_beam',
+              position: { x: enemy.position.x, y: enemy.position.y - (isIceWyvern ? 46 : 16) },
+              endPosition: { x: gatePos.x, y: gatePos.y - 18 },
+              radius: isIceWyvern ? 4.5 : isMagicEnemy ? 6 : 3.5,
+              color: isIceWyvern ? '#38bdf8' : isMagicEnemy ? '#c084fc' : '#e2e8f0',
+              duration: 0.18,
+            });
+            this.emitSound(isIceWyvern ? 'arrow' : isMagicEnemy ? 'magic' : 'arrow');
+            const castleDmg = Math.max(1, enemy.damage);
+            this.state.lives = Math.max(0, this.state.lives - castleDmg);
+            this.spawnFloatingText(`-${castleDmg} 🏰`, gatePos, '#f87171', { fontSize: 13 });
+            if (this.state.lives <= 0) {
+              this.state.phase = 'game_over';
+              this.syncPlayerProgress();
+              this.emit();
+            }
+          }
+          if (enemy.configId !== 'medusa') {
+            continue;
+          }
         }
       }
 
       const effectiveSpeed = enemy.moveSpeed * Math.max(0.25, 1 - slowRatio);
       enemy.distanceTraveled += effectiveSpeed * dt;
       if (enemy.distanceTraveled >= enemy.totalPathLength) {
+        if (this.state.map.isCastleDefense) {
+          enemy.distanceTraveled = enemy.totalPathLength;
+          enemy.position = this.pathSystem.samplePosition(enemy.pathId, enemy.totalPathLength);
+          if (enemy.attackCooldown <= 0) {
+            enemy.attackCooldown = enemy.attackInterval;
+            enemy.attackSwingTimer = 0.28;
+            const castleDmg = Math.max(1, enemy.damage);
+            this.state.lives = Math.max(0, this.state.lives - castleDmg);
+            this.spawnFloatingText(
+              `-${castleDmg} 🏰`,
+              { ...this.state.map.exitPoint },
+              '#ef4444',
+              { fontSize: 14, scalePop: true },
+            );
+            this.triggerScreenShake(4, 0.15);
+            this.emitSound('slash');
+            if (this.state.lives <= 0) {
+              this.state.phase = 'game_over';
+              this.syncPlayerProgress();
+              this.emit();
+            }
+          }
+          continue;
+        }
+
         this.state.lives = Math.max(0, this.state.lives - enemy.livesCost);
         this.spawnFloatingText(
           `-${enemy.livesCost} ♥`,
-          { ...MAP_CONFIG.exitPoint },
+          { ...this.state.map.exitPoint },
           '#ef4444',
           { fontSize: 15, scalePop: true },
         );

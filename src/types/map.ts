@@ -70,7 +70,10 @@ export interface MapConfig {
     | 'necropolis'
     | 'desert'
     | 'abyssal'
-    | 'sky';
+    | 'sky'
+    | 'sakura';
+  isCastleDefense?: boolean;
+  maxWaves?: number;
   width: number;
   height: number;
   roadWidth: number;

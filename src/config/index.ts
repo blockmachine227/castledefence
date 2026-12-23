@@ -6,6 +6,7 @@ import necropolisMapRaw from '../data/necropolis_map.json';
 import desertMapRaw from '../data/desert_map.json';
 import abyssalMapRaw from '../data/abyssal_map.json';
 import skyMapRaw from '../data/sky_map.json';
+import sakuraMapRaw from '../data/sakura_map.json';
 import towersRaw from '../data/towers.json';
 import heroesRaw from '../data/heroes.json';
 import itemsRaw from '../data/items.json';
@@ -39,6 +40,7 @@ export const NECROPOLIS_MAP_CONFIG: MapConfig = necropolisMapRaw as MapConfig;
 export const DESERT_MAP_CONFIG: MapConfig = desertMapRaw as MapConfig;
 export const ABYSSAL_MAP_CONFIG: MapConfig = abyssalMapRaw as MapConfig;
 export const SKY_MAP_CONFIG: MapConfig = skyMapRaw as MapConfig;
+export const SAKURA_MAP_CONFIG: MapConfig = sakuraMapRaw as MapConfig;
 export const MAP_LIST: MapConfig[] = [
   MAP_CONFIG,
   MECHANIC_MAP_CONFIG,
@@ -48,6 +50,7 @@ export const MAP_LIST: MapConfig[] = [
   DESERT_MAP_CONFIG,
   ABYSSAL_MAP_CONFIG,
   SKY_MAP_CONFIG,
+  SAKURA_MAP_CONFIG,
 ];
 export const MAP_BY_ID: Record<string, MapConfig> = MAP_LIST.reduce(
   (acc, m) => {

@@ -230,10 +230,12 @@ body {
 }
 
 .canvas-stage {
+  --map-w: 1572;
+  --map-h: 800;
   position: relative;
   margin: auto;
-  aspect-ratio: 1572 / 800;
-  width: max(100cqw, calc(100cqh * 1572 / 800));
+  aspect-ratio: var(--map-w) / var(--map-h);
+  width: max(100cqw, calc(100cqh * var(--map-w) / var(--map-h)));
   height: auto;
 }
 

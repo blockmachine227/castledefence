@@ -130,6 +130,8 @@ export function bakeMapTerrain(map: MapConfig): BakedMapArt {
     groundImage.src = 'assets/abyssal_temple_map.jpg';
   } else if (map.theme === 'sky') {
     groundImage.src = 'assets/sky_citadel_map.jpg';
+  } else if (map.theme === 'sakura') {
+    groundImage.src = 'assets/sakura_citadel_map.jpg';
   } else {
     groundImage.src = 'assets/highland_canyon_map.jpg';
   }

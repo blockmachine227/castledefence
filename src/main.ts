@@ -1,7 +1,7 @@
 import './style.css';
 import { AssetManager } from './assets/AssetManager';
 import { SoundManager } from './audio/SoundManager';
-import { MAP_CONFIG } from './config';
+import { MAP_BY_ID, MAP_CONFIG } from './config';
 import { GameEngine } from './core/GameEngine';
 import { AnimationController } from './renderer/AnimationController';
 import { Camera } from './renderer/Camera';
@@ -120,12 +120,13 @@ canvas.addEventListener('mouseleave', () => {
 canvas.addEventListener('click', (e) => {
   sound.unlock();
   refreshCanvasRect();
+  const activeMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
   const pos = CanvasRenderer.screenToWorld(
     canvas,
     e.clientX,
     e.clientY,
-    MAP_CONFIG.width,
-    MAP_CONFIG.height,
+    activeMap.width,
+    activeMap.height,
     cachedCanvasRect,
   );
   engine.handleMapClick(pos, 'left');
@@ -135,12 +136,13 @@ canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   sound.unlock();
   refreshCanvasRect();
+  const activeMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
   const pos = CanvasRenderer.screenToWorld(
     canvas,
     e.clientX,
     e.clientY,
-    MAP_CONFIG.width,
-    MAP_CONFIG.height,
+    activeMap.width,
+    activeMap.height,
     cachedCanvasRect,
   );
   engine.handleMapClick(pos, 'right');
@@ -198,9 +200,20 @@ window.addEventListener('keydown', (e) => {
 
 // Main 60fps loop: simulation (with hit-stop) + real-time Camera/Anim/VFX + 2.5D Y-Sorted Render
 let lastTime = performance.now();
+let lastMapDims = '';
+const canvasStageEl = canvas.closest('.canvas-stage') as HTMLElement | null;
 function loop(now: number): void {
   const realDt = (now - lastTime) / 1000;
   lastTime = now;
+
+  const currentMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
+  const dimsKey = `${currentMap.width}x${currentMap.height}`;
+  if (dimsKey !== lastMapDims && canvasStageEl) {
+    lastMapDims = dimsKey;
+    canvasStageEl.style.setProperty('--map-w', String(currentMap.width));
+    canvasStageEl.style.setProperty('--map-h', String(currentMap.height));
+    refreshCanvasRect();
+  }
 
   if (pendingMouseClient) {
     if (!cachedCanvasRect) refreshCanvasRect();
@@ -208,8 +221,8 @@ function loop(now: number): void {
       canvas,
       pendingMouseClient.x,
       pendingMouseClient.y,
-      MAP_CONFIG.width,
-      MAP_CONFIG.height,
+      currentMap.width,
+      currentMap.height,
       cachedCanvasRect,
     );
     pendingMouseClient = null;

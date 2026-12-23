@@ -129,6 +129,12 @@ export class CanvasRenderer {
   }
 
   private ensureBakedTerrain(state: GameState): void {
+    const targetW = Math.round(state.map.width * this.renderScale);
+    const targetH = Math.round(state.map.height * this.renderScale);
+    if (this.ctx.canvas.width !== targetW || this.ctx.canvas.height !== targetH) {
+      this.ctx.canvas.width = targetW;
+      this.ctx.canvas.height = targetH;
+    }
     if (this.bakedArt && this.bakedMapId === state.map.id) return;
     this.bakedArt = bakeMapTerrain(state.map);
     this.bakedMapId = state.map.id;
@@ -300,18 +306,34 @@ export class CanvasRenderer {
             c.fill();
             c.stroke();
 
-            // Lives counter plaque
+            // Lives or Castle HP counter plaque
             c.fillStyle = 'rgba(15, 23, 42, 0.94)';
-            c.strokeStyle = '#38bdf8';
+            c.strokeStyle = state.map.isCastleDefense ? '#f472b6' : '#38bdf8';
             c.lineWidth = 2;
-            c.beginPath();
-            c.roundRect(-24, 24, 48, 21, 5);
-            c.fill();
-            c.stroke();
-            c.fillStyle = '#fca5a5';
-            c.font = 'bold 12px system-ui, sans-serif';
-            c.textAlign = 'center';
-            c.fillText(`♥ ${state.lives}`, 0, 39);
+            if (state.map.isCastleDefense) {
+              const hpRatio = Math.max(0, Math.min(1, state.lives / Math.max(1, state.maxLives)));
+              c.beginPath();
+              c.roundRect(-64, 20, 128, 30, 6);
+              c.fill();
+              c.stroke();
+              c.fillStyle = '#1e293b';
+              c.fillRect(-56, 39, 112, 6);
+              c.fillStyle = hpRatio > 0.5 ? '#4ade80' : hpRatio > 0.25 ? '#facc15' : '#ef4444';
+              c.fillRect(-56, 39, Math.round(112 * hpRatio), 6);
+              c.fillStyle = '#fce7f3';
+              c.font = 'bold 11px system-ui, sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`🏰 ${state.lives.toLocaleString()}`, 0, 34);
+            } else {
+              c.beginPath();
+              c.roundRect(-24, 24, 48, 21, 5);
+              c.fill();
+              c.stroke();
+              c.fillStyle = '#fca5a5';
+              c.font = 'bold 12px system-ui, sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`♥ ${state.lives}`, 0, 39);
+            }
             c.restore();
             return;
           }

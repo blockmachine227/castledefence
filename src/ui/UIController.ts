@@ -806,7 +806,11 @@ export class UIController {
     this.mapStatusHudEl.innerHTML = `
       <div class="map-hud-plaque">
         <div class="map-hud-row">
-          <span class="map-hud-item lives">❤️ ${state.lives}/${state.maxLives}</span>
+          <span class="map-hud-item lives">${
+            state.map.isCastleDefense
+              ? `🏰 ${state.lives.toLocaleString()}/${state.maxLives.toLocaleString()}`
+              : `❤️ ${state.lives}/${state.maxLives}`
+          }</span>
           <span class="map-hud-item gold">💰 ${state.gold}</span>
           <span class="map-hud-item diamonds" title="보유 다이아몬드: ${state.diamonds.toLocaleString()} (아이템 상점 전용)">💎 ${this.formatCompactDiamonds(state.diamonds)}</span>
           <span class="map-hud-item kills">☠️ ${state.totalKills}</span>
@@ -2777,6 +2781,12 @@ export class UIController {
         desc: '북쪽 입구 2 → 남쪽 태양 성채 1 · 타워 스팟 16개 · 구름 위 공중 섬',
         previewBg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #fef08a 100%)',
       },
+      twilight_sakura_citadel: {
+        badge: '2배 광폭 성벽 방어전',
+        themeColor: '#f472b6',
+        desc: '가로 2배(3144px) · 성벽 HP 50,000 · 원거리 강화 · 200웨이브 방어 시 승리',
+        previewBg: 'linear-gradient(135deg, #3b0764 0%, #be185d 55%, #f472b6 100%)',
+      },
     };
     const mapCardsHtml = MAP_LIST.map((m, idx) => {
       const stageNum = idx + 1;
@@ -2804,7 +2814,9 @@ export class UIController {
                     ? '#67e8f9'
                     : m.theme === 'sky'
                       ? '#fef08a'
-                      : '#e4cfa0';
+                      : m.theme === 'sakura'
+                        ? '#f472b6'
+                        : '#e4cfa0';
       const miniPaths = m.paths
         .map(
           (p) =>

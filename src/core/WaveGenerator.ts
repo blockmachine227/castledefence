@@ -100,6 +100,18 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
       signatureBoss: 'abyssal_archmage',
     };
   }
+  if (mapTheme === 'sakura') {
+    return {
+      grunt: 'goblin',
+      armored: 'orc_knight',
+      ranged: 'shadow_crossbowman',
+      rusher: 'bomb_goblin',
+      caster: 'dark_acolyte',
+      fast: 'banshee',
+      flying: 'harpy',
+      signatureBoss: 'abyssal_archmage',
+    };
+  }
   return {
     grunt: 'goblin',
     armored: 'orc_knight',
@@ -234,11 +246,18 @@ export function generateLaneWaveSpawns(
     }
   }
 
+  // Sakura Siege: high proportion of ranged attackers on every wave!
+  if (mapTheme === 'sakura') {
+    const extraRanged = Math.max(2, Math.round((1.8 + w * 0.32) * 0.32));
+    addGroup(roster.ranged, primaryRoute, extraRanged, 1.2, 1.1);
+    addGroup(roster.caster, secondaryRoute, Math.max(1, Math.round(extraRanged * 0.75)), 2.2, 1.3);
+  }
+
   // Even waves (2, 4, 6...): Armored + Ranged + (W4+) Rusher
   if (w >= 2 && w % 2 === 0) {
     const armoredCount = Math.max(1, Math.round((1.5 + w * 0.32) * 0.24));
     addGroup(roster.armored, primaryRoute, armoredCount, 2.8, 2.0);
-    const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * 0.24));
+    const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
     addGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
       const rusherCount = Math.max(1, Math.round((1 + w * 0.3) * 0.24));
@@ -248,7 +267,7 @@ export function generateLaneWaveSpawns(
 
   // Odd waves (3, 5, 7...): Caster (+ Fast from W5+ and Flying from W9+)
   if (w >= 3 && w % 2 === 1) {
-    const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * 0.24));
+    const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
     addGroup(roster.caster, secondaryRoute, acolyteCount, 3.4, 1.7);
 
     if (w >= 5) {
