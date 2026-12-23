@@ -227,7 +227,8 @@ export class CanvasRenderer {
       mapTheme === 'necropolis' ||
       mapTheme === 'desert' ||
       mapTheme === 'abyssal' ||
-      mapTheme === 'sky';
+      mapTheme === 'sky' ||
+      mapTheme === 'sakura';
     const isMechanicMap = state.map.theme === 'mechanic';
     const castleKey =
       state.map.theme === 'necropolis'
@@ -243,20 +244,39 @@ export class CanvasRenderer {
         sortY: exit.y + 38,
         draw: (c) => {
           if (isIllustratedExitMap) {
-            const cx = Math.min(exit.x, state.map.width - 30);
+            const cx = Math.min(exit.x, state.map.width - (state.map.isCastleDefense ? 70 : 30));
             const plaqueY = exit.y + 28;
             c.save();
-            c.fillStyle = 'rgba(18, 16, 20, 0.92)';
-            c.strokeStyle = isMechanicMap ? '#38bdf8' : '#eab308';
-            c.lineWidth = 2;
-            c.beginPath();
-            c.roundRect(cx - 24, plaqueY, 48, 21, 5);
-            c.fill();
-            c.stroke();
-            c.fillStyle = '#fca5a5';
-            c.font = 'bold 12px system-ui, sans-serif';
-            c.textAlign = 'center';
-            c.fillText(`♥ ${state.lives}`, cx, plaqueY + 15);
+            if (state.map.isCastleDefense) {
+              const hpRatio = Math.max(0, Math.min(1, state.lives / Math.max(1, state.maxLives)));
+              c.fillStyle = 'rgba(15, 23, 42, 0.94)';
+              c.strokeStyle = '#f472b6';
+              c.lineWidth = 2;
+              c.beginPath();
+              c.roundRect(cx - 64, plaqueY, 128, 30, 6);
+              c.fill();
+              c.stroke();
+              c.fillStyle = '#1e293b';
+              c.fillRect(cx - 56, plaqueY + 19, 112, 6);
+              c.fillStyle = hpRatio > 0.5 ? '#4ade80' : hpRatio > 0.25 ? '#facc15' : '#ef4444';
+              c.fillRect(cx - 56, plaqueY + 19, Math.round(112 * hpRatio), 6);
+              c.fillStyle = '#fce7f3';
+              c.font = 'bold 11px system-ui, sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`🏰 ${state.lives.toLocaleString()}`, cx, plaqueY + 14);
+            } else {
+              c.fillStyle = 'rgba(18, 16, 20, 0.92)';
+              c.strokeStyle = isMechanicMap ? '#38bdf8' : '#eab308';
+              c.lineWidth = 2;
+              c.beginPath();
+              c.roundRect(cx - 24, plaqueY, 48, 21, 5);
+              c.fill();
+              c.stroke();
+              c.fillStyle = '#fca5a5';
+              c.font = 'bold 12px system-ui, sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`♥ ${state.lives}`, cx, plaqueY + 15);
+            }
             c.restore();
             return;
           }
