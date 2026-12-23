@@ -95,6 +95,7 @@ const refreshCanvasRect = () => {
 refreshCanvasRect();
 window.addEventListener('resize', refreshCanvasRect, { passive: true });
 window.addEventListener('scroll', refreshCanvasRect, { passive: true });
+canvas.closest('.canvas-wrapper')?.addEventListener('scroll', refreshCanvasRect, { passive: true });
 if (typeof ResizeObserver !== 'undefined') {
   const ro = new ResizeObserver(refreshCanvasRect);
   ro.observe(canvas);
