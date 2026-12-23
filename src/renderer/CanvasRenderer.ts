@@ -876,7 +876,8 @@ export class CanvasRenderer {
       theme === 'necropolis' ||
       theme === 'desert' ||
       theme === 'abyssal' ||
-      theme === 'sky';
+      theme === 'sky' ||
+      theme === 'sakura';
     const occupiedNodeIds = new Set(state.towers.map((t) => t.nodeId));
     for (const node of state.map.buildNodes) {
       if (occupiedNodeIds.has(node.id)) continue;
