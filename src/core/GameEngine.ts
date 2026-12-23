@@ -602,13 +602,35 @@ export class GameEngine {
     };
   }
 
+  private static readonly HERO_SYNERGY_TOWER_MAP: Record<HeroId, TowerSpecializationId> = {
+    baldur: 'paladins',
+    sylvia: 'rangers',
+    thor: 'tesla',
+    vulcan: 'inferno_tower',
+    terrak: 'catapult',
+    warlock: 'sorcerer',
+    ignis: 'arcane_wizard',
+    kai: 'barbarians',
+    alchemist: 'magic_school',
+    horus: 'chronomancer',
+    mordred: 'musketeers',
+    goku: 'big_bertha',
+  };
+
+  getHeroSynergyMultiplier(tower: TowerInstance): number {
+    const hero = this.state.hero;
+    if (!hero || !tower.specializationId) return 1.0;
+    return GameEngine.HERO_SYNERGY_TOWER_MAP[hero.configId] === tower.specializationId ? 1.03 : 1.0;
+  }
+
   getEffectiveTowerRange(tower: TowerInstance): number {
     const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
     const baseRange = tower.type === 'barracks' ? (stats.rallyRange ?? stats.range) : stats.range;
+    const synergyMult = this.getHeroSynergyMultiplier(tower);
     if (tower.type === 'archer') {
-      return Math.round(baseRange * this.state.modifiers.archerRangeMult);
+      return Math.round(baseRange * this.state.modifiers.archerRangeMult * synergyMult);
     }
-    return baseRange;
+    return Math.round(baseRange * synergyMult);
   }
 
   private getBaldurAuraBonus(pos: Vec2): number {
@@ -658,7 +680,7 @@ export class GameEngine {
       this.state.modifiers.goldenHornTimer > 0
         ? 1 + (CONSUMABLE_MAP.golden_horn?.values.damageBonus ?? 0.25)
         : 1.0;
-    mult *= hornDmgMult;
+    mult *= hornDmgMult * this.getHeroSynergyMultiplier(tower);
     return Math.round(stats.damage * mult);
   }
 
@@ -2657,14 +2679,17 @@ export class GameEngine {
     if (!unit) return;
 
     const oc = TOWER_CONFIGS.barracks.overclock;
-    const hpMult = 1 + tower.overclockLevel * oc.hpBonusPerLevel;
+    const synergyMult = this.getHeroSynergyMultiplier(tower);
+    const hpMult = (1 + tower.overclockLevel * oc.hpBonusPerLevel) * synergyMult;
     const dmgMult =
       (1 + tower.overclockLevel * oc.damageBonusPerLevel) *
       this.state.modifiers.towerDamageMult *
-      this.getEquippedTowerDamageMult();
+      this.getEquippedTowerDamageMult() *
+      synergyMult;
 
     const maxHp = Math.round(unit.maxHp * hpMult);
     const damage = Math.round(unit.damage * dmgMult);
+    const soldierAttackInterval = unit.attackInterval / synergyMult;
     const baseOffsets = this.pathSystem.getSoldierFormationOffsets();
     const isPaladin = tower.specializationId === 'paladins';
     const isBarbarian = tower.specializationId === 'barbarians';
@@ -2696,7 +2721,7 @@ export class GameEngine {
           maxHp,
           armor: unit.armor,
           damage,
-          attackInterval: unit.attackInterval,
+          attackInterval: soldierAttackInterval,
           attackCooldown: 0,
           moveSpeed: unit.moveSpeed,
           respawnTimer: 0,
@@ -2765,7 +2790,7 @@ export class GameEngine {
       }
       soldier.armor = unit.armor;
       soldier.damage = damage;
-      soldier.attackInterval = unit.attackInterval;
+      soldier.attackInterval = soldierAttackInterval;
       soldier.moveSpeed = unit.moveSpeed;
       soldier.canHitAir = Boolean(unit.canHitAir);
       soldier.rangedAttackRange = unit.rangedAttackRange ?? 0;
@@ -8219,7 +8244,10 @@ export class GameEngine {
         }
       }
 
-      tower.attackCooldown = Math.max(0, tower.attackCooldown - dt * speedMult * (1 + chronoHasteBonus));
+      tower.attackCooldown = Math.max(
+        0,
+        tower.attackCooldown - dt * speedMult * (1 + chronoHasteBonus) * this.getHeroSynergyMultiplier(tower),
+      );
       tower.specialCooldown = Math.max(
         0,
         tower.specialCooldown - dt * (tower.specializationId === 'big_bertha' ? speedMult : 1),
