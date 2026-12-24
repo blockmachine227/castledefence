@@ -788,6 +788,24 @@ body {
   padding: 6px;
 }
 
+.hud-info-popover.hover-popover {
+  position: fixed;
+  bottom: 68px;
+  pointer-events: none;
+  width: 280px;
+  z-index: 90;
+}
+
+.hud-info-popover.hover-popover.dock-left {
+  left: 12px;
+  right: auto;
+}
+
+.hud-info-popover.hover-popover.dock-right {
+  right: 12px;
+  left: auto;
+}
+
 .hud-popover-head {
   display: flex;
   align-items: center;

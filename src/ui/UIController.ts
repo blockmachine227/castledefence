@@ -1516,8 +1516,23 @@ export class UIController {
       `;
     }
 
+    let hoverSideClass = 'dock-left';
+    if (hoverCard) {
+      let anchorX: number | null = null;
+      if (state.selection.kind === 'node') {
+        const nodeId = state.selection.nodeId;
+        anchorX = state.map.buildNodes.find((n) => n.id === nodeId)?.position.x ?? null;
+      } else if (state.selection.kind === 'tower') {
+        const towerId = state.selection.towerId;
+        anchorX = state.towers.find((t) => t.id === towerId)?.position.x ?? null;
+      }
+      if (anchorX !== null && anchorX < state.map.width * 0.5) {
+        hoverSideClass = 'dock-right';
+      }
+    }
+
     const hoverPopoverHtml = hoverCard
-      ? `<div class="hud-info-popover target-popover hover-popover">${hoverCard}</div>`
+      ? `<div class="hud-info-popover target-popover hover-popover ${hoverSideClass}">${hoverCard}</div>`
       : '';
 
     const modCount = state.modifiers.appliedCards.length;
