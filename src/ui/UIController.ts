@@ -7,7 +7,6 @@ import {
   EQUIPMENT_FAMILY_META,
   EQUIPMENT_MAP,
   FUSION_EQUIPMENT_LIST,
-  HERO_LEVELING_CONFIG,
   HERO_LIST,
   HERO_MAP,
   MAP_BY_ID,
@@ -87,6 +86,7 @@ export class UIController {
   private lastUiSignature = '';
   private lastRadialSignature = '';
   private hoveredRadialKey: string | null = null;
+  private openInfoKey: string | null = null;
   private hallOfFame: HallOfFameEntry[] = [];
   private hallOfFameLoaded = false;
   private scoreSubmitted = false;
@@ -311,8 +311,23 @@ export class UIController {
       }
     });
 
-    // Bottom HUD clicks (Hero portrait, equipment slots, quickslots Q/W/E, inventory/shop)
+    // Bottom HUD clicks (Hero portrait, equipment slots, quickslots Q/W/E, inventory/shop, info toggles)
     this.bottomHudEl.addEventListener('click', (e) => {
+      const toggleBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="toggle-info"]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        const key = toggleBtn.dataset.infoKey ?? null;
+        this.openInfoKey = this.openInfoKey === key ? null : key;
+        this.sync(this.engine.getState(), true);
+        return;
+      }
+      const closeBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="close-info"]');
+      if (closeBtn) {
+        e.stopPropagation();
+        this.openInfoKey = null;
+        this.sync(this.engine.getState(), true);
+        return;
+      }
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!target) return;
       const action = target.dataset.action;
@@ -329,8 +344,10 @@ export class UIController {
           this.engine.activateQuickSlot(idx);
         }
       } else if (action === 'open-inventory') {
+        this.openInfoKey = null;
         this.engine.openOverlay('inventory');
       } else if (action === 'open-shop') {
+        this.openInfoKey = null;
         this.engine.openOverlay('shop');
       }
     });
@@ -344,6 +361,21 @@ export class UIController {
 
     // Side panel clicks
     this.sidePanelEl.addEventListener('click', (e) => {
+      const toggleBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="toggle-info"]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        const key = toggleBtn.dataset.infoKey ?? null;
+        this.openInfoKey = this.openInfoKey === key ? null : key;
+        this.sync(this.engine.getState(), true);
+        return;
+      }
+      const closeBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="close-info"]');
+      if (closeBtn) {
+        e.stopPropagation();
+        this.openInfoKey = null;
+        this.sync(this.engine.getState(), true);
+        return;
+      }
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!target) return;
       const action = target.dataset.action;
@@ -765,6 +797,7 @@ export class UIController {
       state.lastShopNotice ?? '',
       state.pendingRewardCards.map((c) => c.id).join(','),
       state.towers.map((t) => `${t.id}:${t.tier}:${t.specializationId}:${t.overclockLevel}`).join(','),
+      this.openInfoKey ?? '',
     ].join('|');
 
     if (!force && sig === this.lastUiSignature) return;
@@ -951,79 +984,96 @@ export class UIController {
     };
     const activePortrait = hero ? heroPortraitMap[hero.configId] : undefined;
 
+    const heroPopoverHtml =
+      hero && heroCfg && computed && this.openInfoKey === 'hero'
+        ? `
+          <div class="hud-info-popover hero-popover">
+            <div class="hud-popover-head">
+              <span>${heroCfg.title} ${heroCfg.name} · Lv.${hero.level} (${heroCfg.roleLabel})</span>
+              <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+            </div>
+            <div class="hud-popover-sub">
+              ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} · MP ${Math.floor(hero.mp)}/${computed.maxMp} (+${computed.mpRegenPerSec.toFixed(1)}/s)` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`} · ${hero.xpToNext > 0 ? `EXP ${heroXpPct}%` : 'MAX'}
+            </div>
+            <div class="hud-popover-stats">
+              <span>⚔️ 공 ${computed.damage} (${computed.attackInterval.toFixed(2)}s)</span>
+              <span>🛡️ 물${Math.round(computed.armor * 100)}/마${Math.round(computed.magicResist * 100)}%</span>
+              <span>💨 이속 ${Math.round(computed.moveSpeed)}</span>
+            </div>
+            <div class="hud-popover-desc">✦ <strong>${heroCfg.passive.name}</strong>: ${heroCfg.passive.description}</div>
+          </div>
+        `
+        : '';
+
     const heroBlockHtml =
       hero && heroCfg && computed
         ? `
-        <div class="hero-hud-card ${state.selection.kind === 'hero' ? 'selected' : ''}" data-action="select-hero" title="클릭 또는 단축키 1로 영웅 선택/해제">
-          <div class="hero-card-top-row">
+        <div class="hud-slot-wrap">
+          ${heroPopoverHtml}
+          <div class="hero-hud-card ${state.selection.kind === 'hero' ? 'selected' : ''}" data-action="select-hero" title="클릭 또는 단축키 1로 영웅 선택/해제">
             <div class="hero-mini-avatar ${activePortrait ? 'has-sprite' : ''}" style="background:${activePortrait ? activePortrait.bg : heroCfg.color}${activePortrait ? `;border-color:${activePortrait.border}` : ''}">
               ${activePortrait ? `<img src="${activePortrait.src}" alt="${heroCfg.name}" class="hero-sprite-avatar" />` : heroCfg.roleLabel}
               <span class="hero-lv-badge">${hero.level}</span>
             </div>
-            <div class="hero-mini-info">
-              <div class="hero-mini-name">
-                <span>${heroCfg.title} ${heroCfg.name.split(' ')[0]}</span>
-                <span class="hero-role-pill">${heroCfg.roleLabel}</span>
-                ${this.renderAttackStyleChip(heroCfg.stats.attackStyle, true)}
-              </div>
+            <div class="hero-bars-only">
               <div class="hp-bar-track">
                 <div class="hp-bar-fill" style="width:${hero.isAlive ? Math.round((hero.hp / hero.maxHp) * 100) : 0}%"></div>
               </div>
-              <div class="mp-bar-track" title="MP ${Math.floor(hero.mp)} / ${computed.maxMp} (+${computed.mpRegenPerSec.toFixed(1)}/s)">
+              <div class="mp-bar-track">
                 <div class="mp-bar-fill" style="width:${hero.isAlive && computed.maxMp > 0 ? Math.round((hero.mp / computed.maxMp) * 100) : 0}%"></div>
               </div>
-              <div class="xp-bar-track" title="${hero.xpToNext > 0 ? `경험치 ${hero.xp} / ${hero.xpToNext}` : `최고 레벨 (Lv.${HERO_LEVELING_CONFIG.maxLevel})`}">
+              <div class="xp-bar-track">
                 <div class="xp-bar-fill" style="width:${heroXpPct}%"></div>
               </div>
-              <div class="hero-mini-sub">
-                ${hero.isAlive ? `HP ${Math.ceil(hero.hp)}/${hero.maxHp} · MP ${Math.floor(hero.mp)}/${computed.maxMp} (+${computed.mpRegenPerSec.toFixed(1)}/s)` : `부활 중 (${Math.ceil(hero.respawnTimer)}s)`} · ${hero.xpToNext > 0 ? `EXP ${heroXpPct}%` : 'MAX'}
-              </div>
             </div>
-          </div>
-          <div class="hero-card-stats-row">
-            <span>⚔️ 공 ${computed.damage} (${computed.attackInterval.toFixed(2)}s)</span>
-            <span>🛡️ 물${Math.round(computed.armor * 100)}/마${Math.round(computed.magicResist * 100)}%</span>
-            <span>💨 이속 ${Math.round(computed.moveSpeed)}</span>
-          </div>
-          <div class="hero-card-passive" title="${cfgDesc(heroCfg.passive.description)}">
-            ✦ <strong>${heroCfg.passive.name}</strong>: ${heroCfg.passive.description}
+            <span class="hud-info-toggle ${this.openInfoKey === 'hero' ? 'active' : ''}" data-action="toggle-info" data-info-key="hero" title="영웅 정보 토글">ⓘ</span>
           </div>
         </div>
       `
         : '';
 
-    function cfgDesc(d: string): string {
-      return d.replace(/"/g, '&quot;');
-    }
-
-    const summarizeDesc = (text: string): string =>
-      text
-        .replace(/사거리\s*\d+\s*내\s*/g, '')
-        .replace(/지정\s*위치\s*/g, '')
-        .replace(/반경\s*\d+에?\s*/g, '')
-        .replace(/즉시\s*발동:\s*/g, '')
-        .trim();
-
     const equipSlotsHtml = state.inventory.equipmentSlots
       .map((eqId, idx) => {
+        const infoKey = `equip:${idx}`;
+        const isOpen = this.openInfoKey === infoKey;
         if (!eqId) {
           return `
-            <button class="hud-equip-slot" data-action="open-inventory" title="보관함에서 영웅 장비 장착">
-              <span class="equip-slot-idx">${idx + 1}</span>
-              <span class="slot-icon">＋</span>
-              <span class="slot-name">장비 ${idx + 1}</span>
-              <span class="slot-desc">클릭하여 장착</span>
-            </button>
+            <div class="hud-slot-wrap">
+              ${isOpen ? `
+                <div class="hud-info-popover">
+                  <div class="hud-popover-head">
+                    <span>장비 슬롯 ${idx + 1}</span>
+                    <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+                  </div>
+                  <div class="hud-popover-desc">장착된 장비가 없습니다.</div>
+                  <button type="button" class="btn sm primary" data-action="open-inventory">보관함에서 장착</button>
+                </div>
+              ` : ''}
+              <button class="hud-equip-slot ${isOpen ? 'info-open' : ''}" data-action="toggle-info" data-info-key="${infoKey}">
+                <span class="equip-slot-idx">${idx + 1}</span>
+                <span class="slot-icon">＋</span>
+              </button>
+            </div>
           `;
         }
         const eq = EQUIPMENT_MAP[eqId];
         return `
-          <button class="hud-equip-slot filled" style="border-color:${eq.color}" data-action="open-inventory" title="${eq.name}: ${eq.description}">
-            <span class="equip-slot-idx">${idx + 1}</span>
-            <span class="slot-icon">${eq.icon}</span>
-            <span class="slot-name">${eq.shortLabel}</span>
-            <span class="slot-desc">${summarizeDesc(eq.description)}</span>
-          </button>
+          <div class="hud-slot-wrap">
+            ${isOpen ? `
+              <div class="hud-info-popover">
+                <div class="hud-popover-head">
+                  <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+                </div>
+                <div class="hud-popover-desc">${eq.description}</div>
+                <button type="button" class="btn sm" data-action="open-inventory">보관함에서 교체</button>
+              </div>
+            ` : ''}
+            <button class="hud-equip-slot filled ${isOpen ? 'info-open' : ''}" style="border-color:${eq.color}" data-action="toggle-info" data-info-key="${infoKey}">
+              <span class="equip-slot-idx">${idx + 1}</span>
+              <span class="slot-icon">${eq.icon}</span>
+            </button>
+          </div>
         `;
       })
       .join('');
@@ -1032,30 +1082,54 @@ export class UIController {
     const quickSlotsHtml = state.inventory.quickSlots
       .map((slot, idx) => {
         const hotkey = quickHotkeys[idx];
+        const infoKey = `quick:${idx}`;
+        const isOpen = this.openInfoKey === infoKey;
         const isTargeting =
           state.interactionMode.type === 'use_consumable' &&
           state.interactionMode.slotIndex === idx;
         if (!slot.itemId || slot.charges <= 0) {
           return `
-            <button class="quickslot-btn empty" data-action="use-quickslot" data-slot="${idx}" title="보관함에서 소모품 장착 (단축키 ${hotkey})">
-              <span class="hotkey-badge">${hotkey}</span>
-              <span class="slot-icon" style="opacity:0.4">＋</span>
-              <span class="slot-name">소모품</span>
-              <span class="slot-desc">보관함에서 장착</span>
-            </button>
+            <div class="hud-slot-wrap">
+              ${isOpen ? `
+                <div class="hud-info-popover">
+                  <div class="hud-popover-head">
+                    <span>소모품 슬롯 [${hotkey}]</span>
+                    <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+                  </div>
+                  <div class="hud-popover-desc">보유 중인 소모품이 없습니다. 보관함에서 장착하세요.</div>
+                  <button type="button" class="btn sm primary" data-action="open-inventory">보관함 열기</button>
+                </div>
+              ` : ''}
+              <button class="quickslot-btn empty" data-action="use-quickslot" data-slot="${idx}">
+                <span class="hotkey-badge">${hotkey}</span>
+                <span class="slot-icon" style="opacity:0.4">＋</span>
+                <span class="hud-info-toggle ${isOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="${infoKey}">ⓘ</span>
+              </button>
+            </div>
           `;
         }
         const cfg = CONSUMABLE_MAP[slot.itemId];
         const onCd = slot.cooldownRemaining > 0;
         return `
-          <button class="quickslot-btn ${isTargeting ? 'targeting' : ''}" data-action="use-quickslot" data-slot="${idx}" ${onCd ? 'disabled' : ''} title="[단축키 ${hotkey}] ${cfg.name}: ${cfg.description}">
-            <span class="hotkey-badge">${hotkey}</span>
-            <span class="charge-badge">x${slot.charges}</span>
-            <span class="slot-icon">${cfg.icon}</span>
-            <span class="slot-name" style="color:${cfg.color}">${cfg.shortLabel}</span>
-            <span class="slot-desc">${summarizeDesc(cfg.description)}</span>
-            ${onCd ? `<div class="cd-overlay">${Math.ceil(slot.cooldownRemaining)}s</div>` : ''}
-          </button>
+          <div class="hud-slot-wrap">
+            ${isOpen ? `
+              <div class="hud-info-popover">
+                <div class="hud-popover-head">
+                  <span style="color:${cfg.color}">${cfg.icon} ${cfg.name} [${hotkey}]</span>
+                  <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+                </div>
+                <div class="hud-popover-sub">남은 수량 x${slot.charges}${onCd ? ` · 재사용 ${Math.ceil(slot.cooldownRemaining)}s` : ''}</div>
+                <div class="hud-popover-desc">${cfg.description}</div>
+              </div>
+            ` : ''}
+            <button class="quickslot-btn ${isTargeting ? 'targeting' : ''}" data-action="use-quickslot" data-slot="${idx}" ${onCd ? 'disabled' : ''}>
+              <span class="hotkey-badge">${hotkey}</span>
+              <span class="charge-badge">x${slot.charges}</span>
+              <span class="slot-icon">${cfg.icon}</span>
+              <span class="hud-info-toggle ${isOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="${infoKey}">ⓘ</span>
+              ${onCd ? `<div class="cd-overlay">${Math.ceil(slot.cooldownRemaining)}s</div>` : ''}
+            </button>
+          </div>
         `;
       })
       .join('');
@@ -1067,6 +1141,8 @@ export class UIController {
             .map((sk, idx) => {
               const slotNum = (idx + 1) as HeroSkillSlot;
               const hotkey = skillHotkeys[idx] ?? String(slotNum);
+              const infoKey = `skill:${slotNum}`;
+              const isOpen = this.openInfoKey === infoKey;
               const unlockLv = getHeroSkillUnlockLevel(slotNum);
               const unlocked = isHeroSkillUnlocked(hero.level, slotNum);
               const cd = hero.skillCooldowns[idx];
@@ -1080,49 +1156,83 @@ export class UIController {
                 !noMana &&
                 state.interactionMode.type === 'cast_skill' &&
                 state.interactionMode.skillSlot === slotNum;
-              const titleText = unlocked
-                ? `[${hotkey}] ${sk.name} (마나 ${manaCost} · CD ${effectiveCd}s) | 좌클릭: 시전 · 우클릭: 자동시전 ${isAutoCast ? 'ON (해제)' : 'OFF (활성화)'} — ${sk.description}`
-                : `[잠금 · Lv.${unlockLv} 해금] ${sk.name}: ${sk.description}`;
               return `
-                <button class="hero-skill-btn ${isAutoCast ? 'auto-cast' : ''} ${isTargeting ? 'targeting' : ''} ${unlocked ? `${noMana ? 'no-mana ' : ''}${onCooldown ? 'on-cooldown' : ''}` : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${!unlocked ? 'disabled' : ''} title="${this.escapeHtml(titleText)}">
-                  <span class="hotkey-badge">${hotkey}</span>
-                  <span class="charge-badge" style="background:${unlocked ? (noMana ? '#1e293b' : '#1d4ed8') : '#334155'}">${unlocked ? `💧${manaCost}` : `Lv.${unlockLv}`}</span>
-                  <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
-                  <span class="slot-name" style="color:${unlocked ? heroCfg.accentColor : '#94a3b8'}">${sk.name}</span>
-                  <span class="slot-desc">${unlocked ? summarizeDesc(sk.description) : `${unlockLv}레벨 해금`}</span>
-                  ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒 Lv.${unlockLv}</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : noMana ? `<div class="cd-overlay mana-overlay">💧 ${manaCost}</div>` : ''}
-                </button>
+                <div class="hud-slot-wrap">
+                  ${isOpen ? `
+                    <div class="hud-info-popover">
+                      <div class="hud-popover-head">
+                        <span style="color:${unlocked ? heroCfg.accentColor : '#94a3b8'}">${sk.name} [${hotkey}]</span>
+                        <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+                      </div>
+                      <div class="hud-popover-sub">${unlocked ? `마나 ${manaCost} · 쿨타임 ${effectiveCd}s · 자동시전 ${isAutoCast ? 'ON' : 'OFF'}` : `Lv.${unlockLv} 해금`}</div>
+                      <div class="hud-popover-desc">${sk.description}</div>
+                    </div>
+                  ` : ''}
+                  <button class="hero-skill-btn ${isAutoCast ? 'auto-cast' : ''} ${isTargeting ? 'targeting' : ''} ${unlocked ? `${noMana ? 'no-mana ' : ''}${onCooldown ? 'on-cooldown' : ''}` : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${!unlocked ? 'disabled' : ''}>
+                    <span class="hotkey-badge">${hotkey}</span>
+                    <span class="charge-badge" style="background:${unlocked ? (noMana ? '#1e293b' : '#1d4ed8') : '#334155'}">${unlocked ? manaCost : `Lv${unlockLv}`}</span>
+                    <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
+                    <span class="hud-info-toggle ${isOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="${infoKey}">ⓘ</span>
+                    ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : noMana ? `<div class="cd-overlay mana-overlay">${manaCost}</div>` : ''}
+                  </button>
+                </div>
               `;
             })
             .join('')
         : '';
 
     const stashCount = this.engine.getTotalStashCount();
+    const invOpen = this.openInfoKey === 'inv';
+    const shopOpen = this.openInfoKey === 'shop';
     const invBtnHtml = `
-      <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory" title="[단축키 Q] 보관함">
-        <span class="hotkey-badge">Q</span>
-        ${stashCount > 0 ? `<span class="charge-badge">${stashCount}</span>` : ''}
-        <span class="slot-icon">🎒</span>
-        <span class="slot-name">보관함</span>
-        <span class="slot-desc">장비·소모품 관리</span>
-      </button>
+      <div class="hud-slot-wrap">
+        ${invOpen ? `
+          <div class="hud-info-popover">
+            <div class="hud-popover-head">
+              <span>🎒 보관함 [Q]</span>
+              <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+            </div>
+            <div class="hud-popover-desc">보유 중인 영웅 장비 및 소모품을 관리하고 장착합니다. (보유 ${stashCount}개)</div>
+          </div>
+        ` : ''}
+        <button class="hud-menu-btn ${state.activeOverlay === 'inventory' ? 'active' : ''}" data-action="open-inventory">
+          <span class="hotkey-badge">Q</span>
+          ${stashCount > 0 ? `<span class="charge-badge">${stashCount}</span>` : ''}
+          <span class="slot-icon">🎒</span>
+          <span class="hud-info-toggle ${invOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="inv">ⓘ</span>
+        </button>
+      </div>
     `;
     const shopBtnHtml = `
-      <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop" title="[단축키 W] 다이아몬드 아이템 상점 (보유 💎 ${state.diamonds.toLocaleString()})">
-        <span class="hotkey-badge">W</span>
-        <span class="charge-badge diamond-badge">💎 ${this.formatCompactDiamonds(state.diamonds)}</span>
-        <span class="slot-icon">🛒</span>
-        <span class="slot-name">상점</span>
-        <span class="slot-desc">다이아 아이템 상점</span>
-      </button>
+      <div class="hud-slot-wrap">
+        ${shopOpen ? `
+          <div class="hud-info-popover">
+            <div class="hud-popover-head">
+              <span>🛒 다이아 상점 [W]</span>
+              <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
+            </div>
+            <div class="hud-popover-desc">보유 💎 ${state.diamonds.toLocaleString()} — 소모품과 영웅 장비를 구매하거나 합성합니다.</div>
+          </div>
+        ` : ''}
+        <button class="hud-menu-btn shop-btn ${state.activeOverlay === 'shop' ? 'active' : ''}" data-action="open-shop">
+          <span class="hotkey-badge">W</span>
+          <span class="charge-badge diamond-badge">💎${this.formatCompactDiamonds(state.diamonds)}</span>
+          <span class="slot-icon">🛒</span>
+          <span class="hud-info-toggle ${shopOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="shop">ⓘ</span>
+        </button>
+      </div>
     `;
 
     this.bottomHudEl.innerHTML = `
-      <div class="right-hero-header">${heroBlockHtml}</div>
-      <div class="equip-hud-slots">${equipSlotsHtml}</div>
-      <div class="right-action-grid">
+      <div class="bottom-hero-strip">${heroBlockHtml}</div>
+      <div class="hud-divider"></div>
+      <div class="bottom-action-row">
+        ${equipSlotsHtml}
+        <div class="hud-divider"></div>
         ${heroSkillsHtml}
+        <div class="hud-divider"></div>
         ${quickSlotsHtml}
+        <div class="hud-divider"></div>
         ${invBtnHtml}
         ${shopBtnHtml}
       </div>
@@ -1330,38 +1440,115 @@ export class UIController {
   }
 
   private renderSidePanel(state: GameState): void {
-    const sections: string[] = [];
-
-    // 1. Live Hover Preview Card (when hovering any button on the on-map radial menu)
     const hoverCard = this.renderHoverPreviewCard(state);
-    if (hoverCard) {
-      sections.push(hoverCard);
+    const targetOpen = this.openInfoKey === 'target';
+    const modOpen = this.openInfoKey === 'modifiers';
+
+    let compactTargetHtml = '';
+    let targetPopoverHtml = '';
+
+    if (state.selection.kind === 'tower') {
+      const selectedTowerId = state.selection.towerId;
+      const tower = state.towers.find((t) => t.id === selectedTowerId);
+      if (tower) {
+        const family = TOWER_CONFIGS[tower.type];
+        const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
+        const iconMap: Record<TowerBaseType, string> = {
+          barracks: '🛡️',
+          archer: '🏹',
+          mage: '🪄',
+          artillery: '💣',
+        };
+        let hpLabel = `⚔️ ${Math.round(stats.damage * (1 + tower.overclockLevel * family.overclock.damageBonusPerLevel))}`;
+        if (stats.unitStats) {
+          const soldiers = state.soldiers.filter((s) => s.towerId === tower.id);
+          const alive = soldiers.filter((s) => s.isAlive);
+          const curHp = alive.reduce((acc, s) => acc + Math.ceil(s.hp), 0);
+          const maxHp = soldiers.length * Math.round(stats.unitStats.maxHp * (1 + tower.overclockLevel * family.overclock.hpBonusPerLevel));
+          hpLabel = `♥ ${curHp}/${maxHp}`;
+        }
+        compactTargetHtml = `
+          <button type="button" class="target-compact-pill ${targetOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="target">
+            <span class="target-compact-icon">${iconMap[tower.type]}</span>
+            <span class="target-compact-name" style="color:${stats.accentColor}">${stats.name}</span>
+            <span class="target-compact-hp">${hpLabel}</span>
+            <span class="hud-info-toggle inline ${targetOpen ? 'active' : ''}">ⓘ</span>
+          </button>
+        `;
+        if (targetOpen) {
+          const fullCard = this.renderSelectedTowerCard(state);
+          if (fullCard) {
+            targetPopoverHtml = `<div class="hud-info-popover target-popover"><button type="button" class="hud-popover-close float" data-action="close-info">✕</button>${fullCard}</div>`;
+          }
+        }
+      }
+    } else if (state.selection.kind === 'enemy') {
+      const selectedEnemyId = state.selection.enemyId;
+      const enemy = state.enemies.find((e) => e.id === selectedEnemyId && e.hp > 0);
+      if (enemy) {
+        const cfg = ENEMY_MAP[enemy.configId];
+        const hpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
+        const icon = enemy.archetype === 'boss' ? '💀' : enemy.isFlying ? '🦇' : '👾';
+        compactTargetHtml = `
+          <button type="button" class="target-compact-pill ${targetOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="target">
+            <span class="target-compact-icon">${icon}</span>
+            <span class="target-compact-name" style="color:${cfg?.accentColor ?? '#fca5a5'}">${cfg?.name ?? enemy.configId}</span>
+            <span class="target-mini-hp-bar"><span class="target-mini-hp-fill" style="width:${hpPct}%"></span></span>
+            <span class="target-compact-hp">${Math.ceil(enemy.hp)}/${enemy.maxHp}</span>
+            <span class="hud-info-toggle inline ${targetOpen ? 'active' : ''}">ⓘ</span>
+          </button>
+        `;
+        if (targetOpen) {
+          const fullCard = this.renderSelectedEnemyCard(state);
+          if (fullCard) {
+            targetPopoverHtml = `<div class="hud-info-popover target-popover"><button type="button" class="hud-popover-close float" data-action="close-info">✕</button>${fullCard}</div>`;
+          }
+        }
+      }
     }
 
-    // 2. Selected Tower or Enemy Detail Card in remaining right-menu space
-    const selectedTowerCard = this.renderSelectedTowerCard(state);
-    const selectedEnemyCard = this.renderSelectedEnemyCard(state);
-    if (selectedTowerCard) {
-      sections.push(selectedTowerCard);
-    } else if (selectedEnemyCard) {
-      sections.push(selectedEnemyCard);
-    } else if (!hoverCard) {
-      sections.push(`
-        <div class="panel-card tower-empty-card">
-          <div class="panel-header">
-            <span class="panel-title">📋 대상 정보</span>
-            <button type="button" class="affinity-inline-btn" data-action="open-affinity" title="공격·아머 상성표 보기 (단축키 E)">⚔️ 상성표</button>
-          </div>
-          <div class="desc-text">맵에서 타워 또는 적 유닛을 클릭하면 상세 정보가 표시됩니다.</div>
+    if (!compactTargetHtml) {
+      compactTargetHtml = `
+        <div class="target-compact-pill empty">
+          <span class="target-compact-icon">📋</span>
+          <span class="target-compact-name">대상 없음</span>
         </div>
-      `);
+      `;
     }
 
-    if (state.modifiers.appliedCards.length > 0) {
-      sections.push(this.renderAppliedModifiersCard(state));
-    }
+    const hoverPopoverHtml = hoverCard
+      ? `<div class="hud-info-popover target-popover hover-popover">${hoverCard}</div>`
+      : '';
 
-    this.sidePanelEl.innerHTML = sections.join('');
+    const modCount = state.modifiers.appliedCards.length;
+    const modBtnHtml =
+      modCount > 0
+        ? `
+          <div class="hud-slot-wrap">
+            ${modOpen ? `<div class="hud-info-popover target-popover"><button type="button" class="hud-popover-close float" data-action="close-info">✕</button>${this.renderAppliedModifiersCard(state)}</div>` : ''}
+            <button type="button" class="hud-menu-btn compact-icon-btn ${modOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="modifiers" title="적용된 웨이브 카드">
+              <span class="charge-badge">${modCount}</span>
+              <span class="slot-icon">🃏</span>
+            </button>
+          </div>
+        `
+        : '';
+
+    const affinityBtnHtml = `
+      <button type="button" class="hud-menu-btn compact-icon-btn" data-action="open-affinity" title="공격·아머 상성표 보기 (단축키 E)">
+        <span class="hotkey-badge">E</span>
+        <span class="slot-icon">⚔️</span>
+      </button>
+    `;
+
+    this.sidePanelEl.innerHTML = `
+      <div class="target-strip-wrap">
+        ${hoverPopoverHtml || targetPopoverHtml}
+        ${compactTargetHtml}
+      </div>
+      ${modBtnHtml}
+      ${affinityBtnHtml}
+    `;
   }
 
   private renderSelectedTowerCard(state: GameState): string | null {
