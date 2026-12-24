@@ -156,9 +156,6 @@
     { "id": "s10", "label": "S10", "position": { "x": 855, "y": 620 } },
     { "id": "s11", "label": "S11", "position": { "x": 985, "y": 272 } },
     { "id": "s12", "label": "S12", "position": { "x": 1075, "y": 372 } },
-    { "id": "s13", "label": "S13", "position": { "x": 1255, "y": 598 } },
-    { "id": "s14", "label": "S14", "position": { "x": 1390, "y": 525 } },
-    { "id": "s15", "label": "S15", "position": { "x": 1375, "y": 682 } },
-    { "id": "s16", "label": "S16", "position": { "x": 1125, "y": 682 } }
+    { "id": "s13", "label": "S13", "position": { "x": 1255, "y": 598 } }
   ]
 }
