@@ -350,7 +350,7 @@
         "attackInterval": 1.55,
         "range": 245,
         "damageType": "physical",
-        "targetDomain": "both",
+        "targetDomain": "ground",
         "splashRadius": 68,
         "projectileSpeed": 420,
         "color": "#78716c",

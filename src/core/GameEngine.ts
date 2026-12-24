@@ -8403,7 +8403,7 @@ export class GameEngine {
         const stoneTarget = findBestTarget(
           tower.position,
           effectiveRange,
-          'both',
+          'ground',
           this.state.enemies,
           stats.damageType,
         );
