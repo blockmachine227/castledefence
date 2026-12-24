@@ -342,39 +342,33 @@
         "tier": 4,
         "id": "catapult",
         "branch": "C",
-        "name": "투석타워 (Catapult)",
-        "shortLabel": "투석",
-        "roleSummary": "광역 바위 투석(반경 68 + 25%~60% 기절/넉백) · Lv.50+ 12초마다 분쇄 투석(3배 피해 + 방어력 -40%)",
-        "cost": 240,
-        "damage": 86,
-        "attackInterval": 1.55,
-        "range": 245,
+        "name": "화차 (Hwacha)",
+        "shortLabel": "화차",
+        "roleSummary": "부채꼴 다연장 관통(3~7발, 각 2~5명 관통 · 근접 폭딜) · Lv.50+ 14초마다 만천화우(18발 초광폭 관통)",
+        "cost": 260,
+        "damage": 34,
+        "attackInterval": 1.25,
+        "range": 220,
         "damageType": "physical",
-        "targetDomain": "ground",
-        "splashRadius": 68,
-        "projectileSpeed": 420,
-        "color": "#78716c",
-        "accentColor": "#d6d3d1",
+        "targetDomain": "both",
+        "splashRadius": 0,
+        "projectileSpeed": 780,
+        "color": "#d97706",
+        "accentColor": "#fde68a",
         "abilities": [
           {
-            "id": "boulder_barrage",
-            "name": "거석 투척",
-            "description": "착탄 반경 68에 광역 물리 피해를 입히고 25% 확률(OC 10레벨당 +5%, 최대 60%)로 0.8초 기절 + 넉백",
-            "chance": 0.25,
-            "duration": 0.8,
-            "radius": 68
+            "id": "volley_fan",
+            "name": "다연장 관통 연사",
+            "description": "전방 부채꼴로 3발(OC 10레벨당 +1발, 최대 7발)의 관통 화살을 동시 발사하며 각 화살은 2~5명을 관통(방어 관통 20%)"
           },
           {
-            "id": "shatter_stone",
-            "name": "분쇄 투석",
-            "description": "Lv.50+ 해금: 12초마다 초대형 공성 바위를 투척해 반경 120 적에게 3배 피해 + 5초간 물리 방어력 40% 감소",
-            "cooldown": 12,
-            "duration": 5.0,
-            "radius": 120,
-            "value": 0.4
+            "id": "thousand_arrows",
+            "name": "만천화우",
+            "description": "Lv.50+ 해금: 14초마다 전방 넓은 부채꼴로 18발의 철갑 관통 화살(1.8배 피해 · 최대 5명 관통 · 방어 관통 45%)을 일제 발사",
+            "cooldown": 14
           }
         ],
-        "attackStyle": "explosive"
+        "attackStyle": "pierce"
       }
     ],
     "overclock": {

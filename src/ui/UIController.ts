@@ -1366,7 +1366,7 @@ export class UIController {
           magic_school: '🎓',
           rangers: '🌿',
           musketeers: '🎯',
-          catapult: '🪨',
+          catapult: '🎆',
           arcane_wizard: '💎',
           sorcerer: '💀',
           chronomancer: '⏳',

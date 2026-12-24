@@ -8398,42 +8398,59 @@ export class GameEngine {
         }
       }
 
-      // Catapult Lv.50+: Shatter Stone (12s CD, 3x DMG, 120px splash, 5s -40% armor_shred)
+      // Hwacha (id: catapult) Lv.50+: Thousand Arrows Volley (14s CD, 18 steel-tipped piercing arrows in wide fan!)
       if (tower.specializationId === 'catapult' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
-        const stoneTarget = findBestTarget(
+        const volleyTarget = findBestTarget(
           tower.position,
           effectiveRange,
-          'ground',
+          'both',
           this.state.enemies,
           stats.damageType,
         );
-        if (stoneTarget) {
-          tower.ultimateCooldown = 12.0;
-          this.spawnProjectile({
-            kind: 'boulder',
-            origin: { x: tower.position.x, y: tower.position.y - 24 },
-            targetPos: { ...stoneTarget.position },
-            targetEnemyId: stoneTarget.id,
-            speed: 380,
-            damage: Math.round(effectiveDamage * 3.0),
-            damageType: 'physical',
-            attackStyle: stats.attackStyle,
-            splashRadius: 120,
-            color: '#a8a29e',
-            arcHeight: 82,
-            sourceId: tower.id,
-            sizeScale: 1.85,
-            applyArmorShred: 0.4,
-            armorShredDuration: 5.0,
-            catapultStunChance: 1.0,
-            catapultStunDuration: 1.2,
-            catapultKnockback: 26,
-          });
-          this.spawnFloatingText('🪨 분쇄 투석!', tower.position, '#e7e5e4', {
-            fontSize: 15,
+        if (volleyTarget) {
+          tower.ultimateCooldown = 14.0;
+          const origin = { x: tower.position.x, y: tower.position.y - 26 };
+          const baseAngle = Math.atan2(
+            volleyTarget.position.y - origin.y,
+            volleyTarget.position.x - origin.x,
+          );
+          const arrowCount = 18;
+          const halfSpread = (34 * Math.PI) / 180;
+          const lineLen = effectiveRange + 140;
+          const arrowDmg = Math.round(effectiveDamage * 1.8);
+          for (let i = 0; i < arrowCount; i++) {
+            const frac = arrowCount > 1 ? i / (arrowCount - 1) - 0.5 : 0;
+            const ang = baseAngle + frac * 2 * halfSpread;
+            const endPos: Vec2 = {
+              x: origin.x + Math.cos(ang) * lineLen,
+              y: origin.y + Math.sin(ang) * lineLen,
+            };
+            this.spawnProjectile({
+              kind: 'arrow',
+              origin,
+              targetPos: endPos,
+              visualTargetPos: { x: endPos.x, y: endPos.y - 12 },
+              targetEnemyId: null,
+              speed: 960,
+              damage: arrowDmg,
+              damageType: 'physical',
+              attackStyle: 'pierce',
+              splashRadius: 0,
+              color: '#fde047',
+              arcHeight: 0,
+              sourceId: tower.id,
+              armorPenetration: 0.45,
+              isCrit: true,
+              pierceRemaining: 5,
+              hitEnemyIds: [],
+            });
+          }
+          this.spawnParticles(origin, 14, '#fef08a', 65, 190, 2.2, 4.4, 0.38, -20);
+          this.spawnFloatingText('🏹 만천화우!', tower.position, '#fde047', {
+            fontSize: 16,
             scalePop: true,
           });
-          this.emitSound('explosion');
+          this.emitSound('skill');
         }
       }
 
@@ -8905,18 +8922,63 @@ export class GameEngine {
         continue;
       }
 
+      // Hwacha (id: catapult) T4-C: Multi-barrel fan volley of piercing arrows (3~7 arrows, 2~5 pierce)
+      if (tower.specializationId === 'catapult') {
+        const origin = { x: tower.position.x, y: tower.position.y - 24 };
+        const baseAngle = Math.atan2(
+          target.position.y - origin.y,
+          target.position.x - origin.x,
+        );
+        const arrowCount = Math.min(7, 3 + Math.floor(ocLv / 10));
+        const maxPierce = Math.min(5, 2 + Math.floor(ocLv / 15));
+        const halfSpread = (18 * Math.PI) / 180;
+        const lineLen = effectiveRange + 65;
+        for (let i = 0; i < arrowCount; i++) {
+          const frac = arrowCount > 1 ? i / (arrowCount - 1) - 0.5 : 0;
+          const ang = baseAngle + frac * 2 * halfSpread;
+          const endPos: Vec2 = {
+            x: origin.x + Math.cos(ang) * lineLen,
+            y: origin.y + Math.sin(ang) * lineLen,
+          };
+          this.spawnProjectile({
+            kind: 'arrow',
+            origin,
+            targetPos: endPos,
+            visualTargetPos: { x: endPos.x, y: endPos.y - (target.isFlying ? 32 : 12) },
+            targetEnemyId: null,
+            speed: stats.projectileSpeed ?? 780,
+            damage: effectiveDamage,
+            damageType: 'physical',
+            attackStyle: 'pierce',
+            splashRadius: 0,
+            color: stats.accentColor,
+            arcHeight: 0,
+            sourceId: tower.id,
+            armorPenetration: 0.2,
+            pierceRemaining: maxPierce,
+            hitEnemyIds: [],
+          });
+        }
+        this.emitJuice({
+          type: 'tower_fire',
+          towerId: tower.id,
+          towerPos: { ...tower.position },
+          targetPos: { ...target.position },
+          isHeavy: false,
+        });
+        continue;
+      }
+
       const projKind =
-        tower.specializationId === 'catapult'
-          ? 'boulder'
-          : tower.specializationId === 'chronomancer'
-            ? 'chrono_orb'
-            : tower.specializationId === 'inferno_tower'
-              ? 'inferno_shot'
-              : tower.type === 'archer'
-                ? 'arrow'
-                : tower.type === 'mage'
-                  ? 'bolt'
-                  : 'shell';
+        tower.specializationId === 'chronomancer'
+          ? 'chrono_orb'
+          : tower.specializationId === 'inferno_tower'
+            ? 'inferno_shot'
+            : tower.type === 'archer'
+              ? 'arrow'
+              : tower.type === 'mage'
+                ? 'bolt'
+                : 'shell';
 
       const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.8 : undefined;
       const rangerPoisonDps =
@@ -8925,7 +8987,6 @@ export class GameEngine {
       const sorcererCurseDps =
         tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.28)) : undefined;
       const isInferno = tower.specializationId === 'inferno_tower';
-      const isCatapult = tower.specializationId === 'catapult';
       const isChrono = tower.specializationId === 'chronomancer';
 
       this.spawnProjectile({
@@ -8942,17 +9003,15 @@ export class GameEngine {
         arcHeight:
           tower.specializationId === 'big_bertha'
             ? 87
-            : isCatapult
-              ? 64
-              : projKind === 'shell'
-                ? 58
-                : projKind === 'arrow'
-                  ? 18
-                  : isInferno
-                    ? 16
-                    : isChrono
-                      ? 12
-                      : 6,
+            : projKind === 'shell'
+              ? 58
+              : projKind === 'arrow'
+                ? 18
+                : isInferno
+                  ? 16
+                  : isChrono
+                    ? 12
+                    : 6,
         sourceId: tower.id,
         applyPoison: tower.specializationId === 'rangers',
         poisonDuration: rangerPoisonDur,
@@ -8967,9 +9026,6 @@ export class GameEngine {
         curseSplashRadius: tower.specializationId === 'sorcerer' ? effectiveSplash : 0,
         curseDuration: sorcererCurseDur,
         curseDps: sorcererCurseDps,
-        catapultStunChance: isCatapult ? Math.min(0.6, 0.25 + Math.floor(ocLv / 10) * 0.05) : undefined,
-        catapultStunDuration: isCatapult ? 0.8 : undefined,
-        catapultKnockback: isCatapult ? 18 : undefined,
         slowOnHitRatio: isChrono ? 0.35 : undefined,
         slowOnHitDuration: isChrono ? 1.2 : undefined,
       });
@@ -10633,8 +10689,12 @@ export class GameEngine {
         p.trail.shift();
       }
 
-      // Piercing Sniper Rifle Bullet & Lv.50+ Depleted Uranium Shell: hits enemies in real time along straight flight path!
-      if (p.kind === 'bullet' || p.kind === 'du_bullet') {
+      // Piercing Sniper Rifle Bullet, Lv.50+ DU Shell & Hwacha piercing arrows: hits enemies in real time along flight path!
+      if (
+        p.kind === 'bullet' ||
+        p.kind === 'du_bullet' ||
+        (p.kind === 'arrow' && p.pierceRemaining !== undefined)
+      ) {
         const isDuShell = p.kind === 'du_bullet';
         const alreadyHit = p.hitEnemyIds ?? (p.hitEnemyIds = []);
         let pierceLeft = p.pierceRemaining ?? 1;

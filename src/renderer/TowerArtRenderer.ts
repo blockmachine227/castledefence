@@ -153,7 +153,11 @@ export class TowerArtRenderer {
         ctx.fill();
       }
 
-      if (tower.specializationId === 'big_bertha' && anim.aimAngle !== 0 && Math.cos(anim.aimAngle) > 0.05) {
+      if (
+        (tower.specializationId === 'big_bertha' || tower.specializationId === 'catapult') &&
+        anim.aimAngle !== 0 &&
+        Math.cos(anim.aimAngle) > 0.05
+      ) {
         ctx.scale(-1, 1);
       }
       ctx.drawImage(sprite, -drawW * 0.5, -drawH, drawW, drawH);
