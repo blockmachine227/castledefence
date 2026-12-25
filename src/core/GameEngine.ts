@@ -6350,10 +6350,10 @@ export class GameEngine {
         for (const enemy of this.state.enemies) {
           if (enemy.hp <= 0) continue;
           if (dist(hero.position, enemy.position) <= heatRadius + enemy.radius) {
-            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.07));
+            const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.06));
             this.applyDamageToEnemy(enemy, burnDmg, 'magic', 'hero', {
               fromPos: hero.position,
-              labelPrefix: '🔥열기7%',
+              labelPrefix: '🔥열기6%',
               attackStyle: 'elemental',
             });
             this.spawnParticles(enemy.position, 5, '#fb923c', 25, 80, 1.8, 3.6, 0.35, -35);
