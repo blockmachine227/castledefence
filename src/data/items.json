@@ -668,30 +668,27 @@
     },
     {
       "id": "ring_of_greed",
-      "name": "탐욕의 반지",
-      "shortLabel": "탐욕의 반지",
-      "icon": "💍",
-      "description": "영웅 주변 반경 220 내에서 적이 처치될 때마다 추가 골드 +10% 획득.",
+      "name": "가속의 모래시계",
+      "shortLabel": "가속 모래시계",
+      "icon": "⏳",
+      "description": "영웅 주변 반경 220 내 적들의 이동속도를 30% 감소시킵니다.",
       "shopCost": 360,
       "color": "#facc15",
       "family": "utility",
-      "bonuses": {
-        "auraGoldBonus": 0.1,
-        "auraGoldRadius": 220
-      },
+      "bonuses": {},
       "rank": 1
     },
     {
       "id": "sage_tome",
-      "name": "현자의 비전서",
-      "shortLabel": "현자 비전서",
-      "icon": "📖",
-      "description": "영웅 경험치(EXP) 획득량 +65%, 스킬 쿨타임 12% 감소.",
+      "name": "공간왜곡 렌즈",
+      "shortLabel": "공간왜곡 렌즈",
+      "icon": "🔭",
+      "description": "모든 아군 타워 사거리 +12%, 영웅 스킬 쿨타임 12% 감소.",
       "shopCost": 400,
       "color": "#facc15",
       "family": "utility",
       "bonuses": {
-        "xpGainPct": 0.65,
+        "towerRangePct": 0.12,
         "skillCooldownReductionPct": 0.12
       },
       "rank": 2
@@ -731,18 +728,16 @@
       "name": "크로노스의 영원시계",
       "shortLabel": "크로노스 시계",
       "icon": "⏳",
-      "description": "[융합] 주변 처치 골드 +18%(반경 250), EXP +100%, 영웅 이동 속도 +25%, 스킬 쿨타임 22% 감소, 모든 타워 공격력 +15%·공격 속도 +15%.",
+      "description": "[융합] 주변 적 감속 40%(반경 260), 모든 타워 사거리 +15%·공격력 +15%·공격 속도 +15%, 영웅 이동 속도 +25%, 스킬 쿨타임 22% 감소.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "utility",
       "bonuses": {
-        "auraGoldBonus": 0.18,
-        "auraGoldRadius": 250,
-        "xpGainPct": 1,
-        "moveSpeedPct": 0.25,
-        "skillCooldownReductionPct": 0.22,
+        "towerRangePct": 0.15,
         "towerDamagePct": 0.15,
-        "towerAttackSpeedPct": 0.15
+        "towerAttackSpeedPct": 0.15,
+        "moveSpeedPct": 0.25,
+        "skillCooldownReductionPct": 0.22
       },
       "isMythic": true
     },
@@ -792,7 +787,7 @@
       "name": "왕국의 금고",
       "shortLabel": "왕국의 금고",
       "icon": "🏦",
-      "description": "웨이브 클리어마다 보너스 골드(+120G)·다이아(+4💎) 획득 + 영웅 공격력 +2% 영구 증가(최대 20중첩).",
+      "description": "웨이브 클리어마다 보너스 골드(+150G)·다이아(+5💎) 획득.",
       "shopCost": 480,
       "color": "#fbbf24",
       "family": "dominion",
@@ -804,7 +799,7 @@
       "name": "미다스의 왕관",
       "shortLabel": "미다스 왕관",
       "icon": "👑",
-      "description": "[융합] 처치 골드 +30%, 경험치 +50%, 타워 비용 -15%, 웨이브마다 골드(+180G)·다이아(+6💎) 및 영구 공격력(+2%/웨이브, 최대 20중첩).",
+      "description": "[융합] 처치 골드 +30%, 경험치 +50%, 타워 비용 -15%, 웨이브마다 골드(+240G)·다이아(+8💎) 획득.",
       "shopCost": 0,
       "color": "#fde047",
       "family": "dominion",

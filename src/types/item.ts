@@ -92,6 +92,7 @@ export interface EquipmentStatBonuses {
   damagePct?: number;
   towerDamagePct?: number;
   towerAttackSpeedPct?: number;
+  towerRangePct?: number;
   attackSpeedPct?: number;
   attackRangePct?: number;
   maxHpPct?: number;

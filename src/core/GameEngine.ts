@@ -467,11 +467,7 @@ export class GameEngine {
       }
     }
 
-    // 🏦 Kingdom Vault / Midas Crown: permanent +2% hero damage per cleared wave stack (up to 20 stacks)
-    if (this.hasEquipped('void_mirror_plate') && hero.tyrantStacks > 0) {
-      const mult = this.getEquipmentLevelMultiplier('void_mirror_plate');
-      damagePct += Math.min(20, hero.tyrantStacks) * 0.02 * mult;
-    }
+    // (Kingdom Vault / Midas Crown now specialize strictly in gold & diamonds)
 
     const lvlBonus = Math.max(0, hero.level - 1);
     const lc = HERO_LEVELING_CONFIG;
@@ -608,14 +604,28 @@ export class GameEngine {
     return GameEngine.HERO_SYNERGY_TOWER_MAP[hero.configId] === tower.specializationId ? 1.03 : 1.0;
   }
 
+  private getEquippedTowerRangeMult(): number {
+    let bonus = 0;
+    for (const eqId of this.state.inventory.equipmentSlots) {
+      if (!eqId) continue;
+      const b = EQUIPMENT_MAP[eqId]?.bonuses;
+      if (!b?.towerRangePct) continue;
+      bonus += b.towerRangePct * this.getEquipmentLevelMultiplier(eqId);
+    }
+    return 1 + bonus;
+  }
+
   getEffectiveTowerRange(tower: TowerInstance): number {
     const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
     const baseRange = tower.type === 'barracks' ? (stats.rallyRange ?? stats.range) : stats.range;
     const synergyMult = this.getHeroSynergyMultiplier(tower);
+    const equipRangeMult = this.getEquippedTowerRangeMult();
     if (tower.type === 'archer') {
-      return Math.round(baseRange * this.state.modifiers.archerRangeMult * synergyMult);
+      return Math.round(
+        baseRange * this.state.modifiers.archerRangeMult * synergyMult * equipRangeMult,
+      );
     }
-    return Math.round(baseRange * synergyMult);
+    return Math.round(baseRange * synergyMult * equipRangeMult);
   }
 
   private getBaldurAuraBonus(pos: Vec2): number {
@@ -6329,18 +6339,15 @@ export class GameEngine {
         { fontSize: 14, scalePop: true },
       );
 
-      // 🏦 Kingdom Vault / Midas Crown: bonus gold, diamonds, and permanent +2% hero damage stack per cleared wave
+      // 🏦 Kingdom Vault / Midas Crown: bonus gold and diamonds per cleared wave
       if (this.hasEquipped('void_mirror_plate')) {
         const isMidas = this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic');
-        const bonusGold = isMidas ? 180 : 120;
-        const bonusDiamonds = isMidas ? 6 : 4;
+        const bonusGold = isMidas ? 240 : 150;
+        const bonusDiamonds = isMidas ? 8 : 5;
         this.state.gold += bonusGold;
         this.grantDiamonds(bonusDiamonds);
-        if (this.state.hero && this.state.hero.tyrantStacks < 20) {
-          this.state.hero.tyrantStacks += 1;
-        }
         this.spawnFloatingText(
-          `${isMidas ? '👑 미다스 왕관' : '🏦 왕국의 금고'} +${bonusGold}G · +${bonusDiamonds}💎${this.state.hero ? ` (${this.state.hero.tyrantStacks}/20)` : ''}`,
+          `${isMidas ? '👑 미다스 왕관' : '🏦 왕국의 금고'} +${bonusGold}G · +${bonusDiamonds}💎`,
           { x: MAP_CONFIG.chokePoint.position.x, y: 142 },
           '#fde047',
           { fontSize: 13, scalePop: true },
@@ -6803,6 +6810,19 @@ export class GameEngine {
             heroPos: { ...hero.position },
             duration: 0.56,
           });
+        }
+      }
+    }
+
+    // ⏳ Hourglass of Haste (ring_of_greed) / Chronos Eternal Clock: continuously slows nearby enemies!
+    if (this.hasEquipped('ring_of_greed') && this.state.wave.battleStarted) {
+      const isChronos = this.state.inventory.equipmentSlots.includes('fusion_chronos_crown');
+      const slowRadius = isChronos ? 260 : 220;
+      const slowRatio = isChronos ? 0.4 : 0.3;
+      for (const enemy of this.state.enemies) {
+        if (enemy.hp <= 0) continue;
+        if (dist(hero.position, enemy.position) <= slowRadius + enemy.radius) {
+          this.applyStatusEffect(enemy, 'slow', 0.45, slowRatio);
         }
       }
     }
