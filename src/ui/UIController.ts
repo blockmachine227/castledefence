@@ -65,6 +65,7 @@ import { AlchemistRigRenderer } from '../renderer/AlchemistRigRenderer';
 import { GokuRigRenderer } from '../renderer/GokuRigRenderer';
 import { HorusRigRenderer } from '../renderer/HorusRigRenderer';
 import { WarlockRigRenderer } from '../renderer/WarlockRigRenderer';
+import { renderEquipmentIcon } from './EquipmentIcons';
 
 declare const __LAST_UPDATED__: string;
 
@@ -1062,7 +1063,7 @@ export class UIController {
             ${isOpen ? `
               <div class="hud-info-popover">
                 <div class="hud-popover-head">
-                  <span style="color:${eq.color}">${eq.icon} ${eq.name}</span>
+                  <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 16)} ${eq.name}</span>
                   <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
                 </div>
                 <div class="hud-popover-desc">${eq.description}</div>
@@ -1071,7 +1072,7 @@ export class UIController {
             ` : ''}
             <button class="hud-equip-slot filled ${isOpen ? 'info-open' : ''}" style="border-color:${eq.color}" data-action="toggle-info" data-info-key="${infoKey}">
               <span class="equip-slot-idx">${idx + 1}</span>
-              <span class="slot-icon">${eq.icon}</span>
+              <span class="slot-icon">${renderEquipmentIcon(eq.id, 24)}</span>
             </button>
           </div>
         `;
@@ -1156,6 +1157,7 @@ export class UIController {
                 !noMana &&
                 state.interactionMode.type === 'cast_skill' &&
                 state.interactionMode.skillSlot === slotNum;
+              const displaySkillName = sk.name.replace(/\s*\([^)]*\)/g, '').trim();
               return `
                 <div class="hud-slot-wrap">
                   ${isOpen ? `
@@ -1171,9 +1173,9 @@ export class UIController {
                   <button class="hero-skill-btn ${isAutoCast ? 'auto-cast' : ''} ${isTargeting ? 'targeting' : ''} ${unlocked ? `${noMana ? 'no-mana ' : ''}${onCooldown ? 'on-cooldown' : ''}` : 'locked'}" data-action="cast-hero-skill" data-skill-slot="${slotNum}" ${!unlocked ? 'disabled' : ''}>
                     <span class="hotkey-badge">${hotkey}</span>
                     <span class="charge-badge" style="background:${unlocked ? (noMana ? '#1e293b' : '#1d4ed8') : '#334155'}">${unlocked ? manaCost : `Lv${unlockLv}`}</span>
-                    <span class="slot-icon">${unlocked ? (slotNum === 3 ? '🌟' : '⚡') : '🔒'}</span>
+                    <span class="hero-skill-label ${slotNum === 3 ? 'ultimate' : ''}">${displaySkillName}</span>
                     <span class="hud-info-toggle ${isOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="${infoKey}">ⓘ</span>
-                    ${!unlocked ? `<div class="cd-overlay lock-overlay">🔒</div>` : cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : noMana ? `<div class="cd-overlay mana-overlay">${manaCost}</div>` : ''}
+                    ${unlocked && cd > 0 ? `<div class="cd-overlay">${Math.ceil(cd)}s</div>` : unlocked && noMana ? `<div class="cd-overlay mana-overlay">${manaCost}</div>` : ''}
                   </button>
                 </div>
               `;
@@ -2057,7 +2059,7 @@ export class UIController {
               ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
               ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}
             </div>
-            <div style="font-size:22px">${eq.icon}</div>
+            <div class="equip-card-icon">${renderEquipmentIcon(eq.id, 30)}</div>
             <strong style="font-size:12px">${eq.name}</strong>
             <div class="desc-text" style="font-size:10.5px">${eq.description}</div>
             <div class="stash-actions" style="justify-content:center">
@@ -2104,7 +2106,7 @@ export class UIController {
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
-                    <span style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
+                    <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                     ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
                   </div>
                   <div class="desc-text">${eq.description}</div>
@@ -2144,7 +2146,7 @@ export class UIController {
           const has =
             state.inventory.equipmentSlots.includes(m.id) ||
             state.inventory.stashEquipment.includes(m.id);
-          return `<span style="opacity:${has ? '1' : '0.4'};color:${has ? m.color : '#94a3b8'}">${m.icon}${m.shortLabel}</span>`;
+          return `<span style="opacity:${has ? '1' : '0.4'};color:${has ? m.color : '#94a3b8'}">${renderEquipmentIcon(m.id, 14)}${m.shortLabel}</span>`;
         })
         .join(' · ');
 
@@ -2159,7 +2161,7 @@ export class UIController {
             }
           </div>
           <div class="desc-text" style="margin-top:4px">${memberTags}</div>
-          ${mythic ? `<div class="desc-text" style="margin-top:3px;color:#fde68a">융합: ${mythic.icon} ${mythic.name} — ${mythic.description}</div>` : ''}
+          ${mythic ? `<div class="desc-text" style="margin-top:3px;color:#fde68a">융합: ${renderEquipmentIcon(mythic.id, 15)} ${mythic.name} — ${mythic.description}</div>` : ''}
         </div>
       `;
     }).join('');
@@ -2338,7 +2340,7 @@ export class UIController {
                 ${quickFuseTargets
                   .map((meta) => {
                     const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === meta.id);
-                    return `<button class="btn primary sm shop-fuse-action-btn" data-action="fuse-family" data-family-id="${meta.id}">✨ ${meta.name} → ${mythic?.icon ?? ''} ${mythic?.name ?? '융합'}</button>`;
+                    return `<button class="btn primary sm shop-fuse-action-btn" data-action="fuse-family" data-family-id="${meta.id}">✨ ${meta.name} → ${mythic ? renderEquipmentIcon(mythic.id, 15) : ''} ${mythic?.name ?? '융합'}</button>`;
                   })
                   .join('')}
               </div>
@@ -2368,7 +2370,7 @@ export class UIController {
                       <div class="shop-item-card compact-equip fused-card">
                         <div class="shop-item-info">
                           <div class="stash-row-head">
-                            <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
+                            <span class="shop-item-title" style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                             ${statusBadge}
                           </div>
                           <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
@@ -2419,7 +2421,7 @@ export class UIController {
             <div class="shop-item-card compact-equip${isFamilyFused ? ' fused-family-card' : ''}">
               <div class="shop-item-info">
                 <div class="stash-row-head">
-                  <span class="shop-item-title" style="color:${eq.color}">${eq.icon} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
+                  <span class="shop-item-title" style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                   ${statusBadge}
                 </div>
                 <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
@@ -2479,7 +2481,7 @@ export class UIController {
             const canBuy = !has && !mythicOwned && state.diamonds >= m.shopCost;
             return `
               <div class="shop-fuse-mat${has ? ' owned' : ''}">
-                <span class="shop-fuse-mat-name" style="color:${has ? m.color : '#94a3b8'}">${has ? '✓ ' : ''}${m.icon}${m.shortLabel}</span>
+                <span class="shop-fuse-mat-name" style="color:${has ? m.color : '#94a3b8'}">${has ? '✓ ' : ''}${renderEquipmentIcon(m.id, 14)}${m.shortLabel}</span>
                 ${
                   !has && !mythicOwned
                     ? `<button class="btn sm shop-fuse-mat-buy" data-action="buy-equip" data-item-id="${m.id}" ${canBuy ? '' : 'disabled'} title="${m.name} (💎 ${m.shopCost}) 구매">💎${m.shopCost}</button>`
@@ -2529,7 +2531,7 @@ export class UIController {
             <div class="shop-item-info">
               <div class="stash-row-head">
                 <span class="shop-item-title" style="color:${mythic?.color ?? '#fde047'}">
-                  ${mythic ? `${mythic.icon} ${mythic.name}` : `${meta.icon} ${meta.name}`}
+                  ${mythic ? `${renderEquipmentIcon(mythic.id, 18)} ${mythic.name}` : `${meta.icon} ${meta.name}`}
                   ${mythic?.attackStyle ? this.renderAttackStyleChip(mythic.attackStyle, true) : ''}
                 </span>
                 <span class="badge ${mythicOwned ? 'tier4' : canFuse ? 'rare' : ''}">

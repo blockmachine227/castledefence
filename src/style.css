@@ -250,16 +250,17 @@ body {
   display: block;
 }
 
-/* ==================== ON-MAP TOP-RIGHT STATUS HUD (KINGDOM RUSH STYLE) ==================== */
+/* ==================== ON-MAP TOP-CENTER STATUS HUD (KINGDOM RUSH STYLE) ==================== */
 .map-status-hud {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 18;
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 5px;
 }
 
@@ -1089,7 +1090,7 @@ body {
 
 .hero-skill-btn {
   position: relative;
-  width: 44px;
+  width: 88px;
   height: 44px;
   background: linear-gradient(180deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.92));
   border: 1.5px solid #3b82f6;
@@ -1099,7 +1100,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 13px 13px 2px 5px;
   transition: border-color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
 
@@ -1126,6 +1127,58 @@ body {
 
 .hero-skill-btn.auto-cast.on-cooldown {
   opacity: 0.82;
+}
+
+.hero-skill-label {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f8fafc;
+  text-align: center;
+  word-break: keep-all;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-width: 100%;
+  letter-spacing: -0.2px;
+}
+
+.hero-skill-label.ultimate {
+  color: #fef08a;
+}
+
+.hero-skill-btn.locked .hero-skill-label {
+  color: #94a3b8;
+}
+
+.eq-svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -3px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-right: 2px;
+}
+
+.eq-svg-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.slot-icon .eq-svg-icon,
+.equip-card-icon .eq-svg-icon {
+  vertical-align: middle;
+  margin-right: 0;
+}
+
+.equip-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
 }
 
 .skill-btn {

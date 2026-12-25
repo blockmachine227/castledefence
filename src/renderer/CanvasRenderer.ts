@@ -8088,7 +8088,7 @@ export class CanvasRenderer {
     ctx.save();
     const w = 540;
     const x = (state.map.width - w) / 2;
-    this.drawRoundedRect(x, 12, w, 32, 9);
+    this.drawRoundedRect(x, 54, w, 32, 9);
     ctx.fillStyle = 'rgba(34, 24, 16, 0.9)';
     ctx.fill();
     ctx.strokeStyle = '#f59e0b';
@@ -8097,7 +8097,7 @@ export class CanvasRenderer {
     ctx.fillStyle = '#fef3c7';
     ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(banner, state.map.width / 2, 32);
+    ctx.fillText(banner, state.map.width / 2, 74);
     ctx.restore();
   }
 
