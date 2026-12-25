@@ -432,6 +432,7 @@ export class GameEngine {
     let moveSpeedPct = 0;
     let lifestealPct = 0;
     let critChanceBonus = 0;
+    let dodgeChanceBonus = 0;
     let equipRegen = 0;
     let skillCdr = 0;
     let skillDmgPct = 0;
@@ -457,6 +458,7 @@ export class GameEngine {
       moveSpeedPct += (b.moveSpeedPct ?? 0) * mult;
       lifestealPct += (b.lifestealPct ?? 0) * mult;
       critChanceBonus += (b.critChanceBonus ?? 0) * mult;
+      dodgeChanceBonus += (b.dodgeChanceBonus ?? 0) * mult;
       equipRegen += (b.hpRegenPerSec ?? 0) * mult;
       skillCdr += (b.skillCooldownReductionPct ?? 0) * mult;
       skillDmgPct += (b.skillDamagePct ?? 0) * mult;
@@ -522,9 +524,9 @@ export class GameEngine {
       0.9,
     );
     const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
-    const totalArmor = isTerrakWall ? Math.max(rawArmor, 0.99) : rawArmor;
+    const totalArmor = isTerrakWall ? Math.max(rawArmor, 0.95) : rawArmor;
     const rawMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
-    const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.99) : rawMagicResist;
+    const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.95) : rawMagicResist;
     const totalMoveSpeed = Math.round(
       base.moveSpeed * (1 + moveSpeedPct) * (hero.configId === 'goku' && hero.level >= 100 ? 11.0 : 1.0),
     );
@@ -571,6 +573,7 @@ export class GameEngine {
       magicResist: totalMagicResist,
       lifestealPct: clamp(lifestealPct, 0, 0.65),
       critChance: clamp(critChanceBonus, 0, 0.8),
+      dodgeChance: clamp(dodgeChanceBonus, 0, 0.75),
       hpRegenPerSec: Math.round(totalBaseRegen + equipRegen) * terrakWallRegenMult,
       passiveCombatRegenPerSec: fixedEquipRegen * terrakWallRegenMult,
       skillCooldownMult: Math.max(0.35, (1 - skillCdr) * (1 - levelCdr)),
@@ -1868,8 +1871,14 @@ export class GameEngine {
   getEquipmentSellDiamonds(itemId: EquipmentId): number {
     const cfg = EQUIPMENT_MAP[itemId];
     if (!cfg) return 0;
-    if (cfg.isMythic) return 800;
-    return Math.max(50, Math.round(cfg.shopCost * 0.5));
+    if (cfg.isMythic) {
+      const familyCost = BASE_EQUIPMENT_LIST.filter((e) => e.family === cfg.family).reduce(
+        (sum, e) => sum + e.shopCost,
+        0,
+      );
+      return Math.max(200, Math.round(familyCost * 0.4));
+    }
+    return Math.max(40, Math.round(cfg.shopCost * 0.4));
   }
 
   sellEquipmentFromStash(stashIndex: number): boolean {
@@ -5635,7 +5644,7 @@ export class GameEngine {
         hero.terrakBoulderBarrageAcc = 0;
         hero.terrakBoulderSkillDmgMult = skillDmgMult;
         this.spawnFloatingText(
-          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 3발 난사!',
+          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 2발 난사!',
           hero.position,
           '#e9d5ff',
           { fontSize: 17, scalePop: true },
@@ -5672,7 +5681,7 @@ export class GameEngine {
       this.spawnParticles(hero.position, 28, '#c084fc', 55, 185, 2.8, 5.8, 0.56, -45);
       this.spawnParticles(hero.position, 16, '#e9d5ff', 45, 145, 2.2, 4.6, 0.48, -35);
       this.spawnFloatingText(
-        `🧱 최후의 벽! (${dur}s 물방99%·마저99%·회복3배 · ${blockedCount}명 전원 저지)`,
+        `🧱 최후의 벽! (${dur}s 물방95%·마저95%·회복3배 · ${blockedCount}명 전원 저지)`,
         hero.position,
         '#f5d0fe',
         { fontSize: 16, scalePop: true },
@@ -6672,7 +6681,7 @@ export class GameEngine {
       const boulderSkill = HERO_MAP.terrak.skills.find((s) => s.id === 'arcane_boulder');
       const mult = hero.terrakBoulderSkillDmgMult ?? 1;
       const boulderDmg = Math.round((boulderSkill?.damage ?? 175) * mult);
-      const interval = 1 / 3; // 3 boulders per second (30 total over 10s)
+      const interval = 1 / 2; // 2 boulders per second (20 total over 10s)
       while (hero.terrakBoulderBarrageAcc >= interval) {
         hero.terrakBoulderBarrageAcc -= interval;
         const aliveEnemies = this.state.enemies.filter((e) => e.hp > 0);
@@ -9952,6 +9961,12 @@ export class GameEngine {
         'hero',
         { isCrit: true },
       );
+      return;
+    }
+
+    if (computed.dodgeChance > 0 && Math.random() < computed.dodgeChance) {
+      this.spawnFloatingText('💨 회피!', hero.position, '#86efac');
+      this.spawnParticles(hero.position, 6, '#86efac', 40, 110, 1.8, 3.4, 0.28, -18);
       return;
     }
 

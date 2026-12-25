@@ -613,15 +613,15 @@
     },
     {
       "id": "wanderer_compass",
-      "name": "천리안의 수정구",
-      "shortLabel": "천리안 수정구",
-      "icon": "🧭",
-      "description": "영웅 공격 사거리 +20% 상승.",
+      "name": "신기루의 망토",
+      "shortLabel": "신기루 망토",
+      "icon": "🌫️",
+      "description": "모든 적의 공격을 25% 확률로 회피합니다.",
       "shopCost": 400,
       "color": "#4ade80",
       "family": "precision",
       "bonuses": {
-        "attackRangePct": 0.2
+        "dodgeChanceBonus": 0.25
       },
       "rank": 2
     },
@@ -654,7 +654,7 @@
       "name": "폭풍의 천리안",
       "shortLabel": "폭풍 천리안",
       "icon": "🌪️",
-      "description": "[융합] 이동 속도 +65%, 공격 속도 +30%, 치명타 확률 +25%, 사거리 +25%, 4타 약점 강타·3회 도탄 동시 발동.",
+      "description": "[융합] 이동 속도 +65%, 공격 속도 +30%, 치명타 확률 +25%, 회피율 +30%, 4타 약점 강타·3회 도탄 동시 발동.",
       "shopCost": 0,
       "color": "#fbbf24",
       "family": "precision",
@@ -662,7 +662,7 @@
         "moveSpeedPct": 0.65,
         "attackSpeedPct": 0.3,
         "critChanceBonus": 0.25,
-        "attackRangePct": 0.25
+        "dodgeChanceBonus": 0.3
       },
       "isMythic": true
     },

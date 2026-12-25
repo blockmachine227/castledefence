@@ -105,6 +105,7 @@ export interface EquipmentStatBonuses {
   moveSpeedPct?: number;
   lifestealPct?: number;
   critChanceBonus?: number;
+  dodgeChanceBonus?: number;
   hpRegenPerSec?: number;
   skillCooldownReductionPct?: number;
   skillDamagePct?: number;
@@ -163,6 +164,7 @@ export interface HeroComputedStats {
   magicResist: number;
   lifestealPct: number;
   critChance: number;
+  dodgeChance: number;
   hpRegenPerSec: number;
   passiveCombatRegenPerSec: number;
   skillCooldownMult: number;

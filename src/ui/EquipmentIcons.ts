@@ -225,11 +225,12 @@ export const EQUIPMENT_ICON_SVGS: Record<EquipmentId, string> = {
   </svg>`,
 
   wanderer_compass: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="12" cy="12" r="8.6" stroke="#4ade80" stroke-width="2.2"/>
-    <circle cx="12" cy="12" r="6.2" fill="#14532d"/>
-    <polygon points="12,4.2 13.8,10.2 19.8,12 13.8,13.8 12,19.8 10.2,13.8 4.2,12 10.2,10.2" fill="#86efac"/>
-    <polygon points="12,4.2 13.8,10.2 12,12 10.2,10.2" fill="#fde047"/>
-    <circle cx="12" cy="12" r="1.6" fill="#f0fdf4"/>
+    <path d="M5.5 6.8C8 4.4 16 4.4 18.5 6.8L20.4 18.2C17.8 19.8 15.2 18.4 12.6 20C10.2 18.4 6.6 19.8 3.6 18.2L5.5 6.8Z" fill="#16a34a" opacity="0.45"/>
+    <path d="M7.6 5.6C9.6 3.8 14.4 3.8 16.4 5.6L18.4 19C15.8 20.6 13.8 18.2 11.8 20C9.8 18.2 7.8 20.6 5.6 19L7.6 5.6Z" fill="#4ade80" opacity="0.72"/>
+    <path d="M9.6 5.4H14.4L13.4 9.6L12 10.6L10.6 9.6L9.6 5.4Z" fill="#bbf7d0"/>
+    <path d="M3 10.8C5.4 9.8 7.8 10.2 9.4 11.2" stroke="#dcfce7" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14.8 13.4C16.8 12.6 19.2 12.8 21.2 13.8" stroke="#bbf7d0" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12" cy="7.2" r="1.2" fill="#f0fdf4"/>
   </svg>`,
 
   eagle_eye_sight: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
