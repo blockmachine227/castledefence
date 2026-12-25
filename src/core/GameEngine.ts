@@ -5593,7 +5593,7 @@ export class GameEngine {
         let devoured = 0;
         const suckedPoints: Vec2[] = [];
 
-        // Hellgate opens -> sucks up to 3 non-boss enemies inside the portal, then eliminates them!
+        // Hellgate opens -> sucks up to 2 non-boss enemies inside the portal, then eliminates them!
         // No magic explosion, no stun, no magma zone — pure Hellgate devouring!
         const devourCandidates = this.state.enemies
           .filter(
@@ -5604,7 +5604,7 @@ export class GameEngine {
               dist(targetPos, e.position) <= radius + e.radius,
           )
           .sort((a, b) => dist(targetPos, a.position) - dist(targetPos, b.position))
-          .slice(0, 3);
+          .slice(0, 2);
 
         for (let idx = 0; idx < devourCandidates.length; idx++) {
           const victim = devourCandidates[idx];
@@ -6789,11 +6789,11 @@ export class GameEngine {
       hero.bladeDanceTickTimer -= dt;
       if (hero.bladeDanceTickTimer <= 0) {
         hero.bladeDanceTickTimer = 0.5;
-        const skill2 = cfg.skills[1];
-        const radius = hero.bladeDanceLv100Active ? 300 : (skill2.radius ?? 110);
+        const bdSkill = cfg.skills.find((s) => s.id === 'blade_dance');
+        const radius = hero.bladeDanceLv100Active ? 300 : (bdSkill?.radius ?? 110);
         const lv100Mult = hero.bladeDanceLv100Active ? 30 : 1;
         const slashDmg = Math.round(
-          (skill2.damage ?? 48) *
+          (bdSkill?.damage ?? 75) *
             computed.skillDamageMult *
             this.state.modifiers.heroDamageMult *
             lv100Mult,
