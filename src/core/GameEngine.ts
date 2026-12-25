@@ -329,15 +329,12 @@ export class GameEngine {
   }
 
   private triggerScreenShake(
-    intensity: number,
-    duration: number,
-    zoomPulse = 0,
-    focusPos?: Vec2,
+    _intensity: number,
+    _duration: number,
+    _zoomPulse = 0,
+    _focusPos?: Vec2,
   ): void {
-    if (intensity >= this.state.screenShake.intensity || this.state.screenShake.remaining <= 0) {
-      this.state.screenShake = { intensity, remaining: duration, duration };
-    }
-    this.emitJuice({ type: 'camera_impulse', intensity, zoomPulse, focusPos });
+    // Screen shake disabled globally
   }
 
   private spawnParticles(

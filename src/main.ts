@@ -58,7 +58,7 @@ engine.onJuice((ev) => {
       vfx.addCrater(ev.position, ev.radius, true);
       break;
     case 'camera_impulse':
-      camera.addShake(ev.intensity, ev.zoomPulse, ev.focusPos);
+      // Screen shake disabled globally
       break;
   }
 });
