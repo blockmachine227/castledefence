@@ -249,7 +249,7 @@
       "shortLabel": "광전사 도끼",
       "icon": "🪓",
       "description": "영웅 공격 속도 +30%.",
-      "shopCost": 360,
+      "shopCost": 400,
       "color": "#f87171",
       "family": "attack",
       "bonuses": {
@@ -277,7 +277,7 @@
       "shortLabel": "거인 건틀릿",
       "icon": "🥊",
       "description": "영웅 공격력 +45%.",
-      "shopCost": 440,
+      "shopCost": 480,
       "color": "#f87171",
       "family": "attack",
       "bonuses": {
@@ -314,16 +314,16 @@
       "isMythic": true
     },
     {
-      "id": "guardian_cuirass",
-      "name": "수호자의 흉갑",
-      "shortLabel": "수호자 흉갑",
-      "icon": "🦺",
-      "description": "영웅 최대 체력 +60%.",
-      "shopCost": 330,
+      "id": "eclipse_cuirass",
+      "name": "일식의 흉갑",
+      "shortLabel": "일식의 흉갑",
+      "icon": "🌓",
+      "description": "영웅 초당 체력 재생 +60.",
+      "shopCost": 260,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
-        "maxHpPct": 0.6
+        "hpRegenPerSec": 60
       },
       "rank": 1
     },
@@ -333,7 +333,7 @@
       "shortLabel": "철벽 갑주",
       "icon": "🛡️",
       "description": "영웅 물리 방어력 +30%.",
-      "shopCost": 370,
+      "shopCost": 380,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
@@ -347,7 +347,7 @@
       "shortLabel": "룬 망토",
       "icon": "🧥",
       "description": "영웅 마법 저항력 +35%.",
-      "shopCost": 410,
+      "shopCost": 380,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
@@ -356,16 +356,16 @@
       "rank": 3
     },
     {
-      "id": "eclipse_cuirass",
-      "name": "일식의 흉갑",
-      "shortLabel": "일식의 흉갑",
-      "icon": "🌓",
-      "description": "영웅 초당 체력 재생 +60.",
-      "shopCost": 450,
+      "id": "guardian_cuirass",
+      "name": "수호자의 흉갑",
+      "shortLabel": "수호자 흉갑",
+      "icon": "🦺",
+      "description": "영웅 최대 체력 +60%.",
+      "shopCost": 460,
       "color": "#60a5fa",
       "family": "defense",
       "bonuses": {
-        "hpRegenPerSec": 60
+        "maxHpPct": 0.6
       },
       "rank": 4
     },
@@ -392,7 +392,7 @@
       "shortLabel": "마력 성배",
       "icon": "🏺",
       "description": "영웅 최대 마나 +180.",
-      "shopCost": 410,
+      "shopCost": 300,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -406,7 +406,7 @@
       "shortLabel": "마나 반지",
       "icon": "💍",
       "description": "영웅 마나 재생 +12/s.",
-      "shopCost": 450,
+      "shopCost": 440,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -420,7 +420,7 @@
       "shortLabel": "천공 마나석",
       "icon": "💠",
       "description": "영웅 스킬 피해량 +35%.",
-      "shopCost": 490,
+      "shopCost": 480,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -434,7 +434,7 @@
       "shortLabel": "대마법사 오브",
       "icon": "🔮",
       "description": "영웅 스킬 쿨타임 25% 감소, 스킬 마나 소모량 25% 감소.",
-      "shopCost": 530,
+      "shopCost": 580,
       "color": "#38bdf8",
       "family": "arcane",
       "bonuses": {
@@ -462,30 +462,16 @@
       "isMythic": true
     },
     {
-      "id": "vampiric_fang",
-      "name": "흡혈의 송곳니",
-      "shortLabel": "흡혈 송곳니",
-      "icon": "🦇",
-      "description": "공격 피해의 28%만큼 생명력 흡수.",
-      "shopCost": 360,
-      "color": "#f43f5e",
-      "family": "vitality",
-      "bonuses": {
-        "lifestealPct": 0.28
-      },
-      "rank": 1
-    },
-    {
       "id": "soul_reaper_relic",
       "name": "사신의 영혼 수확 낫",
       "shortLabel": "영혼 낫",
       "icon": "💀",
       "description": "3회 기본 공격마다 체력 +45 회복 + 반경 115 광역 영혼 파동(공격력의 0.85배 마법 피해).",
-      "shopCost": 400,
+      "shopCost": 360,
       "color": "#f43f5e",
       "family": "vitality",
       "bonuses": {},
-      "rank": 2,
+      "rank": 1,
       "attackStyle": "magic"
     },
     {
@@ -494,10 +480,24 @@
       "shortLabel": "기생 포자",
       "icon": "🦠",
       "description": "피격 적에게 '포자' 감염. 감염 적 사망 시 주변 2명 전이 + 영웅 최대 체력 4% 회복.",
-      "shopCost": 440,
+      "shopCost": 360,
       "color": "#f43f5e",
       "family": "vitality",
       "bonuses": {},
+      "rank": 2
+    },
+    {
+      "id": "vampiric_fang",
+      "name": "흡혈의 송곳니",
+      "shortLabel": "흡혈 송곳니",
+      "icon": "🦇",
+      "description": "공격 피해의 28%만큼 생명력 흡수.",
+      "shopCost": 460,
+      "color": "#f43f5e",
+      "family": "vitality",
+      "bonuses": {
+        "lifestealPct": 0.28
+      },
       "rank": 3
     },
     {
@@ -506,7 +506,7 @@
       "shortLabel": "역행 모래반지",
       "icon": "🔄",
       "description": "치명적 피해 시 사망 대신 3초 전 위치와 체력으로 시간 역행 (웨이브당 1회).",
-      "shopCost": 480,
+      "shopCost": 500,
       "color": "#f43f5e",
       "family": "vitality",
       "bonuses": {},
@@ -529,12 +529,12 @@
       "isMythic": true
     },
     {
-      "id": "inferno_cloak",
-      "name": "업화의 불꽃 망토",
-      "shortLabel": "불꽃 망토",
-      "icon": "🔥",
-      "description": "전투 중 반경 120 내 모든 지상 적에게 초당 영웅 최대 체력의 5% 지속 마법 화염 피해.",
-      "shopCost": 360,
+      "id": "thunder_armor",
+      "name": "천둥번개 흉갑",
+      "shortLabel": "천둥 흉갑",
+      "icon": "⚡",
+      "description": "피격 시 공격자에게 영웅 공격력의 28% 마법 반격 피해 + 2초간 이동속도 25% 둔화.",
+      "shopCost": 280,
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
@@ -542,12 +542,12 @@
       "attackStyle": "elemental"
     },
     {
-      "id": "thunder_armor",
-      "name": "천둥번개 흉갑",
-      "shortLabel": "천둥 흉갑",
-      "icon": "⚡",
-      "description": "피격 시 공격자에게 영웅 공격력의 28% 마법 반격 피해 + 2초간 이동속도 25% 둔화.",
-      "shopCost": 400,
+      "id": "inferno_cloak",
+      "name": "업화의 불꽃 망토",
+      "shortLabel": "불꽃 망토",
+      "icon": "🔥",
+      "description": "전투 중 반경 120 내 모든 지상 적에게 초당 영웅 최대 체력의 5% 지속 마법 화염 피해.",
+      "shopCost": 360,
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
@@ -560,7 +560,7 @@
       "shortLabel": "대지 건틀릿",
       "icon": "🪨",
       "description": "3회 기본 공격마다 반경 100 내 지상 적에게 1.35배 물리 대지 충격파 + 0.7초 기절.",
-      "shopCost": 440,
+      "shopCost": 460,
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
@@ -573,7 +573,7 @@
       "shortLabel": "마력 심장",
       "icon": "🌺",
       "description": "액티브 스킬 피해 +25%·범위 +20%·지속시간 +25% 강화. 스킬 사용 시 체력 15%·마나 10% 회복 + 시전 위치 반경 180 내 적 마법 저항 4초간 35% 감소.",
-      "shopCost": 480,
+      "shopCost": 580,
       "color": "#fb923c",
       "family": "elemental",
       "bonuses": {},
@@ -603,7 +603,7 @@
       "shortLabel": "바람 장화",
       "icon": "🪽",
       "description": "영웅 이동 속도 +45%.",
-      "shopCost": 360,
+      "shopCost": 320,
       "color": "#4ade80",
       "family": "precision",
       "bonuses": {
@@ -612,29 +612,29 @@
       "rank": 1
     },
     {
-      "id": "wanderer_compass",
-      "name": "신기루의 망토",
-      "shortLabel": "신기루 망토",
-      "icon": "🌫️",
-      "description": "모든 적의 공격을 25% 확률로 회피합니다.",
-      "shopCost": 400,
-      "color": "#4ade80",
-      "family": "precision",
-      "bonuses": {
-        "dodgeChanceBonus": 0.25
-      },
-      "rank": 2
-    },
-    {
       "id": "eagle_eye_sight",
       "name": "매의 눈 조준경",
       "shortLabel": "매의 눈",
       "icon": "🎯",
       "description": "4회 기본 공격마다 1.75배 약점 치명타 피해 + 2초간 적 이동속도 35% 둔화.",
-      "shopCost": 440,
+      "shopCost": 380,
       "color": "#4ade80",
       "family": "precision",
       "bonuses": {},
+      "rank": 2
+    },
+    {
+      "id": "wanderer_compass",
+      "name": "신기루의 망토",
+      "shortLabel": "신기루 망토",
+      "icon": "🌫️",
+      "description": "모든 적의 공격을 25% 확률로 회피합니다.",
+      "shopCost": 440,
+      "color": "#4ade80",
+      "family": "precision",
+      "bonuses": {
+        "dodgeChanceBonus": 0.25
+      },
       "rank": 3
     },
     {
@@ -643,7 +643,7 @@
       "shortLabel": "굴절 프리즘",
       "icon": "🪞",
       "description": "원거리 평타 및 투사체가 가장 가까운 다른 적에게 최대 3회 도탄됩니다 (튕길 때마다 피해 15% 감소).",
-      "shopCost": 480,
+      "shopCost": 460,
       "color": "#4ade80",
       "family": "precision",
       "bonuses": {},
@@ -672,7 +672,7 @@
       "shortLabel": "가속 모래시계",
       "icon": "⏳",
       "description": "영웅 주변 반경 220 내 적들의 이동속도를 30% 감소시킵니다.",
-      "shopCost": 360,
+      "shopCost": 440,
       "color": "#c084fc",
       "family": "utility",
       "bonuses": {},
@@ -684,7 +684,7 @@
       "shortLabel": "공간왜곡 렌즈",
       "icon": "🔭",
       "description": "모든 아군 타워 사거리 +12%.",
-      "shopCost": 400,
+      "shopCost": 500,
       "color": "#c084fc",
       "family": "utility",
       "bonuses": {
@@ -698,7 +698,7 @@
       "shortLabel": "시간 회중시계",
       "icon": "⏱️",
       "description": "영웅 이동 속도 +20%, 모든 타워의 공격 속도 +12% 상승.",
-      "shopCost": 440,
+      "shopCost": 540,
       "color": "#c084fc",
       "family": "utility",
       "bonuses": {
@@ -713,7 +713,7 @@
       "shortLabel": "전설 병법서",
       "icon": "📜",
       "description": "모든 타워의 공격력 +15% 상승.",
-      "shopCost": 480,
+      "shopCost": 560,
       "color": "#c084fc",
       "family": "utility",
       "bonuses": {
@@ -744,7 +744,7 @@
       "shortLabel": "도굴꾼 반지",
       "icon": "🪙",
       "description": "반경 260 내 적 처치 시 획득 골드 +20% 증가.",
-      "shopCost": 360,
+      "shopCost": 380,
       "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {
@@ -759,7 +759,7 @@
       "shortLabel": "현자의 석판",
       "icon": "🗿",
       "description": "영웅 경험치 획득량 +35% 증가.",
-      "shopCost": 400,
+      "shopCost": 480,
       "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {
@@ -773,7 +773,7 @@
       "shortLabel": "상인 계약서",
       "icon": "🤝",
       "description": "타워 건설·업그레이드·전직·오버클럭 비용 -10% 할인.",
-      "shopCost": 440,
+      "shopCost": 540,
       "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {},
@@ -785,7 +785,7 @@
       "shortLabel": "왕국의 금고",
       "icon": "🏦",
       "description": "웨이브 클리어마다 보너스 골드(+150G)·다이아(+5💎) 획득.",
-      "shopCost": 480,
+      "shopCost": 600,
       "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {},
