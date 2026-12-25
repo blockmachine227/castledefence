@@ -2051,17 +2051,18 @@ export class UIController {
           `;
         }
         const eq = EQUIPMENT_MAP[eqId];
+        const eqLv = this.engine.getEquipmentLevel(eqId);
         const sellDiamonds = this.engine.getEquipmentSellDiamonds(eqId);
         return `
           <div class="equipped-slot-card" style="border-color:${eq.color}">
             <div class="hud-group" style="gap:4px">
               <span class="badge">장비 ${idx + 1}</span>
-              ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
+              ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'tier4' : ''}">Lv.${eqLv}</span>`}
               ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}
             </div>
             <div class="equip-card-icon">${renderEquipmentIcon(eq.id, 30)}</div>
             <strong style="font-size:12px">${eq.name}</strong>
-            <div class="desc-text" style="font-size:10.5px">${eq.description}</div>
+            <div class="desc-text" style="font-size:10.5px">${eq.description}${!eq.isMythic && eqLv >= 2 ? ' (Lv.2 +35%)' : ''}</div>
             <div class="stash-actions" style="justify-content:center">
               <button class="btn sm danger" data-action="unequip-gear" data-slot="${idx}">해제</button>
               <button class="btn sm primary diamond-buy-btn" data-action="sell-equipped-equip" data-slot="${idx}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
@@ -2102,14 +2103,15 @@ export class UIController {
         ? state.inventory.stashEquipment
             .map((eqId, stashIndex) => {
               const eq = EQUIPMENT_MAP[eqId];
+              const eqLv = this.engine.getEquipmentLevel(eqId);
               const sellDiamonds = this.engine.getEquipmentSellDiamonds(eqId);
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
                     <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
-                    ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : ''}
+                    ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'tier4' : ''}">Lv.${eqLv}</span>`}
                   </div>
-                  <div class="desc-text">${eq.description}</div>
+                  <div class="desc-text">${eq.description}${!eq.isMythic && eqLv >= 2 ? ' (Lv.2 +35%)' : ''}</div>
                   <div class="stash-actions">
                     <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}">장착</button>
                     <button class="btn sm primary diamond-buy-btn" data-action="sell-stash-equip" data-stash-index="${stashIndex}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
@@ -2131,29 +2133,26 @@ export class UIController {
       const family = meta.id;
       const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
       const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === family);
-      const ownedCount = members.filter(
-        (m) =>
-          state.inventory.equipmentSlots.includes(m.id) ||
-          state.inventory.stashEquipment.includes(m.id),
-      ).length;
+      const lv2Count = members.filter((m) => this.engine.getEquipmentLevel(m.id) >= 2).length;
       const mythicOwned = mythic
         ? state.inventory.equipmentSlots.includes(mythic.id) ||
           state.inventory.stashEquipment.includes(mythic.id)
         : false;
-      const canFuse = ownedCount === members.length && !!mythic;
+      const canFuse = this.engine.canFuseFamily(family);
       const memberTags = members
         .map((m) => {
-          const has =
-            state.inventory.equipmentSlots.includes(m.id) ||
-            state.inventory.stashEquipment.includes(m.id);
-          return `<span style="opacity:${has ? '1' : '0.4'};color:${has ? m.color : '#94a3b8'}">${renderEquipmentIcon(m.id, 14)}${m.shortLabel}</span>`;
+          const lv = this.engine.getEquipmentLevel(m.id);
+          const ready = lv >= 2;
+          const color = ready ? m.color : lv === 1 ? '#fde68a' : '#94a3b8';
+          const lvLabel = lv >= 2 ? ' Lv.2' : lv === 1 ? ' Lv.1' : '';
+          return `<span style="opacity:${lv > 0 ? '1' : '0.4'};color:${color}">${renderEquipmentIcon(m.id, 14)}${m.shortLabel}${lvLabel}</span>`;
         })
         .join(' · ');
 
       return `
         <div class="stash-row${mythicOwned ? ' fused-row' : ''}">
           <div class="stash-row-head">
-            <span style="color:#e2e8f0">${meta.icon} ${meta.name} (${ownedCount}/${members.length})</span>
+            <span style="color:#e2e8f0">${meta.icon} ${meta.name} (${lv2Count}/${members.length} Lv.2)</span>
             ${
               mythicOwned
                 ? `<span class="badge" style="color:#fde047">✨ ${mythic?.name} 보유중</span>`
@@ -2398,24 +2397,29 @@ export class UIController {
           const isFamilyFused = fusedFamilies.has(eq.family);
           const inSlot = state.inventory.equipmentSlots.includes(eq.id);
           const stashCount = state.inventory.stashEquipment.filter((id) => id === eq.id).length;
+          const eqLv = this.engine.getEquipmentLevel(eq.id);
+          const isMaxLv = eqLv >= 2;
           const canAfford = state.diamonds >= eq.shopCost;
           const canSell = inSlot || stashCount > 0;
           const sellPrice = this.engine.getEquipmentSellDiamonds(eq.id);
-          const sellTitle =
-            inSlot && stashCount > 0
-              ? `💎 +${sellPrice} 판매 (보관함 중복품 우선 판매)`
-              : `💎 +${sellPrice} 판매`;
-          const statusBadge =
-            inSlot && stashCount > 0
-              ? `<span class="badge tier4">장착·보관${stashCount}</span>`
-              : inSlot
-                ? `<span class="badge tier4">장착중</span>`
-                : stashCount > 0
-                  ? `<span class="badge epic">보관 ${stashCount}</span>`
-                  : '';
+          const sellTitle = `💎 +${sellPrice} 판매`;
+          const statusBadge = inSlot
+            ? `<span class="badge tier4">장착중 · Lv.${eqLv}</span>`
+            : stashCount > 0
+              ? `<span class="badge ${isMaxLv ? 'tier4' : 'epic'}">보관 · Lv.${eqLv}</span>`
+              : '';
           const equipBtnHtml = inSlot
             ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-equip-id" data-item-id="${eq.id}" title="장착 해제">해제</button>`
             : `<button class="btn sm shop-equip-btn" data-action="equip-equip-id" data-item-id="${eq.id}" ${stashCount > 0 && hasEmptySlot ? '' : 'disabled'} title="${stashCount <= 0 ? '보유 필요' : hasEmptySlot ? '빈 슬롯에 장착' : '슬롯 가득 참 (4/4)'}">장착</button>`;
+          const buyBtnHtml = isMaxLv
+            ? `<button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" disabled title="최대 레벨(Lv.2) 도달">
+                <span>MAX</span>
+                <span class="buy-sub">Lv.2</span>
+              </button>`
+            : `<button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} ${eqLv === 1 ? 'Lv.2 강화 (+35%)' : '구매'}">
+                <span>💎 ${eq.shopCost}</span>
+                <span class="buy-sub">${eqLv === 1 ? 'Lv.2 강화' : '구매'}</span>
+              </button>`;
 
           return `
             <div class="shop-item-card compact-equip${isFamilyFused ? ' fused-family-card' : ''}">
@@ -2424,15 +2428,12 @@ export class UIController {
                   <span class="shop-item-title" style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                   ${statusBadge}
                 </div>
-                <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
+                <div class="shop-item-meta">${meta.icon} ${meta.name}${isMaxLv ? ' · <strong style="color:#fde047">Lv.2 (+35%)</strong>' : ''}</div>
                 <div class="desc-text shop-item-desc">${eq.description}</div>
               </div>
               <div class="shop-card-actions">
                 ${equipBtnHtml}
-                <button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} 구매">
-                  <span>💎 ${eq.shopCost}</span>
-                  <span class="buy-sub">구매</span>
-                </button>
+                ${buyBtnHtml}
                 <button class="btn primary diamond-sell-btn" data-action="sell-equip-id" data-item-id="${eq.id}" ${canSell ? '' : 'disabled'} title="${sellTitle}">
                   <span>+${sellPrice}💎</span>
                   <span class="buy-sub">판매</span>
@@ -2450,7 +2451,7 @@ export class UIController {
         <div class="shop-grid shop-grid-equip">${equipmentCardsHtml}</div>
         <div class="shop-fusion-hint">
           <div class="desc-text" style="color:#fde68a">
-            ✨ <strong>융합 장비(8종)</strong>는 계열별 4종을 모으면 상점의 <strong>✨ 장비 융합</strong> 탭이나 <strong>보관함(Q)</strong>에서 즉시 합성할 수 있습니다.
+            ✨ <strong>융합 장비(8종)</strong>는 계열별 4종을 모두 <strong>Lv.2</strong>로 강화하면 상점의 <strong>✨ 장비 융합</strong> 탭이나 <strong>보관함(Q)</strong>에서 즉시 합성할 수 있습니다.
           </div>
           <button class="btn sm" data-action="shop-tab" data-tab="fusion">✨ 융합 메뉴 열기</button>
         </div>
@@ -2461,11 +2462,7 @@ export class UIController {
         const family = meta.id;
         const members = BASE_EQUIPMENT_LIST.filter((e) => e.family === family);
         const mythic = FUSION_EQUIPMENT_LIST.find((e) => e.family === family);
-        const ownedCount = members.filter(
-          (m) =>
-            state.inventory.equipmentSlots.includes(m.id) ||
-            state.inventory.stashEquipment.includes(m.id),
-        ).length;
+        const lv2Count = members.filter((m) => this.engine.getEquipmentLevel(m.id) >= 2).length;
         const mythicOwned = mythic
           ? state.inventory.equipmentSlots.includes(mythic.id) ||
             state.inventory.stashEquipment.includes(mythic.id)
@@ -2475,16 +2472,16 @@ export class UIController {
 
         const memberPillsHtml = members
           .map((m) => {
-            const has =
-              state.inventory.equipmentSlots.includes(m.id) ||
-              state.inventory.stashEquipment.includes(m.id);
-            const canBuy = !has && !mythicOwned && state.diamonds >= m.shopCost;
+            const lv = this.engine.getEquipmentLevel(m.id);
+            const isMax = lv >= 2;
+            const canBuy = !isMax && !mythicOwned && state.diamonds >= m.shopCost;
+            const pillTitle = lv === 1 ? `${m.name} Lv.2 강화 (💎 ${m.shopCost})` : `${m.name} (💎 ${m.shopCost}) 구매`;
             return `
-              <div class="shop-fuse-mat${has ? ' owned' : ''}">
-                <span class="shop-fuse-mat-name" style="color:${has ? m.color : '#94a3b8'}">${has ? '✓ ' : ''}${renderEquipmentIcon(m.id, 14)}${m.shortLabel}</span>
+              <div class="shop-fuse-mat${isMax ? ' owned' : ''}">
+                <span class="shop-fuse-mat-name" style="color:${isMax ? m.color : lv === 1 ? '#fde68a' : '#94a3b8'}">${isMax ? '✓ ' : ''}${renderEquipmentIcon(m.id, 14)}${m.shortLabel}${lv > 0 ? ` Lv.${lv}` : ''}</span>
                 ${
-                  !has && !mythicOwned
-                    ? `<button class="btn sm shop-fuse-mat-buy" data-action="buy-equip" data-item-id="${m.id}" ${canBuy ? '' : 'disabled'} title="${m.name} (💎 ${m.shopCost}) 구매">💎${m.shopCost}</button>`
+                  !isMax && !mythicOwned
+                    ? `<button class="btn sm shop-fuse-mat-buy" data-action="buy-equip" data-item-id="${m.id}" ${canBuy ? '' : 'disabled'} title="${pillTitle}">${lv === 1 ? '▲' : ''}💎${m.shopCost}</button>`
                     : ''
                 }
               </div>
@@ -2535,7 +2532,7 @@ export class UIController {
                   ${mythic?.attackStyle ? this.renderAttackStyleChip(mythic.attackStyle, true) : ''}
                 </span>
                 <span class="badge ${mythicOwned ? 'tier4' : canFuse ? 'rare' : ''}">
-                  ${mythicOwned ? (mythicEquipped ? '장착중' : '보유중') : `${ownedCount}/${members.length}`}
+                  ${mythicOwned ? (mythicEquipped ? '장착중' : '보유중') : `${lv2Count}/${members.length} Lv.2`}
                 </span>
               </div>
               <div class="shop-item-meta">${meta.icon} ${meta.name}</div>
@@ -2550,7 +2547,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-fusion-hint" style="margin-bottom:4px">
           <div class="desc-text" style="color:#fde68a">
-            ✨ 각 계열의 <strong>기본 장비 4종</strong>을 모두 보유하면 즉시 융합 장비로 합성할 수 있습니다. (장착 중인 재료가 있으면 융합 장비가 해당 슬롯에 자동 장착됩니다.)
+            ✨ 각 계열의 <strong>기본 장비 4종을 모두 Lv.2</strong>로 강화하면 즉시 융합 장비로 합성할 수 있습니다. (보유 장비를 한 번 더 구매하면 Lv.2로 강화되며 효과 +35%!)
           </div>
         </div>
         <div class="shop-grid shop-grid-fusion">${fusionCardsHtml}</div>
