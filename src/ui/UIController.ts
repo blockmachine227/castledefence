@@ -69,6 +69,51 @@ import { renderEquipmentIcon } from './EquipmentIcons';
 
 declare const __LAST_UPDATED__: string;
 
+const EQUIPMENT_LV2_DESCRIPTIONS: Partial<Record<EquipmentId, string>> = {
+  // attack
+  berserker_axe: '영웅 공격 속도 +40.5%.',
+  assassin_dagger: '영웅 치명타 확률 +40.5% (2배 피해).',
+  titan_gauntlet: '영웅 공격력 +60.75%.',
+  shadow_step_charm: '3회 기본 공격마다 방어력을 무시하는 일섬 추가 타격(공격력의 1.01배 고정 피해).',
+  // defense
+  eclipse_cuirass: '영웅 초당 체력 재생 +81.',
+  iron_resolve_plate: '영웅 물리 방어력 +40.5%.',
+  runic_mantle: '영웅 마법 저항력 +47.25%.',
+  guardian_cuirass: '영웅 최대 체력 +81%.',
+  // arcane
+  sapphire_chalice: '영웅 최대 마나 +243.',
+  mana_font_ring: '영웅 마나 재생 +16.2/s.',
+  celestial_mana_stone: '영웅 스킬 피해량 +47.25%.',
+  archmage_orb: '영웅 스킬 쿨타임 33.75% 감소, 스킬 마나 소모량 33.75% 감소.',
+  // vitality
+  soul_reaper_relic: '3회 기본 공격마다 체력 +61 회복 + 반경 115 광역 영혼 파동(공격력의 1.15배 마법 피해).',
+  parasitic_carapace: '피격 적에게 \'포자\' 감염. 감염 적 사망 시 주변 2명 전이 + 영웅 최대 체력 5.4% 회복.',
+  vampiric_fang: '공격 피해의 37.8%만큼 생명력 흡수.',
+  // elemental
+  thunder_armor: '피격 시 공격자에게 영웅 공격력의 37.8% 마법 반격 피해 + 2초간 이동속도 25% 둔화.',
+  inferno_cloak: '전투 중 반경 120 내 모든 지상 적에게 초당 영웅 최대 체력의 6.75% 지속 마법 화염 피해.',
+  earthshaker_gauntlet: '3회 기본 공격마다 반경 100 내 지상 적에게 1.82배 물리 대지 충격파 + 0.7초 기절.',
+  vital_bloom_heart: '액티브 스킬 피해 +33.75%·범위 +27%·지속시간 +33.75% 강화. 스킬 사용 시 체력 20.25%·마나 13.5% 회복 + 시전 위치 반경 180 내 적 마법 저항 4초간 35% 감소.',
+  // precision
+  winged_boots: '영웅 이동 속도 +60.75%.',
+  eagle_eye_sight: '4회 기본 공격마다 2.01배 약점 치명타 피해 + 2초간 적 이동속도 35% 둔화.',
+  wanderer_compass: '모든 적의 공격을 33.75% 확률로 회피합니다.',
+  // utility
+  sage_tome: '모든 아군 타워 사거리 +16.2%.',
+  mana_siphon_crystal: '영웅 이동 속도 +27%, 모든 타워의 공격 속도 +16.2% 상승.',
+  legendary_war_manual: '모든 타워의 공격력 +20.25% 상승.',
+  // dominion
+  repulsion_gauntlet: '반경 260 내 적 처치 시 획득 골드 +27% 증가.',
+  adaptive_carapace: '영웅 경험치 획득량 +47.25% 증가.',
+};
+
+function getEquipmentDisplayDescription(eq: { id: EquipmentId; description: string; isMythic?: boolean }, level: number): string {
+  if (!eq.isMythic && level >= 2) {
+    return EQUIPMENT_LV2_DESCRIPTIONS[eq.id] ?? eq.description;
+  }
+  return eq.description;
+}
+
 export class UIController {
   private readonly engine: GameEngine;
   private readonly sound: SoundManager;
@@ -1058,20 +1103,22 @@ export class UIController {
           `;
         }
         const eq = EQUIPMENT_MAP[eqId];
+        const eqLv = this.engine.getEquipmentLevel(eqId);
         return `
           <div class="hud-slot-wrap">
             ${isOpen ? `
               <div class="hud-info-popover">
                 <div class="hud-popover-head">
-                  <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 16)} ${eq.name}</span>
+                  <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 16)} ${eq.name}${eq.isMythic ? '' : ` · Lv.${eqLv}`}</span>
                   <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
                 </div>
-                <div class="hud-popover-desc">${eq.description}</div>
+                <div class="hud-popover-desc">${getEquipmentDisplayDescription(eq, eqLv)}</div>
                 <button type="button" class="btn sm" data-action="open-inventory">보관함에서 교체</button>
               </div>
             ` : ''}
-            <button class="hud-equip-slot filled ${isOpen ? 'info-open' : ''}" style="border-color:${eq.color}" data-action="toggle-info" data-info-key="${infoKey}">
+            <button class="hud-equip-slot filled${!eq.isMythic && eqLv >= 2 ? ' upgraded' : ''} ${isOpen ? 'info-open' : ''}" style="border-color:${eq.color}" data-action="toggle-info" data-info-key="${infoKey}">
               <span class="equip-slot-idx">${idx + 1}</span>
+              ${eq.isMythic ? '' : `<span class="equip-lv-tag${eqLv >= 2 ? ' high' : ''}">Lv.${eqLv}</span>`}
               <span class="slot-icon">${renderEquipmentIcon(eq.id, 24)}</span>
             </button>
           </div>
@@ -2062,7 +2109,7 @@ export class UIController {
             </div>
             <div class="equip-card-icon">${renderEquipmentIcon(eq.id, 30)}</div>
             <strong style="font-size:12px">${eq.name}</strong>
-            <div class="desc-text" style="font-size:10.5px">${eq.description}${!eq.isMythic && eqLv >= 2 ? ' (Lv.2 +35%)' : ''}</div>
+            <div class="desc-text" style="font-size:10.5px">${getEquipmentDisplayDescription(eq, eqLv)}</div>
             <div class="stash-actions" style="justify-content:center">
               <button class="btn sm danger" data-action="unequip-gear" data-slot="${idx}">해제</button>
               <button class="btn sm primary diamond-buy-btn" data-action="sell-equipped-equip" data-slot="${idx}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
@@ -2111,7 +2158,7 @@ export class UIController {
                     <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                     ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'tier4' : ''}">Lv.${eqLv}</span>`}
                   </div>
-                  <div class="desc-text">${eq.description}${!eq.isMythic && eqLv >= 2 ? ' (Lv.2 +35%)' : ''}</div>
+                  <div class="desc-text">${getEquipmentDisplayDescription(eq, eqLv)}</div>
                   <div class="stash-actions">
                     <button class="btn sm primary" data-action="equip-gear" data-stash-index="${stashIndex}">장착</button>
                     <button class="btn sm primary diamond-buy-btn" data-action="sell-stash-equip" data-stash-index="${stashIndex}" title="💎 ${sellDiamonds} 다이아몬드로 판매">💎 +${sellDiamonds} 판매</button>
@@ -2416,7 +2463,7 @@ export class UIController {
                 <span>MAX</span>
                 <span class="buy-sub">Lv.2</span>
               </button>`
-            : `<button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} ${eqLv === 1 ? 'Lv.2 강화 (+35%)' : '구매'}">
+            : `<button class="btn primary diamond-buy-btn" data-action="buy-equip" data-item-id="${eq.id}" ${canAfford ? '' : 'disabled'} title="💎 ${eq.shopCost} ${eqLv === 1 ? 'Lv.2 강화' : '구매'}">
                 <span>💎 ${eq.shopCost}</span>
                 <span class="buy-sub">${eqLv === 1 ? 'Lv.2 강화' : '구매'}</span>
               </button>`;
@@ -2428,8 +2475,8 @@ export class UIController {
                   <span class="shop-item-title" style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
                   ${statusBadge}
                 </div>
-                <div class="shop-item-meta">${meta.icon} ${meta.name}${isMaxLv ? ' · <strong style="color:#fde047">Lv.2 (+35%)</strong>' : ''}</div>
-                <div class="desc-text shop-item-desc">${eq.description}</div>
+                <div class="shop-item-meta">${meta.icon} ${meta.name}${isMaxLv ? ' · <strong style="color:#fde047">Lv.2</strong>' : ''}</div>
+                <div class="desc-text shop-item-desc">${getEquipmentDisplayDescription(eq, eqLv)}</div>
               </div>
               <div class="shop-card-actions">
                 ${equipBtnHtml}
@@ -2547,7 +2594,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-fusion-hint" style="margin-bottom:4px">
           <div class="desc-text" style="color:#fde68a">
-            ✨ 각 계열의 <strong>기본 장비 4종을 모두 Lv.2</strong>로 강화하면 즉시 융합 장비로 합성할 수 있습니다. (보유 장비를 한 번 더 구매하면 Lv.2로 강화되며 효과 +35%!)
+            ✨ 각 계열의 <strong>기본 장비 4종을 모두 Lv.2</strong>로 강화하면 즉시 융합 장비로 합성할 수 있습니다. (보유 장비를 한 번 더 구매하면 Lv.2로 강화되며 기본 효과 ×1.35배!)
           </div>
         </div>
         <div class="shop-grid shop-grid-fusion">${fusionCardsHtml}</div>

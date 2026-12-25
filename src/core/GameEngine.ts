@@ -1983,7 +1983,7 @@ export class GameEngine {
         });
         this.spawnParticles(fxPos, 22, '#fde047', 60, 195, 3, 5.5, 0.58, 70);
         this.spawnFloatingText(
-          `⬆ ${sourceLabel}: ${cfg.icon} ${cfg.name} Lv.2 강화! (+35%)`,
+          `⬆ ${sourceLabel}: ${cfg.icon} ${cfg.name} Lv.2 강화! (효과 ×1.35)`,
           { x: fxPos.x, y: fxPos.y - 34 },
           '#fde047',
           { fontSize: 15, scalePop: true, vy: -30 },
@@ -2168,7 +2168,7 @@ export class GameEngine {
     const rolled = BASE_EQUIPMENT_LIST[Math.floor(Math.random() * BASE_EQUIPMENT_LIST.length)];
     const res = this.grantEquipmentItem(rolled.id, undefined, '다이아 유물 상자');
     this.state.lastShopNotice = res.upgraded
-      ? `⬆ ${rolled.icon} [${rolled.name}] Lv.2 강화 완료! (+35% · 💎 -${cost})`
+      ? `⬆ ${rolled.icon} [${rolled.name}] Lv.2 강화 완료! (효과 ×1.35 · 💎 -${cost})`
       : res.maxed
         ? `💎 ${rolled.icon} [${rolled.name}] 이미 Lv.2 MAX — 중복 환급 +${res.refundDiamonds ?? 0}💎 (상자 💎 -${cost})`
         : res.destination === 'equipped'
@@ -2195,7 +2195,7 @@ export class GameEngine {
 
     const res = this.grantEquipmentItem(cfg.id, undefined, '다이아 상점');
     this.state.lastShopNotice = res.upgraded
-      ? `⬆ ${cfg.icon} [${cfg.name}] Lv.2 강화 완료! (+35% · 💎 -${cfg.shopCost})`
+      ? `⬆ ${cfg.icon} [${cfg.name}] Lv.2 강화 완료! (효과 ×1.35 · 💎 -${cfg.shopCost})`
       : res.destination === 'equipped'
         ? `👑 ${cfg.icon} [${cfg.name}] Lv.1 구매 & 자동 장착! (💎 -${cfg.shopCost})`
         : `👑 ${cfg.icon} [${cfg.name}] Lv.1 구매 & 보관함 추가! (💎 -${cfg.shopCost})`;
