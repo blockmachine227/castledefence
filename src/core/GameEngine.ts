@@ -393,12 +393,18 @@ export class GameEngine {
     fusion_sovereign_relic: ['repulsion_gauntlet', 'adaptive_carapace', 'tyrant_crown', 'void_mirror_plate'],
   };
 
-  getEquipmentLevel(_itemId: EquipmentId): number {
-    return 1;
+  getEquipmentLevel(itemId: EquipmentId): number {
+    const cfg = EQUIPMENT_MAP[itemId];
+    if (!cfg || cfg.isMythic) return 1;
+    const inv = this.state.inventory;
+    const owned = inv.equipmentSlots.includes(itemId) || inv.stashEquipment.includes(itemId);
+    if (!owned) return 0;
+    return Math.min(2, Math.max(1, inv.equipmentLevels[itemId] ?? 1));
   }
 
-  getEquipmentLevelMultiplier(_itemId: EquipmentId): number {
-    return 1;
+  getEquipmentLevelMultiplier(itemId: EquipmentId): number {
+    const lv = this.getEquipmentLevel(itemId);
+    return lv >= 2 ? 1.35 : 1;
   }
 
   private hasEquipped(itemId: EquipmentId): boolean {
