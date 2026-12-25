@@ -748,65 +748,70 @@
     },
     {
       "id": "repulsion_gauntlet",
-      "name": "반발력 건틀릿",
-      "shortLabel": "반발력 건틀릿",
-      "icon": "🧲",
-      "description": "근접 공격 시마다 적을 뒤로 밀쳐내며 다른 적이나 벽에 부딪히면 추가 충돌 피해 + 0.5초 기절.",
+      "name": "도굴꾼의 반지",
+      "shortLabel": "도굴꾼 반지",
+      "icon": "💰",
+      "description": "반경 260 내 적 처치 시 획득 골드 +20% 증가.",
       "shopCost": 360,
-      "color": "#c084fc",
+      "color": "#fbbf24",
       "family": "dominion",
-      "bonuses": {},
-      "rank": 1,
-      "attackStyle": "melee"
+      "bonuses": {
+        "auraGoldBonus": 0.2,
+        "auraGoldRadius": 260
+      },
+      "rank": 1
     },
     {
       "id": "adaptive_carapace",
-      "name": "적응형 변이 외피",
-      "shortLabel": "적응형 외피",
-      "icon": "🧬",
-      "description": "가장 최근에 받은 피해 유형(물리/마법) 저항력 +45%를 즉시 획득합니다.",
+      "name": "현자의 석판",
+      "shortLabel": "현자의 석판",
+      "icon": "📜",
+      "description": "영웅 경험치 획득량 +35% 증가.",
       "shopCost": 400,
-      "color": "#c084fc",
+      "color": "#fbbf24",
       "family": "dominion",
-      "bonuses": {},
+      "bonuses": {
+        "xpGainPct": 0.35
+      },
       "rank": 2
     },
     {
       "id": "tyrant_crown",
-      "name": "폭군의 왕관",
-      "shortLabel": "폭군의 왕관",
-      "icon": "👑",
-      "description": "반경 220 내 아군 병사 사망마다 영웅 공격력·이동 속도 +8% 증가 (웨이브당 최대 10중첩).",
+      "name": "상인의 계약서",
+      "shortLabel": "상인 계약서",
+      "icon": "🤝",
+      "description": "타워 건설·업그레이드·전직·오버클럭 비용 -10% 할인.",
       "shopCost": 440,
-      "color": "#c084fc",
+      "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {},
       "rank": 3
     },
     {
       "id": "void_mirror_plate",
-      "name": "공허 반사 갑주",
-      "shortLabel": "공허 갑주",
-      "icon": "🪞",
-      "description": "피격 시 받은 피해의 30%를 공격자에게 고정 피해로 반사.",
+      "name": "왕국의 금고",
+      "shortLabel": "왕국의 금고",
+      "icon": "🏦",
+      "description": "웨이브 클리어마다 보너스 골드(+120G)·다이아(+4💎) 획득 + 영웅 공격력 +2% 영구 증가(최대 20중첩).",
       "shopCost": 480,
-      "color": "#c084fc",
+      "color": "#fbbf24",
       "family": "dominion",
       "bonuses": {},
       "rank": 4
     },
     {
       "id": "fusion_sovereign_relic",
-      "name": "패왕의 지배 인장",
-      "shortLabel": "지배 인장",
+      "name": "미다스의 왕관",
+      "shortLabel": "미다스 왕관",
       "icon": "👑",
-      "description": "[융합] 최대 체력 +35%, 공격력 +35%, 넉백 충돌·적응형 저항(+45%)·폭군 중첩·받은 피해 45% 고정 반사 동시 발동.",
+      "description": "[융합] 처치 골드 +30%, 경험치 +50%, 타워 비용 -15%, 웨이브마다 골드(+180G)·다이아(+6💎) 및 영구 공격력(+2%/웨이브, 최대 20중첩).",
       "shopCost": 0,
-      "color": "#fbbf24",
+      "color": "#fde047",
       "family": "dominion",
       "bonuses": {
-        "maxHpPct": 0.35,
-        "damagePct": 0.35
+        "auraGoldBonus": 0.3,
+        "auraGoldRadius": 300,
+        "xpGainPct": 0.5
       },
       "isMythic": true
     }

@@ -165,7 +165,7 @@ export const EQUIPMENT_FAMILY_META: Array<{
   { id: 'elemental', name: '원소', icon: '🌋' },
   { id: 'precision', name: '정밀·기동', icon: '🎯' },
   { id: 'utility', name: '시간·유틸', icon: '⏳' },
-  { id: 'dominion', name: '지배·변이', icon: '🧬' },
+  { id: 'dominion', name: '황금·성장', icon: '💰' },
 ];
 
 export const EQUIPMENT_MAP: Record<EquipmentId, EquipmentConfig> =

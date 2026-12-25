@@ -467,22 +467,10 @@ export class GameEngine {
       }
     }
 
-    // 👑 Tyrant's Crown: +8% damage & +8% move speed per nearby fallen soldier (up to 10 stacks per wave)
-    if (this.hasEquipped('tyrant_crown') && hero.tyrantStacks > 0) {
-      const mult = this.getEquipmentLevelMultiplier('tyrant_crown');
-      const stackBonus = hero.tyrantStacks * 0.08 * mult;
-      damagePct += stackBonus;
-      moveSpeedPct += stackBonus;
-    }
-
-    // 🧬 Adaptive Carapace: +45% resistance to the most recently received damage type
-    if (this.hasEquipped('adaptive_carapace') && hero.adaptiveResistType) {
-      const mult = this.getEquipmentLevelMultiplier('adaptive_carapace');
-      if (hero.adaptiveResistType === 'physical') {
-        armorBonus += 0.45 * mult;
-      } else if (hero.adaptiveResistType === 'magic') {
-        magicResistBonus += 0.45 * mult;
-      }
+    // 🏦 Kingdom Vault / Midas Crown: permanent +2% hero damage per cleared wave stack (up to 20 stacks)
+    if (this.hasEquipped('void_mirror_plate') && hero.tyrantStacks > 0) {
+      const mult = this.getEquipmentLevelMultiplier('void_mirror_plate');
+      damagePct += Math.min(20, hero.tyrantStacks) * 0.02 * mult;
     }
 
     const lvlBonus = Math.max(0, hero.level - 1);
@@ -694,14 +682,32 @@ export class GameEngine {
     return baseSplash;
   }
 
+  private getEquipmentTowerDiscount(): number {
+    if (this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic')) {
+      return 0.15;
+    }
+    if (this.hasEquipped('tyrant_crown')) {
+      return 0.1;
+    }
+    return 0;
+  }
+
   getEffectiveEvolutionCost(baseCost: number): number {
-    const discount = clamp(this.state.modifiers.t4EvolutionDiscount, 0, 0.6);
+    const discount = clamp(
+      this.state.modifiers.t4EvolutionDiscount + this.getEquipmentTowerDiscount(),
+      0,
+      0.6,
+    );
     return Math.max(10, Math.round(baseCost * (1 - discount)));
   }
 
   getEffectiveOverclockCost(type: TowerBaseType, currentLevel: number): number {
     const baseCost = getOverclockCost(type, currentLevel);
-    const discount = clamp(this.state.modifiers.t4EvolutionDiscount, 0, 0.6);
+    const discount = clamp(
+      this.state.modifiers.t4EvolutionDiscount + this.getEquipmentTowerDiscount(),
+      0,
+      0.6,
+    );
     return Math.max(10, Math.round(baseCost * (1 - discount)));
   }
 
@@ -2408,10 +2414,9 @@ export class GameEngine {
     this.state.wave.totalWaveEnemies += newSpawns.length;
     this.refreshWaveScheduleSummary();
 
-    // Reset per-wave hero relic limits (Rewind Ring 1/wave, Tyrant Crown 10 stacks/wave, Warlock wave absorption)
+    // Reset per-wave hero relic limits (Rewind Ring 1/wave, Warlock wave absorption)
     if (this.state.hero) {
       this.state.hero.rewindUsedThisWave = false;
-      this.state.hero.tyrantStacks = 0;
       if ((this.state.hero.waveBonusMaxHp ?? 0) > 0) {
         this.state.hero.waveBonusMaxHp = 0;
         this.recalculateHeroStats();
@@ -6324,6 +6329,24 @@ export class GameEngine {
         { fontSize: 14, scalePop: true },
       );
 
+      // 🏦 Kingdom Vault / Midas Crown: bonus gold, diamonds, and permanent +2% hero damage stack per cleared wave
+      if (this.hasEquipped('void_mirror_plate')) {
+        const isMidas = this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic');
+        const bonusGold = isMidas ? 180 : 120;
+        const bonusDiamonds = isMidas ? 6 : 4;
+        this.state.gold += bonusGold;
+        this.grantDiamonds(bonusDiamonds);
+        if (this.state.hero && this.state.hero.tyrantStacks < 20) {
+          this.state.hero.tyrantStacks += 1;
+        }
+        this.spawnFloatingText(
+          `${isMidas ? '👑 미다스 왕관' : '🏦 왕국의 금고'} +${bonusGold}G · +${bonusDiamonds}💎${this.state.hero ? ` (${this.state.hero.tyrantStacks}/20)` : ''}`,
+          { x: MAP_CONFIG.chokePoint.position.x, y: 142 },
+          '#fde047',
+          { fontSize: 13, scalePop: true },
+        );
+      }
+
       if (this.state.gameMode === 'endless' && checkWave > 0 && checkWave % 200 === 0) {
         const milestoneDiamonds = Math.max(120, Math.min(300, Math.round(150 + this.state.score / 10000)));
         this.grantDiamonds(milestoneDiamonds);
@@ -7034,58 +7057,6 @@ export class GameEngine {
             }
           }
 
-          // 🧲 Repulsion Gauntlet: melee attacks push target backward; hitting another enemy or wall deals collision damage + 0.5s stun!
-          if (this.hasEquipped('repulsion_gauntlet') && target.hp > 0) {
-            const rMult = this.getEquipmentLevelMultiplier('repulsion_gauntlet');
-            const kb = target.archetype === 'boss' ? 16 : 36;
-            const prevDist = target.distanceTraveled;
-            const newDist = Math.max(0, prevDist - kb);
-            const hitWall = newDist <= 4 && prevDist > 0;
-            target.distanceTraveled = newDist;
-            target.position = this.pathSystem.samplePosition(target.pathId, newDist);
-
-            // Check collision with another enemy or a barricade along the knockback landing spot
-            const collidedEnemy = this.state.enemies.find(
-              (other) =>
-                other.id !== target.id &&
-                other.hp > 0 &&
-                !other.isFlying &&
-                dist(target.position, other.position) <= other.radius + target.radius + 14,
-            );
-            const collidedBarricade = this.state.soldiers.some(
-              (s) => s.isBarricade && s.isAlive && dist(target.position, s.position) <= 38,
-            );
-
-            if (hitWall || collidedEnemy || collidedBarricade) {
-              const impactDmg = Math.max(1, Math.round(computed.damage * 0.85 * rMult));
-              this.applyDamageToEnemy(target, impactDmg, 'physical', 'hero', {
-                fromPos: hero.position,
-                labelPrefix: '🧲충돌',
-                attackStyle: 'melee',
-              });
-              if (target.hp > 0) {
-                this.applyStatusEffect(target, 'stun', 0.5, 1);
-              }
-              if (collidedEnemy && collidedEnemy.hp > 0) {
-                this.applyDamageToEnemy(collidedEnemy, impactDmg, 'physical', 'hero', {
-                  fromPos: target.position,
-                  labelPrefix: '🧲충돌',
-                  attackStyle: 'melee',
-                });
-                if (collidedEnemy.hp > 0) {
-                  this.applyStatusEffect(collidedEnemy, 'stun', 0.5, 1);
-                }
-              }
-              this.spawnVisualEffect({
-                kind: 'ring',
-                position: { ...target.position },
-                radius: 40,
-                color: '#60a5fa',
-                duration: 0.3,
-              });
-              this.spawnParticles(target.position, 10, '#93c5fd', 45, 145, 2.2, 4.4, 0.35, 10);
-            }
-          }
           if (hero.configId === 'vulcan') {
             const splashR = cfg.passive.values.splashRadius ?? 40;
             const splashDmg = Math.max(1, Math.round(rawDmg * (cfg.passive.values.splashRatio ?? 0.5)));
@@ -9996,19 +9967,6 @@ export class GameEngine {
       this.spawnParticles(attacker.position, 5, '#7dd3fc', 40, 120, 1.8, 3.6, 0.28, -20);
     }
 
-    // 🪞 Void Mirror Plate / Sovereign Relic: reflects 30% (45% mythic) of incoming damage as true damage!
-    if (this.hasEquipped('void_mirror_plate') && attacker.hp > 0 && attacker.damage > 0) {
-      const isMythicSovereign = this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic');
-      const vmMult = this.getEquipmentLevelMultiplier('void_mirror_plate');
-      const reflectRatio = (isMythicSovereign ? 0.45 : 0.30) * vmMult;
-      const reflectDmg = Math.max(1, Math.round(attacker.damage * reflectRatio));
-      this.applyDamageToEnemy(attacker, reflectDmg, 'true', 'hero', {
-        fromPos: hero.position,
-        labelPrefix: '🪞반사',
-      });
-      this.spawnParticles(attacker.position, 5, '#a78bfa', 35, 110, 1.8, 3.4, 0.25, -18);
-    }
-
     // 💎 Terrak Crystal Carapace Passive + Last Bastion reflection:
     // Always reflects 25% of Terrak's attack damage as crystal thorns + 30% slow (1.5s) to melee attackers;
     // when Last Bastion wall is active, ALSO reflects 50% of incoming melee attack damage!
@@ -10040,29 +9998,7 @@ export class GameEngine {
       this.spawnParticles(attacker.position, 6, '#e879f9', 45, 130, 2.0, 4.0, 0.3, -20);
     }
 
-    // 🧬 Adaptive Carapace: immediately adapt +45% resistance to incoming physical or magic damage type!
     const incomingDmgType = ENEMY_MAP[attacker.configId]?.damageType ?? 'physical';
-    if (
-      this.hasEquipped('adaptive_carapace') &&
-      (incomingDmgType === 'physical' || incomingDmgType === 'magic') &&
-      hero.adaptiveResistType !== incomingDmgType
-    ) {
-      hero.adaptiveResistType = incomingDmgType;
-      computed = this.getHeroComputedStats()!;
-      this.spawnVisualEffect({
-        kind: 'ring',
-        position: { ...hero.position },
-        radius: 48,
-        color: incomingDmgType === 'magic' ? '#c084fc' : '#34d399',
-        duration: 0.42,
-      });
-      this.spawnFloatingText(
-        incomingDmgType === 'magic' ? '🧬 마법 저항 +45% 적응!' : '🧬 물리 저항 +45% 적응!',
-        { x: hero.position.x, y: hero.position.y - 24 },
-        incomingDmgType === 'magic' ? '#e9d5ff' : '#6ee7b7',
-        { fontSize: 13, scalePop: true },
-      );
-    }
 
     let dmg = computeDamage(
       attacker.damage,
@@ -10228,31 +10164,7 @@ export class GameEngine {
       soldier.engagedEnemyId = null;
       this.releaseEnemiesBlockedBy(soldier.id);
 
-      // 👑 Tyrant's Crown: whenever an ally soldier dies within radius 220, hero gains +8% damage & moveSpeed (max 10 stacks/wave)
-      const hero = this.state.hero;
-      if (
-        hero &&
-        hero.isAlive &&
-        this.hasEquipped('tyrant_crown') &&
-        hero.tyrantStacks < 10 &&
-        dist(hero.position, soldier.position) <= 220
-      ) {
-        hero.tyrantStacks += 1;
-        this.spawnVisualEffect({
-          kind: 'ring',
-          position: { ...hero.position },
-          radius: 44,
-          color: '#c084fc',
-          duration: 0.35,
-        });
-        this.spawnParticles(hero.position, 10, '#d8b4fe', 40, 125, 2.2, 4.4, 0.4, -35);
-        this.spawnFloatingText(
-          `👑 폭군의 왕관 (${hero.tyrantStacks}/10)`,
-          { x: hero.position.x, y: hero.position.y - 26 },
-          '#e9d5ff',
-          { fontSize: 13, scalePop: true },
-        );
-      }
+      // (Old Tyrant's Crown soldier-death trigger removed; dominion reworked into Gold & Growth)
     }
   }
 
