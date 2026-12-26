@@ -8616,16 +8616,17 @@ export class GameEngine {
             const spreadOff = (m - (actualCount - 1) / 2) * 14;
             this.spawnProjectile({
               kind: 'missile',
-              origin: { x: tower.position.x + spreadOff, y: tower.position.y - 14 },
+              origin: { x: tower.position.x + spreadOff, y: tower.position.y - 26 },
               targetPos: { ...mTarget.position },
               targetEnemyId: mTarget.id,
+              visualTargetYOffset: -39,
               speed: 520,
               damage: missileDmg,
               damageType: stats.damageType,
               attackStyle: stats.attackStyle,
               splashRadius: missileSplash,
               color: '#fb923c',
-              arcHeight: 32 + m * 12,
+              arcHeight: 0,
               sourceId: tower.id,
             });
           }
@@ -10673,12 +10674,22 @@ export class GameEngine {
       p.elapsed += dt;
 
       if (p.targetEnemyId && p.kind !== 'shell') {
-        const target = this.state.enemies.find((e) => e.id === p.targetEnemyId && e.hp > 0);
+        let target = this.state.enemies.find((e) => e.id === p.targetEnemyId && e.hp > 0);
+        if (!target && p.kind === 'missile') {
+          target = this.state.enemies
+            .filter((e) => e.hp > 0 && e.isFlying)
+            .sort((a, b) => dist(p.position, a.position) - dist(p.position, b.position))[0];
+          if (target) {
+            p.targetEnemyId = target.id;
+          }
+        }
         if (target) {
           p.targetPos = { ...target.position };
           if (p.kind !== 'boulder' && p.kind !== 'nuke_missile') {
-            p.visualTargetYOffset = target.isFlying ? -39 : -15;
+            p.visualTargetYOffset = target.isFlying || p.kind === 'missile' ? -39 : -15;
           }
+        } else if (p.kind === 'missile') {
+          p.visualTargetYOffset = -39;
         }
       }
 
@@ -11004,15 +11015,19 @@ export class GameEngine {
         );
         this.emitSound('magic');
       } else {
+        const isAirburst = p.kind === 'missile';
+        const impactFxPos = isAirburst
+          ? (p.visualTargetPos ?? { x: p.targetPos.x, y: p.targetPos.y - 39 })
+          : p.targetPos;
         this.spawnVisualEffect({
           kind: 'explosion',
-          position: { ...p.targetPos },
+          position: { ...impactFxPos },
           radius: p.splashRadius,
           color: p.kind === 'boulder' ? '#a8a29e' : p.color,
           duration: 0.34,
         });
         this.spawnParticles(
-          p.targetPos,
+          impactFxPos,
           p.splashRadius >= 95 ? 16 : 9,
           p.kind === 'boulder' ? '#a8a29e' : '#fb923c',
           55,
@@ -11022,10 +11037,9 @@ export class GameEngine {
           0.45,
           120,
         );
-        const isAirburst = p.kind === 'missile';
         this.emitJuice({
           type: 'explosion',
-          position: { ...p.targetPos },
+          position: { ...impactFxPos },
           radius: p.splashRadius,
           isMeteor: false,
           isHeavy: p.splashRadius >= 95,
