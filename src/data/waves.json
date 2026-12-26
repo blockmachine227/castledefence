@@ -69,31 +69,31 @@
       "id": "card_archer_range",
       "title": "궁수 정밀 조준",
       "icon": "🏹",
-      "description": "궁수(레인저·저격수·화차) 타워의 사거리가 영구적으로 +12% 증가합니다.",
+      "description": "궁수(레인저·저격수·화차) 타워의 사거리가 영구적으로 +10% 증가합니다.",
       "category": "stat_boost",
       "rarity": "rare",
       "effectKey": "archerRangeMult",
-      "effectValue": 0.12
+      "effectValue": 0.1
     },
     {
       "id": "card_mage_dmg",
       "title": "마탑 비전 공명",
       "icon": "🔮",
-      "description": "마법사(아케인·소서러·크로노) 타워와 바위 정령의 공격력이 영구적으로 +15% 증가합니다.",
+      "description": "마법사(아케인·소서러·크로노) 타워와 바위 정령의 공격력이 영구적으로 +10% 증가합니다.",
       "category": "stat_boost",
       "rarity": "rare",
       "effectKey": "mageDamageMult",
-      "effectValue": 0.15
+      "effectValue": 0.1
     },
     {
       "id": "card_artillery_splash",
       "title": "포병 범위 확장",
       "icon": "💣",
-      "description": "포병(베르타·화염)의 폭발 범위와 테슬라의 연쇄 번개 전이 거리가 영구적으로 +15% 증가합니다.",
+      "description": "포병(베르타·화염)의 폭발 범위와 테슬라의 연쇄 번개 전이 거리가 영구적으로 +10% 증가합니다.",
       "category": "stat_boost",
       "rarity": "rare",
       "effectKey": "artillerySplashMult",
-      "effectValue": 0.15
+      "effectValue": 0.1
     }
   ]
 }
