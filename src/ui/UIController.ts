@@ -12,6 +12,7 @@ import {
   MAP_BY_ID,
   MAP_CONFIG,
   MAP_LIST,
+  ROGUELITE_CARDS,
   SHOP_CONFIG,
   TOWER_CONFIGS,
   TOWER_LIST,
@@ -148,7 +149,7 @@ export class UIController {
   private idPromptError: string | null = null;
   private quitConfirmOpen = false;
   private pausedByQuitConfirm = false;
-  private shopTab: 'consumables' | 'equipment' | 'fusion' = 'consumables';
+  private shopTab: 'consumables' | 'equipment' | 'fusion' | 'tower_cards' = 'consumables';
   private shopFamilyFilter: 'all' | EquipmentFamilyId = 'all';
   private stageAdvanceTimer: number | null = null;
   private readonly warlockRig = new WarlockRigRenderer();
@@ -550,7 +551,12 @@ export class UIController {
         this.engine.openOverlay(target.dataset.overlay as 'inventory' | 'shop' | 'affinity');
       } else if (action === 'shop-tab') {
         const tab = target.dataset.tab;
-        if (tab === 'consumables' || tab === 'equipment' || tab === 'fusion') {
+        if (
+          tab === 'consumables' ||
+          tab === 'equipment' ||
+          tab === 'fusion' ||
+          tab === 'tower_cards'
+        ) {
           this.shopTab = tab;
           this.sync(this.engine.getState(), true);
         }
@@ -2267,6 +2273,8 @@ export class UIController {
       this.engine.canFuseFamily(meta.id),
     );
 
+    const towerStatCards = ROGUELITE_CARDS.filter((c) => c.category === 'stat_boost');
+    const appliedCardStacks = state.modifiers.appliedCards.reduce((sum, c) => sum + c.count, 0);
     const boxCost = SHOP_CONFIG.randomEquipmentBoxCost;
     const canAffordBox = state.diamonds >= boxCost;
     const tabsHtml = `
@@ -2279,6 +2287,9 @@ export class UIController {
         </button>
         <button class="shop-tab-btn fusion-tab ${this.shopTab === 'fusion' ? 'active' : ''}${readyFuseFamilies.length > 0 ? ' ready' : ''}" data-action="shop-tab" data-tab="fusion">
           ✨ 장비 융합 (${FUSION_EQUIPMENT_LIST.length}종)${readyFuseFamilies.length > 0 ? ` · ⚡${readyFuseFamilies.length}` : ''}
+        </button>
+        <button class="shop-tab-btn tower-cards-tab ${this.shopTab === 'tower_cards' ? 'active' : ''}" data-action="shop-tab" data-tab="tower_cards">
+          🏰 타워 카드 (${towerStatCards.length}종)${appliedCardStacks > 0 ? ` · ${appliedCardStacks}` : ''}
         </button>
         <button class="shop-gacha-btn" data-action="buy-equip-box" ${canAffordBox ? '' : 'disabled'} title="${BASE_EQUIPMENT_LIST.length}종 중 무작위 1종 즉시 획득">
           🎁 무작위 장비 뽑기 · 💎 ${boxCost}
@@ -2598,6 +2609,87 @@ export class UIController {
           </div>
         </div>
         <div class="shop-grid shop-grid-fusion">${fusionCardsHtml}</div>
+      `;
+    } else if (this.shopTab === 'tower_cards') {
+      const m = state.modifiers;
+      const rarityLabelMap: Record<string, string> = {
+        common: '일반',
+        rare: '희귀',
+        epic: '영웅',
+        legendary: '전설',
+      };
+      const rarityBadgeMap: Record<string, string> = {
+        common: '',
+        rare: 'rare',
+        epic: 'epic',
+        legendary: 'tier4',
+      };
+      const towerCardsHtml = towerStatCards
+        .map((card) => {
+          const applied = m.appliedCards.find((r) => r.id === card.id);
+          const count = applied?.count ?? 0;
+          let liveValue = '';
+          let capped = false;
+          switch (card.effectKey) {
+            case 'towerDamageMult':
+              liveValue = `현재 누적: +${Math.round((m.towerDamageMult - 1) * 100)}%`;
+              break;
+            case 'towerAttackSpeedMult':
+              liveValue = `현재 누적: +${Math.round((m.towerAttackSpeedMult - 1) * 100)}%`;
+              break;
+            case 'goldGainMult':
+              liveValue = `현재 누적: +${Math.round((m.goldGainMult - 1) * 100)}%`;
+              break;
+            case 'archerRangeMult':
+              liveValue = `현재 누적: 궁수 사거리 +${Math.round((m.archerRangeMult - 1) * 100)}%`;
+              break;
+            case 'barracksRespawnMult':
+              capped = m.barracksRespawnMult <= 0.301;
+              liveValue = `현재 누적: 부활 시간 -${Math.round((1 - m.barracksRespawnMult) * 100)}% (최대 -70%)`;
+              break;
+            case 't4EvolutionDiscount':
+              capped = m.t4EvolutionDiscount >= 0.599;
+              liveValue = `현재 누적: 비용 -${Math.round(m.t4EvolutionDiscount * 100)}% (최대 -60%)`;
+              break;
+            case 'mageDamageMult':
+              liveValue = `현재 누적: 마법사 공격력 +${Math.round((m.mageDamageMult - 1) * 100)}%`;
+              break;
+            case 'artillerySplashMult':
+              liveValue = `현재 누적: 포병 폭발 범위 +${Math.round((m.artillerySplashMult - 1) * 100)}%`;
+              break;
+          }
+          const statusBadge = capped
+            ? `<span class="badge tier4">상한 도달 · x${count}</span>`
+            : count > 0
+              ? `<span class="badge eq-equipped-lv1">적용중 · x${count}</span>`
+              : `<span class="badge">미적용</span>`;
+          const rarityCls = rarityBadgeMap[card.rarity] ?? '';
+          const rarityLabel = rarityLabelMap[card.rarity] ?? card.rarity;
+          return `
+            <div class="shop-item-card compact-equip${count > 0 ? ' fused-family-card' : ''}">
+              <div class="shop-item-info">
+                <div class="stash-row-head">
+                  <span class="shop-item-title">${card.icon ?? '🏰'} ${card.title}</span>
+                  ${statusBadge}
+                </div>
+                <div class="shop-item-meta">
+                  <span class="badge ${rarityCls}">${rarityLabel}</span>
+                  ${liveValue ? `<span style="color:#7dd3fc;margin-left:6px;font-weight:700">${liveValue}</span>` : ''}
+                </div>
+                <div class="desc-text shop-item-desc">${card.description}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      bodyHtml = `
+        <div class="shop-fusion-hint" style="margin-bottom:4px">
+          <div class="desc-text" style="color:#fde68a">
+            🏰 <strong>타워 카드(${towerStatCards.length}종)</strong>는 5웨이브 돌파 보상에서 획득해 영구 누적 적용됩니다. (총 누적 <strong>${appliedCardStacks}회</strong>)
+          </div>
+        </div>
+        <div class="shop-grid shop-grid-fusion">${towerCardsHtml}</div>
       `;
     }
 
