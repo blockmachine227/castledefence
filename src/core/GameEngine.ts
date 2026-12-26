@@ -8626,7 +8626,7 @@ export class GameEngine {
               attackStyle: stats.attackStyle,
               splashRadius: missileSplash,
               color: '#fb923c',
-              arcHeight: 0,
+              arcHeight: 110 + m * 14,
               sourceId: tower.id,
             });
           }
@@ -10621,8 +10621,15 @@ export class GameEngine {
   private spawnProjectile(
     params: Omit<Projectile, 'id' | 'position' | 'progress' | 'duration' | 'elapsed' | 'trail'>,
   ): void {
-    const distance = Math.max(12, dist(params.origin, params.targetPos));
-    const duration = Math.max(0.08, distance / params.speed);
+    const baseDistance = Math.max(12, dist(params.origin, params.targetPos));
+    const distance =
+      params.kind === 'missile'
+        ? baseDistance + Math.max(90, params.arcHeight)
+        : baseDistance;
+    const duration = Math.max(
+      params.kind === 'missile' ? 0.36 : 0.08,
+      distance / params.speed,
+    );
     const autoPrism =
       params.sourceId === 'hero' &&
       params.bouncesRemaining === undefined &&
@@ -10696,23 +10703,51 @@ export class GameEngine {
       const prevPos = { ...p.position };
       const t = clamp(p.elapsed / p.duration, 0, 1);
       p.progress = t;
-      const arcOffset = Math.sin(t * Math.PI) * p.arcHeight;
-      p.position = {
-        x: p.origin.x + (p.targetPos.x - p.origin.x) * t,
-        y: p.origin.y + (p.targetPos.y - p.origin.y) * t - arcOffset,
-      };
       if (p.kind !== 'bullet' && p.kind !== 'du_bullet') {
         const yOff = p.visualTargetYOffset ?? 0;
         p.visualTargetPos =
           yOff !== 0 ? { x: p.targetPos.x, y: p.targetPos.y + yOff } : undefined;
       }
       const visTarget = p.visualTargetPos ?? p.targetPos;
-      p.visualPosition = {
-        x: p.origin.x + (visTarget.x - p.origin.x) * t,
-        y: p.origin.y + (visTarget.y - p.origin.y) * t - arcOffset,
-      };
+      if (p.kind === 'missile') {
+        // Vertical takeoff directly above turret, then smooth turn toward airborne target
+        const climb = Math.max(90, Math.min(165, p.arcHeight > 0 ? p.arcHeight : 115));
+        const u = 1 - t;
+        const b0 = u * u * u;
+        const b1 = 3 * u * u * t;
+        const b2 = 3 * u * t * t;
+        const b3 = t * t * t;
+        const p1y = p.origin.y - climb;
+        const p2x = p.origin.x + (visTarget.x - p.origin.x) * 0.45;
+        const p2y =
+          visTarget.y < p1y
+            ? visTarget.y + (p1y - visTarget.y) * 0.35
+            : p1y;
+        p.visualPosition = {
+          x: b0 * p.origin.x + b1 * p.origin.x + b2 * p2x + b3 * visTarget.x,
+          y: b0 * p.origin.y + b1 * p1y + b2 * p2y + b3 * visTarget.y,
+        };
+        const gp2y =
+          p.targetPos.y < p1y
+            ? p.targetPos.y + (p1y - p.targetPos.y) * 0.35
+            : p1y;
+        p.position = {
+          x: b0 * p.origin.x + b1 * p.origin.x + b2 * p2x + b3 * p.targetPos.x,
+          y: b0 * p.origin.y + b1 * p1y + b2 * gp2y + b3 * p.targetPos.y,
+        };
+      } else {
+        const arcOffset = Math.sin(t * Math.PI) * p.arcHeight;
+        p.position = {
+          x: p.origin.x + (p.targetPos.x - p.origin.x) * t,
+          y: p.origin.y + (p.targetPos.y - p.origin.y) * t - arcOffset,
+        };
+        p.visualPosition = {
+          x: p.origin.x + (visTarget.x - p.origin.x) * t,
+          y: p.origin.y + (visTarget.y - p.origin.y) * t - arcOffset,
+        };
+      }
       p.trail.push({ ...p.visualPosition });
-      const maxTrail = p.kind === 'bullet' ? 4 : 8;
+      const maxTrail = p.kind === 'bullet' ? 4 : p.kind === 'missile' ? 12 : 8;
       if (p.trail.length > maxTrail) {
         p.trail.shift();
       }
