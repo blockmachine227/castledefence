@@ -129,7 +129,7 @@ export class GameEngine {
     return minS + Math.random() * (maxS - minS);
   }
 
-  /** 최상위 룰: Lv.100 강화 스킬의 최소 쿨타임 (초). 8초 이내 재시전 시 일반 스킬로 시전됨. */
+  /** 최상위 룰: Lv.50 강화 스킬의 최소 쿨타임 (초). 8초 이내 재시전 시 일반 스킬로 시전됨. */
   private static readonly LV100_SKILL_MIN_COOLDOWN = 8.0;
   private static readonly LV100_SKILL_IDS = new Set([
     'spirit_bomb',
@@ -146,7 +146,7 @@ export class GameEngine {
   ]);
 
   private isLv100SkillReady(hero: NonNullable<GameState['hero']>, slot: HeroSkillSlot): boolean {
-    if (hero.level < 100) return false;
+    if (hero.level < 50) return false;
     return (hero.lv100SkillCooldowns?.[slot - 1] ?? 0) <= 0;
   }
 
@@ -506,7 +506,7 @@ export class GameEngine {
     const horusSpdMult = hero.configId === 'horus' && hero.passiveBuffTimer > 0 ? 1.45 : 1.0;
     const gokuDmgMult = hero.configId === 'goku' && hero.passiveBuffTimer > 0 ? 1.35 : 1.0;
     const gokuSpdMult = hero.configId === 'goku' && hero.passiveBuffTimer > 0 ? 1.5 : 1.0;
-    const isGokuMaxSsj = hero.configId === 'goku' && hero.level >= 100;
+    const isGokuMaxSsj = hero.configId === 'goku' && hero.level >= 50;
     const gokuMaxMult = isGokuMaxSsj ? 11.0 : 1.0; // +1000%
     let totalDmgMult =
       (1 + lvlBonus * lc.damagePctPerLevel) *
@@ -534,10 +534,10 @@ export class GameEngine {
     const rawMagicResist = clamp(base.magicResist + magicResistBonus, 0, 0.9);
     const totalMagicResist = isTerrakWall ? Math.max(rawMagicResist, 0.95) : rawMagicResist;
     const totalMoveSpeed = Math.round(
-      base.moveSpeed * (1 + moveSpeedPct) * (hero.configId === 'goku' && hero.level >= 100 ? 11.0 : 1.0),
+      base.moveSpeed * (1 + moveSpeedPct) * (hero.configId === 'goku' && hero.level >= 50 ? 11.0 : 1.0),
     );
-    // Hero base HP regen compounds +15% per level and rounds to a natural number.
-    const totalBaseRegen = Math.round(base.hpRegenPerSec * Math.pow(1.15, lvlBonus));
+    // Hero base HP regen compounds +32% per level and rounds to a natural number.
+    const totalBaseRegen = Math.round(base.hpRegenPerSec * Math.pow(1.32, lvlBonus));
     const fixedEquipRegen = Math.round(equipRegen);
     const terrakWallRegenMult = isTerrakWall ? 3 : 1;
     const terrakFlatDmg = hero.configId === 'terrak' ? hero.terrakBonusDamage : 0;
@@ -557,7 +557,7 @@ export class GameEngine {
 
     const baseMaxMp = base.maxMp ?? 160;
     const baseMpRegen = base.mpRegenPerSec ?? 6.0;
-    const levelMpRegenBonus = Math.floor(hero.level / 10) * 0.4;
+    const levelMpRegenBonus = Math.floor(hero.level / 5) * 0.4;
     const maxMp = Math.round(baseMaxMp * (1 + maxMpPct) + maxMpBonus);
     const manaBoostMult =
       (hero.manaBoostTimer ?? 0) > 0 ? (CONSUMABLE_MAP.mana_potion?.values.regenMult ?? 2.5) : 1.0;
@@ -641,7 +641,7 @@ export class GameEngine {
     const hero = this.state.hero;
     if (!hero || !hero.isAlive || hero.configId !== 'baldur') return 0;
     if (dist(hero.position, pos) > 150) return 0;
-    return 0.25 + Math.floor((hero.level - 1) / 5) * 0.01;
+    return 0.25 + Math.floor((hero.level - 1) / 5) * 0.02;
   }
 
   private getEquippedTowerDamageMult(): number {
@@ -693,7 +693,7 @@ export class GameEngine {
     const baseSplash = stats.splashRadius ?? 0;
     if (baseSplash <= 0) return 0;
     if (tower.specializationId === 'sorcerer') {
-      return baseSplash + Math.floor(tower.overclockLevel / 5) * 10;
+      return baseSplash + Math.floor(tower.overclockLevel / 5) * 20;
     }
     if (tower.type === 'artillery') {
       return Math.round(baseSplash * this.state.modifiers.artillerySplashMult);
@@ -819,7 +819,7 @@ export class GameEngine {
     }
     return this.state.gameMode === 'endless'
       ? Number.POSITIVE_INFINITY
-      : (WAVE_SCALING_CONFIG.maxWaves ?? 200);
+      : (WAVE_SCALING_CONFIG.maxWaves ?? 100);
   }
 
   setGameMode(mode: GameMode): void {
@@ -1034,7 +1034,14 @@ export class GameEngine {
         '#fde047',
         { fontSize: 16, scalePop: true, vy: -34 },
       );
-      const unlockedSlot = hero.level === 5 ? 1 : hero.level === 10 ? 2 : hero.level === 15 ? 3 : null;
+      const unlockedSlot =
+        hero.level === getHeroSkillUnlockLevel(1)
+          ? 1
+          : hero.level === getHeroSkillUnlockLevel(2)
+            ? 2
+            : hero.level === getHeroSkillUnlockLevel(3)
+              ? 3
+              : null;
       if (unlockedSlot) {
         const unlockedSk = HERO_MAP[hero.configId].skills[unlockedSlot - 1];
         this.spawnFloatingText(
@@ -2204,7 +2211,7 @@ export class GameEngine {
     return true;
   }
 
-  // ==================== 5-WAVE ROGUELITE REWARD CARDS ====================
+  // ==================== 4-WAVE ROGUELITE REWARD CARDS ====================
 
   private triggerRewardSelection(): void {
     this.state.pendingRewardCards = [
@@ -2228,11 +2235,11 @@ export class GameEngine {
         id: 'reward_hero_equipment',
         title: '영웅 장비 보상',
         icon: '👑',
-        description: '무작위 영웅 유물 장비 1종 또는 다이아몬드(100 ~ 500💎)를 무작위로 획득합니다.',
+        description: '무작위 영웅 유물 장비 1종 또는 다이아몬드(150 ~ 600💎)를 무작위로 획득합니다.',
         category: 'random_equipment',
         rarity: 'epic',
-        minDiamonds: 100,
-        maxDiamonds: 500,
+        minDiamonds: 150,
+        maxDiamonds: 600,
       },
     ];
     this.state.activeOverlay = 'none';
@@ -2698,7 +2705,7 @@ export class GameEngine {
     } else if (tower.specializationId === 'sorcerer') {
       this.syncSorcererGolem(tower, false);
       this.syncMageSecondGenHero(tower);
-    } else if (tower.specializationId === 'arcane_wizard') {
+    } else if (tower.specializationId === 'arcane_wizard' || tower.specializationId === 'rangers') {
       this.syncMageSecondGenHero(tower);
     }
 
@@ -2790,8 +2797,8 @@ export class GameEngine {
     const isPaladin = tower.specializationId === 'paladins';
     const isBarbarian = tower.specializationId === 'barbarians';
     const isMagicSchool = tower.specializationId === 'magic_school';
-    // Barracks Overclock: +1 additional soldier every 10 Overclock levels!
-    const desiredCount = unit.count + Math.floor(tower.overclockLevel / 10);
+    // Barracks Overclock: +1 additional soldier every 5 Overclock levels!
+    const desiredCount = unit.count + Math.floor(tower.overclockLevel / 5);
 
     const getOffset = (idx: number, total: number): Vec2 => {
       if (total <= baseOffsets.length && idx < baseOffsets.length) {
@@ -2848,7 +2855,7 @@ export class GameEngine {
       const soldier = existing[idx];
       if (
         idx === 0 &&
-        tower.overclockLevel >= 50 &&
+        tower.overclockLevel >= 25 &&
         (isPaladin || isBarbarian || isMagicSchool) &&
         !soldier.heroCloneId
       ) {
@@ -2898,7 +2905,7 @@ export class GameEngine {
       soldier.isMagicStudent = isMagicSchool;
     }
 
-    // Spawn bonus soldiers when Barracks reaches OC 10, 20, 30...
+    // Spawn bonus soldiers when Barracks reaches OC 5, 10, 15...
     const rallyBase = tower.rallyPoint ?? tower.position;
     let added = 0;
     for (let i = existing.length; i < desiredCount; i++) {
@@ -3030,7 +3037,7 @@ export class GameEngine {
   }
 
   private syncMageSecondGenHero(tower: TowerInstance): void {
-    if (tower.overclockLevel < 50 || !tower.specializationId) return;
+    if (tower.overclockLevel < 25 || !tower.specializationId) return;
     const specMap: Partial<Record<TowerSpecializationId, { id: HeroId; name: string }>> = {
       arcane_wizard: { id: 'alchemist', name: '브론 2세' },
       sorcerer: { id: 'warlock', name: '마하드 2세' },
@@ -3112,16 +3119,16 @@ export class GameEngine {
   private syncSorcererGolem(tower: TowerInstance, initialSpawn: boolean): void {
     const oc = TOWER_CONFIGS.mage.overclock;
     const ocLv = tower.overclockLevel;
-    const desiredCount = ocLv >= 20 ? 3 : ocLv >= 10 ? 2 : ocLv >= 1 ? 1 : 0;
-    const hpMult = 1 + ocLv * Math.max(oc.hpBonusPerLevel, 0.35);
+    const desiredCount = ocLv >= 10 ? 3 : ocLv >= 5 ? 2 : ocLv >= 1 ? 1 : 0;
+    const hpMult = 1 + ocLv * Math.max(oc.hpBonusPerLevel, 0.7);
     const dmgMult =
-      (1 + ocLv * Math.max(oc.damageBonusPerLevel, 0.32)) *
+      (1 + ocLv * Math.max(oc.damageBonusPerLevel, 0.64)) *
       this.state.modifiers.towerDamageMult *
       this.state.modifiers.mageDamageMult;
     const maxHp = Math.round(560 * hpMult);
     const damage = Math.round(46 * dmgMult);
-    const armor = Math.min(0.88, 0.58 + ocLv * 0.04);
-    const attackInterval = Math.max(0.68, 1.15 - ocLv * 0.03);
+    const armor = Math.min(0.88, 0.58 + ocLv * 0.08);
+    const attackInterval = Math.max(0.68, 1.15 - ocLv * 0.06);
     const offsets = this.pathSystem.getSoldierFormationOffsets();
 
     const existingGolems = this.state.soldiers.filter(
@@ -3419,7 +3426,7 @@ export class GameEngine {
     this.recalculateHeroStats();
     hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * healRatio));
 
-    const isMaxSsj = isLv100Override ?? hero.level >= 100;
+    const isMaxSsj = isLv100Override ?? hero.level >= 50;
     let hits = 0;
     if (isMaxSsj) {
       const aliveEnemies = this.state.enemies
@@ -3649,7 +3656,7 @@ export class GameEngine {
     isLv100Override?: boolean,
   ): boolean {
     if (!worldPos) return false;
-    const isLv100 = isLv100Override ?? hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 50;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
     const radius = isLv100 ? 500 : (skill.radius ?? 140);
     const dmg = Math.round((skill.damage ?? 225) * skillDmgMult);
@@ -3687,7 +3694,7 @@ export class GameEngine {
     this.spawnParticles(targetPos, 14, '#4b5563', 70, 210, 2.0, 4.2, 0.5, -55);
     this.spawnFloatingText(
       isLv100
-        ? `🌌 Lv.100 전역 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
+        ? `🌌 Lv.50 전역 차원의 흑마법! (${hits}명 기절 · 물방/마저 -99%)`
         : `🌌 차원의 흑마법! (${hits}명 기절)`,
       targetPos,
       '#f0abfc',
@@ -3708,7 +3715,7 @@ export class GameEngine {
     skillDmgMult: number,
     isLv100Override?: boolean,
   ): boolean {
-    const isLv100 = isLv100Override ?? hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 50;
     const radius = isLv100 ? 200 : (skill.radius ?? 190);
     const dmg = Math.round((skill.damage ?? 260) * skillDmgMult);
     const buffDur = skill.duration ?? 6.0;
@@ -3726,7 +3733,7 @@ export class GameEngine {
       }
     }
 
-    // Convert nearest 3 non-boss enemies (or ALL non-boss enemies in radius 200 at Lv.100!) into allies!
+    // Convert nearest 3 non-boss enemies (or ALL non-boss enemies in radius 200 at Lv.50!) into allies!
     const convertCandidates = this.state.enemies
       .filter(
         (e) =>
@@ -3819,7 +3826,7 @@ export class GameEngine {
     });
     this.spawnParticles(hero.position, 28, '#fef08a', 70, 220, 3.0, 6.2, 0.65, -35);
     this.spawnFloatingText(
-      `🪽 ${isLv100 ? 'Lv.100 ' : ''}천공의 날개! (${toConvert.length}명 아군화${hits > 0 ? ` · ${hits}명 타격` : ''})`,
+      `🪽 ${isLv100 ? 'Lv.50 ' : ''}천공의 날개! (${toConvert.length}명 아군화${hits > 0 ? ` · ${hits}명 타격` : ''})`,
       hero.position,
       '#fef08a',
       { fontSize: 17, scalePop: true },
@@ -3976,7 +3983,7 @@ export class GameEngine {
     isLv100Override?: boolean,
   ): boolean {
     if (!worldPos) return false;
-    const isLv100 = isLv100Override ?? hero.level >= 100;
+    const isLv100 = isLv100Override ?? hero.level >= 50;
     const targetPos = this.clampToRange(hero.position, worldPos, skill.range);
     const radius = isLv100 ? 300 : (skill.radius ?? 135);
     const dur = skill.duration ?? 5.0;
@@ -3989,7 +3996,7 @@ export class GameEngine {
     for (const enemy of this.state.enemies) {
       if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
       if (dist(targetPos, enemy.position) <= radius + enemy.radius) {
-        // Polymorph non-boss enemies into 50 HP, 0-attack hopping frogs (all in radius 300 at Lv.100, up to 5 before Lv.100)
+        // Polymorph non-boss enemies into 50 HP, 0-attack hopping frogs (all in radius 300 at Lv.50, up to 5 before Lv.50)
         if (enemy.archetype !== 'boss' && !enemy.isFrog && frogs < maxFrogs) {
           enemy.isFrog = true;
           enemy.isFlying = false;
@@ -4042,7 +4049,7 @@ export class GameEngine {
     this.spawnParticles(targetPos, 20, '#facc15', 55, 175, 2.4, 5.0, 0.52, -30);
     this.spawnFloatingText(
       isLv100
-        ? `⚗️ Lv.100 대연금 폭발! (반경 300 · ${frogs}명 개구리 변신)`
+        ? `⚗️ Lv.50 대연금 폭발! (반경 300 · ${frogs}명 개구리 변신)`
         : frogs > 0
           ? `⚗️ 대연금 폭발! (${frogs}명 개구리 변신)`
           : '⚗️ 대연금 폭발! (부식 지대)',
@@ -4117,7 +4124,7 @@ export class GameEngine {
         : 1.0;
     const skillDmgMult =
       computed.skillDamageMult * this.state.modifiers.heroDamageMult * ignisPassiveBoost;
-    // Top-level rule: Lv.100 skill enhancement has an 8s minimum cooldown; casting within 8s casts the normal skill.
+    // Top-level rule: Lv.50 skill enhancement has an 8s minimum cooldown; casting within 8s casts the normal skill.
     const isLv100Ready = this.isLv100SkillReady(hero, skillSlot);
     // Enforce global rule: skill cast range never exceeds hero's basic attackRange!
     const maxCastRange =
@@ -4255,7 +4262,7 @@ export class GameEngine {
         poisonDuration: isLv100 ? 10.0 : undefined,
       });
       this.spawnFloatingText(
-        isLv100 ? '🏹 Lv.100 전역 화살비 (10초 · DPS 3배 · 맹독 초당 3%)!' : '🏹 화살비!',
+        isLv100 ? '🏹 Lv.50 전역 화살비 (10초 · DPS 3배 · 맹독 초당 3%)!' : '🏹 화살비!',
         isLv100 ? hero.position : targetPos,
         '#86efac',
         { fontSize: isLv100 ? 18 : 14, scalePop: isLv100 },
@@ -4360,7 +4367,7 @@ export class GameEngine {
           }
         }
         this.spawnFloatingText(
-          `🍃 Lv.100 잎날 태풍! 적 ${affected}명 체력 70% 감소 · 400 넉백(보스 넉백 제외)!`,
+          `🍃 Lv.50 잎날 태풍! 적 ${affected}명 체력 70% 감소 · 400 넉백(보스 넉백 제외)!`,
           hero.position,
           '#c084fc',
           { fontSize: 17, scalePop: true },
@@ -4759,7 +4766,7 @@ export class GameEngine {
         duration: 0.55,
       });
       this.spawnFloatingText(
-        isLv100 ? '🌪️ Lv.100 검무! (반경 300 · 10초 무적 · 대공 · 피해 30배)' : '🌪️ 검무! (3초 무적 연참)',
+        isLv100 ? '🌪️ Lv.50 검무! (반경 300 · 10초 무적 · 대공 · 피해 30배)' : '🌪️ 검무! (3초 무적 연참)',
         hero.position,
         '#fecaca',
         { fontSize: isLv100 ? 17 : 14, scalePop: isLv100 },
@@ -4847,7 +4854,7 @@ export class GameEngine {
           duration: 0.85,
         });
         this.spawnFloatingText(
-          '🛡️ Lv.100 신성한 결계! 모든 병사 10초 무적·공격력 10배·공속 2배!',
+          '🛡️ Lv.50 신성한 결계! 모든 병사 10초 무적·공격력 10배·공속 2배!',
           hero.position,
           '#fef08a',
           { fontSize: 17, scalePop: true },
@@ -5584,7 +5591,7 @@ export class GameEngine {
         });
         this.spawnParticles(gatePos, 38, '#c084fc', 65, 220, 2.8, 5.8, 0.8, -35);
         this.spawnFloatingText(
-          `🌀 Lv.100 지옥문 강림! (3초간 반경 300 소멸·보스 제외)`,
+          `🌀 Lv.50 지옥문 강림! (3초간 반경 300 소멸·보스 제외)`,
           hero.position,
           '#d8b4fe',
           { fontSize: 17, scalePop: true },
@@ -5716,14 +5723,14 @@ export class GameEngine {
         hero.terrakBoulderBarrageAcc = 0;
         hero.terrakBoulderSkillDmgMult = skillDmgMult;
         this.spawnFloatingText(
-          '🧱 Lv.100 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 2발 난사!',
+          '🧱 Lv.50 최후의 벽! 10초간 출구 지상·공중 봉쇄 + 마력바위 초당 2발 난사!',
           hero.position,
           '#e9d5ff',
           { fontSize: 17, scalePop: true },
         );
       }
 
-      // Immediately intercept ALL enemies in radius 200 (including air units at Lv.100!) with no count limit
+      // Immediately intercept ALL enemies in radius 200 (including air units at Lv.50!) with no count limit
       let blockedCount = hero.engagedEnemyIds.length;
       for (const enemy of this.state.enemies) {
         if (enemy.hp <= 0 || (!isLv100 && enemy.isFlying)) continue;
@@ -6303,7 +6310,7 @@ export class GameEngine {
       this.state.hero &&
       this.state.hero.isAlive &&
       this.state.hero.configId === 'goku' &&
-      this.state.hero.level >= 100
+      this.state.hero.level >= 50
     ) {
       this.gokuAuraTickTimer += dt;
       if (this.gokuAuraTickTimer >= 1.0) {
@@ -6339,7 +6346,7 @@ export class GameEngine {
       this.state.hero &&
       this.state.hero.isAlive &&
       this.state.hero.configId === 'vulcan' &&
-      this.state.hero.level >= 100
+      this.state.hero.level >= 50
     ) {
       this.vulcanAuraTickTimer += dt;
       if (this.vulcanAuraTickTimer >= 1.0) {
@@ -6405,7 +6412,7 @@ export class GameEngine {
       if (stillSpawning || stillAlive) break;
 
       wave.highestCompletedWave = checkWave;
-      const clearBonus = Math.round((20 + checkWave * 5) * 1.5);
+      const clearBonus = Math.round((30 + checkWave * 10) * 1.5);
       this.state.gold += clearBonus;
       this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerWaveClear);
       for (const s of this.state.soldiers) {
@@ -6435,7 +6442,7 @@ export class GameEngine {
         );
       }
 
-      if (this.state.gameMode === 'endless' && checkWave > 0 && checkWave % 200 === 0) {
+      if (this.state.gameMode === 'endless' && checkWave > 0 && checkWave % 100 === 0) {
         const milestoneDiamonds = Math.max(120, Math.min(300, Math.round(150 + this.state.score / 10000)));
         this.grantDiamonds(milestoneDiamonds);
         this.spawnFloatingText(
@@ -6454,7 +6461,7 @@ export class GameEngine {
         break;
       }
 
-      // Every 5 waves: trigger Roguelite 3-Card Reward Selection!
+      // Every 4 waves: trigger Roguelite 3-Card Reward Selection!
       if (checkWave > 0 && checkWave % WAVE_SCALING_CONFIG.rewardCardEveryNWaves === 0) {
         triggerReward = true;
         break;
@@ -7503,7 +7510,7 @@ export class GameEngine {
             }
           }
           const hasPrism = this.hasEquipped('refraction_prism');
-          const sylviaPierce = hero.configId === 'sylvia' ? Math.floor(hero.level / 20) : 0;
+          const sylviaPierce = hero.configId === 'sylvia' ? Math.floor(hero.level / 10) : 0;
           let shotTargetPos: Vec2 = { ...target.position };
           if (sylviaPierce > 0) {
             const dx = target.position.x - hero.position.x;
@@ -7657,7 +7664,7 @@ export class GameEngine {
         if (soldier.healCooldown <= 0 && soldier.hp < soldier.maxHp * 0.8) {
           const healAmt = Math.round(soldier.maxHp * 0.8);
           soldier.hp = Math.min(soldier.maxHp, soldier.hp + healAmt);
-          soldier.healCooldown = Math.max(1.0, 9.0 - Math.floor(towerOcLv / 10));
+          soldier.healCooldown = Math.max(1.0, 9.0 - Math.floor(towerOcLv / 5));
           soldier.skillAnimKind = 'paladin_heal';
           soldier.skillAnimDuration = 0.68;
           soldier.skillAnimTimer = 0.68;
@@ -7668,7 +7675,7 @@ export class GameEngine {
 
       if (soldier.isMagicStudent && !soldier.heroCloneId) {
         soldier.slowSkillCooldown = Math.max(0, (soldier.slowSkillCooldown ?? 0) - dt);
-        const slowDur = Math.floor(towerOcLv / 10);
+        const slowDur = Math.floor(towerOcLv / 5);
         if (soldier.slowSkillCooldown <= 0 && slowDur > 0) {
           const slowRange = soldier.rangedAttackRange > 0 ? soldier.rangedAttackRange : 210;
           const inRange = this.state.enemies.filter(
@@ -7821,7 +7828,7 @@ export class GameEngine {
             soldier.skillAnimDuration = 0.34;
             soldier.skillAnimTimer = 0.34;
             const splashRadius = 58;
-            const splashRatio = 0.1 + Math.floor(towerOcLv / 10) * 0.1;
+            const splashRatio = 0.1 + Math.floor(towerOcLv / 5) * 0.1;
             const splashDmg = Math.max(1, Math.round(dmg * splashRatio));
             const splashCenter = { ...engaged.position };
             for (const other of this.state.enemies) {
@@ -8317,7 +8324,7 @@ export class GameEngine {
       for (const other of this.state.towers) {
         if (other.specializationId !== 'chronomancer' || other.stunTimer > 0) continue;
         if (dist(tower.position, other.position) <= 145) {
-          const b = Math.min(0.35, 0.15 + Math.floor(other.overclockLevel / 10) * 0.04);
+          const b = Math.min(0.35, 0.15 + Math.floor(other.overclockLevel / 5) * 0.04);
           if (b > chronoHasteBonus) chronoHasteBonus = b;
         }
       }
@@ -8334,8 +8341,8 @@ export class GameEngine {
 
       const ocLv = tower.overclockLevel;
 
-      // Big Bertha Lv.50+: Tactical Nuclear Missile (24s CD, Range 400, 1M/200k/100k tiered DMG, 10s 5%/2s fallout!)
-      if (tower.specializationId === 'big_bertha' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Big Bertha Lv.25+: Tactical Nuclear Missile (24s CD, Range 400, 1M/200k/100k tiered DMG, 10s 5%/2s fallout!)
+      if (tower.specializationId === 'big_bertha' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const nukeTarget = this.state.enemies
           .filter((e) => e.hp > 0)
           .sort(
@@ -8366,8 +8373,8 @@ export class GameEngine {
         }
       }
 
-      // Tesla Lv.50+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 3s Stun!)
-      if (tower.specializationId === 'tesla' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Tesla Lv.25+: Global EMP Pulse (16s CD, Range 400, 5000 Magic DMG + 3s Stun!)
+      if (tower.specializationId === 'tesla' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const empRadius = 400;
         const empTargets = this.state.enemies.filter(
           (e) => e.hp > 0 && dist(tower.position, e.position) <= empRadius + e.radius,
@@ -8404,8 +8411,8 @@ export class GameEngine {
         }
       }
 
-      // Musketeer Lv.50+: Depleted Uranium Armor-Piercing Shell (14s CD, up to 5 pierce, instakill / 10% boss HP)
-      if (tower.specializationId === 'musketeers' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Musketeer Lv.25+: Depleted Uranium Armor-Piercing Shell (14s CD, up to 5 pierce, instakill / 10% boss HP)
+      if (tower.specializationId === 'musketeers' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const duTarget = findBestTarget(
           tower.position,
           effectiveRange,
@@ -8467,8 +8474,8 @@ export class GameEngine {
         }
       }
 
-      // Hwacha (id: catapult) Lv.50+: Thousand Arrows Volley (14s CD, 18 steel-tipped piercing arrows in wide fan!)
-      if (tower.specializationId === 'catapult' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Hwacha (id: catapult) Lv.25+: Thousand Arrows Volley (14s CD, 18 steel-tipped piercing arrows in wide fan!)
+      if (tower.specializationId === 'catapult' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const volleyTarget = findBestTarget(
           tower.position,
           effectiveRange,
@@ -8523,8 +8530,8 @@ export class GameEngine {
         }
       }
 
-      // Chronomancer Lv.50+: Global Time Stop (20s CD, 2.2s stun / 1.1s on bosses)
-      if (tower.specializationId === 'chronomancer' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Chronomancer Lv.25+: Global Time Stop (20s CD, 2.2s stun / 1.1s on bosses)
+      if (tower.specializationId === 'chronomancer' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const alive = this.state.enemies.filter((e) => e.hp > 0);
         if (alive.length > 0) {
           tower.ultimateCooldown = 20.0;
@@ -8544,8 +8551,8 @@ export class GameEngine {
         }
       }
 
-      // Inferno Tower Lv.50+: Overheat Nova (14s CD, 210px radius, 3.5x DMG + burn + 50% armor/mr shred)
-      if (tower.specializationId === 'inferno_tower' && ocLv >= 50 && tower.ultimateCooldown <= 0) {
+      // Inferno Tower Lv.25+: Overheat Nova (14s CD, 210px radius, 3.5x DMG + burn + 50% armor/mr shred)
+      if (tower.specializationId === 'inferno_tower' && ocLv >= 25 && tower.ultimateCooldown <= 0) {
         const novaRadius = 210;
         const novaTargets = this.state.enemies.filter(
           (e) => e.hp > 0 && !e.isFlying && dist(tower.position, e.position) <= novaRadius + e.radius,
@@ -8606,7 +8613,7 @@ export class GameEngine {
 
         if (tower.specialCooldown <= 0 && flyers.length > 0) {
           tower.specialCooldown = stats.attackInterval / 0.4; // Independent 6.0s air interval
-          const maxMissiles = 1 + Math.floor(ocLv / 10);
+          const maxMissiles = 1 + Math.floor(ocLv / 5);
           const actualCount = maxMissiles;
           const missileDmg = Math.round(effectiveDamage * 0.5);
           const missileSplash = Math.round(effectiveSplash * 0.75);
@@ -8662,7 +8669,7 @@ export class GameEngine {
         if (vineTarget) {
           tower.specialCooldown = 14.0;
           const vineRadius = 88; // -20% from 110
-          const vineDuration = 2.5 + ocLv * 0.45;
+          const vineDuration = 2.5 + ocLv * 0.9;
           const tickDamage = Math.round(effectiveDamage * 0.65);
 
           this.state.zones.push({
@@ -8700,9 +8707,9 @@ export class GameEngine {
         }
       }
 
-      // Arcane Wizard T4-A special: Arcane Teleport (count = 2 + floor(overclockLevel / 10), excludes bosses)
+      // Arcane Wizard T4-A special: Arcane Teleport (count = 2 + floor(overclockLevel / 5), excludes bosses)
       if (tower.specializationId === 'arcane_wizard' && tower.specialCooldown <= 0 && target) {
-        const maxTeleport = 2 + Math.floor(ocLv / 10);
+        const maxTeleport = 2 + Math.floor(ocLv / 5);
         const teleportTargets = this.state.enemies
           .filter(
             (e) =>
@@ -8761,12 +8768,12 @@ export class GameEngine {
         }
       }
 
-      // Tesla T4-B Overclock 3+ Passive Electromagnetic Field (radius 100+, 2.0s interval, dmg 10+ scaling!)
-      if (tower.specializationId === 'tesla' && ocLv >= 3 && tower.specialCooldown <= 0) {
-        const fieldRadius = 100 + (ocLv - 3) * 5;
+      // Tesla T4-B Overclock 2+ Passive Electromagnetic Field (radius 100+, 2.0s interval, dmg 10+ scaling!)
+      if (tower.specializationId === 'tesla' && ocLv >= 2 && tower.specialCooldown <= 0) {
+        const fieldRadius = 100 + (ocLv - 2) * 10;
         const fieldDmg = Math.round(
           10 *
-            (1 + (ocLv - 3) * 0.45) *
+            (1 + (ocLv - 2) * 0.9) *
             this.state.modifiers.towerDamageMult *
             this.getEquippedTowerDamageMult(),
         );
@@ -8796,7 +8803,7 @@ export class GameEngine {
       // Chronomancer T4-C: Gravity Well (12s CD, pulls enemies inward + 50% slow)
       if (tower.specializationId === 'chronomancer' && target && tower.specialCooldown <= 0) {
         tower.specialCooldown = 12.0;
-        const dur = 2.0 + Math.floor(ocLv / 10) * 0.3;
+        const dur = 2.0 + Math.floor(ocLv / 5) * 0.3;
         this.state.zones.push({
           id: this.nextId('zone'),
           kind: 'gravity_well_zone',
@@ -8843,8 +8850,8 @@ export class GameEngine {
       tower.attackCooldown = stats.attackInterval;
 
       if (tower.specializationId === 'tesla') {
-        const chainLimit = Math.min(20, (stats.chainTargets ?? 5) + ocLv);
-        const stunChance = Math.min(1, 0.1 + Math.floor(ocLv / 10) * 0.03);
+        const chainLimit = Math.min(20, (stats.chainTargets ?? 5) + ocLv * 2);
+        const stunChance = Math.min(1, 0.1 + Math.floor(ocLv / 5) * 0.03);
         const chainRadius = Math.round(135 * this.state.modifiers.artillerySplashMult);
         const chain = findChainTargets(
           target,
@@ -8888,10 +8895,10 @@ export class GameEngine {
         continue;
       }
 
-      // Musketeer T4-B: High-velocity piercing rifle bullet (Headshot +1%/OC up to 50% + Pierce +1 per 5 OC up to 10!)
+      // Musketeer T4-B: High-velocity piercing rifle bullet (Headshot +2%/OC up to 50% + Pierce +1 per 3 OC up to 10!)
       if (tower.specializationId === 'musketeers') {
-        const headshotChance = Math.min(0.5, 0.2 + ocLv * 0.01);
-        const maxPierce = Math.min(10, 2 + Math.floor(ocLv / 5));
+        const headshotChance = Math.min(0.5, 0.2 + ocLv * 0.02);
+        const maxPierce = Math.min(10, 2 + Math.floor(ocLv / 3));
         const isHeadshot = Math.random() < headshotChance;
         const shotDmg = isHeadshot ? Math.round(effectiveDamage * 2.2) : effectiveDamage;
         const armorPen = isHeadshot ? 1.0 : 0.25;
@@ -8948,7 +8955,7 @@ export class GameEngine {
       }
 
       if (tower.specializationId === 'arcane_wizard') {
-        const beamCount = 1 + Math.floor(ocLv / 5);
+        const beamCount = 1 + Math.floor(ocLv / 3);
         const candidates = this.state.enemies
           .filter(
             (e) =>
@@ -9000,8 +9007,8 @@ export class GameEngine {
           target.position.y - origin.y,
           target.position.x - origin.x,
         );
-        const arrowCount = Math.min(7, 3 + Math.floor(ocLv / 10));
-        const maxPierce = Math.min(5, 2 + Math.floor(ocLv / 15));
+        const arrowCount = Math.min(7, 3 + Math.floor(ocLv / 5));
+        const maxPierce = Math.min(5, 2 + Math.floor(ocLv / 8));
         const halfSpread = (18 * Math.PI) / 180;
         const lineLen = effectiveRange + 65;
         for (let i = 0; i < arrowCount; i++) {
@@ -9051,12 +9058,12 @@ export class GameEngine {
                 ? 'bolt'
                 : 'shell';
 
-      const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 0.8 : undefined;
+      const rangerPoisonDur = tower.specializationId === 'rangers' ? 3.0 + ocLv * 1.6 : undefined;
       const rangerPoisonDps =
-        tower.specializationId === 'rangers' ? Math.round(14 * (1 + ocLv * 0.45)) : undefined;
-      const sorcererCurseDur = tower.specializationId === 'sorcerer' ? 4.0 + ocLv * 0.5 : undefined;
+        tower.specializationId === 'rangers' ? Math.round(14 * (1 + ocLv * 0.9)) : undefined;
+      const sorcererCurseDur = tower.specializationId === 'sorcerer' ? 4.0 + ocLv * 1.0 : undefined;
       const sorcererCurseDps =
-        tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.28)) : undefined;
+        tower.specializationId === 'sorcerer' ? Math.round(18 * (1 + ocLv * 0.56)) : undefined;
       const isInferno = tower.specializationId === 'inferno_tower';
       const isChrono = tower.specializationId === 'chronomancer';
 
@@ -9090,7 +9097,7 @@ export class GameEngine {
         applyBurn: isInferno,
         burnDuration: isInferno ? 3.5 : undefined,
         burnDps: isInferno ? Math.max(12, Math.round(effectiveDamage * 0.45)) : undefined,
-        applyArmorShred: isInferno ? Math.min(0.6, 0.3 + Math.floor(ocLv / 10) * 0.05) : undefined,
+        applyArmorShred: isInferno ? Math.min(0.6, 0.3 + Math.floor(ocLv / 5) * 0.05) : undefined,
         armorShredDuration: isInferno ? 3.5 : undefined,
         applyMrShred: false,
         applyCurse: tower.specializationId === 'sorcerer',
@@ -10011,7 +10018,7 @@ export class GameEngine {
   private applyDamageToHero(attacker: EnemyInstance, isRanged = false): void {
     const hero = this.state.hero;
     if (!hero || !hero.isAlive) return;
-    // Kai's Blade Dance / Lv.100 Invulnerability
+    // Kai's Blade Dance / Lv.50 Invulnerability
     if (hero.bladeDanceTimer > 0 || (hero.invulnerableTimer ?? 0) > 0) {
       return;
     }
@@ -10752,7 +10759,7 @@ export class GameEngine {
         p.trail.shift();
       }
 
-      // Piercing Sniper Rifle Bullet, Lv.50+ DU Shell & Hwacha piercing arrows: hits enemies in real time along flight path!
+      // Piercing Sniper Rifle Bullet, Lv.25+ DU Shell & Hwacha piercing arrows: hits enemies in real time along flight path!
       if (
         p.kind === 'bullet' ||
         p.kind === 'du_bullet' ||

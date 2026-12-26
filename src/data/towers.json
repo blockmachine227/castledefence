@@ -112,7 +112,7 @@
           {
             "id": "holy_light",
             "name": "성스러운 치유",
-            "description": "기본 9초마다(오버클럭 10레벨당 1초 단축) 체력 80% 미만인 성기사가 최대 체력의 80%를 자가 치유",
+            "description": "기본 9초마다(오버클럭 5레벨당 1초 단축) 체력 80% 미만인 성기사가 최대 체력의 80%를 자가 치유",
             "cooldown": 9,
             "value": 0.8
           }
@@ -161,7 +161,7 @@
           {
             "id": "whirlwind_cleave",
             "name": "광란의 휘두르기",
-            "description": "근접 공격 시 대상 주변 반경 58 내 지상 적들에게 피해의 10% 스플래시 피해 (오버클럭 10레벨당 +10% 증가)",
+            "description": "근접 공격 시 대상 주변 반경 58 내 지상 적들에게 피해의 10% 스플래시 피해 (오버클럭 5레벨당 +10% 증가)",
             "value": 0.1,
             "radius": 58
           }
@@ -208,7 +208,7 @@
           {
             "id": "arcane_slow",
             "name": "시간 둔화 술법",
-            "description": "10초마다 각 마법사가 사거리 내 적 1명에게 이속 50% 감소 시전 (오버클럭 10레벨당 지속시간 +1초)",
+            "description": "10초마다 각 마법사가 사거리 내 적 1명에게 이속 50% 감소 시전 (오버클럭 5레벨당 지속시간 +1초)",
             "cooldown": 10,
             "value": 0.5
           }
@@ -217,10 +217,10 @@
       }
     ],
     "overclock": {
-      "baseCost": 160,
-      "costMultiplier": 1.24,
-      "damageBonusPerLevel": 0.28,
-      "hpBonusPerLevel": 0.55
+      "baseCost": 180,
+      "costMultiplier": 1.52,
+      "damageBonusPerLevel": 0.56,
+      "hpBonusPerLevel": 1.1
     }
   },
   "archer": {
@@ -296,7 +296,7 @@
           {
             "id": "poison_arrows",
             "name": "맹독 화살",
-            "description": "피격된 적에게 지속 중독 피해 (오버클럭 1레벨당 지속 +0.8초 · 독 피해 +45% 상승)",
+            "description": "피격된 적에게 지속 중독 피해 (오버클럭 1레벨당 지속 +1.6초 · 독 피해 +90% 상승)",
             "duration": 3,
             "value": 14
           },
@@ -317,7 +317,7 @@
         "branch": "B",
         "name": "저격수 (Musketeers)",
         "shortLabel": "저격수",
-        "roleSummary": "초장거리 관통 저격(최대 10명) + 헤드샷 · Lv.50+ 14초마다 열화우라늄탄(최대 5기 관통 즉사/보스 10%)",
+        "roleSummary": "초장거리 관통 저격(최대 10명) + 헤드샷 · Lv.25+ 14초마다 열화우라늄탄(최대 5기 관통 즉사/보스 10%)",
         "cost": 240,
         "damage": 110.4,
         "attackInterval": 1.35,
@@ -331,7 +331,7 @@
           {
             "id": "sniper_shot",
             "name": "헤드샷 & 관통 사격",
-            "description": "헤드샷 확률 오버클럭 1레벨당 +1%(최대 50%) + 직선 관통 사격(5레벨당 +1명, 최대 10명 관통)",
+            "description": "헤드샷 확률 오버클럭 1레벨당 +2%(최대 50%) + 직선 관통 사격(3레벨당 +1명, 최대 10명 관통)",
             "chance": 0.2,
             "value": 2.2
           }
@@ -344,7 +344,7 @@
         "branch": "C",
         "name": "화차 (Hwacha)",
         "shortLabel": "화차",
-        "roleSummary": "부채꼴 다연장 관통(3~7발, 각 2~5명 관통 · 근접 폭딜) · Lv.50+ 14초마다 만천화우(18발 초광폭 관통)",
+        "roleSummary": "부채꼴 다연장 관통(3~7발, 각 2~5명 관통 · 근접 폭딜) · Lv.25+ 14초마다 만천화우(18발 초광폭 관통)",
         "cost": 260,
         "damage": 34,
         "attackInterval": 1.25,
@@ -359,12 +359,12 @@
           {
             "id": "volley_fan",
             "name": "다연장 관통 연사",
-            "description": "전방 부채꼴로 3발(OC 10레벨당 +1발, 최대 7발)의 관통 화살을 동시 발사하며 각 화살은 2~5명을 관통(방어 관통 20%)"
+            "description": "전방 부채꼴로 3발(OC 5레벨당 +1발, 최대 7발)의 관통 화살을 동시 발사하며 각 화살은 2~5명을 관통(방어 관통 20%)"
           },
           {
             "id": "thousand_arrows",
             "name": "만천화우",
-            "description": "Lv.50+ 해금: 14초마다 전방 넓은 부채꼴로 18발의 철갑 관통 화살(1.8배 피해 · 최대 5명 관통 · 방어 관통 45%)을 일제 발사",
+            "description": "Lv.25+ 해금: 14초마다 전방 넓은 부채꼴로 18발의 철갑 관통 화살(1.8배 피해 · 최대 5명 관통 · 방어 관통 45%)을 일제 발사",
             "cooldown": 14
           }
         ],
@@ -372,9 +372,9 @@
       }
     ],
     "overclock": {
-      "baseCost": 160,
-      "costMultiplier": 1.24,
-      "damageBonusPerLevel": 0.28,
+      "baseCost": 180,
+      "costMultiplier": 1.52,
+      "damageBonusPerLevel": 0.56,
       "hpBonusPerLevel": 0
     }
   },
@@ -437,7 +437,7 @@
         "branch": "A",
         "name": "아케인 위자드 (Arcane)",
         "shortLabel": "아케인",
-        "roleSummary": "단일 초고화력 빔(체력 비례 피해·OC 5마다 빔 +1) + 마저 감소 + 14초 차원 추방",
+        "roleSummary": "단일 초고화력 빔(체력 비례 피해·OC 3마다 빔 +1) + 마저 감소 + 14초 차원 추방",
         "cost": 280,
         "damage": 198,
         "attackInterval": 1.316,
@@ -451,7 +451,7 @@
           {
             "id": "arcane_teleport",
             "name": "차원 추방",
-            "description": "14초마다 적 2기를 뒤로 텔레포트 (오버클럭 10레벨당 동시 추방 적 +1명, 보스 제외)",
+            "description": "14초마다 적 2기를 뒤로 텔레포트 (오버클럭 5레벨당 동시 추방 적 +1명, 보스 제외)",
             "cooldown": 14,
             "value": 320
           }
@@ -464,7 +464,7 @@
         "branch": "B",
         "name": "소서러 (Sorcerer)",
         "shortLabel": "소서러",
-        "roleSummary": "광역 마법(OC 5마다 범위 +10) + 쇠약의 저주(물방 -50%·마법피해 +20%) + 바위 정령",
+        "roleSummary": "광역 마법(OC 5마다 범위 +20) + 쇠약의 저주(물방 -50%·마법피해 +20%) + 바위 정령",
         "cost": 280,
         "damage": 114,
         "attackInterval": 0.875,
@@ -486,7 +486,7 @@
           {
             "id": "rock_golem",
             "name": "바위 정령 소환",
-            "description": "길목을 막는 바위 정령 소환 (오버클럭 1·10·20레벨마다 1기씩, 최대 3기)",
+            "description": "길목을 막는 바위 정령 소환 (오버클럭 1·5·10레벨마다 1기씩, 최대 3기)",
             "cooldown": 14,
             "value": 560
           }
@@ -499,7 +499,7 @@
         "branch": "C",
         "name": "크로노맨서 (Chronomancer)",
         "shortLabel": "크로노",
-        "roleSummary": "소형 광역 중력탄 + 12초마다 중력 특이점(적 끌어당김) + 인접 타워 공속 +15%~+35% · Lv.50+ 20초마다 전역 시간 정지",
+        "roleSummary": "소형 광역 중력탄 + 12초마다 중력 특이점(적 끌어당김) + 인접 타워 공속 +15%~+35% · Lv.25+ 20초마다 전역 시간 정지",
         "cost": 270,
         "damage": 58,
         "attackInterval": 1.15,
@@ -514,7 +514,7 @@
           {
             "id": "gravity_well",
             "name": "중력 특이점",
-            "description": "12초마다 적 밀집 지점에 시공간 균열을 열어 반경 120 내 적들을 끌어당기고 50% 감속 (OC 10레벨당 지속 +0.3초)",
+            "description": "12초마다 적 밀집 지점에 시공간 균열을 열어 반경 120 내 적들을 끌어당기고 50% 감속 (OC 5레벨당 지속 +0.3초)",
             "cooldown": 12,
             "duration": 2.0,
             "radius": 120
@@ -522,7 +522,7 @@
           {
             "id": "temporal_haste",
             "name": "시간 가속 오라",
-            "description": "주변 반경 145 내 인접 아군 타워의 공격속도 +15% 증가 (OC 10레벨당 +4%, 최대 +35%, 중복 미적용)",
+            "description": "주변 반경 145 내 인접 아군 타워의 공격속도 +15% 증가 (OC 5레벨당 +4%, 최대 +35%, 중복 미적용)",
             "radius": 145,
             "value": 0.15
           }
@@ -531,10 +531,10 @@
       }
     ],
     "overclock": {
-      "baseCost": 180,
-      "costMultiplier": 1.25,
-      "damageBonusPerLevel": 0.28,
-      "hpBonusPerLevel": 0.25
+      "baseCost": 200,
+      "costMultiplier": 1.54,
+      "damageBonusPerLevel": 0.56,
+      "hpBonusPerLevel": 0.5
     }
   },
   "artillery": {
@@ -599,7 +599,7 @@
         "branch": "A",
         "name": "빅 베르타 (Big Bertha)",
         "shortLabel": "베르타",
-        "roleSummary": "지상 포탄(100%) + 전 맵 대공 미사일(기본 1발 · OC 10레벨마다 +1발) · Lv.50+ 핵 미사일(중심 100만/중간 20만/외곽 10만, 10초 방사능)",
+        "roleSummary": "지상 포탄(100%) + 전 맵 대공 미사일(기본 1발 · OC 5레벨마다 +1발) · Lv.25+ 핵 미사일(중심 100만/중간 20만/외곽 10만, 10초 방사능)",
         "cost": 320,
         "damage": 156,
         "attackInterval": 2.4,
@@ -614,7 +614,7 @@
           {
             "id": "dragonbreath_missile",
             "name": "전장 무제한 대공 미사일",
-            "description": "공중 적은 사거리 제한 없이 스플래시 미사일(50% 피해) 발사 · 기본 1발, 오버클럭 10레벨마다 +1발 추가",
+            "description": "공중 적은 사거리 제한 없이 스플래시 미사일(50% 피해) 발사 · 기본 1발, 오버클럭 5레벨마다 +1발 추가",
             "value": 0.5
           }
         ],
@@ -626,7 +626,7 @@
         "branch": "B",
         "name": "테슬라 (Tesla)",
         "shortLabel": "테슬라",
-        "roleSummary": "연쇄 번개(최대 20명 · 10%+OC10당3% 1초 기절) + OC 3+ 전자기장 · Lv.50+ EMP(범위 400, 5000 피해, 전원 3초 기절)",
+        "roleSummary": "연쇄 번개(최대 20명 · 10%+OC5당3% 1초 기절) + OC 2+ 전자기장 · Lv.25+ EMP(범위 400, 5000 피해, 전원 3초 기절)",
         "cost": 320,
         "damage": 102,
         "attackInterval": 1.45,
@@ -641,7 +641,7 @@
           {
             "id": "chain_lightning",
             "name": "연쇄 번개 & 전자기장",
-            "description": "일반 공격 10% 확률 1초 기절(OC 10레벨마다 +3%) · 연쇄 대상 최대 20명 · OC 3+ 주변 전자기장(범위 100, 2초 주기)",
+            "description": "일반 공격 10% 확률 1초 기절(OC 5레벨마다 +3%) · 연쇄 대상 최대 20명 · OC 2+ 주변 전자기장(범위 100, 2초 주기)",
             "maxTargets": 20
           }
         ],
@@ -653,7 +653,7 @@
         "branch": "C",
         "name": "화염타워 (Inferno)",
         "shortLabel": "화염",
-        "roleSummary": "고속 소이탄(화상+방어력 -30%~-60% 용해) + 10초마다 네이팜 지대 · Lv.50+ 14초마다 과열 노바",
+        "roleSummary": "고속 소이탄(화상+방어력 -30%~-60% 용해) + 10초마다 네이팜 지대 · Lv.25+ 14초마다 과열 노바",
         "cost": 320,
         "damage": 54,
         "attackInterval": 0.62,
@@ -668,7 +668,7 @@
           {
             "id": "melting_flame",
             "name": "용해 화염",
-            "description": "빠른 소이탄 포격으로 착탄 반경 75에 화상 피해 + 물리 방어력 30% 감소 (OC 10레벨당 +5%, 최대 60%)",
+            "description": "빠른 소이탄 포격으로 착탄 반경 75에 화상 피해 + 물리 방어력 30% 감소 (OC 5레벨당 +5%, 최대 60%)",
             "duration": 3.5,
             "value": 0.3
           },
@@ -685,9 +685,9 @@
       }
     ],
     "overclock": {
-      "baseCost": 200,
-      "costMultiplier": 1.26,
-      "damageBonusPerLevel": 0.28,
+      "baseCost": 220,
+      "costMultiplier": 1.56,
+      "damageBonusPerLevel": 0.56,
       "hpBonusPerLevel": 0
     }
   }

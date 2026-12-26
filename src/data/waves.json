@@ -1,12 +1,12 @@
 {
   "scaling": {
-    "hpGrowthPerWave": 1.15,
-    "damageGrowthPerWave": 1.09,
-    "countGrowthPerWave": 1.08,
-    "goldGrowthPerWave": 1.04,
-    "bossEveryNWaves": 10,
-    "rewardCardEveryNWaves": 5,
-    "maxWaves": 200,
+    "hpGrowthPerWave": 1.23,
+    "damageGrowthPerWave": 1.14,
+    "countGrowthPerWave": 1.12,
+    "goldGrowthPerWave": 1.075,
+    "bossEveryNWaves": 5,
+    "rewardCardEveryNWaves": 4,
+    "maxWaves": 100,
     "wavePrepSeconds": 8,
     "waveWarningSeconds": 8,
     "laneIntervalMinSeconds": 19,
@@ -19,41 +19,41 @@
       "id": "card_tower_dmg",
       "title": "전초기지 화력 증강",
       "icon": "⚔️",
-      "description": "모든 타워(병사·바위 정령 포함)의 공격력이 영구적으로 +5% 증가합니다.",
+      "description": "모든 타워(병사·바위 정령 포함)의 공격력이 영구적으로 +8% 증가합니다.",
       "category": "stat_boost",
       "rarity": "common",
       "effectKey": "towerDamageMult",
-      "effectValue": 0.05
+      "effectValue": 0.08
     },
     {
       "id": "card_tower_spd",
       "title": "정밀 장전 기어",
       "icon": "⚙️",
-      "description": "모든 타워의 공격 속도가 영구적으로 +5% 증가합니다.",
+      "description": "모든 타워의 공격 속도가 영구적으로 +8% 증가합니다.",
       "category": "stat_boost",
       "rarity": "common",
       "effectKey": "towerAttackSpeedMult",
-      "effectValue": 0.05
+      "effectValue": 0.08
     },
     {
       "id": "card_t4_discount",
       "title": "왕실 기술 지원",
       "icon": "👑",
-      "description": "모든 타워의 4티어 전직 및 오버클럭 비용이 영구적으로 5% 감소합니다. (최대 -60%)",
+      "description": "모든 타워의 4티어 전직 및 오버클럭 비용이 영구적으로 8% 감소합니다. (최대 -60%)",
       "category": "stat_boost",
       "rarity": "epic",
       "effectKey": "t4EvolutionDiscount",
-      "effectValue": 0.05
+      "effectValue": 0.08
     },
     {
       "id": "card_gold_bonus",
       "title": "왕실 보급선 확충",
       "icon": "💰",
-      "description": "적 처치 시 골드 획득량이 영구적으로 +15% 증가합니다.",
+      "description": "적 처치 시 골드 획득량이 영구적으로 +20% 증가합니다.",
       "category": "stat_boost",
       "rarity": "rare",
       "effectKey": "goldGainMult",
-      "effectValue": 0.15
+      "effectValue": 0.2
     },
     {
       "id": "card_barracks_respawn",

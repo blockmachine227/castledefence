@@ -903,7 +903,7 @@ export class UIController {
           <span class="map-hud-wave">${
             state.gameMode === 'endless'
               ? `💀 WAVE ${state.wave.currentWave} (무한)`
-              : `💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 200}`
+              : `💀 WAVE ${state.wave.currentWave} / ${WAVE_SCALING_CONFIG.maxWaves ?? 100}`
           }</span>
           <span class="map-hud-sub">${waveSub}</span>
           <span class="map-hud-sep"></span>
@@ -2149,7 +2149,7 @@ export class UIController {
               `;
             })
             .join('')
-        : `<div class="desc-text">보관 중인 소모품이 없습니다. 상점이나 5웨이브 보상으로 획득하세요!</div>`;
+        : `<div class="desc-text">보관 중인 소모품이 없습니다. 상점이나 4웨이브 보상으로 획득하세요!</div>`;
 
     const equipmentStashHtml =
       state.inventory.stashEquipment.length > 0
@@ -2173,7 +2173,7 @@ export class UIController {
               `;
             })
             .join('')
-        : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 보스 처치, 5웨이브 보상 또는 상점에서 장비를 획득하세요!</div>`;
+        : `<div class="desc-text">보관 중인 영웅 장비가 없습니다. 보스 처치, 4웨이브 보상 또는 상점에서 장비를 획득하세요!</div>`;
 
     const heroStyleMeta = state.hero
       ? ATTACK_STYLE_META[HERO_MAP[state.hero.configId].stats.attackStyle]
@@ -2686,7 +2686,7 @@ export class UIController {
       bodyHtml = `
         <div class="shop-fusion-hint" style="margin-bottom:4px">
           <div class="desc-text" style="color:#fde68a">
-            🏰 <strong>타워 카드(${towerStatCards.length}종)</strong>는 5웨이브 돌파 보상에서 획득해 영구 누적 적용됩니다. (총 누적 <strong>${appliedCardStacks}회</strong>)
+            🏰 <strong>타워 카드(${towerStatCards.length}종)</strong>는 4웨이브 돌파 보상에서 획득해 영구 누적 적용됩니다. (총 누적 <strong>${appliedCardStacks}회</strong>)
           </div>
         </div>
         <div class="shop-grid shop-grid-fusion">${towerCardsHtml}</div>
@@ -3122,9 +3122,9 @@ export class UIController {
         previewBg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #fef08a 100%)',
       },
       twilight_sakura_citadel: {
-        badge: '2배 광폭 성벽 방어전',
+        badge: '성벽 방어전',
         themeColor: '#f472b6',
-        desc: '가로 2배(3144px) · 성벽 HP 50,000 · 원거리 강화 · 200웨이브 방어 시 승리',
+        desc: '입구 3 → 성채 1 · 성벽 HP 50,000 · 원거리 강화 · 100웨이브 방어 시 승리',
         previewBg: 'linear-gradient(135deg, #3b0764 0%, #be185d 55%, #f472b6 100%)',
       },
     };
@@ -3250,7 +3250,7 @@ export class UIController {
     const modeSubtitle =
       state.gameMode === 'endless'
         ? `${chosenMap.name} · ${chosen.title} ${chosen.name} · 무한모드${playerBadgeHtml}`
-        : `STAGE ${state.stageIndex} / ${MAP_LIST.length} (${chosenMap.name}) · ${chosen.title} ${chosen.name} · 목표 200 WAVE${playerBadgeHtml}`;
+        : `STAGE ${state.stageIndex} / ${MAP_LIST.length} (${chosenMap.name}) · ${chosen.title} ${chosen.name} · 목표 ${WAVE_SCALING_CONFIG.maxWaves ?? 100} WAVE${playerBadgeHtml}`;
 
     const idSwitchLabel = state.playerId
       ? `🪪 ${this.escapeHtml(state.playerId)} · ID 변경`
@@ -3332,7 +3332,7 @@ export class UIController {
       return;
     }
 
-    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 200;
+    const maxWaves = WAVE_SCALING_CONFIG.maxWaves ?? 100;
     const isVictory = state.victory;
     const isStageMode = state.gameMode === 'stage';
     const hasNextStage = isVictory && isStageMode && state.stageIndex < MAP_LIST.length;

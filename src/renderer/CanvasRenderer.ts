@@ -2692,7 +2692,7 @@ export class CanvasRenderer {
             ctx.stroke();
           }
 
-          // Subtle rising venom droplets on Lv.100 poison arrow rain
+          // Subtle rising venom droplets on Lv.50 poison arrow rain
           if (isPoisonRain && i % 2 === 0 && stuckP < 0.65) {
             const vp = stuckP / 0.65;
             const vx = landX + Math.sin(i * 3.7 + vp * 4.5) * 8;
@@ -2734,11 +2734,11 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
-    // Tesla Overclock 3+ Continuous Pulsing Electromagnetic Field Aura!
+    // Tesla Overclock 2+ Continuous Pulsing Electromagnetic Field Aura!
     for (const tower of state.towers) {
-      if (tower.specializationId !== 'tesla' || tower.overclockLevel < 3) continue;
+      if (tower.specializationId !== 'tesla' || tower.overclockLevel < 2) continue;
       const ocLv = tower.overclockLevel;
-      const fieldR = 100 + (ocLv - 3) * 5;
+      const fieldR = 100 + (ocLv - 2) * 10;
       const pulse = 0.65 + Math.sin(state.elapsedTime * 5 + tower.position.x * 0.02) * 0.35;
 
       ctx.save();
@@ -4521,7 +4521,7 @@ export class CanvasRenderer {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
         ctx.fill();
       } else if (fx.kind === 'horn_wave') {
-        // Baldur Lv.100 Sacred Bastion: 12 golden-sapphire crest shards (no rings/outlines)
+        // Baldur Lv.50 Sacred Bastion: 12 golden-sapphire crest shards (no rings/outlines)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const ease = 1 - Math.pow(1 - progress, 2.2);
@@ -5080,7 +5080,7 @@ export class CanvasRenderer {
 
         ctx.restore();
       } else if (fx.kind === 'emp_pulse') {
-        // Tesla Lv.50+ Global EMP Electromagnetic Pulse (Range 1000)
+        // Tesla Lv.25+ Global EMP Electromagnetic Pulse (Range 1000)
         const { x, y } = fx.position;
         const expand = Math.sin(progress * Math.PI * 0.5);
         const curR = 28 + expand * (fx.radius - 28);

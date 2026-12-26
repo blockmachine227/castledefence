@@ -3,7 +3,7 @@
   "name": "황혼 벚꽃 성채 (Twilight Sakura Citadel)",
   "theme": "sakura",
   "isCastleDefense": true,
-  "maxWaves": 200,
+  "maxWaves": 100,
   "width": 1572,
   "height": 800,
   "roadWidth": 44,

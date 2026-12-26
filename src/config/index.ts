@@ -85,9 +85,9 @@ export const SHOP_CONFIG = {
 };
 
 export const HERO_SKILL_UNLOCK_LEVELS: Record<1 | 2 | 3, number> = {
-  1: 5,
-  2: 10,
-  3: 15,
+  1: 3,
+  2: 6,
+  3: 10,
 };
 
 export function getHeroSkillUnlockLevel(slot: 1 | 2 | 3): number {
@@ -99,27 +99,27 @@ export function isHeroSkillUnlocked(heroLevel: number, slot: 1 | 2 | 3): boolean
 }
 
 export const HERO_LEVELING_CONFIG = {
-  maxLevel: 100,
+  maxLevel: 50,
   /** XP required to advance from level i (1-indexed) to i+1 */
-  xpTable: [0, 45, 70, 100, 140, 185, 235, 290, 350, 420],
-  hpPctPerLevel: 0.16,
-  mpPctPerLevel: 0.05,
-  mpRegenPctPerLevel: 0.04,
-  damagePctPerLevel: 0.16,
-  skillDamagePctPerLevel: 0.16,
-  skillCooldownPctPerLevel: 0.005,
+  xpTable: [0, 50, 85, 130, 185, 250, 325, 410, 505, 610],
+  hpPctPerLevel: 0.32,
+  mpPctPerLevel: 0.1,
+  mpRegenPctPerLevel: 0.08,
+  damagePctPerLevel: 0.32,
+  skillDamagePctPerLevel: 0.32,
+  skillCooldownPctPerLevel: 0.01,
   skillRadiusPctPerLevel: 0,
-  skillDurationPctPerLevel: 0.007,
-  attackSpeedPctPerLevel: 0.035,
-  armorPerLevel: 0.018,
-  regenPctPerLevel: 0.14,
+  skillDurationPctPerLevel: 0.014,
+  attackSpeedPctPerLevel: 0.07,
+  armorPerLevel: 0.036,
+  regenPctPerLevel: 0.28,
   xpPerBasicAttack: 6,
   xpPerSkillCast: 20,
   xpPerDirectKill: 36,
   xpPerNearbyKill: 18,
   xpPerBossKill: 220,
-  xpPerWaveClear: 40,
-  xpWaveBonusPerWave: 0.08,
+  xpPerWaveClear: 60,
+  xpWaveBonusPerWave: 0.15,
   nearbyKillRadius: 230,
 };
 
@@ -129,7 +129,7 @@ export function getHeroXpToNext(level: number): number {
     return HERO_LEVELING_CONFIG.xpTable[level];
   }
   const extra = level - 9;
-  return Math.round(420 + extra * 65 + extra * extra * 0.8);
+  return Math.round(610 + extra * 145 + extra * extra * 4.2);
 }
 
 export const CONSUMABLE_LIST: ConsumableConfig[] =

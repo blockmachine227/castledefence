@@ -1,8 +1,8 @@
 import { ENEMY_MAP, WAVE_SCALING_CONFIG } from '../config';
 import type { LaneSide, MapConfig, PathBranchId, ScheduledSpawn, UpcomingWavePreview } from '../types';
 
-const LATE_WAVE_KNEE = 20;
-const ULTRA_LATE_KNEE = 40;
+const LATE_WAVE_KNEE = 12;
+const ULTRA_LATE_KNEE = 25;
 
 interface MapEnemyRoster {
   grunt: string;
@@ -125,7 +125,7 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
 }
 
 const START_STAT_MULT = 1.2;
-const MAX_SCALING_WAVE = 200;
+const MAX_SCALING_WAVE = 100;
 
 function getRawWaveHpScale(waveNumber: number): number {
   const cfg = WAVE_SCALING_CONFIG;
@@ -133,12 +133,12 @@ function getRawWaveHpScale(waveNumber: number): number {
   if (w <= LATE_WAVE_KNEE) {
     return Math.pow(cfg.hpGrowthPerWave, w - 1);
   }
-  const at20 = Math.pow(cfg.hpGrowthPerWave, LATE_WAVE_KNEE - 1);
+  const at12 = Math.pow(cfg.hpGrowthPerWave, LATE_WAVE_KNEE - 1);
   if (w <= ULTRA_LATE_KNEE) {
-    return at20 * Math.pow(1.04, w - LATE_WAVE_KNEE);
+    return at12 * Math.pow(1.085, w - LATE_WAVE_KNEE);
   }
-  const at40 = at20 * Math.pow(1.04, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
-  return at40 * Math.pow(1.03, w - ULTRA_LATE_KNEE);
+  const at25 = at12 * Math.pow(1.085, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
+  return at25 * Math.pow(1.066, w - ULTRA_LATE_KNEE);
 }
 
 function getRawWaveDamageScale(waveNumber: number): number {
@@ -147,25 +147,25 @@ function getRawWaveDamageScale(waveNumber: number): number {
   if (w <= LATE_WAVE_KNEE) {
     return Math.pow(cfg.damageGrowthPerWave, w - 1);
   }
-  const at20 = Math.pow(cfg.damageGrowthPerWave, LATE_WAVE_KNEE - 1);
+  const at12 = Math.pow(cfg.damageGrowthPerWave, LATE_WAVE_KNEE - 1);
   if (w <= ULTRA_LATE_KNEE) {
-    return at20 * Math.pow(1.028, w - LATE_WAVE_KNEE);
+    return at12 * Math.pow(1.055, w - LATE_WAVE_KNEE);
   }
-  const at40 = at20 * Math.pow(1.028, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
-  return at40 * Math.pow(1.02, w - ULTRA_LATE_KNEE);
+  const at25 = at12 * Math.pow(1.055, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
+  return at25 * Math.pow(1.044, w - ULTRA_LATE_KNEE);
 }
 
 export function getWaveHpScale(waveNumber: number): number {
   const raw = getRawWaveHpScale(waveNumber);
-  const raw200 = getRawWaveHpScale(MAX_SCALING_WAVE);
-  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(raw200);
+  const rawMax = getRawWaveHpScale(MAX_SCALING_WAVE);
+  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(rawMax);
   return START_STAT_MULT * Math.pow(raw, exp);
 }
 
 export function getWaveDamageScale(waveNumber: number): number {
   const raw = getRawWaveDamageScale(waveNumber);
-  const raw200 = getRawWaveDamageScale(MAX_SCALING_WAVE);
-  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(raw200);
+  const rawMax = getRawWaveDamageScale(MAX_SCALING_WAVE);
+  const exp = 1 - Math.log(START_STAT_MULT) / Math.log(rawMax);
   return START_STAT_MULT * Math.pow(raw, exp);
 }
 
@@ -175,12 +175,12 @@ export function getWaveCountScale(waveNumber: number): number {
   if (w <= LATE_WAVE_KNEE) {
     return Math.pow(cfg.countGrowthPerWave, w - 1);
   }
-  const at20 = Math.pow(cfg.countGrowthPerWave, LATE_WAVE_KNEE - 1);
+  const at12 = Math.pow(cfg.countGrowthPerWave, LATE_WAVE_KNEE - 1);
   if (w <= ULTRA_LATE_KNEE) {
-    return at20 * Math.pow(1.025, w - LATE_WAVE_KNEE);
+    return at12 * Math.pow(1.045, w - LATE_WAVE_KNEE);
   }
-  const at40 = at20 * Math.pow(1.025, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
-  return at40 * Math.pow(1.015, w - ULTRA_LATE_KNEE);
+  const at25 = at12 * Math.pow(1.045, ULTRA_LATE_KNEE - LATE_WAVE_KNEE);
+  return at25 * Math.pow(1.03, w - ULTRA_LATE_KNEE);
 }
 
 export function getWaveGoldScale(waveNumber: number): number {
@@ -189,8 +189,8 @@ export function getWaveGoldScale(waveNumber: number): number {
   if (w <= LATE_WAVE_KNEE) {
     return Math.pow(cfg.goldGrowthPerWave, w - 1);
   }
-  const at20 = Math.pow(cfg.goldGrowthPerWave, LATE_WAVE_KNEE - 1);
-  return at20 * Math.pow(1.05, w - LATE_WAVE_KNEE);
+  const at12 = Math.pow(cfg.goldGrowthPerWave, LATE_WAVE_KNEE - 1);
+  return at12 * Math.pow(1.105, w - LATE_WAVE_KNEE);
 }
 
 const MAX_NON_BOSS_PER_LANE = 24;
@@ -239,7 +239,7 @@ export function generateLaneWaveSpawns(
   // Base Grunt vanguard
   const baseCount = Math.round(3 * countFactor);
   addGroup(roster.grunt, primaryRoute, Math.max(1, Math.round(baseCount * 0.24)), 0.4, 1.3);
-  if (w >= 6) {
+  if (w >= 4) {
     const secGoblin = Math.round(baseCount * 0.14);
     if (secGoblin >= 1) {
       addGroup(roster.grunt, secondaryRoute, secGoblin, 1.8, 1.4);
@@ -248,42 +248,42 @@ export function generateLaneWaveSpawns(
 
   // Sakura Siege: high proportion of ranged attackers on every wave!
   if (mapTheme === 'sakura') {
-    const extraRanged = Math.max(2, Math.round((1.8 + w * 0.32) * 0.32));
+    const extraRanged = Math.max(2, Math.round((1.8 + w * 0.56) * 0.32));
     addGroup(roster.ranged, primaryRoute, extraRanged, 1.2, 1.1);
     addGroup(roster.caster, secondaryRoute, Math.max(1, Math.round(extraRanged * 0.75)), 2.2, 1.3);
   }
 
   // Even waves (2, 4, 6...): Armored + Ranged + (W4+) Rusher
   if (w >= 2 && w % 2 === 0) {
-    const armoredCount = Math.max(1, Math.round((1.5 + w * 0.32) * 0.24));
+    const armoredCount = Math.max(1, Math.round((1.5 + w * 0.55) * 0.24));
     addGroup(roster.armored, primaryRoute, armoredCount, 2.8, 2.0);
-    const xbowCount = Math.max(1, Math.round((1.2 + w * 0.28) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
+    const xbowCount = Math.max(1, Math.round((1.2 + w * 0.5) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
     addGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
-      const rusherCount = Math.max(1, Math.round((1 + w * 0.3) * 0.24));
+      const rusherCount = Math.max(1, Math.round((1 + w * 0.52) * 0.24));
       addGroup(roster.rusher, secondaryRoute, rusherCount, 2.4, 1.0);
     }
   }
 
-  // Odd waves (3, 5, 7...): Caster (+ Fast from W5+ and Flying from W9+)
+  // Odd waves (3, 5, 7...): Caster (+ Fast from W5+ and Flying from W7+)
   if (w >= 3 && w % 2 === 1) {
-    const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.3) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
+    const acolyteCount = Math.max(1, Math.round((1.4 + w * 0.52) * (mapTheme === 'sakura' ? 0.38 : 0.24)));
     addGroup(roster.caster, secondaryRoute, acolyteCount, 3.4, 1.7);
 
     if (w >= 5) {
-      const wolfCount = Math.max(1, Math.round((1.1 + w * 0.22) * 0.24));
+      const wolfCount = Math.max(1, Math.round((1.1 + w * 0.4) * 0.24));
       addGroup(roster.fast, primaryRoute, wolfCount, 3.8, 1.8);
     }
 
-    if (w > 8) {
-      const wyvernCount = Math.max(1, Math.round((1.4 + w * 0.34) * 0.24));
+    if (w >= 7) {
+      const wyvernCount = Math.max(1, Math.round((1.4 + w * 0.58) * 0.24));
       addGroup(roster.flying, primaryRoute, wyvernCount, 4.4, 1.4);
     }
   }
 
-  // Late endless waves (W12+)
-  if (w >= 12 && w % 2 === 0) {
-    addGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.08)), 4.6, 1.4);
+  // Late endless waves (W8+)
+  if (w >= 8 && w % 2 === 0) {
+    addGroup(roster.flying, secondaryRoute, Math.max(1, Math.round(w * 0.14)), 4.6, 1.4);
   }
 
   // Bosses on 5n waves
@@ -321,7 +321,7 @@ export function generateLaneWaveSpawns(
     addGroup(
       roster.flying,
       secondaryRoute,
-      Math.max(1, Math.round((1 + Math.floor(w / 10)) * 0.5)),
+      Math.max(1, Math.round((1 + Math.floor(w / 5)) * 0.5)),
       5.8,
       1.2,
     );

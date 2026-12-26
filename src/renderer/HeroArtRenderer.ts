@@ -590,7 +590,7 @@ export class HeroArtRenderer {
         anim.walkPhase,
         anim.isMoving,
         effectProgress,
-        hero.level >= 100,
+        hero.level >= 50,
       );
     } else if (originalSprite) {
       const sz =

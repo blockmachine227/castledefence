@@ -315,7 +315,7 @@ export class GokuRigRenderer {
           0.68,
         );
       } else {
-        // Subtle animated Super Saiyan Blue (or Lv.100 Golden SSJ) aura behind Goku
+        // Subtle animated Super Saiyan Blue (or Lv.50 Golden SSJ) aura behind Goku
         this.drawKiAura(
           ctx,
           0,
