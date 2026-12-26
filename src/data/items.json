@@ -697,12 +697,11 @@
       "name": "시간의 회중시계",
       "shortLabel": "시간 회중시계",
       "icon": "⏱️",
-      "description": "영웅 이동 속도 +20%, 모든 타워의 공격 속도 +12% 상승.",
+      "description": "모든 타워의 공격 속도 +12% 상승.",
       "shopCost": 540,
       "color": "#c084fc",
       "family": "utility",
       "bonuses": {
-        "moveSpeedPct": 0.2,
         "towerAttackSpeedPct": 0.12
       },
       "rank": 3
@@ -726,15 +725,14 @@
       "name": "크로노스의 영원시계",
       "shortLabel": "크로노스 시계",
       "icon": "🕰️",
-      "description": "[융합] 주변 적 감속 40%(반경 260), 모든 타워 사거리 +15%·공격력 +15%·공격 속도 +15%, 영웅 이동 속도 +25%.",
+      "description": "[융합] 주변 적 감속 40%(반경 260), 모든 타워 사거리 +15%·공격 속도 +15%·공격력 +15%.",
       "shopCost": 0,
       "color": "#d8b4fe",
       "family": "utility",
       "bonuses": {
         "towerRangePct": 0.15,
-        "towerDamagePct": 0.15,
         "towerAttackSpeedPct": 0.15,
-        "moveSpeedPct": 0.25
+        "towerDamagePct": 0.15
       },
       "isMythic": true
     },

@@ -101,7 +101,7 @@ const EQUIPMENT_LV2_DESCRIPTIONS: Partial<Record<EquipmentId, string>> = {
   wanderer_compass: '모든 적의 공격을 33.75% 확률로 회피합니다.',
   // utility
   sage_tome: '모든 아군 타워 사거리 +16.2%.',
-  mana_siphon_crystal: '영웅 이동 속도 +27%, 모든 타워의 공격 속도 +16.2% 상승.',
+  mana_siphon_crystal: '모든 타워의 공격 속도 +16.2% 상승.',
   legendary_war_manual: '모든 타워의 공격력 +20.25% 상승.',
   // dominion
   repulsion_gauntlet: '반경 260 내 적 처치 시 획득 골드 +27% 증가.',
