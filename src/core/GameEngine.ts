@@ -6423,7 +6423,7 @@ export class GameEngine {
       // 🏦 Kingdom Vault / Midas Crown: bonus gold and diamonds per cleared wave
       if (this.hasEquipped('void_mirror_plate')) {
         const isMidas = this.state.inventory.equipmentSlots.includes('fusion_sovereign_relic');
-        const bonusGold = isMidas ? 240 : 150;
+        const bonusGold = isMidas ? 2400 : 1500;
         const bonusDiamonds = isMidas ? 8 : 5;
         this.state.gold += bonusGold;
         this.grantDiamonds(bonusDiamonds);
