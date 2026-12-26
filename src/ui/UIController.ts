@@ -2649,13 +2649,13 @@ export class UIController {
               break;
             case 't4EvolutionDiscount':
               capped = m.t4EvolutionDiscount >= 0.599;
-              liveValue = `현재 누적: 비용 -${Math.round(m.t4EvolutionDiscount * 100)}% (최대 -60%)`;
+              liveValue = `현재 누적: 전직·OC 비용 -${Math.round(m.t4EvolutionDiscount * 100)}% (최대 -60%)`;
               break;
             case 'mageDamageMult':
               liveValue = `현재 누적: 마법사 공격력 +${Math.round((m.mageDamageMult - 1) * 100)}%`;
               break;
             case 'artillerySplashMult':
-              liveValue = `현재 누적: 포병 폭발 범위 +${Math.round((m.artillerySplashMult - 1) * 100)}%`;
+              liveValue = `현재 누적: 포병 범위·전이거리 +${Math.round((m.artillerySplashMult - 1) * 100)}%`;
               break;
           }
           const statusBadge = capped

@@ -16,60 +16,10 @@
   },
   "rewardCards": [
     {
-      "id": "card_archer_range",
-      "title": "명사수의 조준경",
-      "icon": "🏹",
-      "description": "모든 궁수 타워의 사거리가 영구적으로 +15% 증가합니다.",
-      "category": "stat_boost",
-      "rarity": "rare",
-      "effectKey": "archerRangeMult",
-      "effectValue": 0.15
-    },
-    {
-      "id": "card_barracks_respawn",
-      "title": "신속 징집령",
-      "icon": "🛡️",
-      "description": "병영 병사들의 부활 대기 시간이 영구적으로 20% 감소합니다.",
-      "category": "stat_boost",
-      "rarity": "rare",
-      "effectKey": "barracksRespawnMult",
-      "effectValue": 0.2
-    },
-    {
-      "id": "card_t4_discount",
-      "title": "왕실 기술 지원",
-      "icon": "👑",
-      "description": "모든 타워의 건설비용이 영구적으로 5% 감소합니다.",
-      "category": "stat_boost",
-      "rarity": "epic",
-      "effectKey": "t4EvolutionDiscount",
-      "effectValue": 0.05
-    },
-    {
-      "id": "card_mage_dmg",
-      "title": "비전 공명",
-      "icon": "🔮",
-      "description": "모든 마법사 타워의 공격력이 영구적으로 +20% 증가합니다.",
-      "category": "stat_boost",
-      "rarity": "rare",
-      "effectKey": "mageDamageMult",
-      "effectValue": 0.2
-    },
-    {
-      "id": "card_artillery_splash",
-      "title": "대구경 포탄",
-      "icon": "💣",
-      "description": "모든 포병 타워의 폭발 스플래시 범위가 영구적으로 +25% 증가합니다.",
-      "category": "stat_boost",
-      "rarity": "rare",
-      "effectKey": "artillerySplashMult",
-      "effectValue": 0.25
-    },
-    {
       "id": "card_tower_dmg",
       "title": "전초기지 화력 증강",
       "icon": "⚔️",
-      "description": "모든 타워의 공격력이 영구적으로 +5% 증가합니다.",
+      "description": "모든 타워(병사·바위 정령 포함)의 공격력이 영구적으로 +5% 증가합니다.",
       "category": "stat_boost",
       "rarity": "common",
       "effectKey": "towerDamageMult",
@@ -86,6 +36,16 @@
       "effectValue": 0.05
     },
     {
+      "id": "card_t4_discount",
+      "title": "왕실 기술 지원",
+      "icon": "👑",
+      "description": "모든 타워의 4티어 전직 및 오버클럭 비용이 영구적으로 5% 감소합니다. (최대 -60%)",
+      "category": "stat_boost",
+      "rarity": "epic",
+      "effectKey": "t4EvolutionDiscount",
+      "effectValue": 0.05
+    },
+    {
       "id": "card_gold_bonus",
       "title": "왕실 보급선 확충",
       "icon": "💰",
@@ -93,6 +53,46 @@
       "category": "stat_boost",
       "rarity": "rare",
       "effectKey": "goldGainMult",
+      "effectValue": 0.15
+    },
+    {
+      "id": "card_barracks_respawn",
+      "title": "병영 강군 훈련",
+      "icon": "🛡️",
+      "description": "병영(성기사·야만전사·마법학교) 병사들의 부활 대기 시간이 영구적으로 20% 감소합니다. (최대 -70%)",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "barracksRespawnMult",
+      "effectValue": 0.2
+    },
+    {
+      "id": "card_archer_range",
+      "title": "궁수 정밀 조준",
+      "icon": "🏹",
+      "description": "궁수(레인저·저격수·화차) 타워의 사거리가 영구적으로 +12% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "archerRangeMult",
+      "effectValue": 0.12
+    },
+    {
+      "id": "card_mage_dmg",
+      "title": "마탑 비전 공명",
+      "icon": "🔮",
+      "description": "마법사(아케인·소서러·크로노) 타워와 바위 정령의 공격력이 영구적으로 +15% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "mageDamageMult",
+      "effectValue": 0.15
+    },
+    {
+      "id": "card_artillery_splash",
+      "title": "포병 범위 확장",
+      "icon": "💣",
+      "description": "포병(베르타·화염)의 폭발 범위와 테슬라의 연쇄 번개 전이 거리가 영구적으로 +15% 증가합니다.",
+      "category": "stat_boost",
+      "rarity": "rare",
+      "effectKey": "artillerySplashMult",
       "effectValue": 0.15
     }
   ]

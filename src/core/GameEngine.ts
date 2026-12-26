@@ -8844,10 +8844,11 @@ export class GameEngine {
       if (tower.specializationId === 'tesla') {
         const chainLimit = Math.min(20, (stats.chainTargets ?? 5) + ocLv);
         const stunChance = Math.min(1, 0.1 + Math.floor(ocLv / 10) * 0.03);
+        const chainRadius = Math.round(135 * this.state.modifiers.artillerySplashMult);
         const chain = findChainTargets(
           target,
           chainLimit,
-          135,
+          chainRadius,
           'both',
           this.state.enemies,
         );
