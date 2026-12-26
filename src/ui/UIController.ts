@@ -2104,7 +2104,7 @@ export class UIController {
           <div class="equipped-slot-card" style="border-color:${eq.color}">
             <div class="hud-group" style="gap:4px">
               <span class="badge">장비 ${idx + 1}</span>
-              ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'tier4' : ''}">Lv.${eqLv}</span>`}
+              ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'eq-equipped-lv2' : 'eq-equipped-lv1'}">Lv.${eqLv}</span>`}
               ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}
             </div>
             <div class="equip-card-icon">${renderEquipmentIcon(eq.id, 30)}</div>
@@ -2156,7 +2156,7 @@ export class UIController {
                 <div class="stash-row">
                   <div class="stash-row-head">
                     <span style="color:${eq.color}">${renderEquipmentIcon(eq.id, 18)} ${eq.name} ${eq.attackStyle ? this.renderAttackStyleChip(eq.attackStyle, true) : ''}</span>
-                    ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'tier4' : ''}">Lv.${eqLv}</span>`}
+                    ${eq.isMythic ? '<span class="badge tier4">✨ 융합</span>' : `<span class="badge ${eqLv >= 2 ? 'eq-stash-lv2' : 'eq-stash-lv1'}">Lv.${eqLv}</span>`}
                   </div>
                   <div class="desc-text">${getEquipmentDisplayDescription(eq, eqLv)}</div>
                   <div class="stash-actions">
@@ -2451,9 +2451,9 @@ export class UIController {
           const sellPrice = this.engine.getEquipmentSellDiamonds(eq.id);
           const sellTitle = `💎 +${sellPrice} 판매`;
           const statusBadge = inSlot
-            ? `<span class="badge tier4">장착중 · Lv.${eqLv}</span>`
+            ? `<span class="badge ${isMaxLv ? 'eq-equipped-lv2' : 'eq-equipped-lv1'}">장착중 · Lv.${eqLv}</span>`
             : stashCount > 0
-              ? `<span class="badge ${isMaxLv ? 'tier4' : 'epic'}">보관 · Lv.${eqLv}</span>`
+              ? `<span class="badge ${isMaxLv ? 'eq-stash-lv2' : 'eq-stash-lv1'}">보관 · Lv.${eqLv}</span>`
               : '';
           const equipBtnHtml = inSlot
             ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-equip-id" data-item-id="${eq.id}" title="장착 해제">해제</button>`
