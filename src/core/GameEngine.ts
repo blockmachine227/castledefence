@@ -167,7 +167,6 @@ export class GameEngine {
         golden_horn: 0,
         thunder_scroll: 0,
         meteor_flask: 0,
-        time_hourglass: 0,
         guardian_barricade: 0,
         corrosive_poison: 0,
         gravity_singularity: 0,
@@ -1483,54 +1482,6 @@ export class GameEngine {
       });
       this.triggerScreenShake(11, 0.34, 0.022, worldPos);
       this.emitSound('explosion');
-    } else if (itemId === 'time_hourglass') {
-      const hero = this.state.hero;
-      const origin =
-        hero && hero.isAlive ? { ...hero.position } : { ...MAP_CONFIG.chokePoint.position };
-      let resetCount = 0;
-      let mpAmt = 0;
-      if (hero) {
-        if (!hero.lv100SkillCooldowns) {
-          hero.lv100SkillCooldowns = [0, 0, 0];
-        }
-        for (let i = 0; i < 3; i++) {
-          if (hero.skillCooldowns[i] > 0 || (hero.lv100SkillCooldowns[i] ?? 0) > 0) {
-            resetCount++;
-          }
-          hero.skillCooldowns[i] = 0;
-          hero.lv100SkillCooldowns[i] = 0;
-        }
-        if (hero.isAlive) {
-          const manaRatio = cfg.values.manaRatio ?? 0.4;
-          mpAmt = Math.round(hero.maxMp * manaRatio);
-          hero.mp = Math.min(hero.maxMp, hero.mp + mpAmt);
-        }
-      }
-      this.spawnVisualEffect({
-        kind: 'ring',
-        position: origin,
-        radius: 115,
-        color: '#f59e0b',
-        duration: 0.65,
-      });
-      this.spawnVisualEffect({
-        kind: 'teleport',
-        position: origin,
-        radius: 56,
-        color: '#fde047',
-        duration: 0.55,
-      });
-      this.spawnParticles(origin, 22, '#fcd34d', 45, 165, 2.5, 5.2, 0.55, -55);
-      const mpText = mpAmt > 0 ? ` · +${mpAmt} MP` : '';
-      this.spawnFloatingText(
-        resetCount > 0
-          ? `⏳ 시간의 모래시계! 스킬 ${resetCount}개 초기화${mpText}`
-          : `⏳ 시간의 모래시계! 모든 스킬 준비 완료${mpText}`,
-        { x: origin.x, y: origin.y - 26 },
-        '#fde047',
-        { fontSize: 15, scalePop: true },
-      );
-      this.emitSound('skill');
     } else if (itemId === 'guardian_barricade') {
       if (!worldPos) return false;
       const proj = this.pathSystem.projectToNearestPath(worldPos);
@@ -2284,7 +2235,7 @@ export class GameEngine {
         id: 'reward_consumable_supply',
         title: '소모품 보상',
         icon: '🎒',
-        description: '12종의 전장 소모품 중 무작위 1종을 가치에 맞춘 수량(3~6개)으로 즉시 보급받습니다.',
+        description: '11종의 전장 소모품 중 무작위 1종을 가치에 맞춘 수량(3~6개)으로 즉시 보급받습니다.',
         category: 'random_consumable',
         rarity: 'epic',
       },

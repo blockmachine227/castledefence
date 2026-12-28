@@ -7,7 +7,6 @@ export type ConsumableId =
   | 'golden_horn'
   | 'thunder_scroll'
   | 'meteor_flask'
-  | 'time_hourglass'
   | 'guardian_barricade'
   | 'corrosive_poison'
   | 'gravity_singularity'
