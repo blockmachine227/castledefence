@@ -5079,6 +5079,193 @@ export class CanvasRenderer {
         }
 
         ctx.restore();
+      } else if (fx.kind === 'tsar_bomba_blast') {
+        // Tsar Bomba: full-map outline-free multi-phase thermonuclear detonation
+        const cx = fx.position.x;
+        const cy = fx.position.y;
+        const maxR = Math.max(fx.radius, 950);
+        const fade = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
+
+        ctx.save();
+
+        // Phase 1 (0.00 - 0.22): Full-screen blinding thermonuclear ignition flash
+        if (progress < 0.34) {
+          const flashP = progress / 0.34;
+          const flashAlpha =
+            progress < 0.05 ? (progress / 0.05) * 0.88 : Math.max(0, (1 - flashP) * 0.88);
+          const flashGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 1.15);
+          flashGrad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+          flashGrad.addColorStop(0.35, `rgba(254, 249, 195, ${flashAlpha * 0.85})`);
+          flashGrad.addColorStop(0.7, `rgba(251, 146, 60, ${flashAlpha * 0.55})`);
+          flashGrad.addColorStop(1, `rgba(153, 27, 27, ${flashAlpha * 0.2})`);
+          ctx.fillStyle = flashGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Phase 2 (0.04 - 0.68): Dual expanding shockwave domes (filled soft bands, zero outlines)
+        const wave1P = Math.min(1, Math.max(0, (progress - 0.02) / 0.58));
+        if (wave1P > 0 && wave1P < 1) {
+          const r1 = 60 + Math.pow(wave1P, 0.72) * maxR;
+          const a1 = (1 - wave1P) * 0.55;
+          const w1Grad = ctx.createRadialGradient(cx, cy, r1 * 0.78, cx, cy, r1);
+          w1Grad.addColorStop(0, 'rgba(254, 240, 138, 0)');
+          w1Grad.addColorStop(0.55, `rgba(251, 146, 60, ${a1 * 0.65})`);
+          w1Grad.addColorStop(0.84, `rgba(255, 255, 255, ${a1})`);
+          w1Grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.68);
+          ctx.fillStyle = w1Grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, r1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const wave2P = Math.min(1, Math.max(0, (progress - 0.14) / 0.62));
+        if (wave2P > 0 && wave2P < 1) {
+          const r2 = 40 + Math.pow(wave2P, 0.78) * maxR * 0.92;
+          const a2 = (1 - wave2P) * 0.42;
+          const w2Grad = ctx.createRadialGradient(cx, cy, r2 * 0.82, cx, cy, r2);
+          w2Grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+          w2Grad.addColorStop(0.6, `rgba(239, 68, 68, ${a2 * 0.7})`);
+          w2Grad.addColorStop(0.88, `rgba(254, 243, 199, ${a2})`);
+          w2Grad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.68);
+          ctx.fillStyle = w2Grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, r2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Phase 3 (0.00 - 1.00): Ground-zero scorch bed & roaring core fireball
+        const coreScale = Math.min(1, progress / 0.18);
+        const coreR = (95 + coreScale * 175) * (1 - Math.max(0, progress - 0.55) * 0.45);
+        const coreGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, coreR * 1.4);
+        coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * fade})`);
+        coreGrad.addColorStop(0.28, `rgba(253, 224, 71, ${0.85 * fade})`);
+        coreGrad.addColorStop(0.58, `rgba(234, 88, 12, ${0.65 * fade})`);
+        coreGrad.addColorStop(1, 'rgba(69, 10, 10, 0)');
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.62);
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Phase 4 (0.08 - 1.00): Colossal rising Tsar Bomba mushroom stem + Wilson ring + cap
+        const riseP = Math.min(1, Math.max(0, (progress - 0.06) / 0.52));
+        if (riseP > 0) {
+          const easeRise = 1 - Math.pow(1 - riseP, 2.4);
+          const stemH = 290 * easeRise;
+          const capY = cy - stemH;
+          const capR = 95 + easeRise * 165;
+          const stemW = 44 + easeRise * 32;
+
+          ctx.globalAlpha = fade * 0.96;
+
+          // Stem column (soft layered plasma gradient)
+          const stemGrad = ctx.createLinearGradient(cx - stemW, cy, cx + stemW, cy);
+          stemGrad.addColorStop(0, 'rgba(120, 53, 15, 0)');
+          stemGrad.addColorStop(0.28, 'rgba(234, 88, 12, 0.78)');
+          stemGrad.addColorStop(0.5, 'rgba(254, 240, 138, 0.92)');
+          stemGrad.addColorStop(0.72, 'rgba(234, 88, 12, 0.78)');
+          stemGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = stemGrad;
+          ctx.beginPath();
+          ctx.moveTo(cx - stemW * 1.15, cy + 12);
+          ctx.quadraticCurveTo(cx - stemW * 0.6, cy - stemH * 0.45, cx - stemW * 0.88, capY + 26);
+          ctx.lineTo(cx + stemW * 0.88, capY + 26);
+          ctx.quadraticCurveTo(cx + stemW * 0.6, cy - stemH * 0.45, cx + stemW * 1.15, cy + 12);
+          ctx.closePath();
+          ctx.fill();
+
+          // Mid-stem condensation Wilson cloud collar (no outline)
+          const collarY = cy - stemH * 0.48;
+          const collarW = stemW * (2.6 + Math.sin(fx.elapsed * 2.5) * 0.12);
+          const collarGrad = ctx.createRadialGradient(cx, collarY, 10, cx, collarY, collarW);
+          collarGrad.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+          collarGrad.addColorStop(0.58, 'rgba(254, 243, 199, 0.55)');
+          collarGrad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+          ctx.save();
+          ctx.translate(cx, collarY);
+          ctx.scale(1, 0.34);
+          ctx.fillStyle = collarGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, collarW, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Colossal multi-lobed outer soot/crimson cap
+          const outerCapLobes = [
+            { ox: -0.96, oy: 0.08, r: 0.44 },
+            { ox: 0.96, oy: 0.08, r: 0.44 },
+            { ox: -0.68, oy: -0.22, r: 0.52 },
+            { ox: 0.68, oy: -0.22, r: 0.52 },
+            { ox: -0.32, oy: -0.42, r: 0.58 },
+            { ox: 0.32, oy: -0.42, r: 0.58 },
+            { ox: 0, oy: -0.5, r: 0.62 },
+          ];
+          for (const l of outerCapLobes) {
+            const lx = cx + l.ox * capR;
+            const ly = capY + l.oy * capR * 0.68;
+            const lr = l.r * capR;
+            const lg = ctx.createRadialGradient(lx, ly + lr * 0.25, lr * 0.08, lx, ly, lr);
+            lg.addColorStop(0, '#f97316');
+            lg.addColorStop(0.38, '#b91c1c');
+            lg.addColorStop(0.72, '#3f3f46');
+            lg.addColorStop(1, 'rgba(24, 24, 27, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Roiling incandescent golden-white inner cap lobes
+          const innerCapLobes = [
+            { ox: -0.55, oy: 0.1, r: 0.38 },
+            { ox: 0.55, oy: 0.1, r: 0.38 },
+            { ox: -0.24, oy: -0.1, r: 0.44 },
+            { ox: 0.24, oy: -0.1, r: 0.44 },
+            { ox: 0, oy: -0.2, r: 0.5 },
+          ];
+          for (const l of innerCapLobes) {
+            const pulse = 1 + Math.sin(fx.elapsed * 10 + l.ox * 6) * 0.06;
+            const lx = cx + l.ox * capR;
+            const ly = capY + l.oy * capR * 0.66;
+            const lr = l.r * capR * pulse;
+            const lg = ctx.createRadialGradient(lx, ly + lr * 0.15, 4, lx, ly, lr);
+            lg.addColorStop(0, '#ffffff');
+            lg.addColorStop(0.35, '#fef08a');
+            lg.addColorStop(0.7, 'rgba(249, 115, 22, 0.85)');
+            lg.addColorStop(1, 'rgba(153, 27, 27, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Drifting glowing fallout embers around cap
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + progress * 1.4;
+            const distR = capR * (0.65 + (i % 3) * 0.28 + progress * 0.35);
+            const ex = cx + Math.cos(ang) * distR;
+            const ey = capY + Math.sin(ang) * distR * 0.48 + (i % 2 === 0 ? -1 : 1) * progress * 34;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(251, 146, 60, 0.85)';
+            ctx.beginPath();
+            ctx.arc(ex, ey, 2.2 + (i % 3) * 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
       } else if (fx.kind === 'emp_pulse') {
         // Tesla Lv.25+ Global EMP Electromagnetic Pulse (Range 1000)
         const { x, y } = fx.position;

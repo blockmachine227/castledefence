@@ -159,7 +159,8 @@ export interface VisualEffect {
     | 'boulder_shatter'
     | 'void_portal'
     | 'dimension_rift'
-    | 'zombie_revive';
+    | 'zombie_revive'
+    | 'tsar_bomba_blast';
   position: Vec2;
   endPosition?: Vec2;
   sourcePos?: Vec2;

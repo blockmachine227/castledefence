@@ -66,7 +66,7 @@ import { AlchemistRigRenderer } from '../renderer/AlchemistRigRenderer';
 import { GokuRigRenderer } from '../renderer/GokuRigRenderer';
 import { HorusRigRenderer } from '../renderer/HorusRigRenderer';
 import { WarlockRigRenderer } from '../renderer/WarlockRigRenderer';
-import { renderEquipmentIcon } from './EquipmentIcons';
+import { renderConsumableIcon, renderEquipmentIcon } from './EquipmentIcons';
 
 declare const __LAST_UPDATED__: string;
 
@@ -1169,7 +1169,7 @@ export class UIController {
             ${isOpen ? `
               <div class="hud-info-popover">
                 <div class="hud-popover-head">
-                  <span style="color:${cfg.color}">${cfg.icon} ${cfg.name} [${hotkey}]</span>
+                  <span style="color:${cfg.color}">${renderConsumableIcon(cfg.id, cfg.icon, 16)} ${cfg.name} [${hotkey}]</span>
                   <button type="button" class="hud-popover-close" data-action="close-info">✕</button>
                 </div>
                 <div class="hud-popover-sub">남은 수량 x${slot.charges}${onCd ? ` · 재사용 ${Math.ceil(slot.cooldownRemaining)}s` : ''}</div>
@@ -1179,7 +1179,7 @@ export class UIController {
             <button class="quickslot-btn ${isTargeting ? 'targeting' : ''}" data-action="use-quickslot" data-slot="${idx}" ${onCd ? 'disabled' : ''}>
               <span class="hotkey-badge">${hotkey}</span>
               <span class="charge-badge">x${slot.charges}</span>
-              <span class="slot-icon">${cfg.icon}</span>
+              <span class="slot-icon">${renderConsumableIcon(cfg.id, cfg.icon, 26)}</span>
               <span class="hud-info-toggle ${isOpen ? 'active' : ''}" data-action="toggle-info" data-info-key="${infoKey}">ⓘ</span>
               ${onCd ? `<div class="cd-overlay">${Math.ceil(slot.cooldownRemaining)}s</div>` : ''}
             </button>
@@ -2084,7 +2084,7 @@ export class UIController {
         return `
           <div class="equipped-slot-card" style="border-color:${cfg.color}">
             <span class="badge">소모품 [${qKey}]</span>
-            <div style="font-size:22px">${cfg.icon}</div>
+            <div style="font-size:22px">${renderConsumableIcon(cfg.id, cfg.icon, 26)}</div>
             <strong style="font-size:12px">${cfg.name} x${slot.charges}</strong>
             ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}
             <button class="btn sm danger" data-action="unequip-quickslot" data-slot="${idx}">보관함 이동</button>
@@ -2136,7 +2136,7 @@ export class UIController {
               return `
                 <div class="stash-row">
                   <div class="stash-row-head">
-                    <span style="color:${cfg.color}">${cfg.icon} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
+                    <span style="color:${cfg.color}">${renderConsumableIcon(cfg.id, cfg.icon, 18)} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
                     <span class="badge">보유 x${qty}</span>
                   </div>
                   <div class="desc-text">${cfg.description}</div>
@@ -2320,10 +2320,10 @@ export class UIController {
           <div class="shop-item-card">
             <div class="shop-item-info">
               <div class="stash-row-head">
-                <span class="shop-item-title" style="color:${cfg.color}">${cfg.icon} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
+                <span class="shop-item-title" style="color:${cfg.color}">${renderConsumableIcon(cfg.id, cfg.icon, 20)} ${cfg.name} ${cfg.attackStyle ? this.renderAttackStyleChip(cfg.attackStyle, true) : ''}</span>
                 <span class="badge ${totalOwned > 0 ? 'rare' : ''}">${ownedLabel}</span>
               </div>
-              <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s · 웨이브 보급 x${cfg.rewardQty ?? 3}</div>
+              <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s · ${cfg.shopOnly ? '상점 전용' : `웨이브 보급 x${cfg.rewardQty ?? 3}`}</div>
               <div class="desc-text shop-item-desc">${cfg.description}</div>
             </div>
             <div class="shop-card-actions">

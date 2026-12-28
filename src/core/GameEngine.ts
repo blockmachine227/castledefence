@@ -1810,21 +1810,15 @@ export class GameEngine {
       }
 
       this.spawnVisualEffect({
-        kind: 'explosion',
+        kind: 'tsar_bomba_blast',
         position: mapCenter,
         radius: blastRadius,
         color: '#fef08a',
-        duration: 1.0,
+        duration: 2.6,
       });
-      this.spawnVisualEffect({
-        kind: 'fire_wave',
-        position: mapCenter,
-        radius: blastRadius,
-        color: '#ef4444',
-        duration: 1.2,
-      });
-      this.spawnParticles(mapCenter, 48, '#fde047', 120, 420, 3.5, 8.0, 0.9, -40);
-      this.spawnParticles(mapCenter, 36, '#ef4444', 100, 340, 3.2, 7.0, 0.85, -30);
+      this.spawnParticles(mapCenter, 42, '#fde047', 120, 420, 3.2, 7.2, 1.0, -40);
+      this.spawnParticles(mapCenter, 34, '#ef4444', 95, 340, 2.8, 6.4, 0.95, -35);
+      this.spawnParticles(mapCenter, 22, '#fef9c3', 60, 260, 2.2, 5.0, 1.1, -60);
       this.spawnFloatingText(
         bossHits > 0
           ? `☢️ 차르 봄바! 일반 ${wiped}기 전멸 · 보스 ${bossHits}기 -${Math.round(bossHpPct * 100)}%`

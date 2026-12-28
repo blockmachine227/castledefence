@@ -356,3 +356,35 @@ export const EQUIPMENT_ICON_SVGS: Record<EquipmentId, string> = {
 export function renderEquipmentIcon(id: EquipmentId, size = 18): string {
   return `<span class="eq-svg-icon" style="width:${size}px;height:${size}px" aria-hidden="true">${EQUIPMENT_ICON_SVGS[id]}</span>`;
 }
+
+/**
+ * Custom outline-free layered SVG icons for special consumables (e.g., Tsar Bomba).
+ */
+export const CONSUMABLE_ICON_SVGS: Partial<Record<string, string>> = {
+  tsar_bomba: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="10.2" fill="#7f1d1d" opacity="0.32"/>
+    <circle cx="12" cy="12" r="7.4" fill="#ea580c" opacity="0.28"/>
+    <g transform="rotate(-38 12 12)">
+      <path d="M12 2.4C14.7 4.4 16.4 8 16.4 12.2C16.4 14.8 15.6 16.6 14.4 17.6H9.6C8.4 16.6 7.6 14.8 7.6 12.2C7.6 8 9.3 4.4 12 2.4Z" fill="#334155"/>
+      <path d="M12 2.4C13.6 4 14.6 7.5 14.6 12.2C14.6 14.7 14 16.4 13.1 17.6H12V2.4Z" fill="#475569"/>
+      <path d="M10.1 4.8C10.7 3.7 11.3 2.9 12 2.4C12.7 2.9 13.3 3.7 13.9 4.8H10.1Z" fill="#ef4444"/>
+      <rect x="7.8" y="8.6" width="8.4" height="1.9" rx="0.5" fill="#facc15"/>
+      <rect x="7.6" y="13.2" width="8.8" height="1.7" rx="0.5" fill="#ef4444"/>
+      <circle cx="12" cy="11.8" r="2.0" fill="#fb923c"/>
+      <circle cx="12" cy="11.8" r="1.05" fill="#fef9c3"/>
+      <path d="M9.6 16.8L6.2 20.6H9.4L10.6 17.6H9.6Z" fill="#1e293b"/>
+      <path d="M14.4 16.8L17.8 20.6H14.6L13.4 17.6H14.4Z" fill="#1e293b"/>
+      <rect x="9.6" y="17.6" width="4.8" height="1.8" rx="0.6" fill="#64748b"/>
+      <rect x="9.2" y="19.6" width="5.6" height="1.4" rx="0.7" fill="#dc2626"/>
+    </g>
+    <circle cx="18.2" cy="5.6" r="2.2" fill="#fde047"/>
+    <circle cx="18.2" cy="5.6" r="1.1" fill="#ffffff"/>
+    <circle cx="5.6" cy="18.4" r="1.3" fill="#fb923c" opacity="0.9"/>
+  </svg>`,
+};
+
+export function renderConsumableIcon(id: string, fallbackEmoji: string, size = 18): string {
+  const svg = CONSUMABLE_ICON_SVGS[id];
+  if (!svg) return fallbackEmoji;
+  return `<span class="eq-svg-icon" style="width:${size}px;height:${size}px;vertical-align:middle" aria-hidden="true">${svg}</span>`;
+}
