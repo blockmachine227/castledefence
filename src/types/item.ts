@@ -12,7 +12,8 @@ export type ConsumableId =
   | 'corrosive_poison'
   | 'gravity_singularity'
   | 'berserker_elixir'
-  | 'gale_scroll';
+  | 'gale_scroll'
+  | 'tsar_bomba';
 
 export type EquipmentFamilyId =
   | 'attack'
@@ -77,6 +78,7 @@ export interface ConsumableConfig {
   icon: string;
   description: string;
   shopCost: number;
+  shopOnly?: boolean;
   rewardQty?: number;
   maxStack: number;
   cooldown: number;

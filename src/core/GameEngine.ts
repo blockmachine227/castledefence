@@ -173,6 +173,7 @@ export class GameEngine {
         gravity_singularity: 0,
         berserker_elixir: 0,
         gale_scroll: 0,
+        tsar_bomba: 0,
       },
       stashEquipment: [],
       equipmentLevels: {},
@@ -1827,6 +1828,62 @@ export class GameEngine {
       );
       this.triggerScreenShake(8, 0.26, 0.018, worldPos);
       this.emitSound('skill');
+    } else if (itemId === 'tsar_bomba') {
+      const bossHpPct = cfg.values.bossHpPct ?? 0.4;
+      const mapCenter = { x: this.state.map.width / 2, y: this.state.map.height / 2 };
+      const blastRadius = Math.hypot(this.state.map.width, this.state.map.height) * 0.65;
+      let wiped = 0;
+      let bossHits = 0;
+
+      for (const enemy of [...this.state.enemies]) {
+        if (enemy.hp <= 0) continue;
+        if (enemy.archetype === 'boss') {
+          const bossDmg = Math.max(1, Math.round(enemy.maxHp * bossHpPct));
+          this.applyDamageToEnemy(enemy, bossDmg, 'true', 'consumable', {
+            fromPos: mapCenter,
+            isCrit: true,
+            labelPrefix: '☢️차르봄바',
+            bypassBansheeImmunity: true,
+          });
+          bossHits++;
+        } else {
+          this.applyDamageToEnemy(enemy, Math.ceil(enemy.hp) + 99999, 'true', 'consumable', {
+            fromPos: mapCenter,
+            isCrit: true,
+            labelPrefix: '☢️소멸',
+            bypassBansheeImmunity: true,
+          });
+          wiped++;
+        }
+        this.spawnParticles(enemy.position, 10, '#fb923c', 50, 175, 2.5, 5.2, 0.55, -25);
+      }
+
+      this.spawnVisualEffect({
+        kind: 'explosion',
+        position: mapCenter,
+        radius: blastRadius,
+        color: '#fef08a',
+        duration: 1.0,
+      });
+      this.spawnVisualEffect({
+        kind: 'fire_wave',
+        position: mapCenter,
+        radius: blastRadius,
+        color: '#ef4444',
+        duration: 1.2,
+      });
+      this.spawnParticles(mapCenter, 48, '#fde047', 120, 420, 3.5, 8.0, 0.9, -40);
+      this.spawnParticles(mapCenter, 36, '#ef4444', 100, 340, 3.2, 7.0, 0.85, -30);
+      this.spawnFloatingText(
+        bossHits > 0
+          ? `☢️ 차르 봄바! 일반 ${wiped}기 전멸 · 보스 ${bossHits}기 -${Math.round(bossHpPct * 100)}%`
+          : `☢️ 차르 봄바! 맵 전체 적 ${wiped}기 전멸!`,
+        mapCenter,
+        '#fef08a',
+        { fontSize: 19, scalePop: true },
+      );
+      if (wiped > 0 || bossHits > 0) this.triggerHitStop(0.12);
+      this.emitSound('explosion');
     }
 
     slot.charges -= 1;
@@ -2329,7 +2386,8 @@ export class GameEngine {
         );
       }
     } else if (card.category === 'random_consumable') {
-      const rolled = CONSUMABLE_LIST[Math.floor(Math.random() * CONSUMABLE_LIST.length)];
+      const rewardPool = CONSUMABLE_LIST.filter((c) => !c.shopOnly);
+      const rolled = rewardPool[Math.floor(Math.random() * rewardPool.length)];
       if (rolled) {
         const qty = rolled.rewardQty ?? 3;
         const dest = this.addConsumableToInventory(rolled.id, qty);
