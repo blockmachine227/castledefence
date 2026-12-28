@@ -1,9 +1,9 @@
 {
   "scaling": {
-    "hpGrowthPerWave": 1.23,
-    "damageGrowthPerWave": 1.14,
-    "countGrowthPerWave": 1.12,
-    "goldGrowthPerWave": 1.075,
+    "hpGrowthPerWave": 1.3435,
+    "damageGrowthPerWave": 1.1996,
+    "countGrowthPerWave": 1.1764,
+    "goldGrowthPerWave": 1.0863,
     "bossEveryNWaves": 5,
     "rewardCardEveryNWaves": 4,
     "maxWaves": 100,
