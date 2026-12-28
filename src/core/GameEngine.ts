@@ -513,6 +513,12 @@ export class GameEngine {
     const gokuSpdMult = hero.configId === 'goku' && hero.passiveBuffTimer > 0 ? 1.5 : 1.0;
     const isGokuMaxSsj = hero.configId === 'goku' && hero.level >= 50;
     const gokuMaxMult = isGokuMaxSsj ? 11.0 : 1.0; // +1000%
+    const mordredSoulMult =
+      hero.configId === 'mordred'
+        ? 1 +
+          (hero.mordredSoulStacks ?? 0) *
+            (HERO_MAP.mordred.passive.values.soulDamagePerStack ?? 0.01)
+        : 1.0;
     let totalDmgMult =
       (1 + lvlBonus * lc.damagePctPerLevel) *
       (1 + damagePct) *
@@ -520,7 +526,8 @@ export class GameEngine {
       berserkerDmgMult *
       horusDmgMult *
       gokuDmgMult *
-      gokuMaxMult;
+      gokuMaxMult *
+      mordredSoulMult;
     const totalSpeedMult =
       (1 + lvlBonus * lc.attackSpeedPctPerLevel) *
       (1 + attackSpeedPct) *
@@ -552,7 +559,8 @@ export class GameEngine {
     const totalSkillDmgMult =
       (1 + lvlBonus * lc.skillDamagePctPerLevel) *
       (1 + skillDmgPct + terrakSkillBonus + 0.25 * vbBonusMult) *
-      berserkerSkillMult;
+      berserkerSkillMult *
+      mordredSoulMult;
 
     const levelCdr = Math.min(0.4, lvlBonus * lc.skillCooldownPctPerLevel);
     const skillRadiusMult =
@@ -4101,7 +4109,7 @@ export class GameEngine {
 
     const ignisPassiveBoost =
       hero.configId === 'ignis' && hero.passiveBuffTimer > 0
-        ? 1 + (cfg.passive.values.damageBonus ?? 0.45)
+        ? 1 + (cfg.passive.values.damageBonus ?? 0.5)
         : 1.0;
     const skillDmgMult =
       computed.skillDamageMult * this.state.modifiers.heroDamageMult * ignisPassiveBoost;
@@ -5931,10 +5939,10 @@ export class GameEngine {
       color: cfg.accentColor,
     });
 
-    // Ignis 1st Passive: Arcane Surge (+45% magic atk for 4s)
+    // Ignis 1st Passive: Arcane Surge (+50% magic/skill atk for 6s)
     if (hero.configId === 'ignis') {
-      hero.passiveBuffTimer = cfg.passive.values.duration ?? 4.0;
-      const surgePct = Math.round((cfg.passive.values.damageBonus ?? 0.45) * 100);
+      hero.passiveBuffTimer = cfg.passive.values.duration ?? 6.0;
+      const surgePct = Math.round((cfg.passive.values.damageBonus ?? 0.5) * 100);
       this.spawnVisualEffect({
         kind: 'summon_burst',
         position: { ...hero.position },
@@ -7144,7 +7152,7 @@ export class GameEngine {
         this.grantHeroXp(HERO_LEVELING_CONFIG.xpPerBasicAttack);
         const ignisBoost =
           hero.configId === 'ignis' && hero.passiveBuffTimer > 0
-            ? 1 + (cfg.passive.values.damageBonus ?? 0.45)
+            ? 1 + (cfg.passive.values.damageBonus ?? 0.5)
             : 1.0;
         const isHeroCrit = computed.critChance > 0 && Math.random() < computed.critChance;
 
@@ -7287,9 +7295,7 @@ export class GameEngine {
               this.emitSound('lightning');
             }
           } else if (hero.configId === 'mordred') {
-            // Soul Harvest 1st Passive: 18% lifesteal on every scythe cleave
-            const stealRatio = cfg.passive.values.lifestealRatio ?? 0.18;
-            hero.hp = Math.min(hero.maxHp, hero.hp + Math.max(1, Math.round(rawDmg * stealRatio)));
+            // Soul Harvest lifesteal (22% on basic & skill hits) is applied uniformly in applyDamageToEnemy
             this.spawnParticles(target.position, 8, '#4ade80', 40, 130, 2.2, 4.4, 0.34, -25);
             this.spawnParticles(target.position, 5, '#a855f7', 35, 110, 2.0, 3.8, 0.32, -15);
           } else if (hero.configId === 'terrak') {
@@ -10401,9 +10407,18 @@ export class GameEngine {
     const effectiveArmor = Math.max(0, baseArmorAfterCurse - maxArmorShred);
     const effectiveMr = Math.max(0, enemy.magicResist - maxMrShred);
     const curseDmgMult = hasCurse && damageType === 'magic' ? 1.2 : 1.0;
+    const isIgnisAfflictedBonus =
+      _sourceId === 'hero' &&
+      this.state.hero?.configId === 'ignis' &&
+      enemy.statusEffects.some(
+        (s) => s.type === 'root' || s.type === 'poison' || s.type === 'mr_shred',
+      );
+    const ignisAfflictedMult = isIgnisAfflictedBonus
+      ? 1 + (HERO_MAP.ignis.passive.values.afflictedDamageBonus ?? 0.3)
+      : 1.0;
 
     const finalDmg = computeDamage(
-      Math.round(rawDamage * curseDmgMult),
+      Math.round(rawDamage * curseDmgMult * ignisAfflictedMult),
       damageType,
       effectiveArmor,
       effectiveMr,
@@ -10450,11 +10465,16 @@ export class GameEngine {
       this.emitSound('crit');
     }
 
-    // Hero equipment Lifesteal (Vampiric Fang)
+    // Hero equipment Lifesteal (Vampiric Fang) + Mordred Soul Harvest (22% on basic & skill hits)
     if (_sourceId === 'hero' && finalDmg > 0 && this.state.hero && this.state.hero.isAlive) {
       const heroStats = this.getHeroComputedStats();
-      if (heroStats && heroStats.lifestealPct > 0 && this.state.hero.hp < this.state.hero.maxHp) {
-        const leach = Math.max(1, Math.round(finalDmg * heroStats.lifestealPct));
+      const mordredSteal =
+        this.state.hero.configId === 'mordred'
+          ? (HERO_MAP.mordred.passive.values.lifestealRatio ?? 0.22)
+          : 0;
+      const totalLifesteal = (heroStats?.lifestealPct ?? 0) + mordredSteal;
+      if (totalLifesteal > 0 && this.state.hero.hp < this.state.hero.maxHp) {
+        const leach = Math.max(1, Math.round(finalDmg * totalLifesteal));
         this.state.hero.hp = Math.min(this.state.hero.maxHp, this.state.hero.hp + leach);
       }
     }
@@ -10498,6 +10518,38 @@ export class GameEngine {
             ? Math.round(HERO_LEVELING_CONFIG.xpPerBossKill * 0.5)
             : HERO_LEVELING_CONFIG.xpPerNearbyKill;
         this.grantHeroXp(xp);
+      }
+
+      // 👻 Mordred Soul Harvest: on nearby enemy death (radius 150), +1 soul stack (max 50, +1% dmg/stack) & heal 2% max HP!
+      if (this.state.hero.configId === 'mordred') {
+        const pv = HERO_MAP.mordred.passive.values;
+        const soulRadius = pv.soulRadius ?? 150;
+        if (distToHero <= soulRadius) {
+          const maxStacks = pv.maxSoulStacks ?? 50;
+          const curStacks = this.state.hero.mordredSoulStacks ?? 0;
+          const gainedStack = curStacks < maxStacks;
+          if (gainedStack) {
+            this.state.hero.mordredSoulStacks = curStacks + 1;
+          }
+          const healAmt = Math.max(1, Math.round(this.state.hero.maxHp * (pv.soulKillHealPct ?? 0.02)));
+          this.state.hero.hp = Math.min(this.state.hero.maxHp, this.state.hero.hp + healAmt);
+          this.spawnParticles(enemy.position, 6, '#a855f7', 30, 95, 2.0, 3.8, 0.42, -30);
+          if (gainedStack) {
+            this.spawnFloatingText(
+              `👻 영혼 ${curStacks + 1}/${maxStacks} · +${healAmt}`,
+              { x: this.state.hero.position.x, y: this.state.hero.position.y - 26 },
+              '#d8b4fe',
+              { fontSize: 12 },
+            );
+          } else {
+            this.spawnFloatingText(
+              `👻 +${healAmt}`,
+              { x: this.state.hero.position.x, y: this.state.hero.position.y - 24 },
+              '#c084fc',
+              { fontSize: 11 },
+            );
+          }
+        }
       }
     }
 

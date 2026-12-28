@@ -224,10 +224,11 @@
     "passive": {
       "id": "arcane_surge",
       "name": "마력 증폭",
-      "description": "스킬 사용 시 4초간 마법 공격력이 45% 증가합니다.",
+      "description": "스킬 사용 시 6초간 마법·스킬 공격력이 50% 증가하며, 속박·독·마법 저항 감소 상태의 적에게 주는 모든 피해가 30% 증가합니다.",
       "values": {
-        "duration": 4,
-        "damageBonus": 0.45,
+        "duration": 6,
+        "damageBonus": 0.5,
+        "afflictedDamageBonus": 0.3,
         "autoCastInterval": 15
       }
     },
@@ -608,9 +609,13 @@
     "passive": {
       "id": "soul_harvest",
       "name": "영혼 수확",
-      "description": "평타 피해의 18%를 체력으로 흡수합니다.",
+      "description": "평타 및 스킬 피해의 22%를 체력으로 흡수합니다. 주변 반경 150 내 적 사망 시 영혼 1스택(스택당 공격력 +1%, 최대 50스택)을 수확하고 최대 체력의 2%를 즉시 회복합니다.",
       "values": {
-        "lifestealRatio": 0.18,
+        "lifestealRatio": 0.22,
+        "soulRadius": 150,
+        "soulDamagePerStack": 0.01,
+        "maxSoulStacks": 50,
+        "soulKillHealPct": 0.02,
         "autoCastInterval": 20
       }
     },

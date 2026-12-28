@@ -116,6 +116,7 @@ export interface HeroInstance {
   rewindSampleTimer: number;
   rewindUsedThisWave: boolean;
   tyrantStacks: number;
+  mordredSoulStacks?: number;
   eclipseDarkForm: boolean;
   adaptiveResistType: 'physical' | 'magic' | null;
   terrakBonusDamage: number;
