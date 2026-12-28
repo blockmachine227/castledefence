@@ -81,6 +81,7 @@ export class CanvasRenderer {
   private readonly ignisBrambleWallImg = new Image();
   private readonly ignisBloomOpenImg = new Image();
   private readonly ignisBloomClosedImg = new Image();
+  private readonly tsarBombaImg = new Image();
   private readonly renderScale: number;
 
   private bakedArt: BakedMapArt | null = null;
@@ -115,6 +116,7 @@ export class CanvasRenderer {
     this.ignisBrambleWallImg.src = 'assets/vfx/ignis_bramble_wall.png';
     this.ignisBloomOpenImg.src = 'assets/vfx/ignis_bloom_open.png';
     this.ignisBloomClosedImg.src = 'assets/vfx/ignis_bloom_closed.png';
+    this.tsarBombaImg.src = 'assets/vfx/tsar_bomba_bomb.png';
 
     // Rebake terrain automatically if Chromium GPU context is ever lost and restored
     canvas.addEventListener('contextlost', (e) => {
@@ -5080,19 +5082,101 @@ export class CanvasRenderer {
 
         ctx.restore();
       } else if (fx.kind === 'tsar_bomba_blast') {
-        // Tsar Bomba: full-map outline-free multi-phase thermonuclear detonation
+        // Tsar Bomba: vertical drop (0.00-0.25) -> full-map outline-free thermonuclear detonation (0.25-1.00)
         const cx = fx.position.x;
         const cy = fx.position.y;
         const maxR = Math.max(fx.radius, 950);
-        const fade = progress < 0.72 ? 1 : Math.max(0, 1 - (progress - 0.72) / 0.28);
+        const dropSplit = 0.25;
 
         ctx.save();
 
-        // Phase 1 (0.00 - 0.22): Full-screen blinding thermonuclear ignition flash
-        if (progress < 0.34) {
-          const flashP = progress / 0.34;
+        if (progress < dropSplit) {
+          const dropP = Math.max(0, Math.min(1, progress / dropSplit));
+          const easeDrop = dropP * dropP;
+          const startY = -180;
+          const bombY = startY + (cy - startY) * easeDrop;
+          const drawH = 210;
+          const drawW = Math.round(drawH * (119 / 320));
+
+          // Ground-zero expanding shadow & soft amber target glow (no outlines)
+          const glowR = 26 + easeDrop * 120;
+          const glowGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
+          glowGrad.addColorStop(0, `rgba(254, 240, 138, ${0.15 + easeDrop * 0.45})`);
+          glowGrad.addColorStop(0.55, `rgba(239, 68, 68, ${0.12 + easeDrop * 0.28})`);
+          glowGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.56);
+          ctx.fillStyle = glowGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const shadowR = 18 + easeDrop * 44;
+          ctx.save();
+          ctx.translate(cx, cy + 4);
+          ctx.scale(1, 0.42);
+          ctx.fillStyle = `rgba(15, 23, 42, ${0.18 + easeDrop * 0.44})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, shadowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Vertical reentry plasma trail straight behind tail fin
+          const tailY = bombY - drawH * 0.72;
+          const trailH = 120 + easeDrop * 260;
+          const trailGrad = ctx.createLinearGradient(cx, tailY, cx, tailY - trailH);
+          trailGrad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+          trailGrad.addColorStop(0.28, 'rgba(253, 224, 71, 0.52)');
+          trailGrad.addColorStop(0.65, 'rgba(249, 115, 22, 0.26)');
+          trailGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = trailGrad;
+          ctx.beginPath();
+          ctx.moveTo(cx - drawW * 0.36, tailY);
+          ctx.lineTo(cx + drawW * 0.36, tailY);
+          ctx.lineTo(cx + drawW * 0.08, tailY - trailH);
+          ctx.lineTo(cx - drawW * 0.08, tailY - trailH);
+          ctx.closePath();
+          ctx.fill();
+
+          // Falling Tsar Bomba PNG sprite (tip aimed straight down at bombY)
+          if (this.tsarBombaImg.complete && this.tsarBombaImg.naturalWidth > 0) {
+            ctx.drawImage(this.tsarBombaImg, cx - drawW / 2, bombY - drawH, drawW, drawH);
+          } else {
+            // Fallback silhouette if image is still loading
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.ellipse(cx, bombY - drawH * 0.42, drawW * 0.42, drawH * 0.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(cx, bombY - 12, drawW * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Hot atmospheric compression shimmer around nose cone
+          const noseGlow = ctx.createRadialGradient(cx, bombY - 8, 2, cx, bombY - 8, drawW * 0.9);
+          noseGlow.addColorStop(0, `rgba(255, 255, 255, ${0.4 + easeDrop * 0.45})`);
+          noseGlow.addColorStop(0.5, `rgba(251, 146, 60, ${0.22 + easeDrop * 0.3})`);
+          noseGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = noseGlow;
+          ctx.beginPath();
+          ctx.arc(cx, bombY - 8, drawW * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+          return;
+        }
+
+        const blastP = Math.max(0, Math.min(1, (progress - dropSplit) / (1 - dropSplit)));
+        const fade = blastP < 0.72 ? 1 : Math.max(0, 1 - (blastP - 0.72) / 0.28);
+
+        // Phase 1: Full-screen blinding thermonuclear ignition flash
+        if (blastP < 0.34) {
+          const flashP = blastP / 0.34;
           const flashAlpha =
-            progress < 0.05 ? (progress / 0.05) * 0.88 : Math.max(0, (1 - flashP) * 0.88);
+            blastP < 0.05 ? (blastP / 0.05) * 0.9 : Math.max(0, (1 - flashP) * 0.9);
           const flashGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 1.15);
           flashGrad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
           flashGrad.addColorStop(0.35, `rgba(254, 249, 195, ${flashAlpha * 0.85})`);
@@ -5104,8 +5188,8 @@ export class CanvasRenderer {
           ctx.fill();
         }
 
-        // Phase 2 (0.04 - 0.68): Dual expanding shockwave domes (filled soft bands, zero outlines)
-        const wave1P = Math.min(1, Math.max(0, (progress - 0.02) / 0.58));
+        // Phase 2: Dual expanding shockwave domes (filled soft bands, zero outlines)
+        const wave1P = Math.min(1, Math.max(0, (blastP - 0.02) / 0.58));
         if (wave1P > 0 && wave1P < 1) {
           const r1 = 60 + Math.pow(wave1P, 0.72) * maxR;
           const a1 = (1 - wave1P) * 0.55;
@@ -5124,7 +5208,7 @@ export class CanvasRenderer {
           ctx.restore();
         }
 
-        const wave2P = Math.min(1, Math.max(0, (progress - 0.14) / 0.62));
+        const wave2P = Math.min(1, Math.max(0, (blastP - 0.14) / 0.62));
         if (wave2P > 0 && wave2P < 1) {
           const r2 = 40 + Math.pow(wave2P, 0.78) * maxR * 0.92;
           const a2 = (1 - wave2P) * 0.42;
@@ -5143,9 +5227,9 @@ export class CanvasRenderer {
           ctx.restore();
         }
 
-        // Phase 3 (0.00 - 1.00): Ground-zero scorch bed & roaring core fireball
-        const coreScale = Math.min(1, progress / 0.18);
-        const coreR = (95 + coreScale * 175) * (1 - Math.max(0, progress - 0.55) * 0.45);
+        // Phase 3: Ground-zero scorch bed & roaring core fireball
+        const coreScale = Math.min(1, blastP / 0.18);
+        const coreR = (95 + coreScale * 175) * (1 - Math.max(0, blastP - 0.55) * 0.45);
         const coreGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, coreR * 1.4);
         coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * fade})`);
         coreGrad.addColorStop(0.28, `rgba(253, 224, 71, ${0.85 * fade})`);
@@ -5160,8 +5244,8 @@ export class CanvasRenderer {
         ctx.fill();
         ctx.restore();
 
-        // Phase 4 (0.08 - 1.00): Colossal rising Tsar Bomba mushroom stem + Wilson ring + cap
-        const riseP = Math.min(1, Math.max(0, (progress - 0.06) / 0.52));
+        // Phase 4: Colossal rising Tsar Bomba mushroom stem + Wilson ring + cap
+        const riseP = Math.min(1, Math.max(0, (blastP - 0.06) / 0.52));
         if (riseP > 0) {
           const easeRise = 1 - Math.pow(1 - riseP, 2.4);
           const stemH = 290 * easeRise;
@@ -5171,7 +5255,6 @@ export class CanvasRenderer {
 
           ctx.globalAlpha = fade * 0.96;
 
-          // Stem column (soft layered plasma gradient)
           const stemGrad = ctx.createLinearGradient(cx - stemW, cy, cx + stemW, cy);
           stemGrad.addColorStop(0, 'rgba(120, 53, 15, 0)');
           stemGrad.addColorStop(0.28, 'rgba(234, 88, 12, 0.78)');
@@ -5187,7 +5270,6 @@ export class CanvasRenderer {
           ctx.closePath();
           ctx.fill();
 
-          // Mid-stem condensation Wilson cloud collar (no outline)
           const collarY = cy - stemH * 0.48;
           const collarW = stemW * (2.6 + Math.sin(fx.elapsed * 2.5) * 0.12);
           const collarGrad = ctx.createRadialGradient(cx, collarY, 10, cx, collarY, collarW);
@@ -5203,7 +5285,6 @@ export class CanvasRenderer {
           ctx.fill();
           ctx.restore();
 
-          // Colossal multi-lobed outer soot/crimson cap
           const outerCapLobes = [
             { ox: -0.96, oy: 0.08, r: 0.44 },
             { ox: 0.96, oy: 0.08, r: 0.44 },
@@ -5228,7 +5309,6 @@ export class CanvasRenderer {
             ctx.fill();
           }
 
-          // Roiling incandescent golden-white inner cap lobes
           const innerCapLobes = [
             { ox: -0.55, oy: 0.1, r: 0.38 },
             { ox: 0.55, oy: 0.1, r: 0.38 },
@@ -5252,12 +5332,11 @@ export class CanvasRenderer {
             ctx.fill();
           }
 
-          // Drifting glowing fallout embers around cap
           for (let i = 0; i < 18; i++) {
-            const ang = (i / 18) * Math.PI * 2 + progress * 1.4;
-            const distR = capR * (0.65 + (i % 3) * 0.28 + progress * 0.35);
+            const ang = (i / 18) * Math.PI * 2 + blastP * 1.4;
+            const distR = capR * (0.65 + (i % 3) * 0.28 + blastP * 0.35);
             const ex = cx + Math.cos(ang) * distR;
-            const ey = capY + Math.sin(ang) * distR * 0.48 + (i % 2 === 0 ? -1 : 1) * progress * 34;
+            const ey = capY + Math.sin(ang) * distR * 0.48 + (i % 2 === 0 ? -1 : 1) * blastP * 34;
             ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(251, 146, 60, 0.85)';
             ctx.beginPath();
             ctx.arc(ex, ey, 2.2 + (i % 3) * 1.3, 0, Math.PI * 2);

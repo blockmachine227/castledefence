@@ -118,6 +118,11 @@ export class GameEngine {
     goldScale: number;
     remaining: number;
   }> = [];
+  private pendingTsarBombaDrops: Array<{
+    remaining: number;
+    bossHpPct: number;
+    mapCenter: Vec2;
+  }> = [];
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -1783,52 +1788,25 @@ export class GameEngine {
       const bossHpPct = cfg.values.bossHpPct ?? 0.4;
       const mapCenter = { x: this.state.map.width / 2, y: this.state.map.height / 2 };
       const blastRadius = Math.hypot(this.state.map.width, this.state.map.height) * 0.65;
-      let wiped = 0;
-      let bossHits = 0;
 
-      for (const enemy of [...this.state.enemies]) {
-        if (enemy.hp <= 0) continue;
-        if (enemy.archetype === 'boss') {
-          const bossDmg = Math.max(1, Math.round(enemy.maxHp * bossHpPct));
-          this.applyDamageToEnemy(enemy, bossDmg, 'true', 'consumable', {
-            fromPos: mapCenter,
-            isCrit: true,
-            labelPrefix: '☢️차르봄바',
-            bypassBansheeImmunity: true,
-          });
-          bossHits++;
-        } else {
-          this.applyDamageToEnemy(enemy, Math.ceil(enemy.hp) + 99999, 'true', 'consumable', {
-            fromPos: mapCenter,
-            isCrit: true,
-            labelPrefix: '☢️소멸',
-            bypassBansheeImmunity: true,
-          });
-          wiped++;
-        }
-        this.spawnParticles(enemy.position, 10, '#fb923c', 50, 175, 2.5, 5.2, 0.55, -25);
-      }
+      this.pendingTsarBombaDrops.push({
+        remaining: 0.8,
+        bossHpPct,
+        mapCenter,
+      });
 
       this.spawnVisualEffect({
         kind: 'tsar_bomba_blast',
         position: mapCenter,
         radius: blastRadius,
         color: '#fef08a',
-        duration: 2.6,
+        duration: 3.2,
       });
-      this.spawnParticles(mapCenter, 42, '#fde047', 120, 420, 3.2, 7.2, 1.0, -40);
-      this.spawnParticles(mapCenter, 34, '#ef4444', 95, 340, 2.8, 6.4, 0.95, -35);
-      this.spawnParticles(mapCenter, 22, '#fef9c3', 60, 260, 2.2, 5.0, 1.1, -60);
-      this.spawnFloatingText(
-        bossHits > 0
-          ? `☢️ 차르 봄바! 일반 ${wiped}기 전멸 · 보스 ${bossHits}기 -${Math.round(bossHpPct * 100)}%`
-          : `☢️ 차르 봄바! 맵 전체 적 ${wiped}기 전멸!`,
-        mapCenter,
-        '#fef08a',
-        { fontSize: 19, scalePop: true },
-      );
-      if (wiped > 0 || bossHits > 0) this.triggerHitStop(0.12);
-      this.emitSound('explosion');
+      this.spawnFloatingText('☢️ 차르 봄바 투하!', { x: mapCenter.x, y: 120 }, '#fde047', {
+        fontSize: 18,
+        scalePop: true,
+      });
+      this.emitSound('skill');
     }
 
     slot.charges -= 1;
@@ -6392,6 +6370,7 @@ export class GameEngine {
     this.updateZones(dt);
     this.updateEnemies(dt);
     this.updatePendingZombieRevives(dt);
+    this.updatePendingTsarBombaDrops(dt);
     this.updateProjectiles(dt);
     this.updateEffects(dt);
     this.updateParticles(dt);
@@ -6592,6 +6571,58 @@ export class GameEngine {
     }
 
     this.refreshWaveScheduleSummary();
+  }
+
+  private updatePendingTsarBombaDrops(dt: number): void {
+    if (this.pendingTsarBombaDrops.length === 0) return;
+    for (let i = this.pendingTsarBombaDrops.length - 1; i >= 0; i--) {
+      const drop = this.pendingTsarBombaDrops[i];
+      drop.remaining -= dt;
+      if (drop.remaining > 0) continue;
+      this.pendingTsarBombaDrops.splice(i, 1);
+
+      const { bossHpPct, mapCenter } = drop;
+      let wiped = 0;
+      let bossHits = 0;
+
+      for (const enemy of [...this.state.enemies]) {
+        if (enemy.hp <= 0) continue;
+        if (enemy.archetype === 'boss') {
+          const bossDmg = Math.max(1, Math.round(enemy.maxHp * bossHpPct));
+          this.applyDamageToEnemy(enemy, bossDmg, 'true', 'consumable', {
+            fromPos: mapCenter,
+            isCrit: true,
+            labelPrefix: '☢️차르봄바',
+            bypassBansheeImmunity: true,
+          });
+          bossHits++;
+        } else {
+          this.applyDamageToEnemy(enemy, Math.ceil(enemy.hp) + 99999, 'true', 'consumable', {
+            fromPos: mapCenter,
+            isCrit: true,
+            labelPrefix: '☢️소멸',
+            bypassBansheeImmunity: true,
+          });
+          wiped++;
+        }
+        this.spawnParticles(enemy.position, 10, '#fb923c', 50, 175, 2.5, 5.2, 0.55, -25);
+      }
+
+      this.spawnParticles(mapCenter, 42, '#fde047', 120, 420, 3.2, 7.2, 1.0, -40);
+      this.spawnParticles(mapCenter, 34, '#ef4444', 95, 340, 2.8, 6.4, 0.95, -35);
+      this.spawnParticles(mapCenter, 22, '#fef9c3', 60, 260, 2.2, 5.0, 1.1, -60);
+      this.spawnFloatingText(
+        bossHits > 0
+          ? `☢️ 차르 봄바! 일반 ${wiped}기 전멸 · 보스 ${bossHits}기 -${Math.round(bossHpPct * 100)}%`
+          : `☢️ 차르 봄바! 맵 전체 적 ${wiped}기 전멸!`,
+        mapCenter,
+        '#fef08a',
+        { fontSize: 19, scalePop: true },
+      );
+      if (wiped > 0 || bossHits > 0) this.triggerHitStop(0.12);
+      this.emitSound('explosion');
+      this.emit();
+    }
   }
 
   private updatePendingZombieRevives(dt: number): void {
