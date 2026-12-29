@@ -39,6 +39,7 @@ import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
 import { IgnisBossRigRenderer } from './IgnisBossRigRenderer';
 import { MechanicRigRenderer } from './MechanicRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
+import { DesertRigRenderer } from './DesertRigRenderer';
 import { NecropolisRigRenderer } from './NecropolisRigRenderer';
 import { TowerArtRenderer } from './TowerArtRenderer';
 import type { VFXSystem } from './VFXSystem';
@@ -75,6 +76,7 @@ export class CanvasRenderer {
   private readonly ignisBossRig = new IgnisBossRigRenderer();
   private readonly mechanicRig = new MechanicRigRenderer();
   private readonly highlandRig = new HighlandRigRenderer();
+  private readonly desertRig = new DesertRigRenderer();
   private readonly necroRig = new NecropolisRigRenderer();
   private readonly yetiHunterRig = new YetiHunterRigRenderer();
   private readonly terrakWallImg = new Image();
@@ -3273,6 +3275,58 @@ export class CanvasRenderer {
 
       topY = drawY - unitTopOffset;
       bottomY = isNecroBoss ? drawY + 12 : drawY + 10;
+    } else if (this.desertRig.isReady(enemy.configId)) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      const isDesertBoss = enemy.configId === 'egypt_pharaoh' || enemy.configId === 'egypt_sphinx';
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY =
+        (enemy.isFlying
+          ? enemy.position.y - 38
+          : enemy.position.y + (isDesertBoss ? 12 : 10)) +
+        eAnim.knockY +
+        eAnim.lungeY;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      if (isDesertBoss) {
+        const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+        ctx.save();
+        ctx.scale(1, 0.50);
+        const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 76);
+        aura.addColorStop(0, `rgba(254, 240, 138, ${0.46 * pulse})`);
+        aura.addColorStop(0.55, `rgba(245, 158, 11, ${0.28 * pulse})`);
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 76, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(24, 16, 6, 0.54)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = enemy.isFlying ? 'rgba(0, 0, 0, 0.30)' : 'rgba(20, 14, 6, 0.46)';
+        ctx.beginPath();
+        ctx.ellipse(
+          0,
+          enemy.isFlying ? 46 : 0,
+          enemy.radius * 1.25,
+          enemy.radius * 0.52,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+
+      const unitTopOffset = this.desertRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - unitTopOffset;
+      bottomY = isDesertBoss ? drawY + 12 : drawY + 10;
     } else if (this.mechanicRig.isReady(enemy.configId)) {
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
       const isMechaBoss = enemy.configId === 'mecha_overlord';
