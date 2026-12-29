@@ -78,14 +78,14 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
   }
   if (mapTheme === 'abyssal') {
     return {
-      grunt: 'ice_elemental',
-      armored: 'yeti_guardian',
-      ranged: 'ice_monolith',
-      rusher: 'zombie_runner',
-      caster: 'dark_acolyte',
-      fast: 'banshee',
-      flying: 'ice_wyvern',
-      signatureBoss: 'pirate_lord',
+      grunt: 'abyss_murloc',
+      armored: 'abyss_coral_golem',
+      ranged: 'abyss_nautilus_archer',
+      rusher: 'abyss_piranha',
+      caster: 'abyss_siren_mage',
+      fast: 'abyss_jelly_dasher',
+      flying: 'abyss_manta_ray',
+      signatureBoss: 'abyss_kraken',
     };
   }
   if (mapTheme === 'sky') {
@@ -308,7 +308,8 @@ export function generateLaneWaveSpawns(
       mapTheme === 'volcanic' ||
       mapTheme === 'glacial' ||
       mapTheme === 'necropolis' ||
-      mapTheme === 'desert';
+      mapTheme === 'desert' ||
+      mapTheme === 'abyssal';
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
     const bossId =
@@ -328,15 +329,19 @@ export function generateLaneWaveSpawns(
               ? bossCycle % 2 === 1
                 ? 'egypt_pharaoh'
                 : 'egypt_sphinx'
-              : isThemedMap
-                ? roster.signatureBoss
-                : mod === 1
+              : mapTheme === 'abyssal'
+                ? bossCycle % 2 === 1
+                  ? 'abyss_kraken'
+                  : 'abyss_leviathan'
+                : isThemedMap
                   ? roster.signatureBoss
-                  : mod === 2
-                    ? 'abyssal_archmage'
-                    : mod === 3
-                      ? 'pirate_lord'
-                      : 'medusa';
+                  : mod === 1
+                    ? roster.signatureBoss
+                    : mod === 2
+                      ? 'abyssal_archmage'
+                      : mod === 3
+                        ? 'pirate_lord'
+                        : 'medusa';
     addGroup(bossId, primaryRoute, 1, 5.2, 1.0, true);
     addGroup(
       roster.flying,

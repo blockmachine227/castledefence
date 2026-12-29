@@ -1541,6 +1541,527 @@ export class EnemyArtRenderer {
       return true;
     }
 
+    // 6. ABYSSAL CORAL TEMPLE UNITS (Outline-free layered fills)
+    if (id === 'abyss_murloc') {
+      const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 4.5 : 0;
+      ctx.save();
+      // Webbed feet
+      ctx.fillStyle = c('#0e7490');
+      ctx.beginPath();
+      ctx.roundRect(-7 + stride * 0.5, 4, 5.5, 10, 2.5);
+      ctx.roundRect(1.5 - stride * 0.5, 4, 5.5, 10, 2.5);
+      ctx.fill();
+      // Dorsal bioluminescent fin crest
+      ctx.fillStyle = c('#14b8a6');
+      ctx.beginPath();
+      ctx.moveTo(-4, -27);
+      ctx.lineTo(-10, -18);
+      ctx.lineTo(-11, -5);
+      ctx.lineTo(-3, -10);
+      ctx.closePath();
+      ctx.fill();
+      // Muscular deep-teal torso & pale seafoam belly
+      ctx.fillStyle = c('#0e7490');
+      ctx.beginPath();
+      ctx.ellipse(0, -5, 9.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#5eead4');
+      ctx.beginPath();
+      ctx.ellipse(1.5, -3, 5.5, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Coral bone spear
+      ctx.save();
+      ctx.translate(8, -6);
+      ctx.rotate(-0.25 + swing * 0.85);
+      ctx.fillStyle = c('#0f766e');
+      ctx.beginPath();
+      ctx.roundRect(-1.4, -17, 2.8, 28, 1.4);
+      ctx.fill();
+      ctx.fillStyle = c('#fb7185');
+      ctx.beginPath();
+      ctx.moveTo(0, -24);
+      ctx.lineTo(3.8, -14);
+      ctx.lineTo(-3.8, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      // Rounded fish-man head & glowing yellow eyes
+      ctx.fillStyle = c('#0891b2');
+      ctx.beginPath();
+      ctx.ellipse(1, -19, 8.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(3.8, -20.5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#0f172a');
+      ctx.beginPath();
+      ctx.arc(4.5, -20.5, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Cheek gill slits
+      ctx.fillStyle = c('#fb7185');
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -18, 2, 4, 1);
+      ctx.roundRect(-2, -18, 1.8, 3.6, 1);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_coral_golem') {
+      const stomp = anim.isMoving ? Math.sin(anim.walkPhase * 0.8) * 3 : 0;
+      ctx.save();
+      // Heavy reef stone legs
+      ctx.fillStyle = c('#475569');
+      ctx.beginPath();
+      ctx.roundRect(-11 + stomp * 0.4, 4, 8, 12, 3);
+      ctx.roundRect(3 - stomp * 0.4, 4, 8, 12, 3);
+      ctx.fill();
+      // Massive reef-stone torso
+      ctx.fillStyle = c('#334155');
+      ctx.beginPath();
+      ctx.moveTo(-14, 7);
+      ctx.lineTo(-17, -12);
+      ctx.lineTo(-8, -24);
+      ctx.lineTo(8, -24);
+      ctx.lineTo(17, -12);
+      ctx.lineTo(14, 7);
+      ctx.closePath();
+      ctx.fill();
+      // Branching crimson-pink coral horns on shoulders & crown
+      ctx.fillStyle = c('#e11d48');
+      ctx.beginPath();
+      ctx.moveTo(-13, -18);
+      ctx.lineTo(-20, -30);
+      ctx.lineTo(-13, -24);
+      ctx.lineTo(-11, -33);
+      ctx.lineTo(-7, -21);
+      ctx.closePath();
+      ctx.moveTo(13, -18);
+      ctx.lineTo(20, -30);
+      ctx.lineTo(13, -24);
+      ctx.lineTo(11, -33);
+      ctx.lineTo(7, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#fb7185');
+      ctx.beginPath();
+      ctx.arc(-11, -33, 2.4, 0, Math.PI * 2);
+      ctx.arc(11, -33, 2.4, 0, Math.PI * 2);
+      ctx.arc(-19.5, -29.5, 2.2, 0, Math.PI * 2);
+      ctx.arc(19.5, -29.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Glowing cyan abyssal rune core on chest
+      const core = ctx.createRadialGradient(0, -10, 1, 0, -10, 8);
+      core.addColorStop(0, '#ffffff');
+      core.addColorStop(0.45, c('#22d3ee'));
+      core.addColorStop(1, 'rgba(14, 116, 144, 0)');
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, -10, 8 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Glowing eyes
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.roundRect(-6.5, -19.5, 4.5, 2.6, 1.2);
+      ctx.roundRect(2, -19.5, 4.5, 2.6, 1.2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_nautilus_archer') {
+      const hover = Math.sin(time * 4 + enemy.distanceTraveled * 0.08) * 2.2;
+      const draw = anim.swingTimer > 0 ? Math.sin(Math.min(1, anim.swingTimer / 0.25) * Math.PI) * 3 : 0;
+      ctx.save();
+      ctx.translate(0, hover);
+      // Trailing teal tentacles
+      const tent = Math.sin(time * 8 + enemy.distanceTraveled * 0.14) * 3;
+      ctx.fillStyle = c('#0d9488');
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(2, -4 + i * 3.5);
+        ctx.quadraticCurveTo(10, -2 + i * 4 + tent * (i === 0 ? -1 : 1), 15 - draw, -4 + i * 4.5);
+        ctx.quadraticCurveTo(9, 1 + i * 3.5, 2, -1 + i * 3.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Spiral nautilus shell
+      const shellGrad = ctx.createRadialGradient(-4, -14, 2, -2, -10, 15);
+      shellGrad.addColorStop(0, c('#fecdd3'));
+      shellGrad.addColorStop(0.55, c('#fb7185'));
+      shellGrad.addColorStop(1, c('#9f1239'));
+      ctx.fillStyle = shellGrad;
+      ctx.beginPath();
+      ctx.arc(-2, -10, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Shell spiral swirl highlight
+      ctx.fillStyle = c('#ffe4e6');
+      ctx.beginPath();
+      ctx.arc(-5, -13, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#be123c');
+      ctx.beginPath();
+      ctx.arc(-5, -13, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Shell visor hood & glowing sea-eye
+      ctx.fillStyle = c('#0f766e');
+      ctx.beginPath();
+      ctx.arc(5, -7, 6.2, -1.2, 1.2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(7.5, -8, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Firing pearl dart
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.moveTo(18 - draw, -6);
+      ctx.lineTo(10 - draw, -8.2);
+      ctx.lineTo(10 - draw, -3.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_piranha') {
+      const dart = Math.sin(time * 22 + enemy.distanceTraveled * 0.25) * 4;
+      ctx.save();
+      // Rapid tail fin swish
+      ctx.fillStyle = c('#1e40af');
+      ctx.beginPath();
+      ctx.moveTo(-10, -4);
+      ctx.lineTo(-22, -12 + dart);
+      ctx.lineTo(-18, -4 + dart * 0.3);
+      ctx.lineTo(-22, 5 + dart);
+      ctx.closePath();
+      ctx.fill();
+      // Spiky crimson dorsal fin
+      ctx.fillStyle = c('#f43f5e');
+      ctx.beginPath();
+      ctx.moveTo(-8, -12);
+      ctx.lineTo(-2, -20);
+      ctx.lineTo(3, -12);
+      ctx.closePath();
+      ctx.fill();
+      // Sleek razor body
+      const bGrad = ctx.createLinearGradient(0, -14, 0, 6);
+      bGrad.addColorStop(0, c('#1d4ed8'));
+      bGrad.addColorStop(0.6, c('#0284c7'));
+      bGrad.addColorStop(1, c('#f43f5e'));
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 13.5, 9.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Sharp jagged white teeth
+      ctx.fillStyle = c('#f8fafc');
+      ctx.beginPath();
+      ctx.moveTo(7, -1);
+      ctx.lineTo(10, -5);
+      ctx.lineTo(12.5, -1);
+      ctx.lineTo(14.5, -5);
+      ctx.lineTo(14.5, 0);
+      ctx.lineTo(7, 2);
+      ctx.closePath();
+      ctx.fill();
+      // Fierce glowing red-gold eye
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(5.5, -7.5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#e11d48');
+      ctx.beginPath();
+      ctx.arc(6.3, -7.5, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_siren_mage') {
+      const hover = Math.sin(time * 4.5 + enemy.distanceTraveled * 0.08) * 3;
+      ctx.save();
+      ctx.translate(0, hover);
+      // Translucent indigo-cyan floating mermaid tail & robes
+      const sway = Math.sin(time * 5.5) * 3;
+      ctx.fillStyle = c('#3730a3');
+      ctx.beginPath();
+      ctx.moveTo(-9, 13);
+      ctx.quadraticCurveTo(-12, -4, -7, -14);
+      ctx.lineTo(7, -14);
+      ctx.quadraticCurveTo(12, -4, 9, 13);
+      ctx.quadraticCurveTo(sway, 18, -9, 13);
+      ctx.closePath();
+      ctx.fill();
+      // Bioluminescent aqua trim
+      ctx.fillStyle = c('#22d3ee');
+      ctx.beginPath();
+      ctx.ellipse(0, -13, 8.5, 3.6, 0, 0, Math.PI);
+      ctx.fill();
+      // Flowing aqua hair & coral crown
+      ctx.fillStyle = c('#06b6d4');
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.quadraticCurveTo(-16, -15 + sway, -15, -3 + sway);
+      ctx.quadraticCurveTo(-9, -9, -5, -18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#c7d2fe');
+      ctx.beginPath();
+      ctx.arc(0, -21, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Coral tiara
+      ctx.fillStyle = c('#fb7185');
+      ctx.beginPath();
+      ctx.moveTo(-6, -26);
+      ctx.lineTo(-4, -33);
+      ctx.lineTo(0, -28);
+      ctx.lineTo(4, -33);
+      ctx.lineTo(6, -26);
+      ctx.closePath();
+      ctx.fill();
+      // Glowing cyan eyes
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.arc(2.5, -21.2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Pearl trident staff
+      ctx.save();
+      ctx.translate(11, -8);
+      ctx.rotate(swing * 0.4);
+      ctx.fillStyle = c('#a5b4fc');
+      ctx.beginPath();
+      ctx.roundRect(-1.4, -18, 2.8, 30, 1.4);
+      ctx.fill();
+      const orb = ctx.createRadialGradient(0, -22, 1, 0, -22, 7.5);
+      orb.addColorStop(0, '#ffffff');
+      orb.addColorStop(0.5, c('#67e8f9'));
+      orb.addColorStop(1, 'rgba(79, 70, 229, 0)');
+      ctx.fillStyle = orb;
+      ctx.beginPath();
+      ctx.arc(0, -22, 7.5 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_jelly_dasher') {
+      const pulseBell = 1 + Math.sin(time * 9 + enemy.distanceTraveled * 0.14) * 0.14;
+      ctx.save();
+      ctx.scale(pulseBell, 2 - pulseBell);
+      // Trailing electric cyan tentacles
+      for (let i = -2; i <= 2; i++) {
+        const wv = Math.sin(time * 12 + i * 1.4) * 3.5;
+        ctx.fillStyle = i % 2 === 0 ? c('#22d3ee') : c('#a78bfa');
+        ctx.beginPath();
+        ctx.moveTo(i * 4 - 1, -2);
+        ctx.quadraticCurveTo(i * 4.5 + wv, 7, i * 4 - wv * 0.6, 15);
+        ctx.lineTo(i * 4 + 2 - wv * 0.6, 15);
+        ctx.quadraticCurveTo(i * 4.5 + wv + 2, 7, i * 4 + 1.5, -2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Translucent violet-cyan dome bell
+      const dome = ctx.createRadialGradient(-3, -15, 2, 0, -10, 16);
+      dome.addColorStop(0, c('#e0e7ff'));
+      dome.addColorStop(0.45, c('#7c3aed'));
+      dome.addColorStop(1, c('#312e81'));
+      ctx.fillStyle = dome;
+      ctx.beginPath();
+      ctx.arc(0, -6, 13, Math.PI, Math.PI * 2);
+      ctx.quadraticCurveTo(13, 0, 0, -2);
+      ctx.quadraticCurveTo(-13, 0, -13, -6);
+      ctx.closePath();
+      ctx.fill();
+      // Bioluminescent electric spots
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.arc(-5, -11, 2.2 * pulse, 0, Math.PI * 2);
+      ctx.arc(4, -12, 1.8 * pulse, 0, Math.PI * 2);
+      ctx.arc(0, -8, 1.6 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_manta_ray') {
+      const flap = Math.sin(time * 7.5 + enemy.distanceTraveled * 0.1) * 9;
+      ctx.save();
+      // Long whip tail trailing behind
+      ctx.fillStyle = c('#1e3a8a');
+      ctx.beginPath();
+      ctx.moveTo(-8, 1);
+      ctx.quadraticCurveTo(-20, 4 + flap * 0.3, -29, 1);
+      ctx.lineTo(-27, 4);
+      ctx.quadraticCurveTo(-18, 7 + flap * 0.3, -8, 4);
+      ctx.closePath();
+      ctx.fill();
+      // Sweeping diamond wings
+      ctx.fillStyle = c('#1e3a8a');
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.quadraticCurveTo(2, -16 + flap, -16, -8 + flap * 1.1);
+      ctx.lineTo(-8, 1);
+      ctx.lineTo(-16, 10 - flap * 0.5);
+      ctx.quadraticCurveTo(2, 15 - flap * 0.4, 14, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Pale aqua underside & glowing wing stripes
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 11, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#7dd3fc');
+      ctx.beginPath();
+      ctx.arc(5, -4, 1.8 * pulse, 0, Math.PI * 2);
+      ctx.arc(-2, -6 + flap * 0.35, 1.6 * pulse, 0, Math.PI * 2);
+      ctx.arc(-2, 5 - flap * 0.25, 1.5 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Cephalic horns
+      ctx.fillStyle = c('#0284c7');
+      ctx.beginPath();
+      ctx.moveTo(12, -3);
+      ctx.lineTo(20, -6);
+      ctx.lineTo(15, -1);
+      ctx.closePath();
+      ctx.moveTo(12, 3);
+      ctx.lineTo(20, 6);
+      ctx.lineTo(15, 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_kraken') {
+      const writhe = Math.sin(time * 5.2) * 5;
+      ctx.save();
+      ctx.scale(1.42, 1.42);
+      // 6 writhing abyssal tentacles radiating below
+      for (let i = -2; i <= 2; i++) {
+        const off = i % 2 === 0 ? writhe : -writhe;
+        ctx.fillStyle = i % 2 === 0 ? c('#312e81') : c('#4338ca');
+        ctx.beginPath();
+        ctx.moveTo(i * 6 - 3, 2);
+        ctx.quadraticCurveTo(i * 9 + off, 12, i * 11 - off * 0.5, 17);
+        ctx.quadraticCurveTo(i * 7 + off * 0.5, 14, i * 6 + 3, 3);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing suction cup dots
+        ctx.fillStyle = c('#22d3ee');
+        ctx.beginPath();
+        ctx.arc(i * 8 + off * 0.5, 10, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Massive bulbous kraken mantle
+      const kGrad = ctx.createRadialGradient(-4, -18, 3, 0, -12, 22);
+      kGrad.addColorStop(0, c('#6366f1'));
+      kGrad.addColorStop(0.55, c('#312e81'));
+      kGrad.addColorStop(1, c('#0f172a'));
+      ctx.fillStyle = kGrad;
+      ctx.beginPath();
+      ctx.moveTo(-14, 3);
+      ctx.quadraticCurveTo(-18, -16, -6, -28);
+      ctx.quadraticCurveTo(0, -34, 6, -28);
+      ctx.quadraticCurveTo(18, -16, 14, 3);
+      ctx.closePath();
+      ctx.fill();
+      // Lateral mantle fins
+      ctx.fillStyle = c('#4f46e5');
+      ctx.beginPath();
+      ctx.moveTo(-11, -18);
+      ctx.lineTo(-22, -24);
+      ctx.lineTo(-14, -10);
+      ctx.closePath();
+      ctx.moveTo(11, -18);
+      ctx.lineTo(22, -24);
+      ctx.lineTo(14, -10);
+      ctx.closePath();
+      ctx.fill();
+      // Glowing bioluminescent forehead rune
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.arc(0, -21, 3.6 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Menacing abyssal eyes
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.ellipse(-6.2, -5, 3.2, 2.2, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(6.2, -5, 3.2, 2.2, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#0f172a');
+      ctx.beginPath();
+      ctx.arc(-6, -5, 1.2, 0, Math.PI * 2);
+      ctx.arc(6, -5, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'abyss_leviathan') {
+      const stomp = anim.isMoving ? Math.sin(anim.walkPhase * 0.7) * 2.5 : 0;
+      ctx.save();
+      ctx.scale(1.48, 1.48);
+      // Heavy serpentine sea-dragon tail
+      const tw = Math.sin(time * 5) * 3;
+      ctx.fillStyle = c('#0f766e');
+      ctx.beginPath();
+      ctx.moveTo(-12, -2);
+      ctx.quadraticCurveTo(-24, -6 + tw, -28, -15 + tw);
+      ctx.lineTo(-22, -12 + tw);
+      ctx.quadraticCurveTo(-18, -2 + tw, -10, 4);
+      ctx.closePath();
+      ctx.fill();
+      // Armored reef-scale body & legs
+      ctx.fillStyle = c('#115e59');
+      ctx.beginPath();
+      ctx.roundRect(-16, -9, 28, 17, 7);
+      ctx.fill();
+      ctx.fillStyle = c('#134e4a');
+      ctx.beginPath();
+      ctx.roundRect(-14, 5 + stomp * 0.4, 8, 8, 3);
+      ctx.roundRect(4, 5 - stomp * 0.4, 9, 8, 3);
+      ctx.fill();
+      // Glowing pink-coral dorsal ridge spikes
+      ctx.fillStyle = c('#fb7185');
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 8 - 3, -8);
+        ctx.lineTo(i * 8, -20);
+        ctx.lineTo(i * 8 + 4, -8);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Sea-dragon head & coral crest
+      ctx.fillStyle = c('#0d9488');
+      ctx.beginPath();
+      ctx.ellipse(12, -13, 10, 7.5, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#e11d48');
+      ctx.beginPath();
+      ctx.moveTo(7, -18);
+      ctx.lineTo(2, -29);
+      ctx.lineTo(10, -20);
+      ctx.closePath();
+      ctx.moveTo(13, -18);
+      ctx.lineTo(14, -30);
+      ctx.lineTo(17, -18);
+      ctx.closePath();
+      ctx.fill();
+      // Glowing cyan mouth & fierce eye
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.arc(15, -14.5, 2.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#22d3ee');
+      ctx.beginPath();
+      ctx.roundRect(14, -9.5, 7, 2.2, 1);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
     void anim;
     return false;
   }
