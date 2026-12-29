@@ -2,8 +2,10 @@ import type { Vec2 } from './common';
 
 export type PathBranchId =
   | 'north_upper'
+  | 'north_mid'
   | 'north_lower'
   | 'south_upper'
+  | 'south_mid'
   | 'south_lower';
 
 export interface PathDefinition {

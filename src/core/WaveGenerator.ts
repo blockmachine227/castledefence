@@ -66,14 +66,14 @@ function getMapRoster(mapTheme?: MapConfig['theme']): MapEnemyRoster {
   }
   if (mapTheme === 'desert') {
     return {
-      grunt: 'goblin',
-      armored: 'obsidian_golem',
-      ranged: 'shadow_crossbowman',
-      rusher: 'pyro_bomber',
-      caster: 'flame_acolyte',
-      fast: 'wolf_knight',
-      flying: 'ash_drake',
-      signatureBoss: 'medusa',
+      grunt: 'egypt_mummy',
+      armored: 'egypt_anubis_guard',
+      ranged: 'egypt_sand_archer',
+      rusher: 'egypt_scarab',
+      caster: 'egypt_thoth_priest',
+      fast: 'egypt_bastet_runner',
+      flying: 'egypt_horus_falcon',
+      signatureBoss: 'egypt_pharaoh',
     };
   }
   if (mapTheme === 'abyssal') {
@@ -220,8 +220,18 @@ export function generateLaneWaveSpawns(
 
   const upperRoute: PathBranchId = side === 'north' ? 'north_upper' : 'south_upper';
   const lowerRoute: PathBranchId = side === 'north' ? 'north_lower' : 'south_lower';
-  const primaryRoute: PathBranchId = side === 'north' ? upperRoute : lowerRoute;
-  const secondaryRoute: PathBranchId = side === 'north' ? lowerRoute : upperRoute;
+  const sideRoutes: PathBranchId[] =
+    mapTheme === 'desert' && side === 'north'
+      ? ['north_upper', 'north_mid', 'north_lower']
+      : [upperRoute, lowerRoute];
+  const pickRoute = (offset: number): PathBranchId =>
+    sideRoutes[(w + offset) % sideRoutes.length];
+  const primaryRoute: PathBranchId =
+    mapTheme === 'desert' ? pickRoute(0) : side === 'north' ? upperRoute : lowerRoute;
+  const secondaryRoute: PathBranchId =
+    mapTheme === 'desert' ? pickRoute(1) : side === 'north' ? lowerRoute : upperRoute;
+  const tertiaryRoute: PathBranchId =
+    mapTheme === 'desert' ? pickRoute(2) : secondaryRoute;
 
   const groups: SpawnGroupSpec[] = [];
   const addGroup = (
@@ -246,6 +256,10 @@ export function generateLaneWaveSpawns(
       addGroup(roster.grunt, secondaryRoute, secGoblin, 1.8, 1.4);
     }
   }
+  if (mapTheme === 'desert' && side === 'north' && w >= 2) {
+    const triCount = Math.max(1, Math.round(baseCount * 0.12));
+    addGroup(roster.grunt, tertiaryRoute, triCount, 2.5, 1.45);
+  }
 
   // Sakura Siege: high proportion of ranged attackers on every wave!
   if (mapTheme === 'sakura') {
@@ -262,7 +276,7 @@ export function generateLaneWaveSpawns(
     addGroup(roster.ranged, secondaryRoute, xbowCount, 3.2, 1.5);
     if (w >= 4) {
       const rusherCount = Math.max(1, Math.round((1 + eqWave * 0.3) * 0.24));
-      addGroup(roster.rusher, secondaryRoute, rusherCount, 2.4, 1.0);
+      addGroup(roster.rusher, mapTheme === 'desert' ? tertiaryRoute : secondaryRoute, rusherCount, 2.4, 1.0);
     }
   }
 
@@ -273,7 +287,7 @@ export function generateLaneWaveSpawns(
 
     if (w >= 3) {
       const wolfCount = Math.max(1, Math.round((1.1 + eqWave * 0.22) * 0.24));
-      addGroup(roster.fast, primaryRoute, wolfCount, 3.8, 1.8);
+      addGroup(roster.fast, mapTheme === 'desert' ? tertiaryRoute : primaryRoute, wolfCount, 3.8, 1.8);
     }
 
     if (w >= 5) {
@@ -293,7 +307,8 @@ export function generateLaneWaveSpawns(
       mapTheme === 'mechanic' ||
       mapTheme === 'volcanic' ||
       mapTheme === 'glacial' ||
-      mapTheme === 'necropolis';
+      mapTheme === 'necropolis' ||
+      mapTheme === 'desert';
     const bossCycle = Math.floor(w / cfg.bossEveryNWaves);
     const mod = bossCycle % 4;
     const bossId =
@@ -309,15 +324,19 @@ export function generateLaneWaveSpawns(
             ? bossCycle % 2 === 1
               ? 'ignis_colossus'
               : 'caldera_colossus'
-            : isThemedMap
-              ? roster.signatureBoss
-          : mod === 1
-            ? roster.signatureBoss
-            : mod === 2
-              ? 'abyssal_archmage'
-              : mod === 3
-                ? 'pirate_lord'
-                : 'medusa';
+            : mapTheme === 'desert'
+              ? bossCycle % 2 === 1
+                ? 'egypt_pharaoh'
+                : 'egypt_sphinx'
+              : isThemedMap
+                ? roster.signatureBoss
+                : mod === 1
+                  ? roster.signatureBoss
+                  : mod === 2
+                    ? 'abyssal_archmage'
+                    : mod === 3
+                      ? 'pirate_lord'
+                      : 'medusa';
     addGroup(bossId, primaryRoute, 1, 5.2, 1.0, true);
     addGroup(
       roster.flying,

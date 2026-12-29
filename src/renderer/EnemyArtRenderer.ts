@@ -851,6 +851,696 @@ export class EnemyArtRenderer {
       return true;
     }
 
+    // 5. ANCIENT EGYPTIAN MYTHOLOGY UNITS (Outline-free layered fills)
+    if (id === 'egypt_mummy') {
+      const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 4 : 0;
+      ctx.save();
+      // Legs wrapped in linen
+      ctx.fillStyle = c('#b8a484');
+      ctx.beginPath();
+      ctx.roundRect(-7 + stride * 0.5, 4, 5.5, 11, 2.5);
+      ctx.roundRect(1.5 - stride * 0.5, 4, 5.5, 11, 2.5);
+      ctx.fill();
+      // Torso base & darker shadow band
+      ctx.fillStyle = c('#d6c3a5');
+      ctx.beginPath();
+      ctx.roundRect(-8.5, -14, 17, 20, 5);
+      ctx.fill();
+      // Overlapping bandage wraps (no outlines)
+      ctx.fillStyle = c('#efe4ce');
+      ctx.beginPath();
+      ctx.roundRect(-8.5, -11, 17, 3.2, 1.5);
+      ctx.roundRect(-8.2, -5.5, 16.4, 3, 1.5);
+      ctx.roundRect(-8.5, 0, 17, 3.2, 1.5);
+      ctx.fill();
+      // Teal Egyptian collar (usekh)
+      ctx.fillStyle = c('#0d9488');
+      ctx.beginPath();
+      ctx.ellipse(0, -13, 8.5, 3.5, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.ellipse(0, -13, 6.2, 2.2, 0, 0, Math.PI);
+      ctx.fill();
+      // Trailing loose bandage ribbon
+      const wave = Math.sin(time * 7 + enemy.distanceTraveled * 0.1) * 3;
+      ctx.fillStyle = c('#e5d6bc');
+      ctx.beginPath();
+      ctx.moveTo(-8, -8);
+      ctx.quadraticCurveTo(-15, -6 + wave, -19, -2 + wave);
+      ctx.quadraticCurveTo(-14, 0 + wave * 0.5, -8, -5);
+      ctx.closePath();
+      ctx.fill();
+      // Outstretched mummy arms + khopesh-style bandaged fist
+      ctx.fillStyle = c('#c8b496');
+      ctx.beginPath();
+      ctx.roundRect(4, -10 + swing * 2, 10, 4.2, 2);
+      ctx.fill();
+      ctx.fillStyle = c('#efe4ce');
+      ctx.beginPath();
+      ctx.roundRect(8, -10.2 + swing * 2, 3, 4.6, 1);
+      ctx.fill();
+      // Wrapped head
+      ctx.fillStyle = c('#d6c3a5');
+      ctx.beginPath();
+      ctx.arc(0, -20.5, 7.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#efe4ce');
+      ctx.beginPath();
+      ctx.roundRect(-7.2, -26, 14.4, 3, 1.5);
+      ctx.roundRect(-7.4, -19.2, 14.8, 3.2, 1.5);
+      ctx.fill();
+      // Glowing teal cursed eyes
+      ctx.fillStyle = c('#0f172a');
+      ctx.beginPath();
+      ctx.roundRect(-5.5, -22.2, 11, 3.4, 1.5);
+      ctx.fill();
+      ctx.fillStyle = c('#2dd4bf');
+      ctx.beginPath();
+      ctx.arc(-2.5, -20.5, 1.5, 0, Math.PI * 2);
+      ctx.arc(2.5, -20.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_anubis_guard') {
+      const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 4 : 0;
+      ctx.save();
+      // Dark legs & golden greaves
+      ctx.fillStyle = c('#1e293b');
+      ctx.beginPath();
+      ctx.roundRect(-8 + stride * 0.45, 3, 6.2, 13, 2.5);
+      ctx.roundRect(2 - stride * 0.45, 3, 6.2, 13, 2.5);
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-8.2 + stride * 0.45, 8, 6.6, 4.5, 1.5);
+      ctx.roundRect(1.8 - stride * 0.45, 8, 6.6, 4.5, 1.5);
+      ctx.fill();
+      // White pleated kilt (shendyt) with gold belt
+      ctx.fillStyle = c('#f1f5f9');
+      ctx.beginPath();
+      ctx.moveTo(-10, -3);
+      ctx.lineTo(10, -3);
+      ctx.lineTo(11, 7);
+      ctx.lineTo(-11, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -5, 21, 3.6, 1.5);
+      ctx.fill();
+      ctx.fillStyle = c('#0284c7');
+      ctx.beginPath();
+      ctx.roundRect(-2.5, -3, 5, 9, 1);
+      ctx.fill();
+      // Armored obsidian-blue chest & gold collar
+      ctx.fillStyle = c('#0f172a');
+      ctx.beginPath();
+      ctx.moveTo(-11, -3);
+      ctx.lineTo(-13, -17);
+      ctx.lineTo(13, -17);
+      ctx.lineTo(11, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.ellipse(0, -16.5, 12.5, 5.2, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = c('#1d4ed8');
+      ctx.beginPath();
+      ctx.ellipse(0, -16.5, 8.8, 3.3, 0, 0, Math.PI);
+      ctx.fill();
+      // Golden spear / was-scepter
+      ctx.save();
+      ctx.translate(11, -10);
+      ctx.rotate(-0.2 + swing * 0.9);
+      ctx.fillStyle = c('#d97706');
+      ctx.beginPath();
+      ctx.roundRect(-1.8, -22, 3.6, 36, 1.5);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.lineTo(4.8, -20);
+      ctx.lineTo(-4.8, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      // Shield on off-hand
+      ctx.fillStyle = c('#d97706');
+      ctx.beginPath();
+      ctx.moveTo(-14, -18);
+      ctx.quadraticCurveTo(-8, -21, -2, -18);
+      ctx.lineTo(-3, -2);
+      ctx.quadraticCurveTo(-8, 2, -13, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#1e3a8a');
+      ctx.beginPath();
+      ctx.roundRect(-11.5, -15, 7, 11, 2);
+      ctx.fill();
+      // Jackal head (Anubis) with tall upright ears
+      ctx.fillStyle = c('#0f172a');
+      ctx.beginPath();
+      ctx.moveTo(-6.5, -24);
+      ctx.lineTo(-8, -39);
+      ctx.lineTo(-2, -26);
+      ctx.closePath();
+      ctx.moveTo(6.5, -24);
+      ctx.lineTo(8, -39);
+      ctx.lineTo(2, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.moveTo(-5.5, -26);
+      ctx.lineTo(-6.5, -35);
+      ctx.lineTo(-3.2, -26);
+      ctx.closePath();
+      ctx.moveTo(5.5, -26);
+      ctx.lineTo(6.5, -35);
+      ctx.lineTo(3.2, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#1e293b');
+      ctx.beginPath();
+      ctx.ellipse(0, -23, 7.5, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Jackal snout
+      ctx.beginPath();
+      ctx.moveTo(2, -24.5);
+      ctx.lineTo(12, -21);
+      ctx.lineTo(10, -18);
+      ctx.lineTo(2, -19.5);
+      ctx.closePath();
+      ctx.fill();
+      // Glowing amber eye
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.arc(3.5, -23.5, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_sand_archer') {
+      const stride = anim.isMoving ? Math.sin(anim.walkPhase) * 4.5 : 0;
+      const draw = anim.swingTimer > 0 ? Math.sin(Math.min(1, anim.swingTimer / 0.25) * Math.PI) * 3 : 0;
+      ctx.save();
+      // Legs
+      ctx.fillStyle = c('#92400e');
+      ctx.beginPath();
+      ctx.roundRect(-6 + stride * 0.5, 4, 4.8, 11, 2);
+      ctx.roundRect(1.5 - stride * 0.5, 4, 4.8, 11, 2);
+      ctx.fill();
+      // Flowing sun scarf / cape
+      const capeWave = Math.sin(time * 8 + enemy.distanceTraveled * 0.12) * 3;
+      ctx.fillStyle = c('#ea580c');
+      ctx.beginPath();
+      ctx.moveTo(-6, -15);
+      ctx.quadraticCurveTo(-15, -8 + capeWave, -17, 2 + capeWave);
+      ctx.lineTo(-7, 2);
+      ctx.closePath();
+      ctx.fill();
+      // Bronze tunic
+      ctx.fillStyle = c('#d97706');
+      ctx.beginPath();
+      ctx.roundRect(-7.5, -14, 15, 19, 4);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.roundRect(-7.5, -2, 15, 3, 1.5);
+      ctx.fill();
+      // Head with linen desert hood & gold band
+      ctx.fillStyle = c('#78350f');
+      ctx.beginPath();
+      ctx.arc(0, -21, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.arc(0, -22, 7.6, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.roundRect(-7.4, -23.5, 14.8, 2.2, 1);
+      ctx.fill();
+      // Eyes
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(2.5, -20.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Golden recurve sun bow
+      ctx.save();
+      ctx.translate(8 - draw * 0.4, -9);
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.arc(-2, 0, 12.5, -1.15, 1.15);
+      ctx.arc(-5, 0, 12, 1.15, -1.15, true);
+      ctx.closePath();
+      ctx.fill();
+      // Sun-tipped arrow
+      ctx.fillStyle = c('#fef9c3');
+      ctx.beginPath();
+      ctx.roundRect(-4 - draw, -1, 14, 2, 1);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_scarab') {
+      const scuttle = Math.sin(time * 20 + enemy.distanceTraveled * 0.25) * 3.5;
+      ctx.save();
+      // 6 quick golden legs
+      ctx.fillStyle = c('#b45309');
+      for (let i = -1; i <= 1; i++) {
+        const legOff = i % 2 === 0 ? scuttle : -scuttle;
+        ctx.beginPath();
+        ctx.roundRect(i * 6 - 1.5, 2 + legOff * 0.4, 3, 9, 1.5);
+        ctx.roundRect(i * 6 - 1.5, -11 - legOff * 0.4, 3, 7, 1.5);
+        ctx.fill();
+      }
+      // Iridescent golden-turquoise carapace
+      const grad = ctx.createRadialGradient(-3, -6, 2, 0, 0, 14);
+      grad.addColorStop(0, c('#fef08a'));
+      grad.addColorStop(0.55, c('#f59e0b'));
+      grad.addColorStop(1, c('#92400e'));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 13.5, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Turquoise dorsal wing seam & sun gem
+      ctx.fillStyle = c('#06b6d4');
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 9.5, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.roundRect(-11, -3, 18, 2, 1);
+      ctx.fill();
+      ctx.fillStyle = c('#67e8f9');
+      ctx.beginPath();
+      ctx.arc(-2, -2, 3.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Front mandibles & rolling mini sun-orb
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.moveTo(11, -5);
+      ctx.lineTo(17, -7);
+      ctx.lineTo(14, -2);
+      ctx.closePath();
+      ctx.moveTo(11, 1);
+      ctx.lineTo(17, 3);
+      ctx.lineTo(14, -1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(17.5, -2, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_thoth_priest') {
+      const hover = Math.sin(time * 4.5 + enemy.distanceTraveled * 0.08) * 2.5;
+      ctx.save();
+      ctx.translate(0, hover);
+      // Floating royal lapis robes
+      ctx.fillStyle = c('#1e3a8a');
+      ctx.beginPath();
+      ctx.moveTo(-11, 12);
+      ctx.lineTo(-8, -14);
+      ctx.lineTo(8, -14);
+      ctx.lineTo(11, 12);
+      ctx.quadraticCurveTo(0, 15, -11, 12);
+      ctx.closePath();
+      ctx.fill();
+      // Golden stole down the front
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-3.2, -13, 6.4, 24, 2);
+      ctx.fill();
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.roundRect(-1.4, -10, 2.8, 18, 1);
+      ctx.fill();
+      // White ibis-feather collar
+      ctx.fillStyle = c('#f8fafc');
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 10.5, 4.2, 0, 0, Math.PI);
+      ctx.fill();
+      // Ibis head (Thoth) with curved beak & lunar disc
+      ctx.fillStyle = c('#e2e8f0');
+      ctx.beginPath();
+      ctx.arc(0, -22, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Curved ibis beak
+      ctx.fillStyle = c('#1e293b');
+      ctx.beginPath();
+      ctx.moveTo(4, -23.5);
+      ctx.quadraticCurveTo(13, -22, 15, -14);
+      ctx.quadraticCurveTo(11, -18, 4, -19.5);
+      ctx.closePath();
+      ctx.fill();
+      // Gold lunar disc & crescent crown
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(0, -32.5, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.arc(0, -31.5, 5.8, 0.25, Math.PI - 0.25);
+      ctx.arc(0, -33.2, 4.6, Math.PI - 0.25, 0.25, true);
+      ctx.closePath();
+      ctx.fill();
+      // Glowing cyan eye
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.arc(2.5, -22.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Arcane staff with glowing eye-of-horus orb
+      ctx.save();
+      ctx.translate(12, -8);
+      ctx.rotate(swing * 0.45);
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.roundRect(-1.5, -20, 3, 32, 1.5);
+      ctx.fill();
+      const orbGrad = ctx.createRadialGradient(0, -23, 1, 0, -23, 7);
+      orbGrad.addColorStop(0, '#ffffff');
+      orbGrad.addColorStop(0.5, c('#38bdf8'));
+      orbGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+      ctx.fillStyle = orbGrad;
+      ctx.beginPath();
+      ctx.arc(0, -23, 7 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_bastet_runner') {
+      const stride = anim.isMoving ? Math.sin(anim.walkPhase * 1.4) * 5.5 : 0;
+      ctx.save();
+      // Agile tail waving behind
+      const tailWave = Math.sin(time * 12 + enemy.distanceTraveled * 0.2) * 4;
+      ctx.fillStyle = c('#431407');
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.quadraticCurveTo(-18, -2 + tailWave, -21, -11 + tailWave);
+      ctx.quadraticCurveTo(-17, -11 + tailWave, -15, -3 + tailWave * 0.4);
+      ctx.lineTo(-5, 3);
+      ctx.closePath();
+      ctx.fill();
+      // Nimble legs
+      ctx.fillStyle = c('#7c2d12');
+      ctx.beginPath();
+      ctx.roundRect(-6.5 + stride * 0.6, 3, 4.6, 11, 2);
+      ctx.roundRect(2 - stride * 0.6, 3, 4.6, 11, 2);
+      ctx.fill();
+      // Sleek dark-bronze body & golden waist sash
+      ctx.fillStyle = c('#431407');
+      ctx.beginPath();
+      ctx.roundRect(-7, -14, 14, 19, 5);
+      ctx.fill();
+      ctx.fillStyle = c('#facc15');
+      ctx.beginPath();
+      ctx.roundRect(-7.5, -2, 15, 3, 1.5);
+      ctx.ellipse(0, -13, 8, 3.2, 0, 0, Math.PI);
+      ctx.fill();
+      // Twin curved golden khopesh daggers
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.moveTo(7, -8 + swing * 4);
+      ctx.quadraticCurveTo(16, -12 + swing * 4, 18, -3 + swing * 4);
+      ctx.quadraticCurveTo(12, -5 + swing * 4, 7, -4 + swing * 4);
+      ctx.closePath();
+      ctx.fill();
+      // Cat-head (Bastet) with sleek triangular ears
+      ctx.fillStyle = c('#1c1917');
+      ctx.beginPath();
+      ctx.arc(0, -21, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.lineTo(-8, -34);
+      ctx.lineTo(-1, -27);
+      ctx.closePath();
+      ctx.moveTo(6, -24);
+      ctx.lineTo(8, -34);
+      ctx.lineTo(1, -27);
+      ctx.closePath();
+      ctx.fill();
+      // Gold ear rings & glowing emerald-gold eyes
+      ctx.fillStyle = c('#facc15');
+      ctx.beginPath();
+      ctx.arc(-6, -29, 1.4, 0, Math.PI * 2);
+      ctx.arc(6, -29, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fde047');
+      ctx.beginPath();
+      ctx.ellipse(-2.5, -21.2, 1.8, 1.1, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(2.5, -21.2, 1.8, 1.1, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_horus_falcon') {
+      const flap = Math.sin(time * 13 + enemy.distanceTraveled * 0.1) * 11;
+      ctx.save();
+      // Left & right golden-tipped falcon wings
+      const drawWing = (dir: number) => {
+        ctx.fillStyle = c('#b45309');
+        ctx.beginPath();
+        ctx.moveTo(dir * 4, -2);
+        ctx.quadraticCurveTo(dir * 18, -14 + flap, dir * 27, -6 + flap * 1.15);
+        ctx.lineTo(dir * 21, 2 + flap * 0.7);
+        ctx.lineTo(dir * 14, 5 + flap * 0.45);
+        ctx.lineTo(dir * 5, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = c('#38bdf8');
+        ctx.beginPath();
+        ctx.moveTo(dir * 12, -4 + flap * 0.5);
+        ctx.lineTo(dir * 25, -5 + flap * 1.1);
+        ctx.lineTo(dir * 19, 1 + flap * 0.65);
+        ctx.closePath();
+        ctx.fill();
+      };
+      drawWing(-1);
+      drawWing(1);
+      // Fan tail feathers
+      ctx.fillStyle = c('#78350f');
+      ctx.beginPath();
+      ctx.moveTo(-14, 6);
+      ctx.lineTo(-4, 1);
+      ctx.lineTo(4, 1);
+      ctx.lineTo(-6, 13);
+      ctx.closePath();
+      ctx.fill();
+      // Sleek golden-armored falcon torso
+      ctx.fillStyle = c('#d97706');
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10.5, 6.2, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.ellipse(2, 1.5, 6.5, 3.2, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Falcon head, sun-disc crest & hooked golden beak
+      ctx.fillStyle = c('#f8fafc');
+      ctx.beginPath();
+      ctx.arc(9.5, -3.5, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.moveTo(13.5, -4.5);
+      ctx.quadraticCurveTo(19, -4, 17, 0.5);
+      ctx.lineTo(13.2, -1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.arc(11, -4.2, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Tiny glowing sun halo above head
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(9.5, -11.5, 2.8 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_pharaoh') {
+      const float = Math.sin(time * 3.5) * 2.5;
+      ctx.save();
+      ctx.scale(1.38, 1.38);
+      ctx.translate(0, float - 4);
+      // Radiant golden sun aura behind Pharaoh
+      const aura = ctx.createRadialGradient(0, -16, 4, 0, -16, 28);
+      aura.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+      aura.addColorStop(0.55, 'rgba(245, 158, 11, 0.22)');
+      aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -16, 28 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Royal white-and-gold robe & lapis apron
+      ctx.fillStyle = c('#fefce8');
+      ctx.beginPath();
+      ctx.moveTo(-12, 14);
+      ctx.lineTo(-10, -14);
+      ctx.lineTo(10, -14);
+      ctx.lineTo(12, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#1d4ed8');
+      ctx.beginPath();
+      ctx.moveTo(-5.5, -2);
+      ctx.lineTo(5.5, -2);
+      ctx.lineTo(7, 13);
+      ctx.lineTo(-7, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -4, 21, 3.8, 1.5);
+      ctx.roundRect(-2.5, -2, 5, 15, 1);
+      ctx.fill();
+      // Broad gold & turquoise royal collar
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 13.5, 5.8, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = c('#0d9488');
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 10.2, 3.8, 0, 0, Math.PI);
+      ctx.fill();
+      // Crossed golden crook & flail / sun scepter
+      ctx.save();
+      ctx.translate(12, -10);
+      ctx.rotate(-0.15 + swing * 0.65);
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-1.8, -22, 3.6, 36, 1.5);
+      ctx.fill();
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(0, -24, 5.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Iconic Nemes striped headdress (gold & lapis blue)
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.moveTo(-13, -15);
+      ctx.lineTo(-10, -29);
+      ctx.quadraticCurveTo(0, -35, 10, -29);
+      ctx.lineTo(13, -15);
+      ctx.lineTo(8, -12);
+      ctx.lineTo(8, -22);
+      ctx.lineTo(-8, -22);
+      ctx.lineTo(-8, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = c('#1d4ed8');
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -26, 21, 2.4, 1);
+      ctx.roundRect(-11.8, -20.5, 23.6, 2.4, 1);
+      ctx.fill();
+      // Golden death-mask face
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.arc(0, -22.5, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Glowing blue-white pharaoh eyes & royal beard
+      ctx.fillStyle = c('#1d4ed8');
+      ctx.beginPath();
+      ctx.roundRect(-1.8, -16, 3.6, 7.5, 1.2);
+      ctx.fill();
+      ctx.fillStyle = c('#38bdf8');
+      ctx.beginPath();
+      ctx.arc(-2.5, -23, 1.4, 0, Math.PI * 2);
+      ctx.arc(2.5, -23, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Cobra uraeus crest on forehead
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.ellipse(0, -31.5, 2.4, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    if (id === 'egypt_sphinx') {
+      const stomp = anim.isMoving ? Math.sin(anim.walkPhase * 0.7) * 2.5 : 0;
+      ctx.save();
+      ctx.scale(1.48, 1.48);
+      // Heavy sandstone lion hind body & front paws
+      ctx.fillStyle = c('#a8a29e');
+      ctx.beginPath();
+      ctx.roundRect(-20, -6, 30, 15, 6);
+      ctx.fill();
+      ctx.fillStyle = c('#d6d3d1');
+      ctx.beginPath();
+      ctx.roundRect(-18, 4 + stomp * 0.4, 9, 8, 3);
+      ctx.roundRect(6, 4 - stomp * 0.4, 15, 8, 3);
+      ctx.fill();
+      // Golden lion chest collar
+      ctx.fillStyle = c('#d97706');
+      ctx.beginPath();
+      ctx.ellipse(4, -5, 10, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#0d9488');
+      ctx.beginPath();
+      ctx.ellipse(5, -5, 7, 5, 0, 0, Math.PI);
+      ctx.fill();
+      // Monumental sculpted sandstone Nemes headdress
+      ctx.fillStyle = c('#c7b99e');
+      ctx.beginPath();
+      ctx.moveTo(-4, -8);
+      ctx.lineTo(-2, -24);
+      ctx.quadraticCurveTo(8, -29, 17, -23);
+      ctx.lineTo(18, -8);
+      ctx.closePath();
+      ctx.fill();
+      // Golden stripes carved onto the Sphinx headdress
+      ctx.fillStyle = c('#f59e0b');
+      ctx.beginPath();
+      ctx.roundRect(-1, -21, 17.5, 2.5, 1);
+      ctx.roundRect(-2.5, -15, 19.5, 2.5, 1);
+      ctx.fill();
+      // Chiseled Sphinx face with glowing amber eyes
+      ctx.fillStyle = c('#e7dfd0');
+      ctx.beginPath();
+      ctx.arc(8.5, -17.5, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c('#fbbf24');
+      ctx.beginPath();
+      ctx.arc(6.5, -18.5, 1.5 * pulse, 0, Math.PI * 2);
+      ctx.arc(11, -18.5, 1.5 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Curved sandstone tail
+      ctx.fillStyle = c('#78716c');
+      ctx.beginPath();
+      ctx.moveTo(-18, -2);
+      ctx.quadraticCurveTo(-26, -6, -24, -14);
+      ctx.quadraticCurveTo(-20, -14, -20, -7);
+      ctx.closePath();
+      ctx.fill();
+      // Floating golden sun rune on back
+      ctx.fillStyle = c('#fef08a');
+      ctx.beginPath();
+      ctx.arc(-7, -11, 3.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
     void anim;
     return false;
   }
