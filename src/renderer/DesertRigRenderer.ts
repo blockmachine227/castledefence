@@ -1,6 +1,13 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
-import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
+import {
+  compileArticulatedBones,
+  drawArticulatedBones,
+  type BoneDef,
+  type BonePose,
+  type CompiledBone,
+} from './ArticulatedSpriteRig';
+import type { SpriteFilterMode } from './SpriteFilterCache';
 
 export type DesertUnitId =
   | 'egypt_mummy'
@@ -23,30 +30,46 @@ interface DesertUnitConfig {
   motion: 'walk' | 'scuttle' | 'sprint' | 'float' | 'fly' | 'boss_float' | 'boss_stomp';
   slashColor?: string;
   glowColor?: string;
-  /** Anchor y offset relative to sprite bottom (0 = bottom rests at ground) */
   footOffset?: number;
+  bones: readonly BoneDef[];
 }
 
 const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   egypt_mummy: {
     src: 'assets/desert_rig/egypt_mummy.png',
     targetHeight: 68,
-    attackDur: 0.30,
+    attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 3.4,
-    walkTiltDeg: 5.5,
+    walkTiltDeg: 4.5,
     motion: 'walk',
     slashColor: '#2dd4bf',
+    bones: [
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.06, 0.24, 0.36, 0.62], pivot: [0.30, 0.29], z: 1, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.54, 0.78, 1.00], pivot: [0.56, 0.56], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.12, 0.54, 0.50, 1.00], pivot: [0.36, 0.56], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.28, 0.00, 0.66, 0.24], pivot: [0.48, 0.21], z: 5, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.55, 0.08, 1.00, 0.66], pivot: [0.59, 0.29], z: 6, feather: 0.05 },
+    ],
   },
   egypt_anubis_guard: {
     src: 'assets/desert_rig/egypt_anubis_guard.png',
     targetHeight: 82,
-    attackDur: 0.34,
+    attackDur: 0.36,
     walkFreq: 0.9,
     walkBob: 3.6,
-    walkTiltDeg: 4.5,
+    walkTiltDeg: 3.5,
     motion: 'walk',
     slashColor: '#fbbf24',
+    bones: [
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.56, 0.76, 1.00], pivot: [0.56, 0.58], z: 1, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.20, 0.56, 0.52, 1.00], pivot: [0.40, 0.58], z: 2, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.49, 0.52], z: 3 },
+      { id: 'head',      role: 'head',      rect: [0.32, 0.00, 0.68, 0.28], pivot: [0.49, 0.25], z: 4, feather: 0.04 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.00, 0.28, 0.36, 0.80], pivot: [0.30, 0.33], z: 5, feather: 0.05 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.00, 1.00, 0.92], pivot: [0.62, 0.32], z: 6, feather: 0.05 },
+    ],
   },
   egypt_sand_archer: {
     src: 'assets/desert_rig/egypt_sand_archer.png',
@@ -54,51 +77,90 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     attackDur: 0.28,
     walkFreq: 1.1,
     walkBob: 3.0,
-    walkTiltDeg: 4.0,
+    walkTiltDeg: 3.5,
     motion: 'walk',
     glowColor: '#fef08a',
+    bones: [
+      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.22, 0.38, 0.72], pivot: [0.36, 0.30], z: 1, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.56, 0.84, 1.00], pivot: [0.56, 0.58], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.18, 0.56, 0.52, 1.00], pivot: [0.38, 0.58], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.32, 0.08, 0.58, 0.30], pivot: [0.47, 0.26], z: 5, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.52, 0.00, 1.00, 0.68], pivot: [0.55, 0.31], z: 6, feather: 0.05 },
+    ],
   },
   egypt_scarab: {
     src: 'assets/desert_rig/egypt_scarab.png',
     targetHeight: 48,
-    attackDur: 0.22,
-    walkFreq: 2.3,
-    walkBob: 2.8,
-    walkTiltDeg: 6.0,
+    attackDur: 0.24,
+    walkFreq: 2.4,
+    walkBob: 2.6,
+    walkTiltDeg: 4.5,
     motion: 'scuttle',
     glowColor: '#fbbf24',
+    bones: [
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.00, 0.54, 0.46, 1.00], pivot: [0.34, 0.56], z: 1, feather: 0.04 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.44, 0.54, 0.94, 1.00], pivot: [0.62, 0.56], z: 2, feather: 0.04 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.44, 0.46], z: 3 },
+      { id: 'head',      role: 'head',      rect: [0.56, 0.22, 0.92, 0.60], pivot: [0.60, 0.44], z: 4, feather: 0.05 },
+      { id: 'orb',       role: 'orb',       rect: [0.68, 0.02, 1.00, 0.44], pivot: [0.83, 0.23], z: 5, feather: 0.04 },
+    ],
   },
   egypt_thoth_priest: {
     src: 'assets/desert_rig/egypt_thoth_priest.png',
     targetHeight: 74,
-    attackDur: 0.30,
+    attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 4.5,
-    walkTiltDeg: 3.5,
+    walkTiltDeg: 3.0,
     motion: 'float',
     glowColor: '#38bdf8',
     footOffset: 6,
+    bones: [
+      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.30, 0.42, 0.86], pivot: [0.40, 0.34], z: 1, feather: 0.05 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.02, 0.22, 0.32, 0.56], pivot: [0.30, 0.34], z: 2, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 3 },
+      { id: 'head',      role: 'head',      rect: [0.26, 0.00, 0.68, 0.28], pivot: [0.46, 0.26], z: 4, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.56, 0.02, 1.00, 0.94], pivot: [0.59, 0.34], z: 5, feather: 0.05 },
+    ],
   },
   egypt_bastet_runner: {
     src: 'assets/desert_rig/egypt_bastet_runner.png',
     targetHeight: 68,
-    attackDur: 0.24,
+    attackDur: 0.26,
     walkFreq: 1.65,
-    walkBob: 5.2,
-    walkTiltDeg: 8.5,
+    walkBob: 5.0,
+    walkTiltDeg: 6.0,
     motion: 'sprint',
     slashColor: '#facc15',
+    bones: [
+      { id: 'tail',      role: 'tail',      rect: [0.00, 0.54, 0.28, 0.82], pivot: [0.26, 0.62], z: 1, feather: 0.04 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.46, 0.56, 0.78, 0.94], pivot: [0.52, 0.58], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.10, 0.56, 0.48, 1.00], pivot: [0.36, 0.58], z: 3, feather: 0.05 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.12, 0.24, 0.46, 0.64], pivot: [0.44, 0.30], z: 4, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.52, 0.48], z: 5 },
+      { id: 'head',      role: 'head',      rect: [0.56, 0.00, 0.80, 0.28], pivot: [0.65, 0.25], z: 6, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.68, 0.28, 1.00, 0.68], pivot: [0.70, 0.34], z: 7, feather: 0.05 },
+    ],
   },
   egypt_horus_falcon: {
     src: 'assets/desert_rig/egypt_horus_falcon.png',
     targetHeight: 78,
-    attackDur: 0.26,
+    attackDur: 0.28,
     walkFreq: 1.0,
-    walkBob: 7.0,
-    walkTiltDeg: 6.0,
+    walkBob: 6.5,
+    walkTiltDeg: 5.0,
     motion: 'fly',
     slashColor: '#38bdf8',
     glowColor: '#fef08a',
+    bones: [
+      { id: 'wing_back',  role: 'wing_back',  rect: [0.64, 0.04, 1.00, 0.58], pivot: [0.66, 0.42], z: 1, feather: 0.05 },
+      { id: 'tail',       role: 'tail',       rect: [0.10, 0.64, 0.46, 1.00], pivot: [0.40, 0.66], z: 2, feather: 0.05 },
+      { id: 'torso',      role: 'torso',      rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.52, 0.54], z: 3 },
+      { id: 'head',       role: 'head',       rect: [0.50, 0.30, 0.76, 0.58], pivot: [0.58, 0.44], z: 4, feather: 0.04 },
+      { id: 'orb',        role: 'orb',        rect: [0.46, 0.02, 0.74, 0.34], pivot: [0.60, 0.20], z: 5, feather: 0.04 },
+      { id: 'wing_front', role: 'wing_front', rect: [0.00, 0.00, 0.48, 0.68], pivot: [0.44, 0.44], z: 6, feather: 0.05 },
+    ],
   },
   egypt_pharaoh: {
     src: 'assets/desert_rig/egypt_pharaoh.png',
@@ -106,21 +168,34 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     attackDur: 0.48,
     walkFreq: 0.7,
     walkBob: 5.5,
-    walkTiltDeg: 3.5,
+    walkTiltDeg: 3.0,
     motion: 'boss_float',
     glowColor: '#fbbf24',
     footOffset: 10,
+    bones: [
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.56, 0.28, 0.98, 0.68], pivot: [0.58, 0.35], z: 1, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.52], z: 2 },
+      { id: 'head',      role: 'head',      rect: [0.30, 0.02, 0.66, 0.30], pivot: [0.48, 0.27], z: 3, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.00, 0.36, 0.86], pivot: [0.34, 0.33], z: 4, feather: 0.05 },
+    ],
   },
   egypt_sphinx: {
     src: 'assets/desert_rig/egypt_sphinx.png',
     targetHeight: 122,
     attackDur: 0.50,
     walkFreq: 0.65,
-    walkBob: 4.2,
-    walkTiltDeg: 4.0,
+    walkBob: 4.0,
+    walkTiltDeg: 3.0,
     motion: 'boss_stomp',
     slashColor: '#f59e0b',
     glowColor: '#fef08a',
+    bones: [
+      { id: 'tail',      role: 'tail',      rect: [0.00, 0.40, 0.22, 0.84], pivot: [0.20, 0.54], z: 1, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.10, 0.58, 0.46, 1.00], pivot: [0.28, 0.62], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.44, 0.54, 1.00, 1.00], pivot: [0.60, 0.58], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.52], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.46, 0.00, 0.86, 0.46], pivot: [0.64, 0.38], z: 5, feather: 0.05 },
+    ],
   },
 };
 
@@ -133,13 +208,16 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * High-craft painterly sprite renderer with expressive procedural motion rigs
- * for all 9 Ancient Egyptian Desert Oasis enemies, matching NecropolisRigRenderer
- * in visual fidelity, hit-flash/freeze filtering, and attack/skill choreography.
+ * Articulated hierarchical joint-rig renderer for all 9 Ancient Egyptian
+ * Desert Oasis enemies. Each approved painterly PNG sprite is compiled once
+ * into cached soft-feathered bone parts (head, torso, legs, arms/weapons,
+ * wings, tail, cloak, orb) so walking, flying, scuttling, and attacking
+ * animate real joints with zero seams or ghost limbs.
  */
 export class DesertRigRenderer {
   private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<DesertUnitId, HTMLImageElement>();
+  private readonly rigs = new Map<DesertUnitId, CompiledBone[]>();
   private readonly readyUnits = new Set<DesertUnitId>();
 
   constructor() {
@@ -149,6 +227,7 @@ export class DesertRigRenderer {
       img.onload = () => {
         if (img.naturalWidth > 0) {
           this.images.set(unitId, img);
+          this.rigs.set(unitId, compileArticulatedBones(img, cfg.bones));
           this.readyUnits.add(unitId);
         }
       };
@@ -170,7 +249,8 @@ export class DesertRigRenderer {
     const unitId = enemy.configId as DesertUnitId;
     const cfg = DESERT_CONFIGS[unitId];
     const img = this.images.get(unitId);
-    if (!img || img.naturalHeight <= 0) return cfg.targetHeight;
+    const bones = this.rigs.get(unitId);
+    if (!img || !bones || img.naturalHeight <= 0) return cfg.targetHeight;
 
     const isMoving = !isFrozen && !enemy.blockedById && enemy.bossSkillWindup <= 0;
     const activeSwing = Math.max(anim.swingTimer, enemy.attackSwingTimer);
@@ -180,97 +260,149 @@ export class DesertRigRenderer {
 
     const phaseSeed = enemy.distanceTraveled * 0.05;
     const breath = isFrozen ? 0 : Math.sin(time * 3.2 + phaseSeed);
-    const walkPhase = anim.walkPhase * cfg.walkFreq;
+    const wp = anim.walkPhase * cfg.walkFreq;
+    const sinW = isMoving ? Math.sin(wp) : 0;
+    const absW = isMoving ? Math.abs(sinW) : 0;
 
+    // Root body transform
     let dx = 0;
     let dy = -(cfg.footOffset ?? 0);
     let rotDeg = 0;
     let sx = 1;
     let sy = 1;
 
-    // 1. Motion archetype choreography
+    // Per-bone joint poses
+    const poses: Record<string, BonePose> = {};
+
+    // 1. Articulated walking / flying / scuttling / floating joint choreography
     if (cfg.motion === 'fly') {
-      const flap = isFrozen ? 0 : Math.sin(time * 8.2 + phaseSeed);
+      const flap = isFrozen ? 0 : Math.sin(time * 8.4 + phaseSeed);
       dy += flap * cfg.walkBob;
       rotDeg = isFrozen ? 0 : flap * cfg.walkTiltDeg;
-      sx = 1 - flap * 0.04;
-      sy = 1 + flap * 0.06;
+      poses.wing_front = { rotDeg: flap * 32, sy: 1 - Math.abs(flap) * 0.14 };
+      poses.wing_back = { rotDeg: -flap * 26, sy: 1 - Math.abs(flap) * 0.12 };
+      poses.tail = { rotDeg: -flap * 10 };
+      poses.head = { rotDeg: -flap * 5 };
+      poses.orb = { dy: Math.sin(time * 5 + phaseSeed) * 2.2 };
     } else if (cfg.motion === 'float' || cfg.motion === 'boss_float') {
-      const hover = isFrozen ? 0 : Math.sin(time * 3.4 + phaseSeed);
+      const hover = isFrozen ? 0 : Math.sin(time * 3.6 + phaseSeed);
       dy += hover * cfg.walkBob;
       rotDeg = isFrozen ? 0 : Math.sin(time * 2.2 + phaseSeed) * cfg.walkTiltDeg;
-      sy = 1 + breath * 0.025;
-      sx = 1 - breath * 0.015;
+      poses.head = { rotDeg: -hover * 4, dy: hover * 0.8 };
+      poses.cloak = { rotDeg: hover * 10 + (isMoving ? -6 : 0) };
+      poses.arm_back = { rotDeg: -hover * 9 };
+      poses.arm_front = { rotDeg: hover * 8 };
     } else if (cfg.motion === 'scuttle') {
-      if (isMoving) {
-        dy -= Math.abs(Math.sin(walkPhase)) * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase * 2) * cfg.walkTiltDeg;
-        sx = 1 + Math.sin(walkPhase * 2) * 0.05;
-        sy = 1 - Math.sin(walkPhase * 2) * 0.05;
-      } else {
-        sx = 1 + breath * 0.03;
-        sy = 1 - breath * 0.03;
-      }
+      const sc = isMoving ? Math.sin(wp * 2.0) : 0;
+      dy -= absW * cfg.walkBob;
+      rotDeg = sc * cfg.walkTiltDeg;
+      poses.leg_front = { rotDeg: sc * 18, dy: Math.abs(sc) * 1.2 };
+      poses.leg_back = { rotDeg: -sc * 18, dy: (1 - Math.abs(sc)) * 1.2 };
+      poses.head = { rotDeg: sc * 6 };
+      poses.orb = { dy: Math.sin(time * 7 + phaseSeed) * 3.0 };
     } else if (cfg.motion === 'sprint') {
-      if (isMoving) {
-        const hop = Math.abs(Math.sin(walkPhase));
-        dy -= hop * cfg.walkBob;
-        rotDeg = 6 + Math.sin(walkPhase) * cfg.walkTiltDeg;
-        sx = 1 + (1 - hop) * 0.07;
-        sy = 1 + hop * 0.07 - 0.03;
-      } else {
-        sy = 1 + breath * 0.03;
-        sx = 1 - breath * 0.02;
-      }
+      dy -= absW * cfg.walkBob;
+      rotDeg = isMoving ? 5 + sinW * cfg.walkTiltDeg : breath * 1.5;
+      poses.leg_front = { rotDeg: sinW * 28 };
+      poses.leg_back = { rotDeg: -sinW * 28 };
+      poses.arm_front = { rotDeg: -sinW * 20 };
+      poses.arm_back = { rotDeg: sinW * 22 };
+      poses.head = { rotDeg: -sinW * 5 };
+      poses.tail = { rotDeg: Math.sin(time * 10 + phaseSeed) * 16 + (isMoving ? -10 : 0) };
     } else if (cfg.motion === 'boss_stomp') {
-      if (isMoving) {
-        const step = Math.abs(Math.sin(walkPhase));
-        dy -= step * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase) * cfg.walkTiltDeg;
-        sx = 1 + (1 - step) * 0.04;
-        sy = 1 - (1 - step) * 0.035;
-      } else {
-        sy = 1 + breath * 0.02;
-        sx = 1 - breath * 0.015;
-      }
+      dy -= absW * cfg.walkBob;
+      rotDeg = sinW * cfg.walkTiltDeg;
+      poses.leg_front = { rotDeg: sinW * 16 };
+      poses.leg_back = { rotDeg: -sinW * 16 };
+      poses.head = { rotDeg: -sinW * 4, dy: breath * 1.2 };
+      poses.tail = { rotDeg: Math.sin(time * 4.5 + phaseSeed) * 12 };
     } else {
-      // Standard walk
-      if (isMoving) {
-        const step = Math.abs(Math.sin(walkPhase));
-        dy -= step * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase) * cfg.walkTiltDeg;
-        sx = 1 + (1 - step) * 0.035;
-        sy = 1 - (1 - step) * 0.03;
-      } else {
-        sy = 1 + breath * 0.022;
-        sx = 1 - breath * 0.015;
-      }
+      // Standard bipedal walk: legs & arms swing in crisp opposite phase!
+      dy -= absW * cfg.walkBob;
+      rotDeg = sinW * cfg.walkTiltDeg;
+      poses.leg_front = { rotDeg: sinW * 22 };
+      poses.leg_back = { rotDeg: -sinW * 22 };
+      poses.arm_front = { rotDeg: -sinW * 14 };
+      poses.arm_back = { rotDeg: sinW * 16 };
+      poses.head = { rotDeg: -sinW * 4 + breath * 1.6 };
+      poses.cloak = { rotDeg: (isMoving ? -9 : 0) + Math.sin(time * 6 + phaseSeed) * 7 };
     }
 
-    // 2. Attack wind-up -> lunge/slash -> recovery choreography
+    // 2. Articulated Attack Joint Choreography (wind-up -> joint snap slash/thrust -> recover)
     if (isSkillWindup) {
       const pulse = Math.sin(time * 16) * 0.5 + 0.5;
       dy -= 6 + pulse * 4;
       rotDeg -= 8;
-      sx *= 1.04 + pulse * 0.04;
-      sy *= 1.06 + pulse * 0.04;
+      poses.head = { ...(poses.head ?? {}), rotDeg: -10 };
+      poses.arm_front = { rotDeg: unitId === 'egypt_pharaoh' ? -28 : -44 };
+      poses.arm_back = { rotDeg: 26 };
     } else if (isAttacking) {
       if (atkP < 0.30) {
         const e = Math.sin((atkP / 0.30) * Math.PI * 0.5);
-        dx -= 5 * e;
-        rotDeg -= (cfg.motion === 'walk' || cfg.motion === 'sprint' ? 14 : 9) * e;
-        sx *= 1 - 0.05 * e;
-        sy *= 1 + 0.06 * e;
+        dx -= 4 * e;
+        rotDeg -= 9 * e;
+        if (unitId === 'egypt_pharaoh') {
+          poses.arm_front = { rotDeg: lerp(0, -34, e) };
+          poses.arm_back = { rotDeg: lerp(0, 28, e) };
+        } else if (unitId === 'egypt_sphinx') {
+          poses.head = { rotDeg: lerp(0, -16, e) };
+          poses.leg_front = { rotDeg: lerp(0, -28, e) };
+        } else if (unitId === 'egypt_horus_falcon') {
+          poses.wing_front = { rotDeg: lerp(0, -38, e) };
+          poses.wing_back = { rotDeg: lerp(0, -30, e) };
+          poses.head = { rotDeg: lerp(0, -10, e) };
+        } else if (unitId === 'egypt_scarab') {
+          poses.head = { rotDeg: lerp(0, -18, e) };
+          poses.orb = { dy: -4 * e, dx: -3 * e };
+        } else {
+          poses.arm_front = { rotDeg: lerp(0, -48, e) };
+          poses.arm_back = { rotDeg: lerp(0, 22, e) };
+          poses.head = { rotDeg: lerp(0, -6, e) };
+        }
       } else if (atkP < 0.62) {
         const e = Math.sin(((atkP - 0.30) / 0.32) * Math.PI * 0.5);
-        dx += (cfg.motion === 'boss_stomp' ? 14 : 11) * e;
-        rotDeg += (cfg.motion === 'sprint' ? 18 : 13) * e;
-        sx *= 1 + 0.09 * e;
-        sy *= 1 - 0.06 * e;
+        dx += (cfg.motion === 'boss_stomp' ? 12 : 9) * e;
+        rotDeg += 10 * e;
+        if (unitId === 'egypt_pharaoh') {
+          poses.arm_front = { rotDeg: lerp(-34, 42, e) };
+          poses.arm_back = { rotDeg: lerp(28, -22, e) };
+        } else if (unitId === 'egypt_sphinx') {
+          poses.head = { rotDeg: lerp(-16, 18, e) };
+          poses.leg_front = { rotDeg: lerp(-28, 34, e) };
+        } else if (unitId === 'egypt_horus_falcon') {
+          poses.wing_front = { rotDeg: lerp(-38, 44, e) };
+          poses.wing_back = { rotDeg: lerp(-30, 34, e) };
+          poses.head = { rotDeg: lerp(-10, 14, e) };
+        } else if (unitId === 'egypt_scarab') {
+          poses.head = { rotDeg: lerp(-18, 22, e) };
+          poses.orb = { dy: 2 * e, dx: 8 * e };
+        } else {
+          poses.arm_front = { rotDeg: lerp(-48, 56, e) };
+          poses.arm_back = { rotDeg: lerp(22, -16, e) };
+          poses.head = { rotDeg: lerp(-6, 8, e) };
+        }
       } else {
         const e = (atkP - 0.62) / 0.38;
-        dx += lerp(cfg.motion === 'boss_stomp' ? 14 : 11, 0, e);
-        rotDeg += lerp(cfg.motion === 'sprint' ? 18 : 13, 0, e);
+        dx += lerp(cfg.motion === 'boss_stomp' ? 12 : 9, 0, e);
+        rotDeg += lerp(10, 0, e);
+        if (unitId === 'egypt_pharaoh') {
+          poses.arm_front = { rotDeg: lerp(42, 0, e) };
+          poses.arm_back = { rotDeg: lerp(-22, 0, e) };
+        } else if (unitId === 'egypt_sphinx') {
+          poses.head = { rotDeg: lerp(18, 0, e) };
+          poses.leg_front = { rotDeg: lerp(34, 0, e) };
+        } else if (unitId === 'egypt_horus_falcon') {
+          poses.wing_front = { rotDeg: lerp(44, 0, e) };
+          poses.wing_back = { rotDeg: lerp(34, 0, e) };
+          poses.head = { rotDeg: lerp(14, 0, e) };
+        } else if (unitId === 'egypt_scarab') {
+          poses.head = { rotDeg: lerp(22, 0, e) };
+          poses.orb = { dx: lerp(8, 0, e), dy: lerp(2, 0, e) };
+        } else {
+          poses.arm_front = { rotDeg: lerp(56, 0, e) };
+          poses.arm_back = { rotDeg: lerp(-16, 0, e) };
+          poses.head = { rotDeg: lerp(8, 0, e) };
+        }
       }
     }
 
@@ -285,12 +417,23 @@ export class DesertRigRenderer {
     // All desert sprites face RIGHT natively; flip cleanly when moving left
     ctx.scale(anim.facingLeft ? -1 : 1, 1);
 
-    // Subtle radiant solar halo behind Pharaoh & Thoth Priest when casting or idling
-    if ((unitId === 'egypt_pharaoh' || unitId === 'egypt_thoth_priest') && !isFrozen && enemy.hitFlashTimer <= 0) {
+    // Subtle radiant solar halo behind Pharaoh & Thoth Priest
+    if (
+      (unitId === 'egypt_pharaoh' || unitId === 'egypt_thoth_priest') &&
+      !isFrozen &&
+      enemy.hitFlashTimer <= 0
+    ) {
       const pulse = 0.72 + Math.sin(time * 4.8 + phaseSeed) * 0.28;
       const haloR = unitId === 'egypt_pharaoh' ? 58 : 26;
       const haloY = -drawH * (unitId === 'egypt_pharaoh' ? 0.58 : 0.66) + dy;
-      const grad = ctx.createRadialGradient(dx, haloY, 4, dx, haloY, haloR * (isSkillWindup ? 1.35 : 1));
+      const grad = ctx.createRadialGradient(
+        dx,
+        haloY,
+        4,
+        dx,
+        haloY,
+        haloR * (isSkillWindup ? 1.35 : 1),
+      );
       if (unitId === 'egypt_pharaoh') {
         grad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * pulse})`);
         grad.addColorStop(0.55, `rgba(245, 158, 11, ${0.18 * pulse})`);
@@ -306,19 +449,22 @@ export class DesertRigRenderer {
       ctx.fill();
     }
 
-    // Draw sprite anchored at feet (0, 0)
-    ctx.save();
-    ctx.translate(dx, dy);
-    if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
-    ctx.scale(sx * anim.scaleX, sy * anim.scaleY);
-    ctx.drawImage(
-      getFilteredSprite(img, this.filterMode),
-      -drawW / 2,
-      -drawH,
-      drawW,
+    drawArticulatedBones(
+      ctx,
+      bones,
+      img.naturalWidth,
+      img.naturalHeight,
       drawH,
+      this.filterMode,
+      poses,
+      {
+        dx,
+        dy,
+        rotDeg,
+        sx: sx * anim.scaleX,
+        sy: sy * anim.scaleY,
+      },
     );
-    ctx.restore();
 
     // Attack VFX overlays (golden slash arcs / solar cast pulses)
     if (isAttacking && atkP > 0.34 && atkP < 0.80) {

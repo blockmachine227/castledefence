@@ -1,6 +1,13 @@
 import type { EnemyInstance } from '../types';
 import type { UnitAnimState } from './AnimationController';
-import { getFilteredSprite, type SpriteFilterMode } from './SpriteFilterCache';
+import {
+  compileArticulatedBones,
+  drawArticulatedBones,
+  type BoneDef,
+  type BonePose,
+  type CompiledBone,
+} from './ArticulatedSpriteRig';
+import type { SpriteFilterMode } from './SpriteFilterCache';
 
 export type AbyssalUnitId =
   | 'abyss_murloc'
@@ -24,28 +31,45 @@ interface AbyssalUnitConfig {
   slashColor?: string;
   glowColor?: string;
   footOffset?: number;
+  bones: readonly BoneDef[];
 }
 
 const ABYSSAL_CONFIGS: Record<AbyssalUnitId, AbyssalUnitConfig> = {
   abyss_murloc: {
     src: 'assets/abyssal_rig/abyss_murloc.png',
     targetHeight: 68,
-    attackDur: 0.28,
+    attackDur: 0.30,
     walkFreq: 1.15,
-    walkBob: 3.8,
-    walkTiltDeg: 6.0,
+    walkBob: 3.6,
+    walkTiltDeg: 4.5,
     motion: 'walk',
     slashColor: '#fb7185',
+    bones: [
+      { id: 'tail',      role: 'tail',      rect: [0.00, 0.52, 0.28, 0.86], pivot: [0.26, 0.64], z: 1, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.62, 0.78, 1.00], pivot: [0.56, 0.64], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.16, 0.62, 0.52, 1.00], pivot: [0.34, 0.64], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.32, 0.00, 0.74, 0.38], pivot: [0.54, 0.30], z: 5, feather: 0.05 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.24, 1.00, 0.70], pivot: [0.62, 0.48], z: 6, feather: 0.05 },
+    ],
   },
   abyss_coral_golem: {
     src: 'assets/abyssal_rig/abyss_coral_golem.png',
     targetHeight: 84,
-    attackDur: 0.36,
+    attackDur: 0.38,
     walkFreq: 0.85,
     walkBob: 3.8,
-    walkTiltDeg: 4.5,
+    walkTiltDeg: 3.5,
     motion: 'stomp',
     slashColor: '#22d3ee',
+    bones: [
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.60, 0.80, 1.00], pivot: [0.62, 0.62], z: 1, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.16, 0.60, 0.52, 1.00], pivot: [0.36, 0.62], z: 2, feather: 0.05 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.66, 0.22, 1.00, 0.70], pivot: [0.70, 0.34], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.50], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.42, 0.00, 0.74, 0.26], pivot: [0.55, 0.23], z: 5, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.20, 0.34, 0.76], pivot: [0.28, 0.34], z: 6, feather: 0.05 },
+    ],
   },
   abyss_nautilus_archer: {
     src: 'assets/abyssal_rig/abyss_nautilus_archer.png',
@@ -53,21 +77,31 @@ const ABYSSAL_CONFIGS: Record<AbyssalUnitId, AbyssalUnitConfig> = {
     attackDur: 0.28,
     walkFreq: 1.0,
     walkBob: 4.2,
-    walkTiltDeg: 4.0,
+    walkTiltDeg: 3.5,
     motion: 'float',
     glowColor: '#67e8f9',
     footOffset: 6,
+    bones: [
+      { id: 'tentacle',  role: 'tentacle',  rect: [0.04, 0.56, 0.74, 1.00], pivot: [0.42, 0.60], z: 1, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.40, 0.44], z: 2 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.56, 0.32, 1.00, 0.76], pivot: [0.60, 0.50], z: 3, feather: 0.05 },
+    ],
   },
   abyss_piranha: {
     src: 'assets/abyssal_rig/abyss_piranha.png',
     targetHeight: 54,
-    attackDur: 0.22,
+    attackDur: 0.24,
     walkFreq: 2.2,
-    walkBob: 4.2,
-    walkTiltDeg: 7.5,
+    walkBob: 4.0,
+    walkTiltDeg: 5.5,
     motion: 'dart',
     slashColor: '#f43f5e',
     footOffset: 8,
+    bones: [
+      { id: 'tail',  role: 'tail',  rect: [0.00, 0.20, 0.28, 0.80], pivot: [0.24, 0.50], z: 1, feather: 0.05 },
+      { id: 'torso', role: 'torso', rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.50], z: 2 },
+      { id: 'head',  role: 'head',  rect: [0.62, 0.18, 1.00, 0.84], pivot: [0.66, 0.48], z: 3, feather: 0.05 },
+    ],
   },
   abyss_siren_mage: {
     src: 'assets/abyssal_rig/abyss_siren_mage.png',
@@ -75,32 +109,49 @@ const ABYSSAL_CONFIGS: Record<AbyssalUnitId, AbyssalUnitConfig> = {
     attackDur: 0.30,
     walkFreq: 1.0,
     walkBob: 5.0,
-    walkTiltDeg: 3.5,
+    walkTiltDeg: 3.0,
     motion: 'float',
     glowColor: '#22d3ee',
     footOffset: 8,
+    bones: [
+      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.16, 0.36, 0.72], pivot: [0.34, 0.32], z: 1, feather: 0.05 },
+      { id: 'tail',      role: 'tail',      rect: [0.04, 0.64, 0.68, 1.00], pivot: [0.46, 0.66], z: 2, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.46], z: 3 },
+      { id: 'head',      role: 'head',      rect: [0.34, 0.00, 0.66, 0.28], pivot: [0.50, 0.25], z: 4, feather: 0.04 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.00, 1.00, 0.94], pivot: [0.63, 0.38], z: 5, feather: 0.05 },
+    ],
   },
   abyss_jelly_dasher: {
     src: 'assets/abyssal_rig/abyss_jelly_dasher.png',
     targetHeight: 68,
-    attackDur: 0.24,
+    attackDur: 0.26,
     walkFreq: 1.6,
-    walkBob: 5.4,
-    walkTiltDeg: 6.5,
+    walkBob: 5.2,
+    walkTiltDeg: 4.5,
     motion: 'glide',
     glowColor: '#a78bfa',
     footOffset: 8,
+    bones: [
+      { id: 'tentacle', role: 'tentacle', rect: [0.00, 0.42, 0.86, 1.00], pivot: [0.54, 0.46], z: 1, feather: 0.06 },
+      { id: 'torso',    role: 'torso',    rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.62, 0.28], z: 2 },
+    ],
   },
   abyss_manta_ray: {
     src: 'assets/abyssal_rig/abyss_manta_ray.png',
     targetHeight: 76,
-    attackDur: 0.26,
+    attackDur: 0.28,
     walkFreq: 1.0,
-    walkBob: 7.2,
-    walkTiltDeg: 6.0,
+    walkBob: 6.8,
+    walkTiltDeg: 4.5,
     motion: 'fly',
     slashColor: '#38bdf8',
     glowColor: '#67e8f9',
+    bones: [
+      { id: 'wing_back',  role: 'wing_back',  rect: [0.68, 0.14, 1.00, 0.62], pivot: [0.72, 0.44], z: 1, feather: 0.05 },
+      { id: 'tail',       role: 'tail',       rect: [0.00, 0.60, 0.44, 1.00], pivot: [0.38, 0.68], z: 2, feather: 0.05 },
+      { id: 'torso',      role: 'torso',      rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.54, 0.46], z: 3 },
+      { id: 'wing_front', role: 'wing_front', rect: [0.00, 0.00, 0.48, 0.68], pivot: [0.46, 0.40], z: 4, feather: 0.05 },
+    ],
   },
   abyss_kraken: {
     src: 'assets/abyssal_rig/abyss_kraken.png',
@@ -108,11 +159,16 @@ const ABYSSAL_CONFIGS: Record<AbyssalUnitId, AbyssalUnitConfig> = {
     attackDur: 0.48,
     walkFreq: 0.75,
     walkBob: 5.5,
-    walkTiltDeg: 4.0,
+    walkTiltDeg: 3.5,
     motion: 'boss_writhe',
     slashColor: '#22d3ee',
     glowColor: '#818cf8',
     footOffset: 6,
+    bones: [
+      { id: 'tentacle',       role: 'tentacle',       rect: [0.00, 0.44, 0.46, 1.00], pivot: [0.36, 0.50], z: 1, feather: 0.06 },
+      { id: 'torso',          role: 'torso',          rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.44, 0.44], z: 2 },
+      { id: 'tentacle_right', role: 'tentacle_right', rect: [0.56, 0.08, 1.00, 0.94], pivot: [0.62, 0.48], z: 3, feather: 0.06 },
+    ],
   },
   abyss_leviathan: {
     src: 'assets/abyssal_rig/abyss_leviathan.png',
@@ -120,10 +176,17 @@ const ABYSSAL_CONFIGS: Record<AbyssalUnitId, AbyssalUnitConfig> = {
     attackDur: 0.50,
     walkFreq: 0.68,
     walkBob: 4.5,
-    walkTiltDeg: 4.2,
+    walkTiltDeg: 3.5,
     motion: 'boss_stomp',
     slashColor: '#fb7185',
     glowColor: '#22d3ee',
+    bones: [
+      { id: 'tail',      role: 'tail',      rect: [0.00, 0.06, 0.28, 0.80], pivot: [0.24, 0.50], z: 1, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.16, 0.56, 0.48, 0.98], pivot: [0.32, 0.60], z: 2, feather: 0.05 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.46, 0.50, 0.94, 1.00], pivot: [0.62, 0.56], z: 3, feather: 0.05 },
+      { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.48], z: 4 },
+      { id: 'head',      role: 'head',      rect: [0.64, 0.08, 1.00, 0.58], pivot: [0.68, 0.36], z: 5, feather: 0.05 },
+    ],
   },
 };
 
@@ -136,12 +199,15 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * High-craft painterly sprite renderer with expressive underwater/abyssal motion
- * rigs for all 9 Abyssal Coral Temple enemies, matching Volcanic & Necropolis quality.
+ * Articulated hierarchical joint-rig renderer for all 9 Abyssal Coral Temple
+ * enemies. Each approved painterly PNG sprite is compiled once into cached
+ * soft-feathered anatomical bone canvases so walking, swimming, flying,
+ * pulsing, writhing, and attacking animate real joints with zero seams.
  */
 export class AbyssalRigRenderer {
   private filterMode: SpriteFilterMode = 'normal';
   private readonly images = new Map<AbyssalUnitId, HTMLImageElement>();
+  private readonly rigs = new Map<AbyssalUnitId, CompiledBone[]>();
   private readonly readyUnits = new Set<AbyssalUnitId>();
 
   constructor() {
@@ -151,6 +217,7 @@ export class AbyssalRigRenderer {
       img.onload = () => {
         if (img.naturalWidth > 0) {
           this.images.set(unitId, img);
+          this.rigs.set(unitId, compileArticulatedBones(img, cfg.bones));
           this.readyUnits.add(unitId);
         }
       };
@@ -172,7 +239,8 @@ export class AbyssalRigRenderer {
     const unitId = enemy.configId as AbyssalUnitId;
     const cfg = ABYSSAL_CONFIGS[unitId];
     const img = this.images.get(unitId);
-    if (!img || img.naturalHeight <= 0) return cfg.targetHeight;
+    const bones = this.rigs.get(unitId);
+    if (!img || !bones || img.naturalHeight <= 0) return cfg.targetHeight;
 
     const isMoving = !isFrozen && !enemy.blockedById && enemy.bossSkillWindup <= 0;
     const activeSwing = Math.max(anim.swingTimer, enemy.attackSwingTimer);
@@ -182,99 +250,164 @@ export class AbyssalRigRenderer {
 
     const phaseSeed = enemy.distanceTraveled * 0.05;
     const breath = isFrozen ? 0 : Math.sin(time * 3.2 + phaseSeed);
-    const walkPhase = anim.walkPhase * cfg.walkFreq;
+    const wp = anim.walkPhase * cfg.walkFreq;
+    const sinW = isMoving ? Math.sin(wp) : 0;
+    const absW = isMoving ? Math.abs(sinW) : 0;
 
     let dx = 0;
     let dy = -(cfg.footOffset ?? 0);
     let rotDeg = 0;
     let sx = 1;
     let sy = 1;
+    const poses: Record<string, BonePose> = {};
 
-    // 1. Motion archetype choreography
+    // 1. Articulated underwater / flying / walking joint choreography
     if (cfg.motion === 'fly') {
-      const flap = isFrozen ? 0 : Math.sin(time * 7.8 + phaseSeed);
+      const flap = isFrozen ? 0 : Math.sin(time * 7.6 + phaseSeed);
       dy += flap * cfg.walkBob;
       rotDeg = isFrozen ? 0 : flap * cfg.walkTiltDeg;
-      sx = 1 - flap * 0.04;
-      sy = 1 + flap * 0.06;
+      poses.wing_front = { rotDeg: flap * 30, sy: 1 - Math.abs(flap) * 0.14 };
+      poses.wing_back = { rotDeg: -flap * 24, sy: 1 - Math.abs(flap) * 0.12 };
+      poses.tail = { rotDeg: -flap * 14 };
     } else if (cfg.motion === 'float') {
       const hover = isFrozen ? 0 : Math.sin(time * 3.6 + phaseSeed);
       dy += hover * cfg.walkBob;
       rotDeg = isFrozen ? 0 : Math.sin(time * 2.4 + phaseSeed) * cfg.walkTiltDeg;
-      sy = 1 + breath * 0.028;
-      sx = 1 - breath * 0.015;
+      poses.head = { rotDeg: -hover * 4, dy: hover * 0.8 };
+      poses.cloak = { rotDeg: hover * 11 + (isMoving ? -6 : 0) };
+      poses.tail = { rotDeg: Math.sin(time * 5.2 + phaseSeed) * 14 };
+      poses.tentacle = { rotDeg: Math.sin(time * 6.2 + phaseSeed) * 12 };
+      poses.arm_front = { rotDeg: hover * 7 };
     } else if (cfg.motion === 'glide') {
-      // Jellyfish rhythmic bell propulsion pulse
-      const bell = isFrozen ? 0 : Math.sin(time * 6.5 + phaseSeed);
+      // Jellyfish bell propulsion pulse + trailing tentacles lag behind
+      const bell = isFrozen ? 0 : Math.sin(time * 6.4 + phaseSeed);
       dy += bell * cfg.walkBob;
-      rotDeg = isFrozen ? 0 : 8 + Math.sin(time * 3.2 + phaseSeed) * cfg.walkTiltDeg;
+      rotDeg = isFrozen ? 0 : 6 + Math.sin(time * 3.2 + phaseSeed) * cfg.walkTiltDeg;
       sx = 1 + bell * 0.08;
       sy = 1 - bell * 0.07;
+      poses.tentacle = { rotDeg: Math.sin(time * 6.4 + phaseSeed - 1.1) * 15 };
     } else if (cfg.motion === 'dart') {
-      if (isMoving) {
-        dy += Math.sin(walkPhase * 1.4) * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase * 1.8) * cfg.walkTiltDeg;
-        sx = 1 + Math.sin(walkPhase * 2) * 0.05;
-        sy = 1 - Math.sin(walkPhase * 2) * 0.05;
-      } else {
-        sx = 1 + breath * 0.03;
-        sy = 1 - breath * 0.03;
-      }
+      // Piranha rapid tail swish & head tracking
+      const sw = isFrozen ? 0 : Math.sin(time * 16 + phaseSeed);
+      dy += isMoving ? Math.sin(wp * 1.4) * cfg.walkBob : breath * 1.5;
+      rotDeg = sw * cfg.walkTiltDeg * 0.5;
+      poses.tail = { rotDeg: sw * 24 };
+      poses.head = { rotDeg: -sw * 5 };
     } else if (cfg.motion === 'boss_writhe') {
-      const writhe = isFrozen ? 0 : Math.sin(time * 4.2 + phaseSeed);
-      dy += writhe * cfg.walkBob;
+      // Kraken undulating tentacles independently of heavy mantle
+      const w1 = isFrozen ? 0 : Math.sin(time * 4.4 + phaseSeed);
+      const w2 = isFrozen ? 0 : Math.sin(time * 4.4 + phaseSeed + 1.8);
+      dy += w1 * cfg.walkBob;
       rotDeg = isFrozen ? 0 : Math.sin(time * 2.4 + phaseSeed) * cfg.walkTiltDeg;
-      sx = 1 + writhe * 0.04;
-      sy = 1 - writhe * 0.035;
+      poses.tentacle = { rotDeg: w1 * 18 };
+      poses.tentacle_right = { rotDeg: w2 * 22 };
     } else if (cfg.motion === 'stomp' || cfg.motion === 'boss_stomp') {
-      if (isMoving) {
-        const step = Math.abs(Math.sin(walkPhase));
-        dy -= step * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase) * cfg.walkTiltDeg;
-        sx = 1 + (1 - step) * 0.04;
-        sy = 1 - (1 - step) * 0.035;
-      } else {
-        sy = 1 + breath * 0.02;
-        sx = 1 - breath * 0.015;
-      }
+      dy -= absW * cfg.walkBob;
+      rotDeg = sinW * cfg.walkTiltDeg;
+      poses.leg_front = { rotDeg: sinW * 18 };
+      poses.leg_back = { rotDeg: -sinW * 18 };
+      poses.arm_front = { rotDeg: -sinW * 14 };
+      poses.arm_back = { rotDeg: sinW * 14 };
+      poses.head = { rotDeg: -sinW * 4 + breath * 1.5 };
+      poses.tail = { rotDeg: Math.sin(time * 4.6 + phaseSeed) * 14 };
     } else {
-      // Standard walk
-      if (isMoving) {
-        const step = Math.abs(Math.sin(walkPhase));
-        dy -= step * cfg.walkBob;
-        rotDeg = Math.sin(walkPhase) * cfg.walkTiltDeg;
-        sx = 1 + (1 - step) * 0.038;
-        sy = 1 - (1 - step) * 0.032;
-      } else {
-        sy = 1 + breath * 0.025;
-        sx = 1 - breath * 0.015;
-      }
+      // Murloc bipedal walk + swimming tail wag
+      dy -= absW * cfg.walkBob;
+      rotDeg = sinW * cfg.walkTiltDeg;
+      poses.leg_front = { rotDeg: sinW * 24 };
+      poses.leg_back = { rotDeg: -sinW * 24 };
+      poses.arm_front = { rotDeg: -sinW * 12 };
+      poses.head = { rotDeg: -sinW * 5 + breath * 1.5 };
+      poses.tail = { rotDeg: Math.sin(time * 8 + phaseSeed) * 16 };
     }
 
-    // 2. Attack wind-up -> lunge/strike -> recovery choreography
+    // 2. Articulated Attack Joint Choreography (wind-up -> strike -> recover)
     if (isSkillWindup) {
       const pulse = Math.sin(time * 16) * 0.5 + 0.5;
       dy -= 6 + pulse * 4;
       rotDeg -= 8;
-      sx *= 1.04 + pulse * 0.04;
-      sy *= 1.06 + pulse * 0.04;
+      poses.head = { ...(poses.head ?? {}), rotDeg: -10 };
+      if (unitId === 'abyss_kraken') {
+        poses.tentacle = { rotDeg: -26 };
+        poses.tentacle_right = { rotDeg: -36 };
+      } else {
+        poses.arm_front = { rotDeg: -42 };
+        poses.arm_back = { rotDeg: 28 };
+      }
     } else if (isAttacking) {
       if (atkP < 0.30) {
         const e = Math.sin((atkP / 0.30) * Math.PI * 0.5);
-        dx -= 5 * e;
-        rotDeg -= (cfg.motion === 'walk' || cfg.motion === 'dart' ? 14 : 9) * e;
-        sx *= 1 - 0.05 * e;
-        sy *= 1 + 0.06 * e;
+        dx -= 4 * e;
+        rotDeg -= 9 * e;
+        if (unitId === 'abyss_kraken') {
+          poses.tentacle_right = { rotDeg: lerp(0, -40, e) };
+          poses.tentacle = { rotDeg: lerp(0, -24, e) };
+        } else if (unitId === 'abyss_leviathan') {
+          poses.head = { rotDeg: lerp(0, -20, e) };
+          poses.leg_front = { rotDeg: lerp(0, -26, e) };
+        } else if (unitId === 'abyss_piranha') {
+          poses.head = { rotDeg: lerp(0, -16, e) };
+          poses.tail = { rotDeg: lerp(0, -30, e) };
+        } else if (unitId === 'abyss_manta_ray') {
+          poses.wing_front = { rotDeg: lerp(0, -36, e) };
+          poses.wing_back = { rotDeg: lerp(0, -28, e) };
+        } else if (unitId === 'abyss_jelly_dasher') {
+          sx = 1 + 0.14 * e;
+          sy = 1 - 0.12 * e;
+          poses.tentacle = { rotDeg: lerp(0, -22, e) };
+        } else {
+          poses.arm_front = { rotDeg: lerp(0, -46, e) };
+          poses.arm_back = { rotDeg: lerp(0, 22, e) };
+          poses.head = { rotDeg: lerp(0, -6, e) };
+        }
       } else if (atkP < 0.62) {
         const e = Math.sin(((atkP - 0.30) / 0.32) * Math.PI * 0.5);
-        dx += (cfg.motion === 'boss_stomp' ? 14 : 11) * e;
-        rotDeg += (cfg.motion === 'dart' ? 16 : 12) * e;
-        sx *= 1 + 0.09 * e;
-        sy *= 1 - 0.06 * e;
+        dx += (cfg.motion === 'boss_stomp' ? 12 : 9) * e;
+        rotDeg += 10 * e;
+        if (unitId === 'abyss_kraken') {
+          poses.tentacle_right = { rotDeg: lerp(-40, 52, e) };
+          poses.tentacle = { rotDeg: lerp(-24, 30, e) };
+        } else if (unitId === 'abyss_leviathan') {
+          poses.head = { rotDeg: lerp(-20, 24, e) };
+          poses.leg_front = { rotDeg: lerp(-26, 32, e) };
+        } else if (unitId === 'abyss_piranha') {
+          poses.head = { rotDeg: lerp(-16, 20, e) };
+          poses.tail = { rotDeg: lerp(-30, 32, e) };
+        } else if (unitId === 'abyss_manta_ray') {
+          poses.wing_front = { rotDeg: lerp(-36, 42, e) };
+          poses.wing_back = { rotDeg: lerp(-28, 32, e) };
+        } else if (unitId === 'abyss_jelly_dasher') {
+          sx = lerp(1.14, 0.92, e);
+          sy = lerp(0.88, 1.14, e);
+          poses.tentacle = { rotDeg: lerp(-22, 26, e) };
+        } else {
+          poses.arm_front = { rotDeg: lerp(-46, 54, e) };
+          poses.arm_back = { rotDeg: lerp(22, -16, e) };
+          poses.head = { rotDeg: lerp(-6, 8, e) };
+        }
       } else {
         const e = (atkP - 0.62) / 0.38;
-        dx += lerp(cfg.motion === 'boss_stomp' ? 14 : 11, 0, e);
-        rotDeg += lerp(cfg.motion === 'dart' ? 16 : 12, 0, e);
+        dx += lerp(cfg.motion === 'boss_stomp' ? 12 : 9, 0, e);
+        rotDeg += lerp(10, 0, e);
+        if (unitId === 'abyss_kraken') {
+          poses.tentacle_right = { rotDeg: lerp(52, 0, e) };
+          poses.tentacle = { rotDeg: lerp(30, 0, e) };
+        } else if (unitId === 'abyss_leviathan') {
+          poses.head = { rotDeg: lerp(24, 0, e) };
+          poses.leg_front = { rotDeg: lerp(32, 0, e) };
+        } else if (unitId === 'abyss_piranha') {
+          poses.head = { rotDeg: lerp(20, 0, e) };
+          poses.tail = { rotDeg: lerp(32, 0, e) };
+        } else if (unitId === 'abyss_manta_ray') {
+          poses.wing_front = { rotDeg: lerp(42, 0, e) };
+          poses.wing_back = { rotDeg: lerp(32, 0, e) };
+        } else if (unitId === 'abyss_jelly_dasher') {
+          poses.tentacle = { rotDeg: lerp(26, 0, e) };
+        } else {
+          poses.arm_front = { rotDeg: lerp(54, 0, e) };
+          poses.arm_back = { rotDeg: lerp(-16, 0, e) };
+          poses.head = { rotDeg: lerp(8, 0, e) };
+        }
       }
     }
 
@@ -300,7 +433,14 @@ export class AbyssalRigRenderer {
       const pulse = 0.72 + Math.sin(time * 4.8 + phaseSeed) * 0.28;
       const haloR = unitId === 'abyss_kraken' ? 62 : 28;
       const haloY = -drawH * (unitId === 'abyss_kraken' ? 0.56 : 0.62) + dy;
-      const grad = ctx.createRadialGradient(dx, haloY, 4, dx, haloY, haloR * (isSkillWindup ? 1.35 : 1));
+      const grad = ctx.createRadialGradient(
+        dx,
+        haloY,
+        4,
+        dx,
+        haloY,
+        haloR * (isSkillWindup ? 1.35 : 1),
+      );
       if (unitId === 'abyss_jelly_dasher') {
         grad.addColorStop(0, `rgba(167, 139, 250, ${0.40 * pulse})`);
         grad.addColorStop(0.55, `rgba(34, 211, 238, ${0.18 * pulse})`);
@@ -316,19 +456,22 @@ export class AbyssalRigRenderer {
       ctx.fill();
     }
 
-    // Draw sprite anchored at feet (0, 0)
-    ctx.save();
-    ctx.translate(dx, dy);
-    if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
-    ctx.scale(sx * anim.scaleX, sy * anim.scaleY);
-    ctx.drawImage(
-      getFilteredSprite(img, this.filterMode),
-      -drawW / 2,
-      -drawH,
-      drawW,
+    drawArticulatedBones(
+      ctx,
+      bones,
+      img.naturalWidth,
+      img.naturalHeight,
       drawH,
+      this.filterMode,
+      poses,
+      {
+        dx,
+        dy,
+        rotDeg,
+        sx: sx * anim.scaleX,
+        sy: sy * anim.scaleY,
+      },
     );
-    ctx.restore();
 
     // Attack VFX overlays (coral/aqua slash arcs & bioluminescent pulses)
     if (isAttacking && atkP > 0.34 && atkP < 0.80) {
@@ -338,7 +481,11 @@ export class AbyssalRigRenderer {
           ctx,
           drawW * 0.24,
           -drawH * 0.46 + dy,
-          unitId === 'abyss_leviathan' || unitId === 'abyss_kraken' ? 46 : unitId === 'abyss_coral_golem' ? 34 : 26,
+          unitId === 'abyss_leviathan' || unitId === 'abyss_kraken'
+            ? 46
+            : unitId === 'abyss_coral_golem'
+              ? 34
+              : 26,
           cfg.slashColor,
           unitId === 'abyss_leviathan' || unitId === 'abyss_kraken' ? 4.2 : 3.2,
           vfxAlpha,
