@@ -104,10 +104,10 @@ export function compileArticulatedBones(
           gx0: number, gy0: number, gx1: number, gy1: number,
           rx: number, ry: number, rw: number, rh: number,
         ) => {
-          mctx.globalCompositeOperation = 'destination-in';
+          mctx.globalCompositeOperation = 'destination-out';
           const grad = mctx.createLinearGradient(gx0, gy0, gx1, gy1);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(1, 'rgba(255,255,255,1)');
+          grad.addColorStop(0, 'rgba(0,0,0,1)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
           mctx.fillStyle = grad;
           mctx.fillRect(rx, ry, rw, rh);
         };
