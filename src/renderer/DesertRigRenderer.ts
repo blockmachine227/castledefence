@@ -63,12 +63,12 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     motion: 'walk',
     slashColor: '#fbbf24',
     bones: [
-      { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.56, 0.76, 1.00], pivot: [0.56, 0.58], z: 1, feather: 0.05 },
-      { id: 'leg_front', role: 'leg_front', rect: [0.20, 0.56, 0.52, 1.00], pivot: [0.40, 0.58], z: 2, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.51, 0.57, 0.76, 1.00], pivot: [0.58, 0.59], z: 1, feather: 0.045 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.20, 0.57, 0.50, 1.00], pivot: [0.40, 0.59], z: 2, feather: 0.045 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.49, 0.52], z: 3 },
       { id: 'head',      role: 'head',      rect: [0.32, 0.00, 0.68, 0.28], pivot: [0.49, 0.25], z: 4, feather: 0.04 },
       { id: 'arm_back',  role: 'arm_back',  rect: [0.00, 0.28, 0.36, 0.80], pivot: [0.30, 0.33], z: 5, feather: 0.05 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.00, 1.00, 0.92], pivot: [0.62, 0.32], z: 6, feather: 0.05 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.00, 1.00, 0.90], pivot: [0.62, 0.32], z: 6, feather: 0.045 },
     ],
   },
   egypt_sand_archer: {
@@ -135,8 +135,8 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     slashColor: '#facc15',
     bones: [
       { id: 'tail',      role: 'tail',      rect: [0.00, 0.54, 0.28, 0.82], pivot: [0.26, 0.62], z: 1, feather: 0.04 },
-      { id: 'leg_back',  role: 'leg_back',  rect: [0.46, 0.56, 0.78, 0.94], pivot: [0.52, 0.58], z: 2, feather: 0.05 },
-      { id: 'leg_front', role: 'leg_front', rect: [0.10, 0.56, 0.48, 1.00], pivot: [0.36, 0.58], z: 3, feather: 0.05 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.46, 0.58, 0.78, 0.94], pivot: [0.52, 0.60], z: 2, feather: 0.045 },
+      { id: 'leg_front', role: 'leg_front', rect: [0.10, 0.58, 0.46, 1.00], pivot: [0.36, 0.60], z: 3, feather: 0.045 },
       { id: 'arm_back',  role: 'arm_back',  rect: [0.12, 0.24, 0.46, 0.64], pivot: [0.44, 0.30], z: 4, feather: 0.05 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.52, 0.48], z: 5 },
       { id: 'head',      role: 'head',      rect: [0.56, 0.00, 0.80, 0.28], pivot: [0.65, 0.25], z: 6, feather: 0.04 },
@@ -176,7 +176,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
       { id: 'arm_back',  role: 'arm_back',  rect: [0.56, 0.28, 0.98, 0.68], pivot: [0.58, 0.35], z: 1, feather: 0.05 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.52], z: 2 },
       { id: 'head',      role: 'head',      rect: [0.30, 0.02, 0.66, 0.30], pivot: [0.48, 0.27], z: 3, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.00, 0.36, 0.86], pivot: [0.34, 0.33], z: 4, feather: 0.05 },
+      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.00, 0.35, 0.68], pivot: [0.34, 0.33], z: 4, feather: 0.045 },
     ],
   },
   egypt_sphinx: {
@@ -354,6 +354,13 @@ export class DesertRigRenderer {
         } else if (unitId === 'egypt_scarab') {
           poses.head = { rotDeg: lerp(0, -18, e) };
           poses.orb = { dy: -4 * e, dx: -3 * e };
+        } else if (unitId === 'egypt_sand_archer') {
+          poses.arm_front = { rotDeg: lerp(0, -14, e) };
+          poses.head = { rotDeg: lerp(0, -4, e) };
+        } else if (unitId === 'egypt_anubis_guard') {
+          poses.arm_front = { rotDeg: lerp(0, -24, e) };
+          poses.arm_back = { rotDeg: lerp(0, 14, e) };
+          poses.head = { rotDeg: lerp(0, -5, e) };
         } else {
           poses.arm_front = { rotDeg: lerp(0, -48, e) };
           poses.arm_back = { rotDeg: lerp(0, 22, e) };
@@ -376,6 +383,13 @@ export class DesertRigRenderer {
         } else if (unitId === 'egypt_scarab') {
           poses.head = { rotDeg: lerp(-18, 22, e) };
           poses.orb = { dy: 2 * e, dx: 8 * e };
+        } else if (unitId === 'egypt_sand_archer') {
+          poses.arm_front = { rotDeg: lerp(-14, 16, e) };
+          poses.head = { rotDeg: lerp(-4, 4, e) };
+        } else if (unitId === 'egypt_anubis_guard') {
+          poses.arm_front = { rotDeg: lerp(-24, 28, e) };
+          poses.arm_back = { rotDeg: lerp(14, -12, e) };
+          poses.head = { rotDeg: lerp(-5, 6, e) };
         } else {
           poses.arm_front = { rotDeg: lerp(-48, 56, e) };
           poses.arm_back = { rotDeg: lerp(22, -16, e) };
@@ -398,6 +412,13 @@ export class DesertRigRenderer {
         } else if (unitId === 'egypt_scarab') {
           poses.head = { rotDeg: lerp(22, 0, e) };
           poses.orb = { dx: lerp(8, 0, e), dy: lerp(2, 0, e) };
+        } else if (unitId === 'egypt_sand_archer') {
+          poses.arm_front = { rotDeg: lerp(16, 0, e) };
+          poses.head = { rotDeg: lerp(4, 0, e) };
+        } else if (unitId === 'egypt_anubis_guard') {
+          poses.arm_front = { rotDeg: lerp(28, 0, e) };
+          poses.arm_back = { rotDeg: lerp(-12, 0, e) };
+          poses.head = { rotDeg: lerp(6, 0, e) };
         } else {
           poses.arm_front = { rotDeg: lerp(56, 0, e) };
           poses.arm_back = { rotDeg: lerp(-16, 0, e) };
