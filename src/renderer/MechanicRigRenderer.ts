@@ -29,7 +29,7 @@ interface UnitRigConfig {
 
 const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
   mecha_scout: {
-    targetHeight: 76,
+    targetHeight: 61,
     sourceHeight: 460,
     groundY: 492,
     attackDur: 0.26,
@@ -44,7 +44,7 @@ const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
     },
   },
   mecha_tank: {
-    targetHeight: 90,
+    targetHeight: 72,
     sourceHeight: 435,
     groundY: 495,
     attackDur: 0.3,
@@ -59,7 +59,7 @@ const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
     },
   },
   mecha_sniper: {
-    targetHeight: 78,
+    targetHeight: 64,
     sourceHeight: 410,
     groundY: 472,
     attackDur: 0.28,
@@ -73,7 +73,7 @@ const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
     },
   },
   mecha_striker: {
-    targetHeight: 82,
+    targetHeight: 64,
     sourceHeight: 420,
     groundY: 492,
     attackDur: 0.28,
@@ -88,7 +88,7 @@ const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
     },
   },
   mecha_drone: {
-    targetHeight: 76,
+    targetHeight: 72,
     sourceHeight: 320,
     groundY: 395,
     attackDur: 0.26,
@@ -102,7 +102,7 @@ const RIG_CONFIGS: Record<MechanicUnitId, UnitRigConfig> = {
     },
   },
   mecha_overlord: {
-    targetHeight: 166,
+    targetHeight: 138,
     sourceHeight: 460,
     groundY: 492,
     attackDur: 0.48,

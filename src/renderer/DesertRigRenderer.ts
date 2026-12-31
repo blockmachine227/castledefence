@@ -37,7 +37,7 @@ interface DesertUnitConfig {
 const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   egypt_mummy: {
     src: 'assets/desert_rig/egypt_mummy.png',
-    targetHeight: 82,
+    targetHeight: 68,
     attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 3.4,
@@ -45,17 +45,26 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     motion: 'walk',
     slashColor: '#2dd4bf',
     bones: [
-      { id: 'arm_back',  role: 'arm_back',  rect: [0.06, 0.24, 0.36, 0.62], pivot: [0.30, 0.29], z: 1, feather: 0.05 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.06, 0.24, 0.36, 0.62], pivot: [0.30, 0.29], z: 1, feather: 0.05, parent: 'torso' },
       { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.54, 0.78, 1.00], pivot: [0.56, 0.56], z: 2, feather: 0.05 },
       { id: 'leg_front', role: 'leg_front', rect: [0.12, 0.54, 0.50, 1.00], pivot: [0.36, 0.56], z: 3, feather: 0.05 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 4 },
-      { id: 'head',      role: 'head',      rect: [0.28, 0.00, 0.66, 0.24], pivot: [0.48, 0.21], z: 5, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.55, 0.08, 1.00, 0.66], pivot: [0.59, 0.29], z: 6, feather: 0.05 },
+      { id: 'head',      role: 'head',      rect: [0.28, 0.00, 0.66, 0.24], pivot: [0.48, 0.21], z: 5, feather: 0.04, parent: 'torso' },
+      {
+        id: 'arm_front',
+        role: 'arm_front',
+        rect: [0.55, 0.08, 1.00, 0.56],
+        poly: [[0.55, 0.25], [0.78, 0.28], [1.00, 0.08], [1.00, 0.38], [0.74, 0.54], [0.56, 0.48]],
+        pivot: [0.59, 0.29],
+        z: 6,
+        feather: 0.045,
+        parent: 'torso',
+      },
     ],
   },
   egypt_anubis_guard: {
     src: 'assets/desert_rig/egypt_anubis_guard.png',
-    targetHeight: 98,
+    targetHeight: 84,
     attackDur: 0.36,
     walkFreq: 0.9,
     walkBob: 3.6,
@@ -63,17 +72,35 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     motion: 'walk',
     slashColor: '#fbbf24',
     bones: [
-      { id: 'leg_back',  role: 'leg_back',  rect: [0.51, 0.57, 0.76, 1.00], pivot: [0.58, 0.59], z: 1, feather: 0.045 },
+      { id: 'leg_back',  role: 'leg_back',  rect: [0.51, 0.57, 0.69, 1.00], pivot: [0.58, 0.59], z: 1, feather: 0.045 },
       { id: 'leg_front', role: 'leg_front', rect: [0.20, 0.57, 0.50, 1.00], pivot: [0.40, 0.59], z: 2, feather: 0.045 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.49, 0.52], z: 3 },
-      { id: 'head',      role: 'head',      rect: [0.32, 0.00, 0.68, 0.28], pivot: [0.49, 0.25], z: 4, feather: 0.04 },
-      { id: 'arm_back',  role: 'arm_back',  rect: [0.00, 0.28, 0.36, 0.80], pivot: [0.30, 0.33], z: 5, feather: 0.05 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.60, 0.00, 1.00, 0.90], pivot: [0.62, 0.32], z: 6, feather: 0.045 },
+      { id: 'head',      role: 'head',      rect: [0.32, 0.00, 0.68, 0.28], pivot: [0.49, 0.25], z: 4, feather: 0.04, parent: 'torso' },
+      {
+        id: 'arm_back',
+        role: 'arm_back',
+        rect: [0.00, 0.26, 0.34, 0.84],
+        poly: [[0.14, 0.26], [0.34, 0.28], [0.34, 0.64], [0.12, 0.84], [0.00, 0.72], [0.00, 0.36]],
+        pivot: [0.30, 0.33],
+        z: 5,
+        feather: 0.045,
+        parent: 'torso',
+      },
+      {
+        id: 'arm_front',
+        role: 'arm_front',
+        rect: [0.58, 0.00, 1.00, 0.90],
+        poly: [[0.58, 0.27], [0.71, 0.21], [0.78, 0.00], [1.00, 0.00], [1.00, 0.90], [0.72, 0.90], [0.70, 0.46], [0.58, 0.46]],
+        pivot: [0.62, 0.32],
+        z: 6,
+        feather: 0.04,
+        parent: 'torso',
+      },
     ],
   },
   egypt_sand_archer: {
     src: 'assets/desert_rig/egypt_sand_archer.png',
-    targetHeight: 82,
+    targetHeight: 68,
     attackDur: 0.28,
     walkFreq: 1.1,
     walkBob: 3.0,
@@ -81,17 +108,17 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     motion: 'walk',
     glowColor: '#fef08a',
     bones: [
-      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.22, 0.38, 0.72], pivot: [0.36, 0.30], z: 1, feather: 0.05 },
+      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.22, 0.38, 0.72], pivot: [0.36, 0.30], z: 1, feather: 0.05, parent: 'torso' },
       { id: 'leg_back',  role: 'leg_back',  rect: [0.50, 0.56, 0.84, 1.00], pivot: [0.56, 0.58], z: 2, feather: 0.05 },
       { id: 'leg_front', role: 'leg_front', rect: [0.18, 0.56, 0.52, 1.00], pivot: [0.38, 0.58], z: 3, feather: 0.05 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 4 },
-      { id: 'head',      role: 'head',      rect: [0.32, 0.08, 0.58, 0.30], pivot: [0.47, 0.26], z: 5, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.52, 0.00, 1.00, 0.68], pivot: [0.55, 0.31], z: 6, feather: 0.05 },
+      { id: 'head',      role: 'head',      rect: [0.32, 0.08, 0.58, 0.30], pivot: [0.47, 0.26], z: 5, feather: 0.04, parent: 'torso' },
+      { id: 'arm_front', role: 'arm_front', rect: [0.52, 0.00, 1.00, 0.68], pivot: [0.55, 0.31], z: 6, feather: 0.05, parent: 'torso' },
     ],
   },
   egypt_scarab: {
     src: 'assets/desert_rig/egypt_scarab.png',
-    targetHeight: 58,
+    targetHeight: 52,
     attackDur: 0.24,
     walkFreq: 2.4,
     walkBob: 2.6,
@@ -102,13 +129,13 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
       { id: 'leg_back',  role: 'leg_back',  rect: [0.00, 0.54, 0.46, 1.00], pivot: [0.34, 0.56], z: 1, feather: 0.04 },
       { id: 'leg_front', role: 'leg_front', rect: [0.44, 0.54, 0.94, 1.00], pivot: [0.62, 0.56], z: 2, feather: 0.04 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.44, 0.46], z: 3 },
-      { id: 'head',      role: 'head',      rect: [0.56, 0.22, 0.92, 0.60], pivot: [0.60, 0.44], z: 4, feather: 0.05 },
-      { id: 'orb',       role: 'orb',       rect: [0.68, 0.02, 1.00, 0.44], pivot: [0.83, 0.23], z: 5, feather: 0.04 },
+      { id: 'head',      role: 'head',      rect: [0.56, 0.22, 0.92, 0.60], pivot: [0.60, 0.44], z: 4, feather: 0.05, parent: 'torso' },
+      { id: 'orb',       role: 'orb',       rect: [0.68, 0.02, 1.00, 0.44], pivot: [0.83, 0.23], z: 5, feather: 0.04, parent: 'torso' },
     ],
   },
   egypt_thoth_priest: {
     src: 'assets/desert_rig/egypt_thoth_priest.png',
-    targetHeight: 89,
+    targetHeight: 74,
     attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 4.5,
@@ -117,16 +144,16 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     glowColor: '#38bdf8',
     footOffset: 6,
     bones: [
-      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.30, 0.42, 0.86], pivot: [0.40, 0.34], z: 1, feather: 0.05 },
-      { id: 'arm_back',  role: 'arm_back',  rect: [0.02, 0.22, 0.32, 0.56], pivot: [0.30, 0.34], z: 2, feather: 0.05 },
+      { id: 'cloak',     role: 'cloak',     rect: [0.00, 0.30, 0.42, 0.86], pivot: [0.40, 0.34], z: 1, feather: 0.05, parent: 'torso' },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.02, 0.22, 0.32, 0.56], pivot: [0.30, 0.34], z: 2, feather: 0.05, parent: 'torso' },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.46, 0.52], z: 3 },
-      { id: 'head',      role: 'head',      rect: [0.26, 0.00, 0.68, 0.28], pivot: [0.46, 0.26], z: 4, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.56, 0.02, 1.00, 0.94], pivot: [0.59, 0.34], z: 5, feather: 0.05 },
+      { id: 'head',      role: 'head',      rect: [0.26, 0.00, 0.68, 0.28], pivot: [0.46, 0.26], z: 4, feather: 0.04, parent: 'torso' },
+      { id: 'arm_front', role: 'arm_front', rect: [0.56, 0.02, 1.00, 0.94], pivot: [0.59, 0.34], z: 5, feather: 0.05, parent: 'torso' },
     ],
   },
   egypt_bastet_runner: {
     src: 'assets/desert_rig/egypt_bastet_runner.png',
-    targetHeight: 82,
+    targetHeight: 68,
     attackDur: 0.26,
     walkFreq: 1.65,
     walkBob: 5.0,
@@ -137,15 +164,33 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
       { id: 'tail',      role: 'tail',      rect: [0.00, 0.54, 0.28, 0.82], pivot: [0.26, 0.62], z: 1, feather: 0.04 },
       { id: 'leg_back',  role: 'leg_back',  rect: [0.46, 0.58, 0.78, 0.94], pivot: [0.52, 0.60], z: 2, feather: 0.045 },
       { id: 'leg_front', role: 'leg_front', rect: [0.10, 0.58, 0.46, 1.00], pivot: [0.36, 0.60], z: 3, feather: 0.045 },
-      { id: 'arm_back',  role: 'arm_back',  rect: [0.12, 0.24, 0.46, 0.64], pivot: [0.44, 0.30], z: 4, feather: 0.05 },
+      {
+        id: 'arm_back',
+        role: 'arm_back',
+        rect: [0.11, 0.22, 0.52, 0.60],
+        poly: [[0.11, 0.30], [0.40, 0.22], [0.42, 0.36], [0.31, 0.42], [0.52, 0.52], [0.44, 0.60], [0.18, 0.48]],
+        pivot: [0.40, 0.29],
+        z: 4,
+        feather: 0.04,
+        parent: 'torso',
+      },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.52, 0.48], z: 5 },
-      { id: 'head',      role: 'head',      rect: [0.56, 0.00, 0.80, 0.28], pivot: [0.65, 0.25], z: 6, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.68, 0.28, 1.00, 0.68], pivot: [0.70, 0.34], z: 7, feather: 0.05 },
+      { id: 'head',      role: 'head',      rect: [0.56, 0.00, 0.80, 0.28], pivot: [0.65, 0.25], z: 6, feather: 0.04, parent: 'torso' },
+      {
+        id: 'arm_front',
+        role: 'arm_front',
+        rect: [0.67, 0.27, 1.00, 0.66],
+        poly: [[0.67, 0.27], [0.87, 0.28], [1.00, 0.52], [1.00, 0.66], [0.86, 0.56], [0.69, 0.42]],
+        pivot: [0.70, 0.34],
+        z: 7,
+        feather: 0.04,
+        parent: 'torso',
+      },
     ],
   },
   egypt_horus_falcon: {
     src: 'assets/desert_rig/egypt_horus_falcon.png',
-    targetHeight: 94,
+    targetHeight: 78,
     attackDur: 0.28,
     walkFreq: 1.0,
     walkBob: 6.5,
@@ -154,17 +199,35 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     slashColor: '#38bdf8',
     glowColor: '#fef08a',
     bones: [
-      { id: 'wing_back',  role: 'wing_back',  rect: [0.64, 0.04, 1.00, 0.58], pivot: [0.66, 0.42], z: 1, feather: 0.05 },
+      {
+        id: 'wing_back',
+        role: 'wing_back',
+        rect: [0.72, 0.04, 1.00, 0.54],
+        poly: [[0.76, 0.36], [0.78, 0.24], [0.96, 0.04], [1.00, 0.16], [0.90, 0.54], [0.72, 0.54]],
+        pivot: [0.74, 0.42],
+        z: 1,
+        feather: 0.045,
+        parent: 'torso',
+      },
       { id: 'tail',       role: 'tail',       rect: [0.10, 0.64, 0.46, 1.00], pivot: [0.40, 0.66], z: 2, feather: 0.05 },
       { id: 'torso',      role: 'torso',      rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.52, 0.54], z: 3 },
-      { id: 'head',       role: 'head',       rect: [0.50, 0.30, 0.76, 0.58], pivot: [0.58, 0.44], z: 4, feather: 0.04 },
-      { id: 'orb',        role: 'orb',        rect: [0.46, 0.02, 0.74, 0.34], pivot: [0.60, 0.20], z: 5, feather: 0.04 },
-      { id: 'wing_front', role: 'wing_front', rect: [0.00, 0.00, 0.48, 0.68], pivot: [0.44, 0.44], z: 6, feather: 0.05 },
+      { id: 'head',       role: 'head',       rect: [0.50, 0.30, 0.76, 0.58], pivot: [0.58, 0.44], z: 4, feather: 0.04, parent: 'torso' },
+      { id: 'orb',        role: 'orb',        rect: [0.44, 0.00, 0.76, 0.36], pivot: [0.60, 0.20], z: 5, feather: 0.03, parent: 'torso' },
+      {
+        id: 'wing_front',
+        role: 'wing_front',
+        rect: [0.00, 0.00, 0.50, 0.70],
+        poly: [[0.00, 0.00], [0.36, 0.06], [0.50, 0.36], [0.44, 0.56], [0.22, 0.70], [0.00, 0.70]],
+        pivot: [0.44, 0.44],
+        z: 6,
+        feather: 0.045,
+        parent: 'torso',
+      },
     ],
   },
   egypt_pharaoh: {
     src: 'assets/desert_rig/egypt_pharaoh.png',
-    targetHeight: 175,
+    targetHeight: 148,
     attackDur: 0.48,
     walkFreq: 0.7,
     walkBob: 5.5,
@@ -173,15 +236,15 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
     glowColor: '#fbbf24',
     footOffset: 10,
     bones: [
-      { id: 'arm_back',  role: 'arm_back',  rect: [0.56, 0.28, 0.98, 0.68], pivot: [0.58, 0.35], z: 1, feather: 0.05 },
+      { id: 'arm_back',  role: 'arm_back',  rect: [0.56, 0.28, 0.98, 0.68], pivot: [0.58, 0.35], z: 1, feather: 0.05, parent: 'torso' },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.52], z: 2 },
-      { id: 'head',      role: 'head',      rect: [0.30, 0.02, 0.66, 0.30], pivot: [0.48, 0.27], z: 3, feather: 0.04 },
-      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.00, 0.35, 0.68], pivot: [0.34, 0.33], z: 4, feather: 0.045 },
+      { id: 'head',      role: 'head',      rect: [0.30, 0.02, 0.66, 0.30], pivot: [0.48, 0.27], z: 3, feather: 0.04, parent: 'torso' },
+      { id: 'arm_front', role: 'arm_front', rect: [0.00, 0.00, 0.35, 0.68], pivot: [0.34, 0.33], z: 4, feather: 0.045, parent: 'torso' },
     ],
   },
   egypt_sphinx: {
     src: 'assets/desert_rig/egypt_sphinx.png',
-    targetHeight: 146,
+    targetHeight: 138,
     attackDur: 0.50,
     walkFreq: 0.65,
     walkBob: 4.0,
@@ -194,7 +257,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
       { id: 'leg_back',  role: 'leg_back',  rect: [0.10, 0.58, 0.46, 1.00], pivot: [0.28, 0.62], z: 2, feather: 0.05 },
       { id: 'leg_front', role: 'leg_front', rect: [0.44, 0.54, 1.00, 1.00], pivot: [0.60, 0.58], z: 3, feather: 0.05 },
       { id: 'torso',     role: 'torso',     rect: [0.00, 0.00, 1.00, 1.00], pivot: [0.48, 0.52], z: 4 },
-      { id: 'head',      role: 'head',      rect: [0.46, 0.00, 0.86, 0.46], pivot: [0.64, 0.38], z: 5, feather: 0.05 },
+      { id: 'head',      role: 'head',      rect: [0.46, 0.00, 0.86, 0.46], pivot: [0.64, 0.38], z: 5, feather: 0.05, parent: 'torso' },
     ],
   },
 };
@@ -279,6 +342,7 @@ export class DesertRigRenderer {
       const flap = isFrozen ? 0 : Math.sin(time * 8.4 + phaseSeed);
       dy += flap * cfg.walkBob;
       rotDeg = isFrozen ? 0 : flap * cfg.walkTiltDeg;
+      poses.torso = { rotDeg: flap * 3.0, dy: breath * 0.5 };
       poses.wing_front = { rotDeg: flap * 32, sy: 1 - Math.abs(flap) * 0.14 };
       poses.wing_back = { rotDeg: -flap * 26, sy: 1 - Math.abs(flap) * 0.12 };
       poses.tail = { rotDeg: -flap * 10 };
@@ -288,6 +352,7 @@ export class DesertRigRenderer {
       const hover = isFrozen ? 0 : Math.sin(time * 3.6 + phaseSeed);
       dy += hover * cfg.walkBob;
       rotDeg = isFrozen ? 0 : Math.sin(time * 2.2 + phaseSeed) * cfg.walkTiltDeg;
+      poses.torso = { rotDeg: hover * 2.5, dy: breath * 0.6 };
       poses.head = { rotDeg: -hover * 4, dy: hover * 0.8 };
       poses.cloak = { rotDeg: hover * 10 + (isMoving ? -6 : 0) };
       poses.arm_back = { rotDeg: -hover * 9 };
@@ -296,6 +361,7 @@ export class DesertRigRenderer {
       const sc = isMoving ? Math.sin(wp * 2.0) : 0;
       dy -= absW * cfg.walkBob;
       rotDeg = sc * cfg.walkTiltDeg;
+      poses.torso = { rotDeg: sc * 2.4, dy: breath * 0.5 };
       poses.leg_front = { rotDeg: sc * 18, dy: Math.abs(sc) * 1.2 };
       poses.leg_back = { rotDeg: -sc * 18, dy: (1 - Math.abs(sc)) * 1.2 };
       poses.head = { rotDeg: sc * 6 };
@@ -303,6 +369,7 @@ export class DesertRigRenderer {
     } else if (cfg.motion === 'sprint') {
       dy -= absW * cfg.walkBob;
       rotDeg = isMoving ? 5 + sinW * cfg.walkTiltDeg : breath * 1.5;
+      poses.torso = { rotDeg: sinW * 2.8, dy: breath * 0.6 };
       poses.leg_front = { rotDeg: sinW * 28 };
       poses.leg_back = { rotDeg: -sinW * 28 };
       poses.arm_front = { rotDeg: -sinW * 20 };
@@ -312,6 +379,7 @@ export class DesertRigRenderer {
     } else if (cfg.motion === 'boss_stomp') {
       dy -= absW * cfg.walkBob;
       rotDeg = sinW * cfg.walkTiltDeg;
+      poses.torso = { rotDeg: sinW * 2.8, dy: breath * 0.6 };
       poses.leg_front = { rotDeg: sinW * 16 };
       poses.leg_back = { rotDeg: -sinW * 16 };
       poses.head = { rotDeg: -sinW * 4, dy: breath * 1.2 };
@@ -320,6 +388,7 @@ export class DesertRigRenderer {
       // Standard bipedal walk: legs & arms swing in crisp opposite phase!
       dy -= absW * cfg.walkBob;
       rotDeg = sinW * cfg.walkTiltDeg;
+      poses.torso = { rotDeg: sinW * 2.8, dy: breath * 0.6 };
       poses.leg_front = { rotDeg: sinW * 22 };
       poses.leg_back = { rotDeg: -sinW * 22 };
       poses.arm_front = { rotDeg: -sinW * 14 };
@@ -333,6 +402,7 @@ export class DesertRigRenderer {
       const pulse = Math.sin(time * 16) * 0.5 + 0.5;
       dy -= 6 + pulse * 4;
       rotDeg -= 8;
+      poses.torso = { rotDeg: -4 - pulse * 2, dy: -1.5 * pulse };
       poses.head = { ...(poses.head ?? {}), rotDeg: -10 };
       poses.arm_front = { rotDeg: unitId === 'egypt_pharaoh' ? -28 : -44 };
       poses.arm_back = { rotDeg: 26 };
@@ -340,7 +410,8 @@ export class DesertRigRenderer {
       if (atkP < 0.30) {
         const e = Math.sin((atkP / 0.30) * Math.PI * 0.5);
         dx -= 4 * e;
-        rotDeg -= 9 * e;
+        rotDeg -= 5 * e;
+        poses.torso = { rotDeg: -5 * e, dx: -1.5 * e };
         if (unitId === 'egypt_pharaoh') {
           poses.arm_front = { rotDeg: lerp(0, -34, e) };
           poses.arm_back = { rotDeg: lerp(0, 28, e) };
@@ -369,7 +440,8 @@ export class DesertRigRenderer {
       } else if (atkP < 0.62) {
         const e = Math.sin(((atkP - 0.30) / 0.32) * Math.PI * 0.5);
         dx += (cfg.motion === 'boss_stomp' ? 12 : 9) * e;
-        rotDeg += 10 * e;
+        rotDeg += 6 * e;
+        poses.torso = { rotDeg: lerp(-5, 7, e), dx: lerp(-1.5, 2.5, e) };
         if (unitId === 'egypt_pharaoh') {
           poses.arm_front = { rotDeg: lerp(-34, 42, e) };
           poses.arm_back = { rotDeg: lerp(28, -22, e) };
@@ -396,9 +468,11 @@ export class DesertRigRenderer {
           poses.head = { rotDeg: lerp(-6, 8, e) };
         }
       } else {
-        const e = (atkP - 0.62) / 0.38;
+        const t = (atkP - 0.62) / 0.38;
+        const e = t * t * (3 - 2 * t);
         dx += lerp(cfg.motion === 'boss_stomp' ? 12 : 9, 0, e);
-        rotDeg += lerp(10, 0, e);
+        rotDeg += lerp(6, 0, e);
+        poses.torso = { rotDeg: lerp(7, 0, e), dx: lerp(2.5, 0, e) };
         if (unitId === 'egypt_pharaoh') {
           poses.arm_front = { rotDeg: lerp(42, 0, e) };
           poses.arm_back = { rotDeg: lerp(-22, 0, e) };
@@ -516,6 +590,30 @@ export class DesertRigRenderer {
         ctx.fill();
         ctx.restore();
       }
+    }
+
+    // Subtle ambient golden sand motes on Desert casters, guardians & bosses
+    if (
+      !isFrozen &&
+      (unitId === 'egypt_pharaoh' ||
+        unitId === 'egypt_sphinx' ||
+        unitId === 'egypt_thoth_priest' ||
+        unitId === 'egypt_anubis_guard')
+    ) {
+      const count = unitId === 'egypt_pharaoh' || unitId === 'egypt_sphinx' ? 6 : 3;
+      const spreadX = unitId === 'egypt_pharaoh' || unitId === 'egypt_sphinx' ? 40 : 20;
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const life = (time * (0.45 + (i % 3) * 0.12) + phaseSeed * 0.37 + i * 0.31) % 1;
+        const mx = Math.sin(life * Math.PI * 2 + i * 1.7 + phaseSeed) * spreadX * 0.72 + (i - count / 2) * 5;
+        const my = -life * drawH * 0.85 + dy;
+        const alpha = Math.sin(life * Math.PI) * 0.58;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${alpha})` : `rgba(251, 191, 36, ${alpha * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.3 + (i % 2) * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Boss skill windup expanding solar ring

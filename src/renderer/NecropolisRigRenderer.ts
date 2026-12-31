@@ -31,7 +31,7 @@ interface UnitRigConfig {
 
 const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
   skeleton_warrior: {
-    targetHeight: 68,
+    targetHeight: 60,
     sourceHeight: 450,
     groundY: 482,
     attackDur: 0.26,
@@ -48,7 +48,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   zombie_brute: {
-    targetHeight: 148,
+    targetHeight: 144,
     sourceHeight: 350,
     groundY: 435,
     attackDur: 0.48,
@@ -64,7 +64,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   skeleton_mage: {
-    targetHeight: 72,
+    targetHeight: 64,
     sourceHeight: 455,
     groundY: 495,
     attackDur: 0.28,
@@ -81,7 +81,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   zombie_runner: {
-    targetHeight: 66,
+    targetHeight: 60,
     sourceHeight: 470,
     groundY: 495,
     attackDur: 0.24,
@@ -96,7 +96,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   gargoyle_fiend: {
-    targetHeight: 82,
+    targetHeight: 74,
     sourceHeight: 435,
     groundY: 475,
     attackDur: 0.26,
@@ -112,7 +112,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   necrolord: {
-    targetHeight: 152,
+    targetHeight: 140,
     sourceHeight: 430,
     groundY: 465,
     attackDur: 0.48,
@@ -129,7 +129,7 @@ const RIG_CONFIGS: Record<NecroUnitId, UnitRigConfig> = {
     },
   },
   banshee: {
-    targetHeight: 72,
+    targetHeight: 64,
     sourceHeight: 440,
     groundY: 475,
     attackDur: 0.28,

@@ -19,7 +19,7 @@ interface BoneSpec {
   oy: number;
 }
 
-const TARGET_HEIGHT_PX = 70;
+const TARGET_HEIGHT_PX = 62;
 const SOURCE_CHAR_HEIGHT = 445;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 485;

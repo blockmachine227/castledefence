@@ -39,6 +39,7 @@ import { IceWyvernRigRenderer } from './IceWyvernRigRenderer';
 import { IgnisBossRigRenderer } from './IgnisBossRigRenderer';
 import { MechanicRigRenderer } from './MechanicRigRenderer';
 import { MedusaRigRenderer } from './MedusaRigRenderer';
+import { PirateBossRigRenderer } from './PirateBossRigRenderer';
 import { AbyssalRigRenderer } from './AbyssalRigRenderer';
 import { DesertRigRenderer } from './DesertRigRenderer';
 import { NecropolisRigRenderer } from './NecropolisRigRenderer';
@@ -68,6 +69,7 @@ export class CanvasRenderer {
   private readonly calderaBossRig = new CalderaBossRigRenderer();
   private readonly volcanicRig = new VolcanicRigRenderer();
   private readonly medusaRig = new MedusaRigRenderer();
+  private readonly pirateBossRig = new PirateBossRigRenderer();
   private readonly frostEmperorRig = new FrostEmperorRigRenderer();
   private readonly frostTitanRig = new FrostTitanRigRenderer();
   private readonly iceGruntRig = new IceGruntRigRenderer();
@@ -3075,6 +3077,38 @@ export class CanvasRenderer {
       ctx.fill();
 
       const bossTopOffset = this.medusaRig.draw(ctx, enemy, eAnim, time, isFrozen);
+      ctx.restore();
+
+      topY = drawY - bossTopOffset;
+      bottomY = drawY + 12;
+    } else if (enemy.configId === 'pirate_lord' && this.pirateBossRig.isReady()) {
+      const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+      drawX = enemy.position.x + eAnim.knockX + eAnim.lungeX;
+      const drawY = enemy.position.y + 12 + eAnim.knockY + eAnim.lungeY;
+      const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
+
+      ctx.save();
+      ctx.translate(drawX, drawY);
+
+      // Spectral teal-gold Pirate Lord Boss aura & ground shadow
+      ctx.save();
+      ctx.scale(1, 0.52);
+      const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+      aura.addColorStop(0, `rgba(45, 212, 191, ${0.46 * pulse})`);
+      aura.addColorStop(0.58, `rgba(250, 204, 21, ${0.24 * pulse})`);
+      aura.addColorStop(1, 'rgba(20, 184, 166, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(6, 22, 26, 0.54)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 46, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bossTopOffset = this.pirateBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
       ctx.restore();
 
       topY = drawY - bossTopOffset;

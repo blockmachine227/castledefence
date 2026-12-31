@@ -33,7 +33,7 @@ interface IgnisFKPose {
   censerRot?: number;
 }
 
-const TARGET_HEIGHT_PX = 145;
+const TARGET_HEIGHT_PX = 140;
 const SOURCE_CHAR_HEIGHT = 445;
 const RIG_WORLD_SCALE = TARGET_HEIGHT_PX / SOURCE_CHAR_HEIGHT;
 const GROUND_Y = 490;
