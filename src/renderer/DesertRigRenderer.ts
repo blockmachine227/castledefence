@@ -37,7 +37,7 @@ interface DesertUnitConfig {
 const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   egypt_mummy: {
     src: 'assets/desert_rig/egypt_mummy.png',
-    targetHeight: 68,
+    targetHeight: 82,
     attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 3.4,
@@ -55,7 +55,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_anubis_guard: {
     src: 'assets/desert_rig/egypt_anubis_guard.png',
-    targetHeight: 82,
+    targetHeight: 98,
     attackDur: 0.36,
     walkFreq: 0.9,
     walkBob: 3.6,
@@ -73,7 +73,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_sand_archer: {
     src: 'assets/desert_rig/egypt_sand_archer.png',
-    targetHeight: 68,
+    targetHeight: 82,
     attackDur: 0.28,
     walkFreq: 1.1,
     walkBob: 3.0,
@@ -91,7 +91,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_scarab: {
     src: 'assets/desert_rig/egypt_scarab.png',
-    targetHeight: 48,
+    targetHeight: 58,
     attackDur: 0.24,
     walkFreq: 2.4,
     walkBob: 2.6,
@@ -108,7 +108,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_thoth_priest: {
     src: 'assets/desert_rig/egypt_thoth_priest.png',
-    targetHeight: 74,
+    targetHeight: 89,
     attackDur: 0.32,
     walkFreq: 1.0,
     walkBob: 4.5,
@@ -126,7 +126,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_bastet_runner: {
     src: 'assets/desert_rig/egypt_bastet_runner.png',
-    targetHeight: 68,
+    targetHeight: 82,
     attackDur: 0.26,
     walkFreq: 1.65,
     walkBob: 5.0,
@@ -145,7 +145,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_horus_falcon: {
     src: 'assets/desert_rig/egypt_horus_falcon.png',
-    targetHeight: 78,
+    targetHeight: 94,
     attackDur: 0.28,
     walkFreq: 1.0,
     walkBob: 6.5,
@@ -164,7 +164,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_pharaoh: {
     src: 'assets/desert_rig/egypt_pharaoh.png',
-    targetHeight: 146,
+    targetHeight: 175,
     attackDur: 0.48,
     walkFreq: 0.7,
     walkBob: 5.5,
@@ -181,7 +181,7 @@ const DESERT_CONFIGS: Record<DesertUnitId, DesertUnitConfig> = {
   },
   egypt_sphinx: {
     src: 'assets/desert_rig/egypt_sphinx.png',
-    targetHeight: 122,
+    targetHeight: 146,
     attackDur: 0.50,
     walkFreq: 0.65,
     walkBob: 4.0,
