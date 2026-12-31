@@ -123,6 +123,13 @@ export class GameEngine {
     bossHpPct: number;
     mapCenter: Vec2;
   }> = [];
+  private bossLavaPools: Array<{
+    position: Vec2;
+    radius: number;
+    remaining: number;
+    dps: number;
+    pulseTimer: number;
+  }> = [];
 
   private nextId(prefix: string): string {
     return `${prefix}_${this.idSeq++}`;
@@ -642,12 +649,14 @@ export class GameEngine {
     const baseRange = tower.type === 'barracks' ? (stats.rallyRange ?? stats.range) : stats.range;
     const synergyMult = this.getHeroSynergyMultiplier(tower);
     const equipRangeMult = this.getEquippedTowerRangeMult();
+    const debuffMult =
+      (tower.rangeDebuffTimer ?? 0) > 0 ? Math.max(0.35, tower.rangeDebuffMult ?? 1) : 1;
     if (tower.type === 'archer') {
       return Math.round(
-        baseRange * this.state.modifiers.archerRangeMult * synergyMult * equipRangeMult,
+        baseRange * this.state.modifiers.archerRangeMult * synergyMult * equipRangeMult * debuffMult,
       );
     }
-    return Math.round(baseRange * synergyMult * equipRangeMult);
+    return Math.round(baseRange * synergyMult * equipRangeMult * debuffMult);
   }
 
   private getBaldurAuraBonus(pos: Vec2): number {
@@ -6839,6 +6848,13 @@ export class GameEngine {
       hero.invulnerableTimer = Math.max(0, (hero.invulnerableTimer ?? 0) - dt);
     }
 
+    if (hero.isAlive && (hero.poisonTimer ?? 0) > 0) {
+      hero.poisonTimer = Math.max(0, (hero.poisonTimer ?? 0) - dt);
+      if ((hero.invulnerableTimer ?? 0) <= 0 && hero.bladeDanceTimer <= 0) {
+        hero.hp = Math.max(1, hero.hp - (hero.poisonDps ?? 18) * dt);
+      }
+    }
+
     if (hero.isAlive && hero.bladeDanceTimer > 0) {
       hero.bladeDanceTimer = Math.max(0, hero.bladeDanceTimer - dt);
       hero.bladeDanceTickTimer -= dt;
@@ -7664,6 +7680,18 @@ export class GameEngine {
         soldier.berserkerTimer = Math.max(0, (soldier.berserkerTimer ?? 0) - dt);
       }
 
+      if ((soldier.poisonTimer ?? 0) > 0) {
+        soldier.poisonTimer = Math.max(0, (soldier.poisonTimer ?? 0) - dt);
+        if ((soldier.invulnerableTimer ?? 0) <= 0) {
+          soldier.hp = Math.max(1, soldier.hp - (soldier.poisonDps ?? 16) * dt);
+        }
+      }
+
+      if ((soldier.freezeTimer ?? 0) > 0) {
+        soldier.freezeTimer = Math.max(0, (soldier.freezeTimer ?? 0) - dt);
+        continue;
+      }
+
       // Stationary Guardian Barricade: blocks up to blockCapacity ground enemies without moving or attacking
       if (soldier.isBarricade) {
         const cap = soldier.blockCapacity ?? 5;
@@ -8349,6 +8377,12 @@ export class GameEngine {
       this.getEquippedTowerAttackSpeedMult();
 
     for (const tower of this.state.towers) {
+      if ((tower.rangeDebuffTimer ?? 0) > 0) {
+        tower.rangeDebuffTimer = Math.max(0, (tower.rangeDebuffTimer ?? 0) - dt);
+      }
+      if ((tower.speedDebuffTimer ?? 0) > 0) {
+        tower.speedDebuffTimer = Math.max(0, (tower.speedDebuffTimer ?? 0) - dt);
+      }
       if (tower.stunTimer > 0) {
         tower.stunTimer = Math.max(0, tower.stunTimer - dt);
         continue;
@@ -8369,9 +8403,13 @@ export class GameEngine {
         }
       }
 
+      const speedDebuffMult =
+        (tower.speedDebuffTimer ?? 0) > 0 ? Math.max(0.25, tower.speedDebuffMult ?? 1) : 1;
+
       tower.attackCooldown = Math.max(
         0,
-        tower.attackCooldown - dt * speedMult * (1 + chronoHasteBonus) * this.getHeroSynergyMultiplier(tower),
+        tower.attackCooldown -
+          dt * speedMult * speedDebuffMult * (1 + chronoHasteBonus) * this.getHeroSynergyMultiplier(tower),
       );
       tower.specialCooldown = Math.max(
         0,
@@ -9405,6 +9443,39 @@ export class GameEngine {
   private updateEnemies(dt: number): void {
     const hero = this.state.hero;
 
+    // Tick Ignis Colossus boss lava puddles
+    for (let l = this.bossLavaPools.length - 1; l >= 0; l--) {
+      const pool = this.bossLavaPools[l];
+      pool.remaining -= dt;
+      pool.pulseTimer -= dt;
+      if (pool.pulseTimer <= 0) {
+        pool.pulseTimer = 0.55;
+        this.spawnParticles(pool.position, 5, '#fb923c', 18, 48, 2.0, 3.8, 0.45, -24);
+      }
+      if (
+        hero &&
+        hero.isAlive &&
+        (hero.invulnerableTimer ?? 0) <= 0 &&
+        hero.bladeDanceTimer <= 0 &&
+        dist(hero.position, pool.position) <= pool.radius
+      ) {
+        hero.hp = Math.max(1, hero.hp - pool.dps * dt);
+      }
+      for (const soldier of this.state.soldiers) {
+        if (
+          soldier.isAlive &&
+          !soldier.isBarricade &&
+          (soldier.invulnerableTimer ?? 0) <= 0 &&
+          dist(soldier.position, pool.position) <= pool.radius
+        ) {
+          soldier.hp = Math.max(1, soldier.hp - pool.dps * dt);
+        }
+      }
+      if (pool.remaining <= 0) {
+        this.bossLavaPools.splice(l, 1);
+      }
+    }
+
     for (let i = this.state.enemies.length - 1; i >= 0; i--) {
       const enemy = this.state.enemies[i];
       if (enemy.hp <= 0) {
@@ -9415,6 +9486,25 @@ export class GameEngine {
       enemy.hitFlashTimer = Math.max(0, enemy.hitFlashTimer - dt);
       enemy.attackCooldown = Math.max(0, enemy.attackCooldown - dt);
       enemy.attackSwingTimer = Math.max(0, enemy.attackSwingTimer - dt);
+      if ((enemy.shieldTimer ?? 0) > 0) {
+        enemy.shieldTimer = Math.max(0, (enemy.shieldTimer ?? 0) - dt);
+        if (enemy.shieldTimer <= 0) {
+          enemy.shieldHp = 0;
+          enemy.reflectDamagePct = 0;
+        }
+      }
+      if ((enemy.speedBuffTimer ?? 0) > 0) {
+        enemy.speedBuffTimer = Math.max(0, (enemy.speedBuffTimer ?? 0) - dt);
+      }
+      if ((enemy.armorBuffTimer ?? 0) > 0) {
+        enemy.armorBuffTimer = Math.max(0, (enemy.armorBuffTimer ?? 0) - dt);
+      }
+      if ((enemy.mrBuffTimer ?? 0) > 0) {
+        enemy.mrBuffTimer = Math.max(0, (enemy.mrBuffTimer ?? 0) - dt);
+      }
+      if ((enemy.damageReductionTimer ?? 0) > 0) {
+        enemy.damageReductionTimer = Math.max(0, (enemy.damageReductionTimer ?? 0) - dt);
+      }
 
       // Hellgate Suction: real enemy unit is physically dragged into the open Hellgate & eliminated!
       if (enemy.hellgateTimer !== undefined && enemy.hellgateTarget && enemy.hellgateStartPos) {
@@ -9530,15 +9620,25 @@ export class GameEngine {
           if (enemy.bossSkillCooldown <= 0 && enemy.distanceTraveled > 110) {
             enemy.bossSkillCooldown = 10.0;
             enemy.bossSkillWindup = enemy.bossSkillMaxWindup;
-            if (enemy.configId === 'iron_overlord') {
-              this.spawnFloatingText('⚡ 대지 강타 준비!', enemy.position, '#fde047');
-            } else if (enemy.configId === 'pirate_lord') {
-              this.spawnFloatingText('☠️ 영혼 포격 준비!', enemy.position, '#67e8f9');
-            } else if (enemy.configId === 'medusa') {
-              this.spawnFloatingText('🐍 석화의 눈빛 준비!', enemy.position, '#6ee7b7');
-            } else {
-              this.spawnFloatingText('🌀 심연의 의식!', enemy.position, '#e879f9');
-            }
+            const windupLabels: Record<string, [string, string]> = {
+              iron_overlord: ['👻 영혼 쇄도 준비!', '#5eead4'],
+              abyssal_archmage: ['🌀 심연의 차원문!', '#e879f9'],
+              pirate_lord: ['☠️ 유령선 포격 준비!', '#67e8f9'],
+              medusa: ['🐍 석화의 시선!', '#6ee7b7'],
+              ignis_colossus: ['🌋 마그마 용암 분출!', '#fb923c'],
+              caldera_colossus: ['🪨 흑요석 갑각 폭주!', '#f97316'],
+              frost_emperor: ['❄️ 만년설 눈보라!', '#7dd3fc'],
+              frost_titan: ['🧊 빙하 방벽 전개!', '#bae6fd'],
+              zombie_brute: ['☣️ 역병 폭발 준비!', '#84cc16'],
+              necrolord: ['💀 생명력 착취 의식!', '#4ade80'],
+              mecha_overlord: ['⚡ EMP 과부하 충전!', '#38bdf8'],
+              egypt_pharaoh: ['☀️ 태양신의 저주!', '#fbbf24'],
+              egypt_sphinx: ['🦁 수호자의 포효!', '#fde047'],
+              abyss_kraken: ['🦑 심해 먹물 장막!', '#22d3ee'],
+              abyss_leviathan: ['🌊 해일 돌진 준비!', '#38bdf8'],
+            };
+            const [msg, col] = windupLabels[enemy.configId] ?? ['🌀 보스 스킬 준비!', '#e879f9'];
+            this.spawnFloatingText(msg, enemy.position, col);
             continue;
           }
         }
@@ -9686,7 +9786,9 @@ export class GameEngine {
         }
       }
 
-      const effectiveSpeed = enemy.moveSpeed * Math.max(0.25, 1 - slowRatio);
+      const speedBuff =
+        (enemy.speedBuffTimer ?? 0) > 0 ? Math.max(1, enemy.speedBuffMult ?? 1) : 1;
+      const effectiveSpeed = enemy.moveSpeed * Math.max(0.25, 1 - slowRatio) * speedBuff;
       enemy.distanceTraveled += effectiveSpeed * dt;
       if (enemy.distanceTraveled >= enemy.totalPathLength) {
         if (this.state.map.isCastleDefense) {
@@ -9737,35 +9839,90 @@ export class GameEngine {
     }
   }
 
+  private spawnBossMinion(
+    boss: EnemyInstance,
+    minionId: string,
+    spawnDist: number,
+    hpRatio = 0.75,
+  ): void {
+    const mCfg = ENEMY_MAP[minionId];
+    if (!mCfg) return;
+    const scaleBase = getWaveHpScale(boss.waveNumber);
+    const dmgScale = getWaveDamageScale(boss.waveNumber);
+    const d = Math.max(10, Math.min(boss.totalPathLength - 10, spawnDist));
+    const mHp = Math.round(mCfg.maxHp * scaleBase * hpRatio);
+    this.state.enemies.push({
+      id: this.nextId('enemy'),
+      configId: minionId,
+      waveNumber: boss.waveNumber,
+      archetype: mCfg.archetype,
+      pathId: boss.pathId,
+      distanceTraveled: d,
+      totalPathLength: boss.totalPathLength,
+      position: this.pathSystem.samplePosition(boss.pathId, d),
+      hp: mHp,
+      maxHp: mHp,
+      moveSpeed: mCfg.moveSpeed,
+      damage: Math.round(mCfg.damage * dmgScale),
+      attackInterval: mCfg.attackInterval,
+      attackCooldown: 0.4,
+      armor: mCfg.armor,
+      magicResist: mCfg.magicResist,
+      armorType: mCfg.armorType ?? 'light',
+      isFlying: mCfg.isFlying,
+      goldReward: Math.round(mCfg.goldReward * 0.45),
+      livesCost: 1,
+      radius: mCfg.radius,
+      blockedById: null,
+      blockedByKind: null,
+      statusEffects: [],
+      hitFlashTimer: 0,
+      attackSwingTimer: 0,
+      bossSkillCooldown: 0,
+      bossSkillWindup: 0,
+      bossSkillMaxWindup: 0,
+    });
+  }
+
   private executeBossSkill(boss: EnemyInstance): void {
+    const hero = this.state.hero;
+
+    // 1. Medusa: Petrifying Gaze (2.5s tower stun + 3s venom DoT on nearby hero/soldiers)
     if (boss.configId === 'medusa') {
       const gazeRadius = 210;
       let stunnedTowers = 0;
       for (const tower of this.state.towers) {
         if (dist(boss.position, tower.position) <= gazeRadius) {
-          tower.stunTimer = Math.max(tower.stunTimer, 2.4);
+          tower.stunTimer = Math.max(tower.stunTimer, 2.5);
           stunnedTowers++;
         }
       }
-
-      let petrifiedAllies = 0;
-      const hero = this.state.hero;
+      let poisonedAllies = 0;
       if (hero && hero.isAlive && dist(boss.position, hero.position) <= gazeRadius) {
         this.applyDamageToHero(boss, true);
-        petrifiedAllies++;
+        hero.poisonTimer = Math.max(hero.poisonTimer ?? 0, 3.0);
+        hero.poisonDps = Math.max(hero.poisonDps ?? 0, Math.round(boss.damage * 0.28));
+        poisonedAllies++;
       }
       for (const soldier of this.state.soldiers) {
-        if (soldier.isAlive && dist(boss.position, soldier.position) <= gazeRadius) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= gazeRadius) {
           this.applyDamageToSoldier(soldier, boss, true);
-          petrifiedAllies++;
+          soldier.poisonTimer = Math.max(soldier.poisonTimer ?? 0, 3.0);
+          soldier.poisonDps = Math.max(soldier.poisonDps ?? 0, Math.round(boss.damage * 0.22));
+          poisonedAllies++;
         }
       }
-
+      this.spawnVisualEffect({
+        kind: 'stun_burst',
+        position: { ...boss.position },
+        radius: gazeRadius,
+        color: '#6ee7b7',
+        duration: 0.65,
+      });
       this.spawnParticles(boss.position, 24, '#6ee7b7', 55, 185, 2.6, 5.4, 0.58, -25);
-      this.triggerScreenShake(10, 0.32, 0.018, boss.position);
       this.emitSound('magic');
       this.spawnFloatingText(
-        `🐍 석화의 눈빛! (타워 ${stunnedTowers}기 · 아군 ${petrifiedAllies}명 피격)`,
+        `🐍 석화의 시선! (타워 ${stunnedTowers}기 · 맹독 ${poisonedAllies}명)`,
         boss.position,
         '#6ee7b7',
         { fontSize: 15, scalePop: true },
@@ -9773,108 +9930,93 @@ export class GameEngine {
       return;
     }
 
+    // 2. Pirate Lord: Ghost Broadside (3-volley bombardment on densest tower cluster + self-heal + summon raiders)
     if (boss.configId === 'pirate_lord') {
-      const blastRadius = 195;
+      let targetCenter = boss.position;
+      let bestCluster = -1;
+      for (const t of this.state.towers) {
+        const nearby = this.state.towers.filter((o) => dist(t.position, o.position) <= 155).length;
+        if (nearby > bestCluster) {
+          bestCluster = nearby;
+          targetCenter = t.position;
+        }
+      }
+      const blastRadius = 155;
       let stunnedCount = 0;
       for (const tower of this.state.towers) {
-        if (dist(boss.position, tower.position) <= blastRadius) {
-          tower.stunTimer = Math.max(tower.stunTimer, 1.8);
+        if (dist(targetCenter, tower.position) <= blastRadius) {
+          tower.stunTimer = Math.max(tower.stunTimer, 1.4);
           stunnedCount++;
         }
       }
-      const healAmt = Math.round(boss.maxHp * 0.06);
+      for (let v = 0; v < 3; v++) {
+        const offPos = {
+          x: targetCenter.x + (v - 1) * 38,
+          y: targetCenter.y + (v % 2 === 0 ? -18 : 18),
+        };
+        this.spawnVisualEffect({
+          kind: 'quake_slam',
+          position: offPos,
+          radius: 95,
+          color: '#22d3ee',
+          duration: 0.55 + v * 0.14,
+        });
+      }
+      const healAmt = Math.round(boss.maxHp * 0.05);
       boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
-
-      this.spawnVisualEffect({
-        kind: 'quake_slam',
-        position: { ...boss.position },
-        radius: blastRadius,
-        color: '#22d3ee',
-        duration: 0.7,
-      });
-      this.spawnParticles(boss.position, 22, '#67e8f9', 55, 175, 2.8, 5.4, 0.55, -20);
-      this.triggerScreenShake(12, 0.38, 0.022, boss.position);
+      this.spawnParticles(targetCenter, 22, '#67e8f9', 55, 175, 2.8, 5.4, 0.55, -20);
       this.emitSound('explosion');
       this.spawnFloatingText(
-        stunnedCount > 0
-          ? `☠️ 유령 해적 포격! (타워 ${stunnedCount}기 기절 · +${healAmt} HP)`
-          : `☠️ 유령 해적 포격! (+${healAmt} HP)`,
+        `☠️ 유령선 일제포격! (타워 ${stunnedCount}기 · +${healAmt} HP)`,
         boss.position,
         '#67e8f9',
         { fontSize: 15, scalePop: true },
       );
-
-      const scaleBase = getWaveHpScale(boss.waveNumber);
-      const dmgScale = getWaveDamageScale(boss.waveNumber);
       const raiderDist = Math.max(25, boss.distanceTraveled - 20);
-      for (const minionId of ['goblin', 'shadow_crossbow']) {
-        const mCfg = ENEMY_MAP[minionId];
-        if (!mCfg) continue;
-        const spawnDist = Math.max(10, raiderDist + (Math.random() - 0.5) * 26);
-        const mHp = Math.round(mCfg.maxHp * scaleBase * 0.7);
-        this.state.enemies.push({
-          id: this.nextId('enemy'),
-          configId: minionId,
-          waveNumber: boss.waveNumber,
-          archetype: mCfg.archetype,
-          pathId: boss.pathId,
-          distanceTraveled: spawnDist,
-          totalPathLength: boss.totalPathLength,
-          position: this.pathSystem.samplePosition(boss.pathId, spawnDist),
-          hp: mHp,
-          maxHp: mHp,
-          moveSpeed: mCfg.moveSpeed,
-          damage: Math.round(mCfg.damage * dmgScale),
-          attackInterval: mCfg.attackInterval,
-          attackCooldown: 0.4,
-          armor: mCfg.armor,
-          magicResist: mCfg.magicResist,
-          armorType: mCfg.armorType ?? 'light',
-          isFlying: mCfg.isFlying,
-          goldReward: Math.round(mCfg.goldReward * 0.5),
-          livesCost: 1,
-          radius: mCfg.radius,
-          blockedById: null,
-          blockedByKind: null,
-          statusEffects: [],
-          hitFlashTimer: 0,
-          attackSwingTimer: 0,
-          bossSkillCooldown: 0,
-          bossSkillWindup: 0,
-          bossSkillMaxWindup: 0,
-        });
-      }
+      this.spawnBossMinion(boss, 'goblin', raiderDist - 10, 0.7);
+      this.spawnBossMinion(boss, 'shadow_crossbowman', raiderDist + 10, 0.7);
       return;
     }
 
+    // 3. Iron Overlord (Phantom Lord): Soul Surge (knockback + true spirit dmg + 3s +35% speed & +20% armor)
     if (boss.configId === 'iron_overlord') {
-      const slamRadius = 220;
-      let stunnedCount = 0;
-      for (const tower of this.state.towers) {
-        if (dist(boss.position, tower.position) <= slamRadius) {
-          tower.stunTimer = Math.max(tower.stunTimer, 2.5);
-          stunnedCount++;
+      const surgeRadius = 240;
+      const soulDmg = Math.max(12, Math.round(boss.damage * 0.85));
+      let hitAllies = 0;
+      if (hero && hero.isAlive && dist(boss.position, hero.position) <= surgeRadius) {
+        if ((hero.invulnerableTimer ?? 0) <= 0 && hero.bladeDanceTimer <= 0) {
+          hero.hp = Math.max(1, hero.hp - soulDmg);
+        }
+        hitAllies++;
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= surgeRadius) {
+          if ((soldier.invulnerableTimer ?? 0) <= 0) {
+            soldier.hp = Math.max(1, soldier.hp - Math.round(soulDmg * 0.75));
+          }
+          const dx = soldier.position.x - boss.position.x;
+          const dy = soldier.position.y - boss.position.y;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          soldier.position.x += (dx / len) * 32;
+          soldier.position.y += (dy / len) * 32;
+          hitAllies++;
         }
       }
-
+      boss.speedBuffTimer = Math.max(boss.speedBuffTimer ?? 0, 3.0);
+      boss.speedBuffMult = 1.35;
+      boss.armorBuffTimer = Math.max(boss.armorBuffTimer ?? 0, 3.0);
+      boss.armorBuffBonus = 0.2;
       this.spawnVisualEffect({
-        kind: 'quake_slam',
+        kind: 'dash_slash',
         position: { ...boss.position },
-        radius: slamRadius,
-        color: '#14b8a6',
-        duration: 0.72,
+        radius: surgeRadius * 0.6,
+        color: '#2dd4bf',
+        duration: 0.55,
       });
-      this.emitJuice({
-        type: 'explosion',
-        position: { ...boss.position },
-        radius: slamRadius * 0.55,
-        isMeteor: false,
-        isHeavy: true,
-      });
-      this.triggerScreenShake(13, 0.42, 0.025, boss.position);
-      this.emitSound('explosion');
+      this.spawnParticles(boss.position, 22, '#5eead4', 60, 180, 2.5, 5.0, 0.52, -20);
+      this.emitSound('slash');
       this.spawnFloatingText(
-        stunnedCount > 0 ? `👻 유령 충격파! (타워 ${stunnedCount}기 기절)` : '👻 유령 충격파!',
+        `👻 영혼 쇄도! (이속+35% · 아군 ${hitAllies}명 돌파)`,
         boss.position,
         '#5eead4',
         { fontSize: 15, scalePop: true },
@@ -9882,41 +10024,87 @@ export class GameEngine {
       return;
     }
 
+    // 4. Ignis Colossus: Magma Lava Trail (3.5s -40% tower speed + 5s burning lava puddle)
     if (boss.configId === 'ignis_colossus') {
-      const slamRadius = 230;
-      let stunnedCount = 0;
+      const radius = 220;
+      let slowedTowers = 0;
       for (const tower of this.state.towers) {
-        if (dist(boss.position, tower.position) <= slamRadius) {
-          tower.stunTimer = Math.max(tower.stunTimer, 2.6);
-          stunnedCount++;
+        if (dist(boss.position, tower.position) <= radius) {
+          tower.speedDebuffTimer = Math.max(tower.speedDebuffTimer ?? 0, 3.5);
+          tower.speedDebuffMult = 0.6;
+          slowedTowers++;
         }
       }
-      this.spawnVisualEffect({
-        kind: 'fire_wave',
+      this.bossLavaPools.push({
         position: { ...boss.position },
-        radius: slamRadius,
+        radius: 135,
+        remaining: 5.0,
+        dps: Math.max(18, Math.round(boss.damage * 0.35)),
+        pulseTimer: 0.1,
+      });
+      this.spawnVisualEffect({
+        kind: 'lava_eruption',
+        position: { ...boss.position },
+        radius: 150,
         color: '#f97316',
-        duration: 0.78,
+        duration: 1.0,
       });
       this.spawnParticles(boss.position, 24, '#fb923c', 70, 220, 2.8, 5.5, 0.55, -30);
-      this.triggerScreenShake(12, 0.38, 0.022, boss.position);
       this.emitSound('explosion');
       this.spawnFloatingText(
-        stunnedCount > 0 ? `🌋 용암 대분출! (타워 ${stunnedCount}기 기절)` : '🌋 용암 대분출!',
+        `🌋 마그마 용암 지대! (타워 ${slowedTowers}기 공속-40%)`,
         boss.position,
         '#fed7aa',
-        { fontSize: 16, scalePop: true },
+        { fontSize: 15, scalePop: true },
       );
       return;
     }
 
+    // 5. Caldera Colossus: Obsidian Shell (4s Armor/MR boost + 8% Shield + fire shard reflect)
+    if (boss.configId === 'caldera_colossus') {
+      const shieldAmt = Math.round(boss.maxHp * 0.08);
+      boss.shieldHp = Math.max(boss.shieldHp ?? 0, shieldAmt);
+      boss.shieldTimer = 4.0;
+      boss.reflectDamagePct = 0.35;
+      boss.armorBuffTimer = 4.0;
+      boss.armorBuffBonus = 0.32;
+      boss.mrBuffTimer = 4.0;
+      boss.mrBuffBonus = 0.35;
+      this.spawnVisualEffect({
+        kind: 'fire_wave',
+        position: { ...boss.position },
+        radius: 160,
+        color: '#ea580c',
+        duration: 0.72,
+      });
+      this.spawnParticles(boss.position, 22, '#f97316', 50, 175, 2.6, 5.0, 0.52, -25);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `🪨 흑요석 갑각! (방/마저↑ · 보호막 ${shieldAmt} · 반사)`,
+        boss.position,
+        '#fdba74',
+        { fontSize: 15, scalePop: true },
+      );
+      return;
+    }
+
+    // 6. Frost Emperor: Blizzard Howl (3.5s -45% tower attack speed + frost burst on allies)
     if (boss.configId === 'frost_emperor') {
-      const frostRadius = 240;
-      let frozenCount = 0;
+      const frostRadius = 250;
+      let slowedCount = 0;
       for (const tower of this.state.towers) {
         if (dist(boss.position, tower.position) <= frostRadius) {
-          tower.stunTimer = Math.max(tower.stunTimer, 2.8);
-          frozenCount++;
+          tower.speedDebuffTimer = Math.max(tower.speedDebuffTimer ?? 0, 3.5);
+          tower.speedDebuffMult = 0.55;
+          slowedCount++;
+        }
+      }
+      if (hero && hero.isAlive && dist(boss.position, hero.position) <= frostRadius) {
+        this.applyDamageToHero(boss, true);
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= frostRadius) {
+          this.applyDamageToSoldier(soldier, boss, true);
         }
       }
       this.spawnVisualEffect({
@@ -9924,69 +10112,141 @@ export class GameEngine {
         position: { ...boss.position },
         radius: frostRadius,
         color: '#7dd3fc',
-        duration: 0.8,
+        duration: 0.85,
       });
-      this.spawnParticles(boss.position, 24, '#bae6fd', 65, 200, 2.6, 5.2, 0.55, -25);
-      this.triggerScreenShake(10, 0.34, 0.02, boss.position);
+      this.spawnParticles(boss.position, 26, '#bae6fd', 65, 200, 2.6, 5.2, 0.55, -25);
       this.emitSound('magic');
       this.spawnFloatingText(
-        frozenCount > 0 ? `❄️ 절대 영도! (타워 ${frozenCount}기 빙결)` : '❄️ 절대 영도!',
+        `❄️ 만년설 눈보라! (타워 ${slowedCount}기 공속-45%)`,
         boss.position,
         '#bae6fd',
-        { fontSize: 16, scalePop: true },
+        { fontSize: 15, scalePop: true },
       );
       return;
     }
 
-    if (boss.configId === 'necrolord') {
-      const healAmt = Math.round(boss.maxHp * 0.06);
-      boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
-      const summonCfg = ENEMY_MAP.skeleton_warrior;
-      if (summonCfg) {
-        for (let k = 0; k < 2; k++) {
-          const spawnDist = Math.max(0, boss.distanceTraveled - 22 * (k + 1));
-          const pos = this.pathSystem.samplePosition(boss.pathId, spawnDist);
-          this.state.enemies.push({
-            id: this.nextId('enemy'),
-            configId: summonCfg.id,
-            archetype: summonCfg.archetype,
-            waveNumber: boss.waveNumber,
-            pathId: boss.pathId,
-            distanceTraveled: spawnDist,
-            totalPathLength: boss.totalPathLength,
-            position: pos,
-            hp: Math.round(summonCfg.maxHp * 1.4),
-            maxHp: Math.round(summonCfg.maxHp * 1.4),
-            moveSpeed: summonCfg.moveSpeed,
-            damage: summonCfg.damage,
-            attackInterval: summonCfg.attackInterval,
-            attackCooldown: 0.3,
-            armor: summonCfg.armor,
-            magicResist: summonCfg.magicResist,
-            armorType: summonCfg.armorType ?? 'light',
-            isFlying: false,
-            goldReward: Math.round(summonCfg.goldReward * 0.4),
-            livesCost: 1,
-            radius: summonCfg.radius,
-            blockedById: null,
-            blockedByKind: null,
-            statusEffects: [],
-            hitFlashTimer: 0,
-            attackSwingTimer: 0,
-            bossSkillCooldown: 0,
-            bossSkillWindup: 0,
-            bossSkillMaxWindup: 0,
-          });
+    // 7. Frost Titan: Glacial Aegis (10% maxHP Frost Shield + 1.8s soldier freeze + cleanse nearby freeze/slow)
+    if (boss.configId === 'frost_titan') {
+      const shieldAmt = Math.round(boss.maxHp * 0.1);
+      boss.shieldHp = Math.max(boss.shieldHp ?? 0, shieldAmt);
+      boss.shieldTimer = 5.0;
+      let frozenSoldiers = 0;
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= 185) {
+          soldier.freezeTimer = Math.max(soldier.freezeTimer ?? 0, 1.8);
+          frozenSoldiers++;
         }
+      }
+      let cleansed = 0;
+      for (const allyEnemy of this.state.enemies) {
+        if (allyEnemy.hp > 0 && dist(boss.position, allyEnemy.position) <= 220) {
+          const before = allyEnemy.statusEffects.length;
+          allyEnemy.statusEffects = allyEnemy.statusEffects.filter(
+            (s) => s.type !== 'freeze' && s.type !== 'slow',
+          );
+          if (allyEnemy.statusEffects.length < before) cleansed++;
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'frost_burst',
+        position: { ...boss.position },
+        radius: 200,
+        color: '#e0f2fe',
+        duration: 0.78,
+      });
+      this.spawnParticles(boss.position, 22, '#e0f2fe', 50, 175, 2.5, 4.8, 0.52, -22);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `🧊 빙하 방벽! (보호막 ${shieldAmt} · 병사 ${frozenSoldiers} 빙결 · 해빙 ${cleansed})`,
+        boss.position,
+        '#e0f2fe',
+        { fontSize: 14, scalePop: true },
+      );
+      return;
+    }
+
+    // 8. Zombie Brute: Plague Eruption (HP% poison blast around self; slain soldiers rise as zombie_runner)
+    if (boss.configId === 'zombie_brute') {
+      const plagueRadius = 180;
+      let raised = 0;
+      if (hero && hero.isAlive && dist(boss.position, hero.position) <= plagueRadius) {
+        if ((hero.invulnerableTimer ?? 0) <= 0 && hero.bladeDanceTimer <= 0) {
+          const dmg = Math.max(20, Math.round(hero.maxHp * 0.22));
+          hero.hp = Math.max(1, hero.hp - dmg);
+        }
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= plagueRadius) {
+          if ((soldier.invulnerableTimer ?? 0) <= 0) {
+            const dmg = Math.max(24, Math.round(soldier.maxHp * 0.35));
+            soldier.hp -= dmg;
+            if (soldier.hp <= 0) {
+              soldier.hp = 0;
+              soldier.isAlive = false;
+              soldier.engagedEnemyId = null;
+              this.releaseEnemiesBlockedBy(soldier.id);
+              this.spawnBossMinion(boss, 'zombie_runner', boss.distanceTraveled - 12, 0.85);
+              raised++;
+            }
+          }
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'zombie_revive',
+        position: { ...boss.position },
+        radius: plagueRadius,
+        color: '#84cc16',
+        duration: 0.72,
+      });
+      this.spawnParticles(boss.position, 24, '#a3e635', 55, 170, 2.6, 5.2, 0.55, -20);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        raised > 0 ? `☣️ 역병 폭발! (좀비 ${raised}기 부활!)` : '☣️ 역병 폭발!',
+        boss.position,
+        '#bef264',
+        { fontSize: 15, scalePop: true },
+      );
+      return;
+    }
+
+    // 9. Necrolord (Malganis): Life Drain (heal 2x drained HP) + Summon 2 Skeleton Warriors
+    if (boss.configId === 'necrolord') {
+      const drainRadius = 220;
+      let drained = 0;
+      if (hero && hero.isAlive && dist(boss.position, hero.position) <= drainRadius) {
+        if ((hero.invulnerableTimer ?? 0) <= 0 && hero.bladeDanceTimer <= 0) {
+          const d = Math.min(hero.hp - 1, Math.max(18, Math.round(hero.maxHp * 0.14)));
+          if (d > 0) {
+            hero.hp -= d;
+            drained += d;
+          }
+        }
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= drainRadius) {
+          if ((soldier.invulnerableTimer ?? 0) <= 0) {
+            const d = Math.min(soldier.hp - 1, Math.max(14, Math.round(soldier.maxHp * 0.25)));
+            if (d > 0) {
+              soldier.hp -= d;
+              drained += d;
+            }
+          }
+        }
+      }
+      const healAmt = Math.max(Math.round(boss.maxHp * 0.05), Math.round(drained * 2));
+      boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+      for (let k = 0; k < 2; k++) {
+        this.spawnBossMinion(boss, 'skeleton_warrior', boss.distanceTraveled - 20 * (k + 1), 0.85);
       }
       this.spawnVisualEffect({
         kind: 'summon_burst',
         position: { ...boss.position },
-        radius: 130,
+        radius: 140,
         color: '#4ade80',
-        duration: 0.7,
+        duration: 0.72,
       });
-      this.spawnFloatingText(`💀 사령 소환! (+${healAmt} HP)`, boss.position, '#bbf7d0', {
+      this.spawnParticles(boss.position, 20, '#4ade80', 45, 155, 2.5, 4.8, 0.52, -22);
+      this.spawnFloatingText(`💀 생명력 착취! (+${healAmt} HP · 해골 소환)`, boss.position, '#bbf7d0', {
         fontSize: 15,
         scalePop: true,
       });
@@ -9994,14 +10254,200 @@ export class GameEngine {
       return;
     }
 
-    // Abyssal Archmage: Self-heal + Void Rift Portal summoning minions on the road!
-    const healAmt = Math.round(boss.maxHp * 0.08);
-    boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
-    this.spawnFloatingText(`+${healAmt} 심연 치유!`, boss.position, '#e879f9', {
-      fontSize: 14,
-      scalePop: true,
-    });
+    // 10. Mecha Overlord (Omega): EMP Overload (3.0s stun on top-2 highest-DPS towers) + Deploy 2 Mecha Drones
+    if (boss.configId === 'mecha_overlord') {
+      const topTowers = [...this.state.towers]
+        .filter((t) => t.type !== 'barracks')
+        .sort((a, b) => this.getEffectiveTowerDamage(b) - this.getEffectiveTowerDamage(a))
+        .slice(0, 2);
+      for (const t of topTowers) {
+        t.stunTimer = Math.max(t.stunTimer, 3.0);
+        this.spawnVisualEffect({
+          kind: 'emp_pulse',
+          position: { ...t.position },
+          radius: 56,
+          color: '#38bdf8',
+          duration: 0.65,
+        });
+      }
+      this.spawnBossMinion(boss, 'mecha_drone', boss.distanceTraveled - 18, 0.75);
+      this.spawnBossMinion(boss, 'mecha_drone', boss.distanceTraveled - 36, 0.75);
+      this.spawnVisualEffect({
+        kind: 'emp_pulse',
+        position: { ...boss.position },
+        radius: 170,
+        color: '#0ea5e9',
+        duration: 0.65,
+      });
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `⚡ EMP 과부하! (핵심 타워 ${topTowers.length}기 정지 · 드론 사출)`,
+        boss.position,
+        '#7dd3fc',
+        { fontSize: 15, scalePop: true },
+      );
+      return;
+    }
 
+    // 11. Egypt Pharaoh: Curse of the Sun & Sandstorm (3.5s -25% tower range + 6% heal + 3 scarabs)
+    if (boss.configId === 'egypt_pharaoh') {
+      const stormRadius = 250;
+      let blindedTowers = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= stormRadius) {
+          tower.rangeDebuffTimer = Math.max(tower.rangeDebuffTimer ?? 0, 3.5);
+          tower.rangeDebuffMult = 0.75;
+          blindedTowers++;
+        }
+      }
+      const healAmt = Math.round(boss.maxHp * 0.06);
+      boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+      for (let k = 0; k < 3; k++) {
+        this.spawnBossMinion(boss, 'egypt_scarab', boss.distanceTraveled - 14 * (k + 1), 0.75);
+      }
+      this.spawnVisualEffect({
+        kind: 'horn_wave',
+        position: { ...boss.position },
+        radius: stormRadius,
+        color: '#fbbf24',
+        duration: 0.78,
+      });
+      this.spawnParticles(boss.position, 24, '#fde047', 60, 185, 2.5, 5.0, 0.55, -20);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `☀️ 모래폭풍! (타워 ${blindedTowers}기 사거리-25% · +${healAmt} HP · 스카라브)`,
+        boss.position,
+        '#fef08a',
+        { fontSize: 14, scalePop: true },
+      );
+      return;
+    }
+
+    // 12. Egypt Sphinx: Guardian's Roar (knockback soldiers + 4s +30% speed & +15% armor aura to nearby enemies)
+    if (boss.configId === 'egypt_sphinx') {
+      const roarRadius = 220;
+      let knocked = 0;
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= 190) {
+          const dx = soldier.position.x - boss.position.x;
+          const dy = soldier.position.y - boss.position.y;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          soldier.position.x += (dx / len) * 38;
+          soldier.position.y += (dy / len) * 38;
+          knocked++;
+        }
+      }
+      let buffed = 0;
+      for (const allyEnemy of this.state.enemies) {
+        if (allyEnemy.hp > 0 && dist(boss.position, allyEnemy.position) <= roarRadius) {
+          allyEnemy.speedBuffTimer = Math.max(allyEnemy.speedBuffTimer ?? 0, 4.0);
+          allyEnemy.speedBuffMult = Math.max(allyEnemy.speedBuffMult ?? 1, 1.3);
+          allyEnemy.armorBuffTimer = Math.max(allyEnemy.armorBuffTimer ?? 0, 4.0);
+          allyEnemy.armorBuffBonus = Math.max(allyEnemy.armorBuffBonus ?? 0, 0.15);
+          buffed++;
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'taunt_wave',
+        position: { ...boss.position },
+        radius: roarRadius,
+        color: '#f59e0b',
+        duration: 0.7,
+      });
+      this.spawnParticles(boss.position, 22, '#fcd34d', 60, 180, 2.6, 5.0, 0.5, -18);
+      this.emitSound('boss');
+      this.spawnFloatingText(
+        `🦁 수호자의 포효! (아군 ${buffed}기 가속·방어↑ · 넉백 ${knocked})`,
+        boss.position,
+        '#fde047',
+        { fontSize: 14, scalePop: true },
+      );
+      return;
+    }
+
+    // 13. Abyss Kraken: Abyssal Ink Veil (3.5s -35% tower range + summon 3 Abyssal Piranhas)
+    if (boss.configId === 'abyss_kraken') {
+      const inkRadius = 240;
+      let inkedTowers = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= inkRadius) {
+          tower.rangeDebuffTimer = Math.max(tower.rangeDebuffTimer ?? 0, 3.5);
+          tower.rangeDebuffMult = 0.65;
+          inkedTowers++;
+        }
+      }
+      for (let k = 0; k < 3; k++) {
+        this.spawnBossMinion(boss, 'abyss_piranha', boss.distanceTraveled - 14 * (k + 1), 0.75);
+      }
+      this.spawnVisualEffect({
+        kind: 'void_portal',
+        position: { ...boss.position },
+        radius: inkRadius * 0.55,
+        color: '#0e7490',
+        duration: 0.9,
+      });
+      this.spawnParticles(boss.position, 26, '#22d3ee', 55, 180, 2.8, 5.4, 0.55, -20);
+      this.emitSound('magic');
+      this.spawnFloatingText(
+        `🦑 심해 먹물 장막! (타워 ${inkedTowers}기 사거리-35% · 피라냐 소환)`,
+        boss.position,
+        '#67e8f9',
+        { fontSize: 14, scalePop: true },
+      );
+      return;
+    }
+
+    // 14. Abyss Leviathan: Tidal Surge (dash +85px forward + knockback soldiers + 1.5s tower stun + 3s 40% DR)
+    if (boss.configId === 'abyss_leviathan') {
+      boss.distanceTraveled = Math.min(boss.totalPathLength - 20, boss.distanceTraveled + 85);
+      boss.position = this.pathSystem.samplePosition(boss.pathId, boss.distanceTraveled);
+      boss.damageReductionTimer = 3.0;
+      boss.damageReductionPct = 0.4;
+      let stunnedTowers = 0;
+      for (const tower of this.state.towers) {
+        if (dist(boss.position, tower.position) <= 180) {
+          tower.stunTimer = Math.max(tower.stunTimer, 1.5);
+          stunnedTowers++;
+        }
+      }
+      for (const soldier of this.state.soldiers) {
+        if (soldier.isAlive && !soldier.isBarricade && dist(boss.position, soldier.position) <= 170) {
+          const dx = soldier.position.x - boss.position.x;
+          const dy = soldier.position.y - boss.position.y;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          soldier.position.x += (dx / len) * 34;
+          soldier.position.y += (dy / len) * 34;
+        }
+      }
+      this.spawnVisualEffect({
+        kind: 'dash_slash',
+        position: { ...boss.position },
+        radius: 110,
+        color: '#38bdf8',
+        duration: 0.6,
+      });
+      this.spawnParticles(boss.position, 24, '#7dd3fc', 60, 195, 2.8, 5.2, 0.52, -20);
+      this.emitSound('slash');
+      this.spawnFloatingText(
+        `🌊 해일 돌진! (타워 ${stunnedTowers}기 기절 · 피해-40%)`,
+        boss.position,
+        '#7dd3fc',
+        { fontSize: 15, scalePop: true },
+      );
+      return;
+    }
+
+    // 15. Abyssal Archmage (default): Self-heal 7% + Void Rift (2 Dark Acolytes) + 2.5s -20% tower range
+    const healAmt = Math.round(boss.maxHp * 0.07);
+    boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+    let weakenedTowers = 0;
+    for (const tower of this.state.towers) {
+      if (dist(boss.position, tower.position) <= 230) {
+        tower.rangeDebuffTimer = Math.max(tower.rangeDebuffTimer ?? 0, 2.5);
+        tower.rangeDebuffMult = 0.8;
+        weakenedTowers++;
+      }
+    }
     const portalDist = Math.max(30, boss.distanceTraveled - 22);
     const portalPos = this.pathSystem.samplePosition(boss.pathId, portalDist);
     this.spawnVisualEffect({
@@ -10013,46 +10459,14 @@ export class GameEngine {
     });
     this.spawnParticles(boss.position, 16, '#c084fc', 40, 140, 2.5, 5, 0.5, -20);
     this.emitSound('teleport');
-
-    const scaleBase = getWaveHpScale(boss.waveNumber);
-    const dmgScale = getWaveDamageScale(boss.waveNumber);
-    for (const minionId of ['dark_acolyte', 'goblin']) {
-      const mCfg = ENEMY_MAP[minionId];
-      if (!mCfg) continue;
-      const spawnDist = Math.max(10, portalDist + (Math.random() - 0.5) * 24);
-      const mHp = Math.round(mCfg.maxHp * scaleBase * 0.75);
-      this.state.enemies.push({
-        id: this.nextId('enemy'),
-        configId: minionId,
-        waveNumber: boss.waveNumber,
-        archetype: mCfg.archetype,
-        pathId: boss.pathId,
-        distanceTraveled: spawnDist,
-        totalPathLength: boss.totalPathLength,
-        position: this.pathSystem.samplePosition(boss.pathId, spawnDist),
-        hp: mHp,
-        maxHp: mHp,
-        moveSpeed: mCfg.moveSpeed,
-        damage: Math.round(mCfg.damage * dmgScale),
-        attackInterval: mCfg.attackInterval,
-        attackCooldown: 0.4,
-        armor: mCfg.armor,
-        magicResist: mCfg.magicResist,
-        armorType: mCfg.armorType ?? 'light',
-        isFlying: mCfg.isFlying,
-        goldReward: Math.round(mCfg.goldReward * 0.5),
-        livesCost: 1,
-        radius: mCfg.radius,
-        blockedById: null,
-        blockedByKind: null,
-        statusEffects: [],
-        hitFlashTimer: 0,
-        attackSwingTimer: 0,
-        bossSkillCooldown: 0,
-        bossSkillWindup: 0,
-        bossSkillMaxWindup: 0,
-      });
-    }
+    this.spawnFloatingText(
+      `🌀 심연의 차원문! (+${healAmt} HP · 타워 ${weakenedTowers}기 사거리-20%)`,
+      boss.position,
+      '#e879f9',
+      { fontSize: 14, scalePop: true },
+    );
+    this.spawnBossMinion(boss, 'dark_acolyte', portalDist - 12, 0.75);
+    this.spawnBossMinion(boss, 'dark_acolyte', portalDist + 12, 0.75);
   }
 
   private applyDamageToHero(attacker: EnemyInstance, isRanged = false): void {
@@ -10404,8 +10818,10 @@ export class GameEngine {
       }
     }
     const baseArmorAfterCurse = hasCurse ? enemy.armor * 0.5 : enemy.armor;
-    const effectiveArmor = Math.max(0, baseArmorAfterCurse - maxArmorShred);
-    const effectiveMr = Math.max(0, enemy.magicResist - maxMrShred);
+    const armorBuff = (enemy.armorBuffTimer ?? 0) > 0 ? (enemy.armorBuffBonus ?? 0) : 0;
+    const mrBuff = (enemy.mrBuffTimer ?? 0) > 0 ? (enemy.mrBuffBonus ?? 0) : 0;
+    const effectiveArmor = Math.min(0.95, Math.max(0, baseArmorAfterCurse + armorBuff - maxArmorShred));
+    const effectiveMr = Math.min(0.95, Math.max(0, enemy.magicResist + mrBuff - maxMrShred));
     const curseDmgMult = hasCurse && damageType === 'magic' ? 1.2 : 1.0;
     const isIgnisAfflictedBonus =
       _sourceId === 'hero' &&
@@ -10416,9 +10832,11 @@ export class GameEngine {
     const ignisAfflictedMult = isIgnisAfflictedBonus
       ? 1 + (HERO_MAP.ignis.passive.values.afflictedDamageBonus ?? 0.3)
       : 1.0;
+    const drMult =
+      (enemy.damageReductionTimer ?? 0) > 0 ? Math.max(0.1, 1 - (enemy.damageReductionPct ?? 0)) : 1.0;
 
     const finalDmg = computeDamage(
-      Math.round(rawDamage * curseDmgMult * ignisAfflictedMult),
+      Math.round(rawDamage * curseDmgMult * ignisAfflictedMult * drMult),
       damageType,
       effectiveArmor,
       effectiveMr,
@@ -10436,7 +10854,34 @@ export class GameEngine {
       }
       return;
     }
-    enemy.hp -= finalDmg;
+
+    // Absorb with boss Shield HP first, and reflect fire shards if Obsidian Shell is active
+    let hpDmg = finalDmg;
+    if ((enemy.shieldHp ?? 0) > 0 && (enemy.shieldTimer ?? 0) > 0) {
+      const absorbed = Math.min(enemy.shieldHp ?? 0, hpDmg);
+      enemy.shieldHp = Math.max(0, (enemy.shieldHp ?? 0) - absorbed);
+      hpDmg -= absorbed;
+      if ((enemy.reflectDamagePct ?? 0) > 0 && absorbed > 0) {
+        const shardDmg = Math.min(60, Math.max(4, Math.round(absorbed * (enemy.reflectDamagePct ?? 0))));
+        const hero = this.state.hero;
+        if (
+          hero &&
+          hero.isAlive &&
+          (hero.invulnerableTimer ?? 0) <= 0 &&
+          hero.bladeDanceTimer <= 0 &&
+          dist(enemy.position, hero.position) <= 160
+        ) {
+          hero.hp = Math.max(1, hero.hp - shardDmg);
+        }
+        for (const s of this.state.soldiers) {
+          if (s.isAlive && !s.isBarricade && (s.invulnerableTimer ?? 0) <= 0 && dist(enemy.position, s.position) <= 160) {
+            s.hp = Math.max(1, s.hp - shardDmg);
+          }
+        }
+      }
+    }
+
+    enemy.hp -= hpDmg;
     enemy.hitFlashTimer = 0.08;
 
     // 🦠 Parasitic Carapace: infect enemies damaged by the Hero with 'spore'

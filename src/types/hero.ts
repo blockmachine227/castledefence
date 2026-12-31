@@ -130,4 +130,6 @@ export interface HeroInstance {
   autoCastSlots: [boolean, boolean, boolean];
   statusEffects: ActiveStatusEffect[];
   equippedItemIds: [string | null, string | null, string | null, string | null];
+  poisonTimer?: number;
+  poisonDps?: number;
 }

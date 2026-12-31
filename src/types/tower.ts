@@ -146,6 +146,9 @@ export interface SoldierInstance {
   divineMightTimer?: number;
   divineHpBoosted?: boolean;
   convertedFromEnemy?: boolean;
+  poisonTimer?: number;
+  poisonDps?: number;
+  freezeTimer?: number;
 }
 
 export interface TowerInstance {
@@ -161,6 +164,10 @@ export interface TowerInstance {
   specialCooldown: number;
   ultimateCooldown?: number;
   stunTimer: number;
+  rangeDebuffTimer?: number;
+  rangeDebuffMult?: number;
+  speedDebuffTimer?: number;
+  speedDebuffMult?: number;
   rallyPoint: Vec2 | null;
   soldierIds: string[];
   targetEnemyId: string | null;

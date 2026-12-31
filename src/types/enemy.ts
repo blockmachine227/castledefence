@@ -68,4 +68,15 @@ export interface EnemyInstance {
   hellgateTimer?: number;
   hellgateDuration?: number;
   isFrog?: boolean;
+  shieldHp?: number;
+  shieldTimer?: number;
+  reflectDamagePct?: number;
+  speedBuffTimer?: number;
+  speedBuffMult?: number;
+  armorBuffTimer?: number;
+  armorBuffBonus?: number;
+  mrBuffTimer?: number;
+  mrBuffBonus?: number;
+  damageReductionTimer?: number;
+  damageReductionPct?: number;
 }
