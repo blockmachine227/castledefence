@@ -3373,6 +3373,95 @@ body {
   cursor: not-allowed;
 }
 
+.shop-consumable-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  margin-bottom: 8px;
+}
+
+.shop-consumable-slots-head {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #bae6fd;
+}
+
+.shop-consumable-slots-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .shop-consumable-slots-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shop-quickslot-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid #475569;
+  min-width: 0;
+}
+
+.shop-quickslot-pill.empty {
+  opacity: 0.65;
+}
+
+.shop-quickslot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.shop-quickslot-unequip {
+  margin-left: auto;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  background: linear-gradient(180deg, #475569, #334155);
+  border: 1px solid #94a3b8;
+  color: #f8fafc;
+}
+
+.shop-slot-equip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.shop-slot-btn {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: linear-gradient(180deg, #10b981, #059669);
+  border: 1px solid #6ee7b7;
+  color: #ecfdf5;
+}
+
+.shop-slot-btn:hover {
+  background: linear-gradient(180deg, #34d399, #10b981);
+}
+
+.shop-slot-btn.same {
+  background: linear-gradient(180deg, #0284c7, #0369a1);
+  border-color: #7dd3fc;
+}
+
 .shop-fused-section {
   display: flex;
   flex-direction: column;

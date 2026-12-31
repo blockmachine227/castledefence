@@ -2299,9 +2299,42 @@ export class UIController {
 
     let bodyHtml = '';
     if (this.shopTab === 'consumables') {
+      const quickKeys = ['5', '6', '7'] as const;
+      const quickSlotBarHtml = `
+        <div class="shop-consumable-slots">
+          <div class="shop-consumable-slots-head">⚡ 장착 중인 전장 소모품 (단축키 5 / 6 / 7)</div>
+          <div class="shop-consumable-slots-row">
+            ${state.inventory.quickSlots
+              .map((slot, idx) => {
+                const qKey = quickKeys[idx];
+                if (!slot.itemId || slot.charges <= 0) {
+                  return `
+                    <div class="shop-quickslot-pill empty">
+                      <span class="badge">[${qKey}]</span>
+                      <span class="desc-text">비어있음</span>
+                    </div>
+                  `;
+                }
+                const sCfg = CONSUMABLE_MAP[slot.itemId];
+                return `
+                  <div class="shop-quickslot-pill" style="border-color:${sCfg.color}">
+                    <span class="badge">[${qKey}]</span>
+                    <span class="shop-quickslot-name" style="color:${sCfg.color}">${renderConsumableIcon(sCfg.id, sCfg.icon, 16)} ${sCfg.shortLabel} <strong>x${slot.charges}</strong></span>
+                    <button class="btn sm shop-quickslot-unequip" data-action="unequip-quickslot" data-slot="${idx}" title="보관함으로 해제">해제</button>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
       const consumablesHtml = CONSUMABLE_LIST.map((cfg) => {
         const canAfford = state.diamonds >= cfg.shopCost;
         const ownedStash = state.inventory.stashConsumables[cfg.id] ?? 0;
+        const equippedSlotIdx = state.inventory.quickSlots.findIndex(
+          (s) => s.itemId === cfg.id && s.charges > 0,
+        );
         const equippedQty = state.inventory.quickSlots
           .filter((s) => s.itemId === cfg.id && s.charges > 0)
           .reduce((sum, s) => sum + s.charges, 0);
@@ -2309,13 +2342,30 @@ export class UIController {
         const sellPrice = this.engine.getConsumableSellDiamonds(cfg.id);
         const ownedLabel =
           equippedQty > 0 && ownedStash > 0
-            ? `장착${equippedQty}·보관${ownedStash}`
+            ? `[${quickKeys[equippedSlotIdx]}] 장착${equippedQty}·보관${ownedStash}`
             : equippedQty > 0
-              ? `장착 ${equippedQty}`
+              ? `[${quickKeys[equippedSlotIdx]}] 장착 ${equippedQty}`
               : ownedStash > 0
                 ? `보관 ${ownedStash}`
                 : '0';
         const modeLabel = cfg.targetMode === 'instant' ? '⚡즉시' : '🎯지정';
+        const slotEquipRowHtml =
+          ownedStash > 0
+            ? `
+              <div class="shop-slot-equip-row" title="보관 중인 소모품을 5/6/7 슬롯에 장착">
+                ${([0, 1, 2] as const)
+                  .map((sIdx) => {
+                    const isSame = state.inventory.quickSlots[sIdx].itemId === cfg.id && state.inventory.quickSlots[sIdx].charges > 0;
+                    return `<button class="btn sm shop-slot-btn${isSame ? ' same' : ''}" data-action="equip-consumable" data-item-id="${cfg.id}" data-slot="${sIdx}" title="${quickKeys[sIdx]}번 슬롯에 장착">${quickKeys[sIdx]}장착</button>`;
+                  })
+                  .join('')}
+              </div>
+            `
+            : '';
+        const unequipBtnHtml =
+          equippedSlotIdx >= 0
+            ? `<button class="btn sm shop-equip-btn equipped" data-action="unequip-quickslot" data-slot="${equippedSlotIdx}" title="[${quickKeys[equippedSlotIdx]}] 슬롯에서 보관함으로 해제">해제</button>`
+            : '';
         return `
           <div class="shop-item-card">
             <div class="shop-item-info">
@@ -2325,12 +2375,14 @@ export class UIController {
               </div>
               <div class="shop-item-meta">${modeLabel} · CD ${cfg.cooldown}s · ${cfg.shopOnly ? '상점 전용' : `웨이브 보급 x${cfg.rewardQty ?? 3}`}</div>
               <div class="desc-text shop-item-desc">${cfg.description}</div>
+              ${slotEquipRowHtml}
             </div>
             <div class="shop-card-actions">
               <button class="btn primary diamond-buy-btn" data-action="buy-consumable" data-item-id="${cfg.id}" ${canAfford ? '' : 'disabled'} title="💎 ${cfg.shopCost} 구매">
                 <span>💎 ${cfg.shopCost}</span>
                 <span class="buy-sub">구매</span>
               </button>
+              ${unequipBtnHtml}
               <button class="btn primary diamond-sell-btn" data-action="sell-consumable" data-item-id="${cfg.id}" ${totalOwned > 0 ? '' : 'disabled'} title="💎 +${sellPrice} 판매">
                 <span>+${sellPrice}💎</span>
                 <span class="buy-sub">판매</span>
@@ -2341,6 +2393,7 @@ export class UIController {
       }).join('');
 
       bodyHtml = `
+        ${quickSlotBarHtml}
         <div class="shop-grid">${consumablesHtml}</div>
       `;
     } else if (this.shopTab === 'equipment') {
