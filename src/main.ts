@@ -6,8 +6,11 @@ import { GameEngine } from './core/GameEngine';
 import { AnimationController } from './renderer/AnimationController';
 import { Camera } from './renderer/Camera';
 import { CanvasRenderer } from './renderer/CanvasRenderer';
+import { ThreeHybridRenderer } from './renderer/three/ThreeHybridRenderer';
 import { VFXSystem } from './renderer/VFXSystem';
 import { UIController } from './ui/UIController';
+
+const RENDER_MODE_STORAGE_KEY = 'cd_render_mode';
 
 const appRoot = document.getElementById('app');
 if (!appRoot) {
@@ -65,6 +68,8 @@ engine.onJuice((ev) => {
 
 const ui = new UIController(appRoot, engine, sound);
 const canvas = ui.getCanvas();
+const canvas3d = ui.getCanvas3D();
+const canvasHud = ui.getCanvasHud();
 const renderer = new CanvasRenderer(
   canvas,
   engine.getPathSystem(),
@@ -73,6 +78,84 @@ const renderer = new CanvasRenderer(
   anim,
   vfx,
 );
+
+let renderMode: '2d' | '3d' = (() => {
+  try {
+    const saved = localStorage.getItem(RENDER_MODE_STORAGE_KEY);
+    if (saved === '2d' || saved === '3d') return saved;
+  } catch {
+    // ignore storage failures
+  }
+  return '3d';
+})();
+
+let threeRenderer: ThreeHybridRenderer | null = null;
+try {
+  threeRenderer = new ThreeHybridRenderer(
+    canvas3d,
+    canvasHud,
+    renderer,
+    engine.getPathSystem(),
+    anim,
+    vfx,
+    () => {
+      // Graceful fallback if WebGL context is ever lost
+      applyRenderMode('2d');
+    },
+  );
+} catch (err) {
+  console.warn('[ThreeHybridRenderer] Falling back to 2D Canvas:', err);
+  threeRenderer = null;
+  renderMode = '2d';
+}
+
+// Canvas rect cache & per-frame mousemove throttling (prevents forced layout thrashing on mousemove)
+let cachedCanvasRect: { left: number; top: number; width: number; height: number } | null = null;
+const getActiveCanvas = (): HTMLCanvasElement =>
+  renderMode === '3d' && threeRenderer ? canvas3d : canvas;
+
+const refreshCanvasRect = () => {
+  const active = getActiveCanvas();
+  const r = active.getBoundingClientRect();
+  if (r.width > 0 && r.height > 0) {
+    cachedCanvasRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+  }
+};
+
+function applyRenderMode(nextMode: '2d' | '3d'): void {
+  const resolvedMode: '2d' | '3d' = nextMode === '3d' && threeRenderer ? '3d' : '2d';
+  renderMode = resolvedMode;
+  try {
+    localStorage.setItem(RENDER_MODE_STORAGE_KEY, resolvedMode);
+  } catch {
+    // ignore storage failures
+  }
+
+  if (resolvedMode === '3d' && threeRenderer) {
+    canvas.classList.add('hidden');
+    canvas3d.classList.remove('hidden');
+    canvasHud.classList.remove('hidden');
+    ui.setWorldToScreenProjector((wx, wy) => {
+      const p = threeRenderer!.projectWorldToNormalized(wx, wy, 0);
+      return { pctX: p.nx * 100, pctY: p.ny * 100 };
+    });
+    threeRenderer.resize();
+  } else {
+    canvas3d.classList.add('hidden');
+    canvasHud.classList.add('hidden');
+    canvas.classList.remove('hidden');
+    ui.setWorldToScreenProjector(null);
+  }
+
+  refreshCanvasRect();
+  ui.setRenderMode(resolvedMode, threeRenderer?.getFps() ?? 60);
+}
+
+ui.setOnToggleRenderMode(() => {
+  applyRenderMode(renderMode === '3d' ? '2d' : '3d');
+});
+
+applyRenderMode(renderMode);
 
 // Unlock Web Audio cleanly on first user interaction
 const unlockAudio = () => sound.unlock();
@@ -84,69 +167,69 @@ engine.subscribe((state) => {
   ui.sync(state);
 });
 
-// Canvas rect cache & per-frame mousemove throttling (prevents forced layout thrashing on mousemove)
-let cachedCanvasRect: { left: number; top: number; width: number; height: number } | null = null;
-const refreshCanvasRect = () => {
-  const r = canvas.getBoundingClientRect();
-  if (r.width > 0 && r.height > 0) {
-    cachedCanvasRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+const handleViewportResize = () => {
+  refreshCanvasRect();
+  if (renderMode === '3d' && threeRenderer) {
+    threeRenderer.resize();
   }
 };
+
 refreshCanvasRect();
-window.addEventListener('resize', refreshCanvasRect, { passive: true });
+window.addEventListener('resize', handleViewportResize, { passive: true });
 window.addEventListener('scroll', refreshCanvasRect, { passive: true });
 canvas.closest('.canvas-wrapper')?.addEventListener('scroll', refreshCanvasRect, { passive: true });
 if (typeof ResizeObserver !== 'undefined') {
-  const ro = new ResizeObserver(refreshCanvasRect);
-  ro.observe(canvas);
+  const ro = new ResizeObserver(handleViewportResize);
+  ro.observe(canvas.closest('.canvas-stage') ?? canvas);
+}
+
+function clientToWorld(clientX: number, clientY: number) {
+  const activeMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
+  if (renderMode === '3d' && threeRenderer) {
+    return threeRenderer.screenToWorld(clientX, clientY, cachedCanvasRect);
+  }
+  return CanvasRenderer.screenToWorld(
+    canvas,
+    clientX,
+    clientY,
+    activeMap.width,
+    activeMap.height,
+    cachedCanvasRect,
+  );
 }
 
 let pendingMouseClient: { x: number; y: number } | null = null;
 
-// Canvas pointer events
-canvas.addEventListener(
-  'mousemove',
-  (e) => {
-    pendingMouseClient = { x: e.clientX, y: e.clientY };
-  },
-  { passive: true },
-);
-
-canvas.addEventListener('mouseleave', () => {
-  pendingMouseClient = null;
-  engine.setHoverPosition(null);
-});
-
-canvas.addEventListener('click', (e) => {
-  sound.unlock();
-  refreshCanvasRect();
-  const activeMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
-  const pos = CanvasRenderer.screenToWorld(
-    canvas,
-    e.clientX,
-    e.clientY,
-    activeMap.width,
-    activeMap.height,
-    cachedCanvasRect,
+function bindCanvasPointerEvents(targetCanvas: HTMLCanvasElement): void {
+  targetCanvas.addEventListener(
+    'mousemove',
+    (e) => {
+      pendingMouseClient = { x: e.clientX, y: e.clientY };
+    },
+    { passive: true },
   );
-  engine.handleMapClick(pos, 'left');
-});
 
-canvas.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  sound.unlock();
-  refreshCanvasRect();
-  const activeMap = MAP_BY_ID[engine.getState().selectedMapId] ?? MAP_CONFIG;
-  const pos = CanvasRenderer.screenToWorld(
-    canvas,
-    e.clientX,
-    e.clientY,
-    activeMap.width,
-    activeMap.height,
-    cachedCanvasRect,
-  );
-  engine.handleMapClick(pos, 'right');
-});
+  targetCanvas.addEventListener('mouseleave', () => {
+    pendingMouseClient = null;
+    engine.setHoverPosition(null);
+  });
+
+  targetCanvas.addEventListener('click', (e) => {
+    sound.unlock();
+    refreshCanvasRect();
+    engine.handleMapClick(clientToWorld(e.clientX, e.clientY), 'left');
+  });
+
+  targetCanvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    sound.unlock();
+    refreshCanvasRect();
+    engine.handleMapClick(clientToWorld(e.clientX, e.clientY), 'right');
+  });
+}
+
+bindCanvasPointerEvents(canvas);
+bindCanvasPointerEvents(canvas3d);
 
 // Keyboard shortcuts
 window.addEventListener('keydown', (e) => {
@@ -195,12 +278,17 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     sound.toggleMute();
     ui.sync(engine.getState(), true);
+  } else if (e.code === 'KeyV' || e.key.toLowerCase() === 'v' || e.key === 'ㅍ') {
+    if (e.repeat) return;
+    applyRenderMode(renderMode === '3d' ? '2d' : '3d');
   }
 });
 
-// Main 60fps loop: simulation (with hit-stop) + real-time Camera/Anim/VFX + 2.5D Y-Sorted Render
+// Main 60fps loop: simulation (with hit-stop) + real-time Anim/VFX + 2D or 2.5D GPU 3D Render
 let lastTime = performance.now();
 let lastMapDims = '';
+let prevPhase = engine.getState().phase;
+let fpsTimer = 0;
 const canvasStageEl = canvas.closest('.canvas-stage') as HTMLElement | null;
 function loop(now: number): void {
   const realDt = (now - lastTime) / 1000;
@@ -212,19 +300,12 @@ function loop(now: number): void {
     lastMapDims = dimsKey;
     canvasStageEl.style.setProperty('--map-w', String(currentMap.width));
     canvasStageEl.style.setProperty('--map-h', String(currentMap.height));
-    refreshCanvasRect();
+    handleViewportResize();
   }
 
   if (pendingMouseClient) {
     if (!cachedCanvasRect) refreshCanvasRect();
-    const pos = CanvasRenderer.screenToWorld(
-      canvas,
-      pendingMouseClient.x,
-      pendingMouseClient.y,
-      currentMap.width,
-      currentMap.height,
-      cachedCanvasRect,
-    );
+    const pos = clientToWorld(pendingMouseClient.x, pendingMouseClient.y);
     pendingMouseClient = null;
     engine.setHoverPosition(pos);
   }
@@ -232,7 +313,12 @@ function loop(now: number): void {
   engine.update(realDt);
   const state = engine.getState();
 
-  // Camera springs always tick in real time (even during Hit-Stop!) for razor-sharp impact feel
+  if (prevPhase === 'hero_select' && state.phase !== 'hero_select') {
+    handleViewportResize();
+  }
+  prevPhase = state.phase;
+
+  // Keep camera springs updated in real time (screen shake remains disabled globally)
   camera.update(realDt);
   if (state.phase === 'playing' && state.activeOverlay === 'none') {
     const scaledDt = Math.min(realDt, 0.05) * state.speed;
@@ -240,7 +326,18 @@ function loop(now: number): void {
     vfx.update(scaledDt);
   }
 
-  renderer.render(state);
+  if (state.phase !== 'hero_select') {
+    if (renderMode === '3d' && threeRenderer) {
+      threeRenderer.render(state, realDt);
+      fpsTimer += realDt;
+      if (fpsTimer >= 0.45) {
+        fpsTimer = 0;
+        ui.updateFpsBadge(threeRenderer.getFps());
+      }
+    } else {
+      renderer.render(state);
+    }
+  }
   ui.sync(state);
 
   requestAnimationFrame(loop);

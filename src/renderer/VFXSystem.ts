@@ -65,6 +65,22 @@ export class VFXSystem {
   private readonly meteors: FallingMeteorVfx[] = [];
   private readonly particles: VfxParticle[] = [];
 
+  getDecals(): readonly PersistentDecal[] {
+    return this.decals;
+  }
+
+  getSlashArcs(): readonly SlashArcEffect[] {
+    return this.slashArcs;
+  }
+
+  getMeteors(): readonly FallingMeteorVfx[] {
+    return this.meteors;
+  }
+
+  getParticles(): readonly VfxParticle[] {
+    return this.particles;
+  }
+
   addCrater(position: Vec2, radius: number, isMeteor = false): void {
     if (this.decals.length > 45) {
       this.decals.shift();

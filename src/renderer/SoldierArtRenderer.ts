@@ -180,6 +180,7 @@ export class SoldierArtRenderer {
     soldier: SoldierInstance,
     anim: UnitAnimState,
     time: number,
+    spriteOnly = false,
   ): SoldierRenderBounds {
     const x = soldier.position.x + anim.lungeX;
     const y = soldier.position.y + anim.lungeY;
@@ -193,7 +194,9 @@ export class SoldierArtRenderer {
     ctx.translate(x, y);
 
     // 1. Class-specific ground aura & crisp drop shadow
-    this.drawGroundBase(ctx, soldier, time);
+    if (!spriteOnly) {
+      this.drawGroundBase(ctx, soldier, time);
+    }
 
     // 2. Apply walk bob, tilt, facing flip & elastic squash/stretch
     ctx.save();

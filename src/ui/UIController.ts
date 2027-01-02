@@ -120,6 +120,8 @@ export class UIController {
   private readonly sound: SoundManager;
   private readonly root: HTMLElement;
   private canvasEl!: HTMLCanvasElement;
+  private canvas3dEl!: HTMLCanvasElement;
+  private canvasHudEl!: HTMLCanvasElement;
   private mapStatusHudEl!: HTMLElement;
   private radialLayerEl!: HTMLElement;
   private bottomHudEl!: HTMLElement;
@@ -129,6 +131,13 @@ export class UIController {
   private rewardModalEl!: HTMLElement;
   private gameOverModalEl!: HTMLElement;
   private quitConfirmModalEl!: HTMLElement;
+
+  private renderMode: '2d' | '3d' = '2d';
+  private fpsReadout = 60;
+  private onToggleRenderMode: (() => void) | null = null;
+  private worldToScreenProjector:
+    | ((wx: number, wy: number) => { pctX: number; pctY: number })
+    | null = null;
 
   private lastUiSignature = '';
   private lastRadialSignature = '';
@@ -180,6 +189,44 @@ export class UIController {
 
   getCanvas(): HTMLCanvasElement {
     return this.canvasEl;
+  }
+
+  getCanvas3D(): HTMLCanvasElement {
+    return this.canvas3dEl;
+  }
+
+  getCanvasHud(): HTMLCanvasElement {
+    return this.canvasHudEl;
+  }
+
+  setOnToggleRenderMode(cb: () => void): void {
+    this.onToggleRenderMode = cb;
+  }
+
+  setWorldToScreenProjector(
+    fn: ((wx: number, wy: number) => { pctX: number; pctY: number }) | null,
+  ): void {
+    this.worldToScreenProjector = fn;
+  }
+
+  setRenderMode(mode: '2d' | '3d', fps?: number): void {
+    this.renderMode = mode;
+    if (typeof fps === 'number' && Number.isFinite(fps)) {
+      this.fpsReadout = Math.max(0, Math.round(fps));
+    }
+    this.lastUiSignature = '';
+    this.lastRadialSignature = '';
+    this.sync(this.engine.getState(), true);
+  }
+
+  updateFpsBadge(fps: number): void {
+    const rounded = Math.max(0, Math.round(fps));
+    if (rounded === this.fpsReadout) return;
+    this.fpsReadout = rounded;
+    const tag = this.mapStatusHudEl.querySelector<HTMLElement>('.hud-fps-tag');
+    if (tag) {
+      tag.textContent = String(rounded);
+    }
   }
 
   private formatCompactDiamonds(n: number): string {
@@ -268,6 +315,8 @@ export class UIController {
           <div class="canvas-wrapper">
             <div class="canvas-stage">
               <canvas id="game-canvas" width="${MAP_CONFIG.width}" height="${MAP_CONFIG.height}"></canvas>
+              <canvas id="game-canvas-3d" class="hidden" width="${MAP_CONFIG.width}" height="${MAP_CONFIG.height}"></canvas>
+              <canvas id="game-canvas-hud" class="hidden" width="${MAP_CONFIG.width}" height="${MAP_CONFIG.height}"></canvas>
               <div class="map-status-hud" id="map-status-hud"></div>
               <div class="radial-menu-layer" id="radial-menu-layer"></div>
             </div>
@@ -286,6 +335,8 @@ export class UIController {
     `;
 
     this.canvasEl = this.root.querySelector('#game-canvas') as HTMLCanvasElement;
+    this.canvas3dEl = this.root.querySelector('#game-canvas-3d') as HTMLCanvasElement;
+    this.canvasHudEl = this.root.querySelector('#game-canvas-hud') as HTMLCanvasElement;
     this.mapStatusHudEl = this.root.querySelector('#map-status-hud') as HTMLElement;
     this.radialLayerEl = this.root.querySelector('#radial-menu-layer') as HTMLElement;
     this.bottomHudEl = this.root.querySelector('#bottom-hud') as HTMLElement;
@@ -297,6 +348,14 @@ export class UIController {
     this.quitConfirmModalEl = this.root.querySelector('#quit-confirm-modal') as HTMLElement;
 
     this.mapStatusHudEl.addEventListener('click', (e) => {
+      const renderBtn = (e.target as HTMLElement).closest<HTMLElement>(
+        '[data-action="toggle-render-mode"]',
+      );
+      if (renderBtn) {
+        e.stopPropagation();
+        this.onToggleRenderMode?.();
+        return;
+      }
       const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-action="request-quit"]');
       if (!btn) return;
       e.stopPropagation();
@@ -461,6 +520,10 @@ export class UIController {
           this.idPromptError = null;
           this.sync(this.engine.getState(), true);
         }
+        return;
+      }
+      if ((e.target as HTMLElement).closest('[data-action="toggle-render-mode"]')) {
+        this.onToggleRenderMode?.();
         return;
       }
       if ((e.target as HTMLElement).closest('[data-action="open-affinity"]')) {
@@ -850,6 +913,7 @@ export class UIController {
       state.pendingRewardCards.map((c) => c.id).join(','),
       state.towers.map((t) => `${t.id}:${t.tier}:${t.specializationId}:${t.overclockLevel}`).join(','),
       this.openInfoKey ?? '',
+      this.renderMode,
     ].join('|');
 
     if (!force && sig === this.lastUiSignature) return;
@@ -887,6 +951,10 @@ export class UIController {
       state.hero && state.hero.isAlive && state.hero.berserkerTimer > 0
         ? `<div class="map-hud-buff">🩸 광전사의 비약 ${state.hero.berserkerTimer.toFixed(1)}s</div>`
         : '';
+    const renderToggleHtml =
+      this.renderMode === '3d'
+        ? `<button class="map-hud-render-btn mode-3d" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">✨ 3D <span class="hud-fps-tag">${this.fpsReadout}</span></button>`
+        : `<button class="map-hud-render-btn mode-2d" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">🖼️ 2D</button>`;
 
     this.mapStatusHudEl.innerHTML = `
       <div class="map-hud-plaque">
@@ -907,6 +975,7 @@ export class UIController {
           }</span>
           <span class="map-hud-sub">${waveSub}</span>
           <span class="map-hud-sep"></span>
+          ${renderToggleHtml}
           <button class="map-hud-quit-btn" data-action="request-quit" title="현재 전투를 종료하고 로비로 돌아갑니다">🚪 종료</button>
         </div>
       </div>
@@ -1311,8 +1380,13 @@ export class UIController {
     }
 
     const posStyle = (worldX: number, worldY: number): string => {
-      const pctX = (worldX / state.map.width) * 100;
-      const pctY = (worldY / state.map.height) * 100;
+      let pctX = (worldX / state.map.width) * 100;
+      let pctY = (worldY / state.map.height) * 100;
+      if (this.worldToScreenProjector) {
+        const proj = this.worldToScreenProjector(worldX, worldY);
+        pctX = proj.pctX;
+        pctY = proj.pctY;
+      }
       return `left: clamp(74px, ${pctX.toFixed(2)}%, calc(100% - 74px)); top: clamp(74px, ${pctY.toFixed(2)}%, calc(100% - 74px));`;
     };
 
@@ -1339,7 +1413,7 @@ export class UIController {
       const affordSig = items
         .map((it) => (state.gold >= TOWER_CONFIGS[it.type].tiers[0].cost ? '1' : '0'))
         .join('');
-      const radialSig = `node:${nodeId}:${affordSig}`;
+      const radialSig = `node:${this.renderMode}:${nodeId}:${affordSig}`;
       if (radialSig === this.lastRadialSignature) return;
       this.lastRadialSignature = radialSig;
 
@@ -1398,7 +1472,7 @@ export class UIController {
         affordSig = `${ocCost}:${state.gold >= ocCost ? '1' : '0'}`;
       }
 
-      const radialSig = `tower:${tower.id}:${tower.tier}:${tower.specializationId ?? ''}:${tower.overclockLevel}:${refund}:${affordSig}`;
+      const radialSig = `tower:${this.renderMode}:${tower.id}:${tower.tier}:${tower.specializationId ?? ''}:${tower.overclockLevel}:${refund}:${affordSig}`;
       if (radialSig === this.lastRadialSignature) return;
       this.lastRadialSignature = radialSig;
 
@@ -3315,6 +3389,7 @@ export class UIController {
           <h1>🏰 Castle Defence</h1>
           <div class="hero-select-topbar-right">
             <p>${modeSubtitle}</p>
+            <button type="button" class="map-hud-render-btn ${this.renderMode === '3d' ? 'mode-3d' : 'mode-2d'}" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">${this.renderMode === '3d' ? '✨ GPU 3D' : '🖼️ 클래식 2D'}</button>
             <button type="button" class="btn sm affinity-guide-btn" data-action="open-affinity">⚔️ 상성표</button>
             <button type="button" class="btn sm id-switch-btn" data-action="open-id-prompt">${idSwitchLabel}</button>
           </div>

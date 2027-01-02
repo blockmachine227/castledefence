@@ -10,6 +10,7 @@ import type {
   EnemyInstance,
   GameState,
   HeroInstance,
+  SoldierInstance,
   Vec2,
 } from '../types';
 import type { AnimationController } from './AnimationController';
@@ -8563,6 +8564,371 @@ export class CanvasRenderer {
       default:
         return 'enemy_goblin';
     }
+  }
+
+  public getBakedArt(state: GameState): BakedMapArt {
+    this.ensureBakedTerrain(state);
+    return this.bakedArt!;
+  }
+
+  public drawHeroSpriteToAtlas(
+    ctx: CanvasRenderingContext2D,
+    hero: HeroInstance,
+    state: GameState,
+    originX: number,
+    originY: number,
+    scale: number,
+  ): { topOffset: number } {
+    const hAnim = this.anim.getUnitAnim('hero', hero.position);
+    const originalHeroImg =
+      hero.configId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
+        ? this.assets.getSprite('hero_tank')
+        : hero.configId === 'alchemist' && this.assets.getSource('hero_alchemist') === 'local'
+          ? this.assets.getSprite('hero_alchemist')
+          : null;
+    ctx.save();
+    ctx.translate(originX, originY);
+    ctx.scale(scale, scale);
+    ctx.translate(-hero.position.x, -hero.position.y);
+    const bounds = this.heroArt.drawHero(
+      ctx,
+      hero,
+      hAnim,
+      false,
+      state.elapsedTime,
+      originalHeroImg,
+      true,
+    );
+    ctx.restore();
+    return { topOffset: Math.max(20, hero.position.y - bounds.topY) };
+  }
+
+  public drawSoldierSpriteToAtlas(
+    ctx: CanvasRenderingContext2D,
+    soldier: SoldierInstance,
+    state: GameState,
+    originX: number,
+    originY: number,
+    scale: number,
+  ): { topOffset: number } {
+    const sAnim = this.anim.getUnitAnim(soldier.id, soldier.position);
+    const key: SpriteKey = soldier.isGolem ? 'unit_golem' : 'unit_soldier';
+    let topOffset = soldier.isGolem ? 44 : 32;
+
+    ctx.save();
+    ctx.translate(originX, originY);
+    ctx.scale(scale, scale);
+
+    if (soldier.isBarricade) {
+      // Fortified stone & iron Guardian Barricade (no flat ground oval shadow)
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-22, -22, 44, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      for (const mx of [-18, -5, 8]) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(mx, -29, 10, 8);
+        ctx.strokeRect(mx, -29, 10, 8);
+      }
+
+      ctx.fillStyle = '#2563eb';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(9, -14);
+      ctx.lineTo(7, -3);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-7, -3);
+      ctx.lineTo(-9, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      topOffset = 34;
+    } else if (soldier.heroCloneId) {
+      const cloneHeroLike = {
+        ...(state.hero ?? {}),
+        configId: soldier.heroCloneId,
+        level: soldier.heroCloneLevel ?? 1,
+        xp: soldier.heroCloneXp ?? 0,
+        xpToNext: soldier.heroCloneXpToNext ?? 45,
+        position: { ...soldier.position },
+        moveTarget: null,
+        hp: soldier.hp,
+        maxHp: soldier.maxHp,
+        isAlive: true,
+        respawnTimer: 0,
+        attackCooldown: soldier.attackCooldown,
+        outOfCombatTimer: soldier.outOfCombatTimer,
+        skillCooldowns: [0, 0, 0] as [number, number, number],
+        engagedEnemyIds: soldier.engagedEnemyId ? [soldier.engagedEnemyId] : [],
+        targetEnemyId: soldier.engagedEnemyId,
+        consecutiveTargetId: null,
+        consecutiveHits: 0,
+        passiveBuffTimer: 0,
+        damageReductionTimer: 0,
+        bladeDanceTimer: 0,
+        terrakBonusDamage: 0,
+        terrakBonusSkillPct: 0,
+        terrakWallTimer: 0,
+        compassCharge: 0,
+        rewindUsedThisWave: false,
+        rewindHistory: [],
+        adaptiveResistType: null,
+        equippedItemIds: [null, null, null, null] as [null, null, null, null],
+      } as HeroInstance;
+      const cloneImg =
+        soldier.heroCloneId === 'baldur' && this.assets.getSource('hero_tank') === 'local'
+          ? this.assets.getSprite('hero_tank')
+          : soldier.heroCloneId === 'alchemist' && this.assets.getSource('hero_alchemist') === 'local'
+            ? this.assets.getSprite('hero_alchemist')
+            : null;
+      ctx.translate(-soldier.position.x, -soldier.position.y);
+      const bounds = this.heroArt.drawHero(ctx, cloneHeroLike, sAnim, false, state.elapsedTime, cloneImg, true);
+      topOffset = Math.max(24, soldier.position.y - bounds.topY);
+    } else if (this.assets.getSource(key) === 'local') {
+      const img = this.assets.getSprite(key);
+      if (img) {
+        const sz = soldier.isGolem ? 40 : 32;
+        ctx.drawImage(img, -sz / 2, -sz, sz, sz);
+        topOffset = sz;
+      }
+    } else {
+      ctx.translate(-soldier.position.x, -soldier.position.y);
+      const bounds = this.soldierArt.drawSoldier(ctx, soldier, sAnim, state.elapsedTime, true);
+      topOffset = Math.max(24, soldier.position.y - bounds.topY);
+    }
+
+    ctx.restore();
+    return { topOffset };
+  }
+
+  public drawEnemySpriteToAtlas(
+    ctx: CanvasRenderingContext2D,
+    enemy: EnemyInstance,
+    time: number,
+    originX: number,
+    originY: number,
+    scale: number,
+  ): { topOffset: number; isBoss: boolean; auraColor: string | null } {
+    const cfg = ENEMY_MAP[enemy.configId];
+    if (!cfg) {
+      return { topOffset: 24, isBoss: false, auraColor: null };
+    }
+
+    const eAnim = this.anim.getUnitAnim(enemy.id, enemy.position);
+    const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
+
+    let hellgateScale = 1;
+    let hellgateAlpha = 1;
+    let hellgateSpin = 0;
+    if (enemy.hellgateTimer !== undefined && enemy.hellgateDuration) {
+      const totalP = Math.max(0, Math.min(1, 1 - enemy.hellgateTimer / enemy.hellgateDuration));
+      const pullP = totalP < 0.22 ? 0 : (totalP - 0.22) / 0.78;
+      hellgateScale = Math.max(0.06, 1 - Math.pow(pullP, 1.35) * 0.92);
+      hellgateAlpha = Math.max(0, 1 - Math.pow(pullP, 2.2) * 0.85);
+      hellgateSpin = pullP * 1.8;
+    }
+
+    const enemyKey: SpriteKey =
+      enemy.configId === 'iron_overlord'
+        ? 'boss_phantom_lord'
+        : enemy.configId === 'abyssal_archmage'
+          ? 'boss_archmage_lord'
+          : enemy.configId === 'pirate_lord'
+            ? 'boss_pirate_lord'
+            : enemy.configId === 'medusa'
+              ? 'boss_medusa'
+              : enemy.configId === 'skeleton_warrior'
+                ? 'necro_skeleton_warrior'
+                : enemy.configId === 'zombie_brute'
+                  ? 'necro_zombie_boss'
+                  : enemy.configId === 'skeleton_mage'
+                    ? 'necro_skeleton_mage'
+                    : enemy.configId === 'zombie_runner'
+                      ? 'necro_zombie_runner'
+                      : enemy.configId === 'gargoyle_fiend'
+                        ? 'necro_gargoyle'
+                        : enemy.configId === 'necrolord'
+                          ? 'necro_overlord'
+                          : enemy.configId === 'banshee'
+                            ? 'necro_banshee'
+                            : enemy.configId === 'mecha_scout'
+                              ? 'mecha_scout'
+                              : enemy.configId === 'mecha_tank'
+                                ? 'mecha_tank'
+                                : enemy.configId === 'mecha_sniper'
+                                  ? 'mecha_sniper'
+                                  : enemy.configId === 'mecha_striker'
+                                    ? 'mecha_striker'
+                                    : enemy.configId === 'mecha_drone'
+                                      ? 'mecha_drone'
+                                      : enemy.configId === 'mecha_overlord'
+                                        ? 'mecha_overlord'
+                                        : this.getEnemySpriteKey(enemy.archetype);
+
+    const isCustomThemedEnemy =
+      enemy.configId === 'magma_slime' ||
+      enemy.configId === 'obsidian_golem' ||
+      enemy.configId === 'flame_acolyte' ||
+      enemy.configId === 'ash_drake' ||
+      enemy.configId === 'pyro_bomber' ||
+      enemy.configId === 'ignis_colossus' ||
+      enemy.configId === 'ice_elemental' ||
+      enemy.configId === 'yeti_guardian' ||
+      enemy.configId === 'ice_monolith' ||
+      enemy.configId === 'ice_wyvern' ||
+      enemy.configId === 'yeti_hunter' ||
+      enemy.configId === 'frost_emperor';
+
+    let topOffset = enemy.radius * 2 + 16;
+    let isBoss = enemy.archetype === 'boss';
+    let auraColor: string | null = null;
+
+    ctx.save();
+    ctx.translate(originX, originY);
+    if (hellgateScale < 0.999) {
+      ctx.globalAlpha = hellgateAlpha;
+      ctx.rotate(hellgateSpin);
+      ctx.scale(hellgateScale, hellgateScale);
+    }
+    ctx.scale(scale, scale);
+
+    if (enemy.isFrog) {
+      ctx.translate(-enemy.position.x - eAnim.knockX, -enemy.position.y - eAnim.knockY);
+      const metrics = this.enemyArt.drawEnemy(ctx, enemy, eAnim, time);
+      topOffset = Math.max(18, enemy.position.y - metrics.topY);
+      isBoss = false;
+    } else if (enemy.configId === 'medusa' && this.medusaRig.isReady()) {
+      isBoss = true;
+      auraColor = '#10b981';
+      topOffset = this.medusaRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'pirate_lord' && this.pirateBossRig.isReady()) {
+      isBoss = true;
+      auraColor = '#14b8a6';
+      topOffset = this.pirateBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'frost_emperor' && this.frostEmperorRig.isReady()) {
+      isBoss = true;
+      auraColor = '#38bdf8';
+      topOffset = this.frostEmperorRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'frost_titan' && this.frostTitanRig.isReady()) {
+      isBoss = true;
+      auraColor = '#0ea5e9';
+      topOffset = this.frostTitanRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'ice_elemental' && this.iceGruntRig.isReady()) {
+      topOffset = this.iceGruntRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'yeti_hunter' && this.yetiHunterRig.isReady()) {
+      topOffset = this.yetiHunterRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'ice_wyvern' && this.iceWyvernRig.isReady()) {
+      topOffset = this.iceWyvernRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'ice_monolith' && this.iceMageRig.isReady()) {
+      topOffset = this.iceMageRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'yeti_guardian' && this.iceRamRig.isReady()) {
+      topOffset = this.iceRamRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.necroRig.isReady(enemy.configId)) {
+      if (enemy.configId === 'zombie_brute' || enemy.configId === 'necrolord') {
+        isBoss = true;
+        auraColor = '#22d3ee';
+      }
+      topOffset = this.necroRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.desertRig.isReady(enemy.configId)) {
+      if (enemy.configId === 'egypt_pharaoh' || enemy.configId === 'egypt_sphinx') {
+        isBoss = true;
+        auraColor = '#f59e0b';
+      }
+      topOffset = this.desertRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.abyssalRig.isReady(enemy.configId)) {
+      if (enemy.configId === 'abyss_kraken' || enemy.configId === 'abyss_leviathan') {
+        isBoss = true;
+        auraColor = enemy.configId === 'abyss_kraken' ? '#67e8f9' : '#22d3ee';
+      }
+      topOffset = this.abyssalRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.mechanicRig.isReady(enemy.configId)) {
+      if (enemy.configId === 'mecha_overlord') {
+        isBoss = true;
+        auraColor = '#f97316';
+      }
+      topOffset = this.mechanicRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.highlandRig.isReady(enemy.configId)) {
+      topOffset = this.highlandRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'ignis_colossus' && this.ignisBossRig.isReady()) {
+      isBoss = true;
+      auraColor = '#f97316';
+      topOffset = this.ignisBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'caldera_colossus' && this.calderaBossRig.isReady()) {
+      isBoss = true;
+      auraColor = '#f97316';
+      topOffset = this.calderaBossRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (enemy.configId === 'ash_drake' && this.ashDrakeRig.isReady()) {
+      topOffset = this.ashDrakeRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (this.volcanicRig.isReady(enemy.configId)) {
+      topOffset = this.volcanicRig.draw(ctx, enemy, eAnim, time, isFrozen);
+    } else if (
+      (enemy.configId === 'iron_overlord' || enemy.configId === 'abyssal_archmage') &&
+      this.bossRig.isReady(enemy.configId)
+    ) {
+      isBoss = true;
+      auraColor = enemy.configId === 'abyssal_archmage' ? '#c084fc' : '#22d3ee';
+      topOffset = this.bossRig.drawBoss(ctx, enemy, eAnim, time, isFrozen);
+    } else if (!isCustomThemedEnemy && this.assets.getSource(enemyKey) === 'local') {
+      const img = this.assets.getSprite(enemyKey);
+      if (img) {
+        const isCustomBoss =
+          enemy.configId === 'iron_overlord' ||
+          enemy.configId === 'abyssal_archmage' ||
+          enemy.configId === 'pirate_lord' ||
+          enemy.configId === 'medusa' ||
+          enemy.configId === 'zombie_brute' ||
+          enemy.configId === 'necrolord' ||
+          enemy.configId === 'mecha_overlord';
+        isBoss = isBoss || isCustomBoss;
+        if (isCustomBoss) {
+          auraColor =
+            enemy.configId === 'abyssal_archmage'
+              ? '#c084fc'
+              : enemy.configId === 'mecha_overlord'
+                ? '#f97316'
+                : '#22d3ee';
+        }
+        const isThemedSvg = enemyKey.startsWith('necro_') || enemyKey.startsWith('mecha_');
+        const isMechaSvg = enemyKey.startsWith('mecha_');
+        const sz =
+          (isCustomBoss
+            ? isThemedSvg
+              ? 166
+              : 192
+            : isThemedSvg
+              ? enemy.radius * 5.0
+              : enemy.radius * 2.2) * (isMechaSvg ? 1.12 : 1);
+        const drawW =
+          (enemy.configId === 'pirate_lord' || isThemedSvg) && img.naturalHeight > 0
+            ? sz * (img.naturalWidth / img.naturalHeight)
+            : sz;
+        const filteredImg = getFilteredSprite(
+          img,
+          enemy.hitFlashTimer > 0 ? 'hit' : isFrozen ? 'freeze' : 'normal',
+        );
+        ctx.scale(eAnim.facingLeft ? -1 : 1, 1);
+        if (enemy.configId === 'mecha_sniper') {
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(filteredImg, -drawW / 2, -sz, drawW, sz);
+        topOffset = sz;
+      }
+    } else {
+      // Fallback procedural art (for flying units, compensate internal +44 altitude so 3D card owns elevation)
+      const flyComp = enemy.isFlying ? 44 : 0;
+      ctx.translate(-enemy.position.x - eAnim.knockX, -enemy.position.y - eAnim.knockY + flyComp);
+      const metrics = this.enemyArt.drawEnemy(ctx, enemy, eAnim, time);
+      topOffset = Math.max(20, enemy.position.y - flyComp - metrics.topY);
+    }
+
+    ctx.restore();
+    return { topOffset, isBoss, auraColor };
   }
 
   static screenToWorld(

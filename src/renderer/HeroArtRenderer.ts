@@ -81,6 +81,7 @@ export class HeroArtRenderer {
     isSelected: boolean,
     time: number,
     originalSprite?: HTMLImageElement | null,
+    spriteOnly = false,
   ): HeroRenderBounds {
     const dt = this.lastTime > 0 ? Math.min(0.05, Math.max(0, time - this.lastTime)) : 0.016;
     this.lastTime = time;
@@ -125,7 +126,9 @@ export class HeroArtRenderer {
     }
 
     // 2. Separate VFX Layer (Behind): Hero-specific movement trails & afterimages
-    this.updateAndDrawMovementVfx(ctx, hero, anim, x, y, time, dt);
+    if (!spriteOnly) {
+      this.updateAndDrawMovementVfx(ctx, hero, anim, x, y, time, dt);
+    }
 
     const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
     const floatLift = 0;
@@ -135,32 +138,36 @@ export class HeroArtRenderer {
     ctx.translate(x, y);
 
     // 3. Separate VFX Layer (Ground): Class Magic Circle / Aura
-    this.drawGroundAura(ctx, hero, isSelected, time, activePose, effectIntensity);
+    if (!spriteOnly) {
+      this.drawGroundAura(ctx, hero, isSelected, time, activePose, effectIntensity);
+    }
 
     // 4. Separate VFX Layer (Back Aura): Skill / Passive Radiance behind character
-    if (activePose !== 'idle' && activePose !== 'attack' && effectIntensity > 0.04) {
+    if (!spriteOnly && activePose !== 'idle' && activePose !== 'attack' && effectIntensity > 0.04) {
       this.drawBackAuraVfx(ctx, hero.configId, activePose, effectIntensity, time);
     }
 
     // 5. Crisp Ground Drop Shadow
-    const shadowBase =
-      hero.configId === 'mordred'
-        ? 33
-        : hero.configId === 'terrak'
-          ? 28
-          : hero.configId === 'baldur'
-            ? 23
-            : hero.configId === 'vulcan'
-              ? 21
-              : hero.configId === 'thor'
-                ? 20
-                : hero.configId === 'kai' || hero.configId === 'ignis'
-                  ? 17.5
-                  : 16.5;
-    ctx.fillStyle = 'rgba(10, 16, 8, 0.5)';
-    ctx.beginPath();
-    ctx.ellipse(0, 12, shadowBase, shadowBase * 0.44, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!spriteOnly) {
+      const shadowBase =
+        hero.configId === 'mordred'
+          ? 33
+          : hero.configId === 'terrak'
+            ? 28
+            : hero.configId === 'baldur'
+              ? 23
+              : hero.configId === 'vulcan'
+                ? 21
+                : hero.configId === 'thor'
+                  ? 20
+                  : hero.configId === 'kai' || hero.configId === 'ignis'
+                    ? 17.5
+                    : 16.5;
+      ctx.fillStyle = 'rgba(10, 16, 8, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, shadowBase, shadowBase * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // 6. PURE CHARACTER LAYER:
     //    - Baldur uses his 9-bone articulated Spine2D-style rig built directly from the original artwork!
@@ -241,24 +248,26 @@ export class HeroArtRenderer {
         const drawW = 122;
         const drawH = drawW * (wallImg.naturalHeight / wallImg.naturalWidth);
         ctx.save();
-        // Ground contact shadow ellipse
-        ctx.fillStyle = 'rgba(10, 8, 16, 0.62)';
-        ctx.beginPath();
-        ctx.ellipse(0, 14, 58, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
+        if (!spriteOnly) {
+          // Ground contact shadow ellipse
+          ctx.fillStyle = 'rgba(10, 8, 16, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(0, 14, 58, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-        // Pulsing perspective-tilted amethyst ground rune glow
-        ctx.save();
-        ctx.scale(1, 0.62);
-        const glowG = ctx.createRadialGradient(0, 20, 8, 0, 20, 68);
-        glowG.addColorStop(0, `rgba(232, 121, 249, ${0.42 * pulse})`);
-        glowG.addColorStop(0.55, `rgba(168, 85, 247, ${0.22 * pulse})`);
-        glowG.addColorStop(1, 'rgba(126, 34, 206, 0)');
-        ctx.fillStyle = glowG;
-        ctx.beginPath();
-        ctx.arc(0, 20, 68, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+          // Pulsing perspective-tilted amethyst ground rune glow
+          ctx.save();
+          ctx.scale(1, 0.62);
+          const glowG = ctx.createRadialGradient(0, 20, 8, 0, 20, 68);
+          glowG.addColorStop(0, `rgba(232, 121, 249, ${0.42 * pulse})`);
+          glowG.addColorStop(0.55, `rgba(168, 85, 247, ${0.22 * pulse})`);
+          glowG.addColorStop(1, 'rgba(126, 34, 206, 0)');
+          ctx.fillStyle = glowG;
+          ctx.beginPath();
+          ctx.arc(0, 20, 68, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
 
         // High-detail Last Bastion wall sprite (bottom-anchored at y = 16)
         ctx.imageSmoothingEnabled = true;
@@ -287,19 +296,23 @@ export class HeroArtRenderer {
         ctx.stroke();
 
         // Remaining wall duration bar
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-        ctx.fillRect(-38, 16, 76, 5);
-        ctx.fillStyle = '#e879f9';
-        ctx.fillRect(-38, 16, 76 * ratio, 5);
+        if (!spriteOnly) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          ctx.fillRect(-38, 16, 76, 5);
+          ctx.fillStyle = '#e879f9';
+          ctx.fillRect(-38, 16, 76 * ratio, 5);
+        }
         ctx.restore();
         topOffset = Math.round(drawH + 6);
       } else {
         ctx.save();
         // Wide ground shadow & scattered rock rubble around the monolith base
-        ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';
-        ctx.beginPath();
-        ctx.ellipse(0, 14, 62, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
+        if (!spriteOnly) {
+          ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';
+          ctx.beginPath();
+          ctx.ellipse(0, 14, 62, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
       // Rear amethyst crystal clusters erupting from rock sockets behind the wall
       for (const [sx, sw, sh, tilt] of [
@@ -539,10 +552,12 @@ export class HeroArtRenderer {
       ctx.stroke();
 
       // Remaining wall duration bar
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-      ctx.fillRect(-38, 16, 76, 5);
-      ctx.fillStyle = '#e879f9';
-      ctx.fillRect(-38, 16, 76 * ratio, 5);
+      if (!spriteOnly) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(-38, 16, 76, 5);
+        ctx.fillStyle = '#e879f9';
+        ctx.fillRect(-38, 16, 76 * ratio, 5);
+      }
       ctx.restore();
       topOffset = 94;
       }
