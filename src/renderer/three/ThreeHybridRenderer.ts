@@ -392,7 +392,6 @@ export class ThreeHybridRenderer {
     geo.computeVertexNormals();
 
     this.terrainMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0x9699a2),
       map: pbr.colorTex,
       normalMap: pbr.normalTex,
       normalScale: new THREE.Vector2(1.0, 1.0),
@@ -872,12 +871,10 @@ export class ThreeHybridRenderer {
     };
 
     const time = state.elapsedTime;
-    const pulse = 0.72 + Math.sin(time * 4.5) * 0.28;
 
     // 1. Hero (large 256x256 slot)
     if (state.hero && state.hero.isAlive) {
       const hero = state.hero;
-      const isSelected = state.selection.kind === 'hero';
       const isTerrakWall = hero.configId === 'terrak' && hero.terrakWallTimer > 0;
       const hAnim = this.anim.getUnitAnim('hero', hero.position);
       const hx = isTerrakWall || hAnim.skillCastTimer <= 0 ? hero.position.x : hero.position.x + hAnim.lungeX;
@@ -893,28 +890,8 @@ export class ThreeHybridRenderer {
         },
       );
       if (slot) {
-        pushInstance(slot, hx, hz, 0, isSelected ? 0.5 : 0.22, 0, 0);
+        pushInstance(slot, hx, hz, 0, 0, 0, 0);
         heroHud = { x: hx, z: hz, yOffset: 0, topOffset: heroTop * UNIT_HEIGHT_STRETCH };
-      }
-
-      // Ground ring only when selected or active Terrak wall skill
-      if (isSelected || isTerrakWall) {
-        this.addGroundRing(
-          this.auraGroup,
-          hx,
-          hz,
-          isTerrakWall ? 125 : 34,
-          isTerrakWall ? 0xe879f9 : 0xfde047,
-          isSelected ? 0.8 : 0.55 * pulse,
-          0.62,
-          false,
-        );
-      }
-      if (isTerrakWall) {
-        this.addGroundRing(this.auraGroup, hx, hz, 125, 0xa855f7, 0.1 * pulse, 0.56, true);
-      }
-      if (hero.bladeDanceTimer > 0) {
-        this.addGroundRing(this.auraGroup, hx, hz, 34, 0xf97316, 0.38, 0.66, true);
       }
     }
 
@@ -937,23 +914,11 @@ export class ThreeHybridRenderer {
         },
       );
       if (slot) {
-        pushInstance(slot, sx, sz, 0, soldier.heroCloneId ? 0.25 : 0.08, 0, 0);
+        pushInstance(slot, sx, sz, 0, 0, 0, 0);
         soldiersHud.push({
           soldier,
           proj: { x: sx, z: sz, yOffset: 0, topOffset: sTop * UNIT_HEIGHT_STRETCH },
         });
-      }
-      if (soldier.isBarricade) {
-        this.addGroundRing(
-          this.auraGroup,
-          soldier.position.x,
-          soldier.position.y,
-          soldier.auraRadius ?? 110,
-          0x60a5fa,
-          0.14 * pulse,
-          0.55,
-          true,
-        );
       }
     }
 
@@ -964,7 +929,6 @@ export class ThreeHybridRenderer {
       const eAnim = this.anim.getUnitAnim(enemy.id, enemy.position);
       const isBoss = enemy.archetype === 'boss';
       const isFrozen = enemy.statusEffects.some((s) => s.type === 'freeze');
-      const hitAmt = enemy.hitFlashTimer > 0 ? Math.min(1, enemy.hitFlashTimer / 0.12) : 0;
 
       const ex = enemy.position.x + eAnim.knockX + eAnim.lungeX;
       const ez = enemy.position.y + eAnim.knockY + eAnim.lungeY;
@@ -990,8 +954,8 @@ export class ThreeHybridRenderer {
           ex,
           ez,
           flyY,
-          resolvedBoss ? 0.32 : 0.05,
-          hitAmt,
+          0,
+          0,
           isFrozen ? 1 : 0,
         );
         enemiesHud.push({

@@ -26,7 +26,7 @@ export function createInstancedUnitMaterials(atlasTex: THREE.Texture): Instanced
     alphaTest: 0.32,
   });
 
-  mainMaterial.customProgramCacheKey = () => 'hd2d-unit-lit-v1';
+  mainMaterial.customProgramCacheKey = () => 'hd2d-unit-lit-v2';
   mainMaterial.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -86,29 +86,11 @@ varying vec4 vUnitFx;`,
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
-  vec3 viewDirN = normalize(vViewPosition);
-  float rim = pow(clamp(1.0 - abs(dot(normal, viewDirN)), 0.0, 1.0), 2.6);
-  vec3 baseCol = diffuseColor.rgb;
-  float maxC = max(baseCol.r, max(baseCol.g, baseCol.b));
-  float minC = min(baseCol.r, min(baseCol.g, baseCol.b));
-  float sat = maxC > 0.01 ? (maxC - minC) / maxC : 0.0;
-  float lum = dot(baseCol, vec3(0.299, 0.587, 0.114));
+  // Keep unit colors clean without circular rim halos, HDR glow blowout, or hit flashes
+  totalEmissiveRadiance += diffuseColor.rgb * 0.14;
 
-  // Subtle ambient rim separation & boss/hero emissive lift
-  totalEmissiveRadiance += baseCol * (0.14 + vUnitFx.x * 0.22) + vec3(0.75, 0.85, 1.0) * rim * (0.12 + vUnitFx.x * 0.28);
-
-  // Selective HDR glow on vivid magic/fire pixels
-  float magicGlow = smoothstep(0.56, 0.9, lum) * smoothstep(0.32, 0.78, sat);
-  totalEmissiveRadiance += baseCol * magicGlow * (0.75 + vUnitFx.x * 0.55);
-
-  // Hit flash (pure crisp white-gold punch)
-  if (vUnitFx.y > 0.01) {
-    totalEmissiveRadiance += vec3(1.15, 0.98, 0.82) * vUnitFx.y * 0.85;
-  }
-
-  // Freeze frost crystalline rim
+  // Freeze frost tint only when actually frozen
   if (vUnitFx.z > 0.01) {
-    totalEmissiveRadiance += vec3(0.28, 0.75, 1.05) * (0.28 + rim * 0.72) * vUnitFx.z;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.84, 1.0), 0.48 * vUnitFx.z);
   }
 }`,
