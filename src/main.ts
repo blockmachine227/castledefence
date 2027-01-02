@@ -79,35 +79,11 @@ const renderer = new CanvasRenderer(
   vfx,
 );
 
-let renderMode: '2d' | '3d' = (() => {
-  try {
-    const saved = localStorage.getItem(RENDER_MODE_STORAGE_KEY);
-    if (saved === '2d' || saved === '3d') return saved;
-  } catch {
-    // ignore storage failures
-  }
-  return '3d';
-})();
+let renderMode: '2d' | '3d' = '2d';
 
-let threeRenderer: ThreeHybridRenderer | null = null;
-try {
-  threeRenderer = new ThreeHybridRenderer(
-    canvas3d,
-    canvasHud,
-    renderer,
-    engine.getPathSystem(),
-    anim,
-    vfx,
-    () => {
-      // Graceful fallback if WebGL context is ever lost
-      applyRenderMode('2d');
-    },
-  );
-} catch (err) {
-  console.warn('[ThreeHybridRenderer] Falling back to 2D Canvas:', err);
-  threeRenderer = null;
-  renderMode = '2d';
-}
+// 3D hybrid renderer source is retained under src/renderer/three/ but disabled by default.
+let threeRenderer = null as ThreeHybridRenderer | null;
+void RENDER_MODE_STORAGE_KEY;
 
 // Canvas rect cache & per-frame mousemove throttling (prevents forced layout thrashing on mousemove)
 let cachedCanvasRect: { left: number; top: number; width: number; height: number } | null = null;
@@ -278,9 +254,6 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     sound.toggleMute();
     ui.sync(engine.getState(), true);
-  } else if (e.code === 'KeyV' || e.key.toLowerCase() === 'v' || e.key === 'ㅍ') {
-    if (e.repeat) return;
-    applyRenderMode(renderMode === '3d' ? '2d' : '3d');
   }
 });
 

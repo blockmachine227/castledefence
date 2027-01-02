@@ -951,10 +951,6 @@ export class UIController {
       state.hero && state.hero.isAlive && state.hero.berserkerTimer > 0
         ? `<div class="map-hud-buff">🩸 광전사의 비약 ${state.hero.berserkerTimer.toFixed(1)}s</div>`
         : '';
-    const renderToggleHtml =
-      this.renderMode === '3d'
-        ? `<button class="map-hud-render-btn mode-3d" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">✨ 3D <span class="hud-fps-tag">${this.fpsReadout}</span></button>`
-        : `<button class="map-hud-render-btn mode-2d" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">🖼️ 2D</button>`;
 
     this.mapStatusHudEl.innerHTML = `
       <div class="map-hud-plaque">
@@ -975,7 +971,6 @@ export class UIController {
           }</span>
           <span class="map-hud-sub">${waveSub}</span>
           <span class="map-hud-sep"></span>
-          ${renderToggleHtml}
           <button class="map-hud-quit-btn" data-action="request-quit" title="현재 전투를 종료하고 로비로 돌아갑니다">🚪 종료</button>
         </div>
       </div>
@@ -3389,7 +3384,6 @@ export class UIController {
           <h1>🏰 Castle Defence</h1>
           <div class="hero-select-topbar-right">
             <p>${modeSubtitle}</p>
-            <button type="button" class="map-hud-render-btn ${this.renderMode === '3d' ? 'mode-3d' : 'mode-2d'}" data-action="toggle-render-mode" title="2D 클래식 / 2.5D GPU 3D 모드 전환 (단축키 V)">${this.renderMode === '3d' ? '✨ GPU 3D' : '🖼️ 클래식 2D'}</button>
             <button type="button" class="btn sm affinity-guide-btn" data-action="open-affinity">⚔️ 상성표</button>
             <button type="button" class="btn sm id-switch-btn" data-action="open-id-prompt">${idSwitchLabel}</button>
           </div>
