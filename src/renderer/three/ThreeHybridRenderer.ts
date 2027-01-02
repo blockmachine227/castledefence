@@ -62,6 +62,8 @@ interface ProjectedHudUnit {
  * - Separate Retina 2D HUD overlay canvas for razor-sharp, bloom-free bars & damage numbers
  * - ZERO screen shake
  */
+const UNIT_HEIGHT_STRETCH = 1.2;
+
 export class ThreeHybridRenderer {
   private readonly canvas3d: HTMLCanvasElement;
   private readonly canvasHud: HTMLCanvasElement;
@@ -390,6 +392,7 @@ export class ThreeHybridRenderer {
     geo.computeVertexNormals();
 
     this.terrainMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0x9699a2),
       map: pbr.colorTex,
       normalMap: pbr.normalTex,
       normalScale: new THREE.Vector2(1.0, 1.0),
@@ -852,7 +855,7 @@ export class ThreeHybridRenderer {
       if (count >= MAX_TOTAL_ATLAS_SLOTS) return;
       this.dummy.position.set(worldX, Math.max(0.5, worldY), worldZ);
       this.dummy.rotation.set(this.cardTiltRad, 0, 0);
-      this.dummy.scale.set(uv.worldSize, uv.worldSize, 1);
+      this.dummy.scale.set(uv.worldSize, uv.worldSize * UNIT_HEIGHT_STRETCH, 1);
       this.dummy.updateMatrix();
       this.unitInstancedMesh.setMatrixAt(count, this.dummy.matrix);
 
@@ -891,20 +894,22 @@ export class ThreeHybridRenderer {
       );
       if (slot) {
         pushInstance(slot, hx, hz, 0, isSelected ? 0.5 : 0.22, 0, 0);
-        heroHud = { x: hx, z: hz, yOffset: 0, topOffset: heroTop };
+        heroHud = { x: hx, z: hz, yOffset: 0, topOffset: heroTop * UNIT_HEIGHT_STRETCH };
       }
 
-      // Real 3D ground aura ring under hero
-      this.addGroundRing(
-        this.auraGroup,
-        hx,
-        hz,
-        isTerrakWall ? 125 : isSelected ? 34 : 26,
-        isTerrakWall ? 0xe879f9 : isSelected ? 0xfde047 : 0x60a5fa,
-        isSelected ? 0.8 : 0.36 * pulse,
-        0.62,
-        false,
-      );
+      // Ground ring only when selected or active Terrak wall skill
+      if (isSelected || isTerrakWall) {
+        this.addGroundRing(
+          this.auraGroup,
+          hx,
+          hz,
+          isTerrakWall ? 125 : 34,
+          isTerrakWall ? 0xe879f9 : 0xfde047,
+          isSelected ? 0.8 : 0.55 * pulse,
+          0.62,
+          false,
+        );
+      }
       if (isTerrakWall) {
         this.addGroundRing(this.auraGroup, hx, hz, 125, 0xa855f7, 0.1 * pulse, 0.56, true);
       }
@@ -933,7 +938,10 @@ export class ThreeHybridRenderer {
       );
       if (slot) {
         pushInstance(slot, sx, sz, 0, soldier.heroCloneId ? 0.25 : 0.08, 0, 0);
-        soldiersHud.push({ soldier, proj: { x: sx, z: sz, yOffset: 0, topOffset: sTop } });
+        soldiersHud.push({
+          soldier,
+          proj: { x: sx, z: sz, yOffset: 0, topOffset: sTop * UNIT_HEIGHT_STRETCH },
+        });
       }
       if (soldier.isBarricade) {
         this.addGroundRing(
@@ -965,7 +973,6 @@ export class ThreeHybridRenderer {
 
       let eTop = isBoss ? 120 : 48;
       let resolvedBoss = isBoss;
-      let auraColor: string | null = null;
 
       const slot = this.unitAtlas.allocateSlot(
         isBoss,
@@ -975,7 +982,6 @@ export class ThreeHybridRenderer {
           const res = this.canvasRenderer2d.drawEnemySpriteToAtlas(ctx, enemy, time, ox, oy, scale);
           eTop = res.topOffset;
           resolvedBoss = res.isBoss;
-          auraColor = res.auraColor;
         },
       );
       if (slot) {
@@ -990,15 +996,9 @@ export class ThreeHybridRenderer {
         );
         enemiesHud.push({
           enemy,
-          proj: { x: ex, z: ez, yOffset: flyY, topOffset: eTop },
+          proj: { x: ex, z: ez, yOffset: flyY, topOffset: eTop * UNIT_HEIGHT_STRETCH },
           isBoss: resolvedBoss,
         });
-      }
-
-      if (resolvedBoss) {
-        const auraHex = auraColor ? new THREE.Color(auraColor).getHex() : 0x22d3ee;
-        this.addGroundRing(this.auraGroup, ex, ez, 66, auraHex, 0.24 * pulse, 0.58, true);
-        this.addGroundRing(this.auraGroup, ex, ez, 68, auraHex, 0.58 * pulse, 0.65, false);
       }
     }
 
