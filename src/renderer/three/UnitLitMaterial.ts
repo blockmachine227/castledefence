@@ -24,6 +24,8 @@ export function createInstancedUnitMaterials(atlasTex: THREE.Texture): Instanced
     roughness: 0.68,
     metalness: 0.14,
     alphaTest: 0.32,
+    depthTest: false,
+    depthWrite: false,
   });
 
   mainMaterial.customProgramCacheKey = () => 'hd2d-unit-lit-v2';

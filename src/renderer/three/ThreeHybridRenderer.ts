@@ -50,6 +50,7 @@ interface ProjectedHudUnit {
   z: number;
   yOffset: number;
   topOffset: number;
+  footLift: number;
 }
 
 /**
@@ -62,7 +63,7 @@ interface ProjectedHudUnit {
  * - Separate Retina 2D HUD overlay canvas for razor-sharp, bloom-free bars & damage numbers
  * - ZERO screen shake
  */
-const UNIT_HEIGHT_STRETCH = 1.2;
+const UNIT_HEIGHT_STRETCH = 1.0;
 
 export class ThreeHybridRenderer {
   private readonly canvas3d: HTMLCanvasElement;
@@ -226,6 +227,7 @@ export class ThreeHybridRenderer {
     this.unitInstancedMesh.castShadow = true;
     this.unitInstancedMesh.receiveShadow = false;
     this.unitInstancedMesh.frustumCulled = false;
+    this.unitInstancedMesh.renderOrder = 4;
     this.unitInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.unitInstancedMesh.count = 0;
     this.scene.add(this.unitInstancedMesh);
@@ -293,13 +295,13 @@ export class ThreeHybridRenderer {
   private updateCameraFraming(cssW: number, cssH: number): void {
     const aspect = Math.max(0.5, cssW / Math.max(1, cssH));
     this.camera.aspect = aspect;
-    const pitchRad = THREE.MathUtils.degToRad(68);
-    this.cardTiltRad = -(Math.PI / 2 - pitchRad) * 0.95;
+    const pitchRad = THREE.MathUtils.degToRad(89.5);
+    this.cardTiltRad = -pitchRad;
 
     const vFov = THREE.MathUtils.degToRad(this.camera.fov);
     const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * aspect);
-    const halfW = this.mapWidth * 0.495;
-    const halfH = this.mapHeight * 0.495;
+    const halfW = this.mapWidth * 0.5;
+    const halfH = this.mapHeight * 0.5;
     const distV = (halfH * Math.sin(pitchRad)) / Math.tan(vFov * 0.5);
     const distH = halfW / Math.tan(hFov * 0.5);
     const dist = Math.max(distV, distH);
@@ -485,6 +487,8 @@ export class ThreeHybridRenderer {
             metalness: 0.12,
             alphaTest: 0.35,
             side: THREE.DoubleSide,
+            depthTest: false,
+            depthWrite: false,
           });
           depthMat = new THREE.MeshDepthMaterial({
             depthPacking: THREE.RGBADepthPacking,
@@ -501,6 +505,7 @@ export class ThreeHybridRenderer {
         const cardMesh = new THREE.Mesh(this.towerCardGeo, cardMat);
         cardMesh.castShadow = true;
         cardMesh.receiveShadow = false;
+        cardMesh.renderOrder = 3;
         if (depthMat) cardMesh.customDepthMaterial = depthMat;
         group.add(cardMesh);
 
@@ -881,17 +886,25 @@ export class ThreeHybridRenderer {
       const hz = isTerrakWall || hAnim.skillCastTimer <= 0 ? hero.position.y : hero.position.y + hAnim.lungeY;
 
       let heroTop = 70;
+      const heroWorldSize = isTerrakWall ? 168 : 132;
+      const heroFootBias = 0.10;
       const slot = this.unitAtlas.allocateSlot(
         true,
-        isTerrakWall ? 168 : 132,
-        0.10,
+        heroWorldSize,
+        heroFootBias,
         (ctx, ox, oy, scale) => {
           heroTop = this.canvasRenderer2d.drawHeroSpriteToAtlas(ctx, hero, state, ox, oy, scale).topOffset;
         },
       );
       if (slot) {
         pushInstance(slot, hx, hz, 0, 0, 0, 0);
-        heroHud = { x: hx, z: hz, yOffset: 0, topOffset: heroTop * UNIT_HEIGHT_STRETCH };
+        heroHud = {
+          x: hx,
+          z: hz,
+          yOffset: 0,
+          topOffset: heroTop * UNIT_HEIGHT_STRETCH,
+          footLift: heroWorldSize * heroFootBias * UNIT_HEIGHT_STRETCH,
+        };
       }
     }
 
@@ -903,12 +916,13 @@ export class ThreeHybridRenderer {
       const sz = soldier.position.y + sAnim.lungeY;
       const isLarge = Boolean(soldier.heroCloneId);
       const worldSize = soldier.heroCloneId ? 132 : soldier.isBarricade ? 92 : soldier.isGolem ? 92 : 76;
+      const sFootBias = 0.08;
       let sTop = 44;
 
       const slot = this.unitAtlas.allocateSlot(
         isLarge,
         worldSize,
-        0.08,
+        sFootBias,
         (ctx, ox, oy, scale) => {
           sTop = this.canvasRenderer2d.drawSoldierSpriteToAtlas(ctx, soldier, state, ox, oy, scale).topOffset;
         },
@@ -917,7 +931,13 @@ export class ThreeHybridRenderer {
         pushInstance(slot, sx, sz, 0, 0, 0, 0);
         soldiersHud.push({
           soldier,
-          proj: { x: sx, z: sz, yOffset: 0, topOffset: sTop * UNIT_HEIGHT_STRETCH },
+          proj: {
+            x: sx,
+            z: sz,
+            yOffset: 0,
+            topOffset: sTop * UNIT_HEIGHT_STRETCH,
+            footLift: worldSize * sFootBias * UNIT_HEIGHT_STRETCH,
+          },
         });
       }
     }
@@ -934,6 +954,7 @@ export class ThreeHybridRenderer {
       const ez = enemy.position.y + eAnim.knockY + eAnim.lungeY;
       const flyY = enemy.isFlying ? 44 + Math.sin(time * 6.5 + enemy.distanceTraveled * 0.04) * 4 : 0;
       const worldSize = isBoss ? 220 : Math.max(88, enemy.radius * 5.2);
+      const eFootBias = enemy.isFlying ? 0.25 : 0.06;
 
       let eTop = isBoss ? 120 : 48;
       let resolvedBoss = isBoss;
@@ -941,7 +962,7 @@ export class ThreeHybridRenderer {
       const slot = this.unitAtlas.allocateSlot(
         isBoss,
         worldSize,
-        enemy.isFlying ? 0.25 : 0.06,
+        eFootBias,
         (ctx, ox, oy, scale) => {
           const res = this.canvasRenderer2d.drawEnemySpriteToAtlas(ctx, enemy, time, ox, oy, scale);
           eTop = res.topOffset;
@@ -960,7 +981,13 @@ export class ThreeHybridRenderer {
         );
         enemiesHud.push({
           enemy,
-          proj: { x: ex, z: ez, yOffset: flyY, topOffset: eTop * UNIT_HEIGHT_STRETCH },
+          proj: {
+            x: ex,
+            z: ez,
+            yOffset: flyY,
+            topOffset: eTop * UNIT_HEIGHT_STRETCH,
+            footLift: worldSize * eFootBias * UNIT_HEIGHT_STRETCH,
+          },
           isBoss: resolvedBoss,
         });
       }
@@ -1123,11 +1150,16 @@ export class ThreeHybridRenderer {
       ctx.restore();
     }
 
+    const cardCos = Math.cos(this.cardTiltRad);
+    const cardSin = Math.sin(this.cardTiltRad);
+    const projectCardTop = (x: number, baseY: number, z: number, distUp: number): { x: number; y: number } =>
+      project(x, Math.max(0.5, baseY) + distUp * cardCos, z + distUp * cardSin);
+
     // Tower badges & stun indicator
     for (const tower of state.towers) {
       const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
-      const topY = tower.tier === 4 ? 105 : 80 + tower.tier * 6;
-      const p = project(tower.position.x, topY, tower.position.y);
+      const topDist = tower.tier === 4 ? 105 : 80 + tower.tier * 6;
+      const p = projectCardTop(tower.position.x, 0.5, tower.position.y + 16, topDist);
       ctx.save();
       ctx.textAlign = 'center';
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.94)';
@@ -1156,7 +1188,7 @@ export class ThreeHybridRenderer {
 
     // Soldier HP & lifetime bars
     for (const { soldier, proj } of soldiersHud) {
-      const top = project(proj.x, proj.topOffset + 12, proj.z);
+      const top = projectCardTop(proj.x, proj.yOffset, proj.z, proj.footLift + proj.topOffset);
       const bw = soldier.heroCloneId ? 38 : soldier.isBarricade ? 44 : soldier.isGolem ? 34 : 26;
       const col = soldier.heroCloneId
         ? '#facc15'
@@ -1173,7 +1205,7 @@ export class ThreeHybridRenderer {
                   : soldier.isArcherUnit
                     ? '#4ade80'
                     : '#60a5fa';
-      drawBar(top.x, top.y - 8, bw, 4, soldier.hp / soldier.maxHp, col);
+      drawBar(top.x, top.y - 4, bw, 4, soldier.hp / soldier.maxHp, col);
       if (soldier.heroCloneId && soldier.heroCloneName) {
         ctx.save();
         ctx.font = 'bold 9.5px system-ui, sans-serif';
@@ -1181,9 +1213,9 @@ export class ThreeHybridRenderer {
         ctx.strokeStyle = 'rgba(0,0,0,0.9)';
         ctx.lineWidth = 2.8;
         const tag = `Lv.${soldier.heroCloneLevel ?? 1} ${soldier.heroCloneName}`;
-        ctx.strokeText(tag, top.x, top.y - 13);
+        ctx.strokeText(tag, top.x, top.y - 9);
         ctx.fillStyle = '#fef08a';
-        ctx.fillText(tag, top.x, top.y - 13);
+        ctx.fillText(tag, top.x, top.y - 9);
         ctx.restore();
       }
       if (soldier.isTemporary && soldier.remainingLifetime !== undefined && soldier.maxLifetime) {
@@ -1194,15 +1226,15 @@ export class ThreeHybridRenderer {
 
     // Enemy HP bars, Boss shields, Boss tags & status icons
     for (const { enemy, proj, isBoss } of enemiesHud) {
-      const top = project(proj.x, proj.yOffset + proj.topOffset + 12, proj.z);
+      const top = projectCardTop(proj.x, proj.yOffset, proj.z, proj.footLift + proj.topOffset);
       const foot = project(proj.x, proj.yOffset, proj.z + 12);
       const bw = isBoss ? 98 : 28;
       const barCol =
         enemy.configId === 'abyssal_archmage' ? '#c026d3' : isBoss ? '#14b8a6' : '#ef4444';
-      drawBar(top.x, top.y - 9, bw, isBoss ? 8 : 4.2, enemy.hp / enemy.maxHp, barCol);
+      drawBar(top.x, top.y - 4, bw, isBoss ? 8 : 4.2, enemy.hp / enemy.maxHp, barCol);
 
       if ((enemy.shieldHp ?? 0) > 0) {
-        drawBar(top.x, top.y - 14, bw, 3.2, Math.min(1, (enemy.shieldHp ?? 0) / (enemy.maxHp * 0.25)), '#bae6fd');
+        drawBar(top.x, top.y - 9, bw, 3.2, Math.min(1, (enemy.shieldHp ?? 0) / (enemy.maxHp * 0.25)), '#bae6fd');
       }
 
       const icons: string[] = [];
@@ -1213,7 +1245,7 @@ export class ThreeHybridRenderer {
       if (icons.length > 0) {
         ctx.font = '10px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(icons.join(''), top.x, top.y - (isBoss ? 18 : 13));
+        ctx.fillText(icons.join(''), top.x, top.y - (isBoss ? 13 : 8));
       }
 
       if (isBoss) {
@@ -1251,10 +1283,10 @@ export class ThreeHybridRenderer {
         ctx.fillText(`부활 ${Math.ceil(hero.respawnTimer)}s`, sp.x, sp.y + 4);
         ctx.restore();
       } else if (heroHud) {
-        const top = project(heroHud.x, heroHud.topOffset + 22, heroHud.z);
-        const foot = project(heroHud.x, 2, heroHud.z + 18);
-        drawBar(top.x, top.y - 14, 46, 4.6, hero.hp / hero.maxHp, '#facc15');
-        drawBar(top.x, top.y - 8, 46, 3.2, hero.maxMp > 0 ? hero.mp / hero.maxMp : 0, '#a855f7');
+        const top = projectCardTop(heroHud.x, heroHud.yOffset, heroHud.z, heroHud.footLift + heroHud.topOffset - 12);
+        const foot = project(heroHud.x, 2, heroHud.z + 10);
+        drawBar(top.x, top.y - 8, 46, 4.6, hero.hp / hero.maxHp, '#facc15');
+        drawBar(top.x, top.y - 2, 46, 3.2, hero.maxMp > 0 ? hero.mp / hero.maxMp : 0, '#a855f7');
         ctx.save();
         ctx.font = 'bold 10.5px system-ui, sans-serif';
         ctx.textAlign = 'center';
