@@ -113,7 +113,7 @@ export class ThreeHybridRenderer {
   private readonly towerEntries = new Map<string, TowerVisualEntry>();
   private readonly plinthGeo = new THREE.CylinderGeometry(22, 26, 1.6, 8);
   private readonly towerCardGeo = new THREE.PlaneGeometry(1, 1);
-  private readonly ringGeo = new THREE.RingGeometry(0.9, 1.0, 48);
+  private readonly ringGeo = new THREE.RingGeometry(0.975, 1.0, 64);
   private readonly discGeo = new THREE.CircleGeometry(1, 36);
 
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -609,8 +609,8 @@ export class ThreeHybridRenderer {
       side: THREE.DoubleSide,
       depthWrite: false,
       depthTest: !alwaysOnTop,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
+      blending: THREE.NormalBlending,
+      toneMapped: true,
     });
     const m = new THREE.Mesh(filled ? this.discGeo : this.ringGeo, mat);
     m.position.set(x, y, z);
@@ -623,80 +623,7 @@ export class ThreeHybridRenderer {
   private renderOverlays3d(state: GameState): void {
     this.clearTempGroup(this.overlay3dGroup);
 
-    // Build nodes hover / selection highlight
-    const occupied = new Set(state.towers.map((t) => t.nodeId));
-    for (const node of state.map.buildNodes) {
-      if (occupied.has(node.id)) continue;
-      const isSelected = state.selection.kind === 'node' && state.selection.nodeId === node.id;
-      const isHovered = state.hoveredNodeId === node.id;
-      if (!isSelected && !isHovered) continue;
-      this.addGroundRing(
-        this.overlay3dGroup,
-        node.position.x,
-        node.position.y,
-        isSelected ? 30 : 26,
-        0xfacc15,
-        isSelected ? 0.25 : 0.14,
-        0.65,
-        true,
-      );
-      this.addGroundRing(
-        this.overlay3dGroup,
-        node.position.x,
-        node.position.y,
-        isSelected ? 31 : 27,
-        0xfde047,
-        isSelected ? 0.92 : 0.72,
-        0.78,
-        false,
-      );
-    }
-
-    // Selected tower range & rally flag marker
-    if (state.selection.kind === 'tower') {
-      const selId = state.selection.towerId;
-      const tower = state.towers.find((t) => t.id === selId);
-      if (tower) {
-        const stats = getTowerStats(tower.type, tower.tier, tower.specializationId);
-        const r =
-          (stats.rallyRange ?? stats.range) *
-          (tower.type === 'archer' ? state.modifiers.archerRangeMult : 1);
-        this.addGroundRing(
-          this.overlay3dGroup,
-          tower.position.x,
-          tower.position.y,
-          30,
-          0xfde047,
-          0.92,
-          0.8,
-          false,
-          true,
-        );
-        this.addGroundRing(
-          this.overlay3dGroup,
-          tower.position.x,
-          tower.position.y,
-          r,
-          0xfde047,
-          0.45,
-          0.7,
-          false,
-          true,
-        );
-        this.addGroundRing(
-          this.overlay3dGroup,
-          tower.position.x,
-          tower.position.y,
-          r,
-          0x38bdf8,
-          0.05,
-          0.6,
-          true,
-        );
-      }
-    }
-
-    // Selected enemy ring
+    // Selected enemy ring (thin, low-brightness)
     if (state.selection.kind === 'enemy') {
       const selEnemyId = state.selection.enemyId;
       const e = state.enemies.find((en) => en.id === selEnemyId && en.hp > 0);
@@ -707,14 +634,28 @@ export class ThreeHybridRenderer {
           e.position.y,
           Math.max(20, e.radius + 9),
           0xfb7185,
-          0.9,
+          0.45,
           0.8,
           false,
         );
       }
     }
 
-    // Rally placement preview
+    // Selected hero ring (thin, low-brightness)
+    if (state.selection.kind === 'hero' && state.hero && state.hero.isAlive) {
+      this.addGroundRing(
+        this.overlay3dGroup,
+        state.hero.position.x,
+        state.hero.position.y,
+        30,
+        0xfde047,
+        0.42,
+        0.8,
+        false,
+      );
+    }
+
+    // Rally placement preview (thin, low-brightness)
     if (state.interactionMode.type === 'set_rally' && state.hoveredWorldPos) {
       const rTowerId = state.interactionMode.towerId;
       const tower = state.towers.find((t) => t.id === rTowerId);
@@ -726,12 +667,12 @@ export class ThreeHybridRenderer {
           state.hoveredWorldPos,
         );
         const col = resolved.valid ? 0x22c55e : 0xef4444;
-        this.addGroundRing(this.overlay3dGroup, resolved.point.x, resolved.point.y, 18, col, 0.35, 0.85, true);
-        this.addGroundRing(this.overlay3dGroup, resolved.point.x, resolved.point.y, 20, col, 0.9, 0.9, false);
+        this.addGroundRing(this.overlay3dGroup, resolved.point.x, resolved.point.y, 18, col, 0.1, 0.85, true);
+        this.addGroundRing(this.overlay3dGroup, resolved.point.x, resolved.point.y, 20, col, 0.42, 0.9, false);
       }
     }
 
-    // Consumable targeting preview
+    // Consumable targeting preview (thin, low-brightness)
     if (state.interactionMode.type === 'use_consumable' && state.hoveredWorldPos) {
       const slot = state.inventory.quickSlots[state.interactionMode.slotIndex];
       if (slot?.itemId) {
@@ -743,12 +684,12 @@ export class ThreeHybridRenderer {
           if (proj.distanceFromQuery <= 75) pos = proj.point;
         }
         const col = new THREE.Color(cfg.color).getHex();
-        this.addGroundRing(this.overlay3dGroup, pos.x, pos.y, radius, col, 0.16, 0.72, true);
-        this.addGroundRing(this.overlay3dGroup, pos.x, pos.y, radius, col, 0.85, 0.82, false);
+        this.addGroundRing(this.overlay3dGroup, pos.x, pos.y, radius, col, 0.06, 0.72, true);
+        this.addGroundRing(this.overlay3dGroup, pos.x, pos.y, radius, col, 0.38, 0.82, false);
       }
     }
 
-    // Skill targeting preview
+    // Skill targeting preview (thin, low-brightness)
     if (
       state.interactionMode.type === 'cast_skill' &&
       state.hoveredWorldPos &&
@@ -762,8 +703,8 @@ export class ThreeHybridRenderer {
         state.hero.position.x,
         state.hero.position.y,
         skill.range,
-        0xfacc15,
-        0.55,
+        0xd4b94c,
+        0.28,
         0.72,
         false,
       );
@@ -778,7 +719,7 @@ export class ThreeHybridRenderer {
         ty,
         skill.radius ?? 48,
         0x38bdf8,
-        0.22,
+        0.07,
         0.78,
         true,
       );
@@ -788,27 +729,27 @@ export class ThreeHybridRenderer {
         ty,
         skill.radius ?? 48,
         0x7dd3fc,
-        0.9,
+        0.38,
         0.86,
         false,
       );
     }
 
-    // Hero move waypoint
+    // Hero move waypoint (thin, low-brightness)
     if (state.hero && state.hero.isAlive && state.hero.moveTarget) {
       this.addGroundRing(
         this.overlay3dGroup,
         state.hero.moveTarget.x,
         state.hero.moveTarget.y,
         10,
-        0xfde047,
-        0.85,
+        0xd4b94c,
+        0.38,
         0.88,
         false,
       );
     }
 
-    // Rally flags for Barracks & Sorcerer towers
+    // Rally flags for Barracks & Sorcerer towers (thin, low-brightness)
     for (const tower of state.towers) {
       if (tower.rallyPoint && (tower.type === 'barracks' || tower.specializationId === 'sorcerer')) {
         this.addGroundRing(
@@ -816,8 +757,8 @@ export class ThreeHybridRenderer {
           tower.rallyPoint.x,
           tower.rallyPoint.y,
           12,
-          tower.specializationId === 'sorcerer' ? 0xfb923c : 0x38bdf8,
-          0.65,
+          tower.specializationId === 'sorcerer' ? 0xc27a48 : 0x4b8fb3,
+          0.35,
           0.72,
           false,
         );

@@ -395,34 +395,6 @@ export class ThreeVfxLayer {
     const dt = Math.min(0.05, Math.max(0.001, realDt));
     const lightCandidates: LightCandidate[] = [];
 
-    // 1. Sync ambient portal & exit lights (low priority baseline)
-    for (const portal of state.map.spawnPortals) {
-      lightCandidates.push({
-        priority: 12,
-        x: portal.position.x,
-        y: 36,
-        z: portal.position.y,
-        color: preset.portalGlowHex,
-        intensity: 1.5 + Math.sin(tNow * 3.5) * 0.4,
-        distance: 240,
-      });
-    }
-    const exits =
-      state.map.exitPoints && state.map.exitPoints.length > 0
-        ? state.map.exitPoints
-        : [state.map.exitPoint];
-    for (const ex of exits) {
-      lightCandidates.push({
-        priority: 15,
-        x: ex.x,
-        y: 44,
-        z: ex.y,
-        color: preset.exitGlowHex,
-        intensity: 1.8 + Math.sin(tNow * 2.8) * 0.35,
-        distance: 260,
-      });
-    }
-
     // Hero warm/arcane aura light
     if (state.hero && state.hero.isAlive) {
       lightCandidates.push({
@@ -823,9 +795,7 @@ export class ThreeVfxLayer {
       if (
         fx.kind === 'meteor' ||
         fx.kind === 'spirit_bomb_orb' ||
-        fx.kind === 'dark_magic_orb' ||
-        fx.kind === 'void_portal' ||
-        fx.kind === 'hellgate_portal'
+        fx.kind === 'dark_magic_orb'
       ) {
         const isMeteor = fx.kind === 'meteor';
         const my = isMeteor ? (1 - p) * 260 + 18 : 34;
@@ -855,22 +825,12 @@ export class ThreeVfxLayer {
         continue;
       }
 
-      // Default expanding HDR shockwave ring / burst dome
+      if (fx.kind === 'void_portal' || fx.kind === 'hellgate_portal') {
+        continue;
+      }
+
+      // Compute burst radius for explosion domes (no artificial shockwave ring)
       const ringR = Math.max(12, fx.radius * (0.24 + Math.pow(p, 0.55) * 0.9));
-      const rMat = new THREE.MeshBasicMaterial({
-        color: hdrCol,
-        transparent: true,
-        opacity: inv * 0.85,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        toneMapped: false,
-      });
-      rMat.userData.temp = true;
-      const ring = new THREE.Mesh(this.ringGeo, rMat);
-      ring.position.set(fx.position.x, 2.0, fx.position.y);
-      ring.scale.setScalar(ringR);
-      this.fxGroup.add(ring);
 
       if (
         fx.kind === 'explosion' ||
